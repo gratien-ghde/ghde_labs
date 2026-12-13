@@ -1,0 +1,23 @@
+# Brouillon de manifeste interne : non exécutable par Docker Compose ou Proxmox.
+schema_version: 1
+id: GHDE-OT-001
+version: 0.1.0-draft
+status: planned
+title: Segmentation IT/OT
+language: fr
+estimated_duration_minutes: 150
+runtime: docker-compose
+entrypoint: compose.yaml
+access:
+  type: web-terminal
+  service: workstation
+  port: 7681
+resources_target:
+  vcpu: 2
+  ram_mib: 2048
+  disk_gib: 20
+networks:
+  - {name: it, reference_cidr: 10.10.10.0/24}
+  - {name: dmz, reference_cidr: 10.10.30.0/24}
+  - {name: ot, reference_cidr: 10.10.20.0/24}
+services: [workstation, firewall, dmz, plc]
