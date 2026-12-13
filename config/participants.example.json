@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "group": {"id": "formation-001", "name": "GHDE Demo"},
+  "participants": [
+    {"id": "student01", "display_name": "Alice Demo", "labs": ["GHDE-APPSEC-001", "GHDE-OT-001"]},
+    {"id": "student02", "display_name": "Paul Demo", "labs": ["GHDE-APPSEC-001"]}
+  ]
+}

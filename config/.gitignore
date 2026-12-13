@@ -1,0 +1,4 @@
+# Local participant files may contain personal data.
+*
+!.gitignore
+!*.example.json
