@@ -1,0 +1,23 @@
+# Sprint 01 - local development only. No public access.
+services:
+  workstation:
+    image: ghde-terminal:0.1.0-dev
+    build:
+      context: ../../images/terminal
+    ports:
+      - "127.0.0.1:${GHDE_TERMINAL_PORT:-7681}:7681"
+    environment:
+      GHDE_PARTICIPANT_NAME: OT-001 DEV
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 128
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:7681/"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
