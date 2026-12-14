@@ -47,10 +47,75 @@ class DockerBackend:
         return self.runner(['docker', 'compose', '-p', project_name(session),
                             '-f', str(self.lab.compose_file), *args], self.lab.compose_file.parent)
 
-    def validate(self, session):
+    def _compose_config(self, session=None):
+        """Return the normalized Compose config, with a session project when supplied."""
         if not self.lab.compose_file.is_file():
             raise ValidationError(f'Compose file missing for {self.lab.id}; session not deployable yet')
-        cfg = json.loads(self.command(session, 'config', '--format', 'json'))
+        if session is None:
+            args = ['docker', 'compose', '-f', str(self.lab.compose_file), 'config', '--format', 'json']
+            raw = self.runner(args, self.lab.compose_file.parent)
+        else:
+            raw = self.command(session, 'config', '--format', 'json')
+        try:
+            cfg = json.loads(raw)
+        except json.JSONDecodeError as exc:
+            raise ValidationError(f'Invalid Docker Compose configuration for {self.lab.id}') from exc
+        if not isinstance(cfg, dict):
+            raise ValidationError(f'Invalid Docker Compose configuration for {self.lab.id}')
+        return cfg
+
+    def build(self):
+        """Build the lab's reusable images explicitly, outside participant provisioning."""
+        cfg = self._compose_config()
+        services = cfg.get('services', {})
+        if not services:
+            raise ValidationError('Compose must have at least one service')
+
+        build_services = []
+        images = []
+        for name, spec in services.items():
+            if spec.get('build'):
+                image = spec.get('image')
+                if not image:
+                    raise ValidationError(
+                        f'{name}: a service with build: must declare image: so participants can share one image'
+                    )
+                build_services.append(name)
+                images.append(image)
+
+        if not build_services:
+            raise ValidationError(f'No services with build: configuration found for {self.lab.id}')
+
+        args = ['docker', 'compose', '-f', str(self.lab.compose_file),
+                'build', *build_services]
+        self.runner(args, self.lab.compose_file.parent)
+        return {
+            'lab_id': self.lab.id,
+            'built_services': build_services,
+            'images': sorted(set(images)),
+        }
+
+    def _ensure_build_images_exist(self, session):
+        """Never build during provisioning; require local images for build-backed services."""
+        cfg = self._compose_config(session)
+        for name, spec in cfg.get('services', {}).items():
+            if not spec.get('build'):
+                continue
+            image = spec.get('image')
+            if not image:
+                raise ValidationError(
+                    f'{name}: a service with build: must declare image: for reusable participant sessions'
+                )
+            try:
+                self.runner(['docker', 'image', 'inspect', image], self.lab.compose_file.parent)
+            except ValidationError as exc:
+                raise ValidationError(
+                    f"Image '{image}' for service '{name}' is not available locally. "
+                    f"Build it first with: python -m ghde_labs lab build {self.lab.id}"
+                ) from exc
+
+    def validate(self, session):
+        cfg = self._compose_config(session)
         services = cfg.get('services', {})
         if not services:
             raise ValidationError('Compose must have at least one service')
@@ -89,10 +154,12 @@ class DockerBackend:
         return digest, set(services)
 
     def provision(self, session, lab):
-        self.command(session, 'up', '-d', '--build', '--no-recreate', '--wait', '--wait-timeout', '180')
+        self._ensure_build_images_exist(session)
+        self.command(session, 'up', '-d', '--no-build', '--no-recreate', '--wait', '--wait-timeout', '180')
 
     def start(self, session):
-        self.command(session, 'up', '-d', '--no-recreate', '--wait', '--wait-timeout', '180')
+        self._ensure_build_images_exist(session)
+        self.command(session, 'up', '-d', '--no-build', '--no-recreate', '--wait', '--wait-timeout', '180')
 
     def stop(self, session):
         self.command(session, 'stop')

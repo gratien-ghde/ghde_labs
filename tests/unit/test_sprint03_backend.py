@@ -3,6 +3,7 @@ import shutil
 import sqlite3
 import tempfile
 import unittest
+from unittest.mock import patch
 from contextlib import closing
 from pathlib import Path
 from uuid import uuid4
@@ -27,6 +28,9 @@ class FakeDocker:
         self.bad_port = False
         self.changed = False
         self.shared = False
+        self.image_missing = False
+        self.build_calls = []
+        self.images = {'ghde-terminal:0.1.0-dev'}
 
     def __call__(self, args, cwd):
         self.calls.append(args)
@@ -38,36 +42,54 @@ class FakeDocker:
                                 'IPAM': {'Config': [{'Subnet': self.projects[p]['subnet']}]}} for p in args[3:]])
         if args[:3] == ['docker', 'volume', 'ls']:
             return ''
-        project = args[3]
-        cmd = args[6:]
-        if cmd[0] == 'config':
-            spec = {'services': {'workstation': {'image': 'ghde-terminal:0.1.0-dev', 'ports': [
-                    {'target': 7681, 'host_ip': '0.0.0.0' if self.bad_port else '127.0.0.1', 'protocol': 'tcp'}]}},
-                    'networks': {'default': {'name': project+'_default', 'external': self.shared}}}
-            if self.changed:
-                spec['services']['workstation']['image'] = 'another-image'
-            return json.dumps(spec)
-        if cmd[0] == 'up':
-            if self.fail_up:
-                raise ValidationError('simulated Docker failure')
-            if project not in self.projects:
-                self.next_port += 1
-                self.projects[project] = {'port': self.next_port, 'subnet': f'172.31.{self.next_port-49000}.0/24'}
-            self.projects[project]['state'] = 'running'
-            return ''
-        if cmd[0] == 'ps':
-            data = self.projects.get(project)
-            return json.dumps([{'Name': project+'-workstation-1', 'Service': 'workstation', 'State': data['state'],
-                                'Health': 'healthy' if data['state']=='running' else ''}]) if data else '[]'
-        if cmd[0] == 'port':
-            return '127.0.0.1:' + str(self.projects[project]['port'])
-        if cmd[0] == 'stop':
-            if project in self.projects:
-                self.projects[project]['state'] = 'exited'
-            return ''
-        if cmd[0] == 'down':
-            self.projects.pop(project, None)
-            return ''
+        if args[:3] == ['docker', 'image', 'inspect']:
+            image = args[3]
+            if self.image_missing or image not in self.images:
+                raise ValidationError(f'No such image: {image}')
+            return json.dumps([{'Id': 'sha256:fake-image-id'}])
+        if args[:2] == ['docker', 'compose']:
+            project = args[args.index('-p') + 1] if '-p' in args else 'ghde-build'
+            compose_file_index = args.index('-f')
+            cmd = args[compose_file_index + 2:]
+            if cmd[0] == 'config':
+                spec = {
+                    'services': {'workstation': {
+                        'image': 'ghde-terminal:0.1.0-dev',
+                        'build': {'context': '../../images/terminal'},
+                        'ports': [{'target': 7681,
+                                   'host_ip': '0.0.0.0' if self.bad_port else '127.0.0.1',
+                                   'protocol': 'tcp'}]}},
+                    'networks': {'default': {'name': project+'_default', 'external': self.shared}}
+                }
+                if self.changed:
+                    spec['services']['workstation']['image'] = 'another-image'
+                return json.dumps(spec)
+            if cmd[0] == 'build':
+                self.build_calls.append(args)
+                self.images.add('ghde-terminal:0.1.0-dev')
+                return ''
+            if cmd[0] == 'up':
+                if self.fail_up:
+                    raise ValidationError('simulated Docker failure')
+                if project not in self.projects:
+                    self.next_port += 1
+                    self.projects[project] = {'port': self.next_port,
+                                              'subnet': f'172.31.{self.next_port-49000}.0/24'}
+                self.projects[project]['state'] = 'running'
+                return ''
+            if cmd[0] == 'ps':
+                data = self.projects.get(project)
+                return json.dumps([{'Name': project+'-workstation-1', 'Service': 'workstation', 'State': data['state'],
+                                    'Health': 'healthy' if data['state']=='running' else ''}]) if data else '[]'
+            if cmd[0] == 'port':
+                return '127.0.0.1:' + str(self.projects[project]['port'])
+            if cmd[0] == 'stop':
+                if project in self.projects:
+                    self.projects[project]['state'] = 'exited'
+                return ''
+            if cmd[0] == 'down':
+                self.projects.pop(project, None)
+                return ''
         raise AssertionError(args)
 
 
@@ -101,6 +123,41 @@ class BackendTests(unittest.TestCase):
         self.assertNotEqual(a['resources']['access'][0]['url'], b['resources']['access'][0]['url'])
         self.assertNotEqual(a['resources']['observed']['networks'][0]['subnets'], b['resources']['observed']['networks'][0]['subnets'])
         self.assertEqual(self.repo.counts()['sessions'], 3)
+
+    def test_provision_uses_prebuilt_image_without_build(self):
+        self.run_action('provision')
+        self.run_action('provision', self.b)
+        compose_calls = [c for c in self.docker.calls if c[:2] == ['docker', 'compose']]
+        up_calls = [c for c in compose_calls if 'up' in c]
+        self.assertEqual(self.docker.build_calls, [])
+        self.assertEqual(len(up_calls), 2)
+        self.assertTrue(all('--no-build' in c for c in up_calls))
+        self.assertTrue(all('--build' not in c for c in up_calls))
+
+    def test_provision_requires_prebuilt_image(self):
+        self.docker.image_missing = True
+        with self.assertRaisesRegex(ValidationError, 'lab build GHDE-OT-001'):
+            self.run_action('provision')
+        self.assertFalse(any('up' in c for c in self.docker.calls if c[:2] == ['docker', 'compose']))
+
+    def test_explicit_lab_build_builds_reusable_image(self):
+        backend = DockerBackend(self.catalog['GHDE-OT-001'], self.docker)
+        result = backend.build()
+        self.assertEqual(result['lab_id'], 'GHDE-OT-001')
+        self.assertEqual(result['built_services'], ['workstation'])
+        self.assertEqual(result['images'], ['ghde-terminal:0.1.0-dev'])
+        self.assertEqual(len(self.docker.build_calls), 1)
+        self.assertIn('workstation', self.docker.build_calls[0])
+
+    def test_cli_lab_build_dispatches_to_backend(self):
+        expected = {'lab_id': 'GHDE-OT-001', 'built_services': ['workstation'],
+                    'images': ['ghde-terminal:0.1.0-dev']}
+        with patch('ghde_labs.cli.DockerBackend') as backend_type:
+            backend_type.return_value.build.return_value = expected
+            code = main(['--root', str(self.root), 'lab', 'build', 'GHDE-OT-001'])
+        self.assertEqual(code, 0)
+        self.assertEqual(backend_type.call_args.args[0].id, 'GHDE-OT-001')
+        backend_type.return_value.build.assert_called_once_with()
 
     def test_repeat_provision_no_second_up(self):
         one = self.run_action('provision')

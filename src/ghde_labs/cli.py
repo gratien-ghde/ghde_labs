@@ -7,6 +7,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 import yaml
+from .docker_backend import DockerBackend
 from .storage import SessionRepository
 from .session_manager import SessionManager
 from .validation import CatalogManager, ParticipantManager, ValidationError
@@ -22,6 +23,9 @@ def main(argv=None):
     importer = group.add_parser("import")
     importer.add_argument("--file", type=Path, required=True)
     importer.add_argument("--dry-run", action="store_true")
+    lab = sub.add_parser("lab").add_subparsers(dest="action", required=True)
+    build = lab.add_parser("build", help="Build reusable Docker images for a lab")
+    build.add_argument("lab_id")
     session = sub.add_parser("session").add_subparsers(dest="action", required=True)
     session.add_parser("list")
     for action in ("provision", "start", "stop", "reset", "destroy", "inspect", "access"):
@@ -35,7 +39,6 @@ def main(argv=None):
     try:
         if not (root / "schemas").is_dir() or not (root / "labs").is_dir():
             raise ValidationError("Run from the GHDE-Labs root or supply --root")
-        repo = SessionRepository(root / "runtime/ghde-labs.sqlite3")
         if args.command == "catalog":
             labs = CatalogManager(root).list()
             output = [{"id": l.id, "version": l.version, "title": l.title, "status": l.status,
@@ -43,9 +46,17 @@ def main(argv=None):
         elif args.command == "group":
             labs = CatalogManager(root).list()
             spec = ParticipantManager(root).load(args.file, labs)
+            repo = SessionRepository(root / "runtime/ghde-labs.sqlite3")
             output = repo.import_group(spec, labs, dry_run=args.dry_run)
             output.update({"dry_run": args.dry_run, "state": "NEW", "containers_created": 0})
+        elif args.command == "lab":
+            labs = CatalogManager(root).list()
+            selected = labs.get(args.lab_id)
+            if selected is None:
+                raise ValidationError(f"Unknown lab: {args.lab_id}")
+            output = DockerBackend(selected).build()
         elif args.command == "session":
+            repo = SessionRepository(root / "runtime/ghde-labs.sqlite3")
             if args.action == "list":
                 output = [asdict(s) for s in repo.list_sessions()]
             else:
@@ -53,6 +64,7 @@ def main(argv=None):
                     raise ValidationError("This deletes session data; repeat with --yes to confirm")
                 output = SessionManager(repo, CatalogManager(root).list()).execute(args.action, args.session_id)
         else:
+            repo = SessionRepository(root / "runtime/ghde-labs.sqlite3")
             output = repo.counts()
         print(json.dumps(output, indent=2, ensure_ascii=True))
         return 0
