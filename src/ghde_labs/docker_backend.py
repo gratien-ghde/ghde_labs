@@ -1,0 +1,137 @@
+"""Trusted local Docker Compose deployment; not an internet-facing sandbox."""
+import hashlib
+import json
+import os
+import subprocess
+from uuid import UUID
+
+from .validation import ValidationError
+
+
+def project_name(session):
+    return 'ghde-s-' + UUID(session.id).hex
+
+
+def run_command(args, cwd):
+    env = os.environ.copy()
+    # Explicit project/file, no ambient Compose profiles or alternate files.
+    for key in ('COMPOSE_FILE', 'COMPOSE_PROJECT_NAME', 'COMPOSE_PROFILES', 'COMPOSE_ENV_FILES'):
+        env.pop(key, None)
+    env['COMPOSE_DISABLE_ENV_FILE'] = '1'
+    try:
+        result = subprocess.run(args, cwd=cwd, env=env, capture_output=True,
+                                text=True, encoding='utf-8', errors='replace', timeout=600)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise ValidationError(f'Docker command could not complete: {exc}') from exc
+    if result.returncode:
+        raise ValidationError(f'Docker command failed ({result.returncode}): {result.stderr.strip()[-3000:]}')
+    return result.stdout.strip()
+
+
+def json_records(raw):
+    if not raw.strip():
+        return []
+    try:
+        data = json.loads(raw)
+        return data if isinstance(data, list) else [data]
+    except json.JSONDecodeError:
+        return [json.loads(line) for line in raw.splitlines() if line.strip()]
+
+
+class DockerBackend:
+    def __init__(self, lab, runner=run_command):
+        self.lab = lab
+        self.runner = runner
+
+    def command(self, session, *args):
+        return self.runner(['docker', 'compose', '-p', project_name(session),
+                            '-f', str(self.lab.compose_file), *args], self.lab.compose_file.parent)
+
+    def validate(self, session):
+        if not self.lab.compose_file.is_file():
+            raise ValidationError(f'Compose file missing for {self.lab.id}; session not deployable yet')
+        cfg = json.loads(self.command(session, 'config', '--format', 'json'))
+        services = cfg.get('services', {})
+        if not services:
+            raise ValidationError('Compose must have at least one service')
+        expected = {(a.service, a.port) for a in self.lab.access}
+        if len(expected) != len(self.lab.access):
+            raise ValidationError('Duplicate manifest access endpoint')
+        observed = set()
+        for name, spec in services.items():
+            if any(spec.get(k) for k in ('container_name', 'network_mode', 'privileged', 'pid', 'ipc',
+                                          'devices', 'volumes_from', 'profiles', 'external_links')):
+                raise ValidationError(f'{name}: shared or privileged service configuration not supported')
+            if spec.get('scale', 1) != 1 or spec.get('deploy', {}).get('replicas', 1) != 1:
+                raise ValidationError(f'{name}: exactly one replica required')
+            for volume in spec.get('volumes', []):
+                if not isinstance(volume, dict) or volume.get('type') not in ('volume', 'tmpfs'):
+                    raise ValidationError(f'{name}: host bind mounts not supported in this sprint')
+            for port in spec.get('ports', []):
+                if (port.get('host_ip') != '127.0.0.1' or port.get('protocol', 'tcp') != 'tcp'
+                        or port.get('published') not in (None, '', 0, '0')):
+                    raise ValidationError(f'{name}: use dynamic TCP ports bound to 127.0.0.1')
+                key = (name, int(port['target']))
+                if key in observed:
+                    raise ValidationError(f'{name}: duplicate port mapping')
+                observed.add(key)
+        if observed != expected:
+            raise ValidationError('Compose published ports must match manifest access exactly')
+        for section in ('networks', 'volumes'):
+            for name, spec in cfg.get(section, {}).items():
+                if (spec.get('external') or spec.get('name') != project_name(session) + '_' + name
+                        or spec.get('driver_opts')):
+                    raise ValidationError(f'{section}/{name}: must be owned by this session')
+                if section == 'networks' and (spec.get('driver', 'bridge') != 'bridge' or spec.get('ipam')):
+                    raise ValidationError('Only automatically allocated bridge networks supported in Sprint 03')
+        # Hash normalized effective configuration (not a hash of image contents).
+        digest = hashlib.sha256(json.dumps(cfg, sort_keys=True).encode()).hexdigest()
+        return digest, set(services)
+
+    def provision(self, session, lab):
+        self.command(session, 'up', '-d', '--build', '--no-recreate', '--wait', '--wait-timeout', '180')
+
+    def start(self, session):
+        self.command(session, 'up', '-d', '--no-recreate', '--wait', '--wait-timeout', '180')
+
+    def stop(self, session):
+        self.command(session, 'stop')
+
+    def reset(self, session, lab):
+        self.destroy(session)
+        self.provision(session, lab)
+
+    def destroy(self, session):
+        self.command(session, 'down', '--volumes', '--remove-orphans')
+
+    def inspect(self, session):
+        rows = json_records(self.command(session, 'ps', '--all', '--format', 'json'))
+        project = project_name(session)
+        ids = self.runner(['docker', 'network', 'ls', '--filter',
+                           'label=com.docker.compose.project=' + project, '--format', '{{.ID}}'],
+                          self.lab.compose_file.parent).splitlines()
+        networks = []
+        if ids:
+            raw = self.runner(['docker', 'network', 'inspect', *ids], self.lab.compose_file.parent)
+            for network in json.loads(raw):
+                if network.get('Labels', {}).get('com.docker.compose.project') != project:
+                    raise ValidationError('Unexpected network owner')
+                networks.append({'name': network['Name'], 'id': network['Id'],
+                                 'subnets': [c.get('Subnet') for c in network.get('IPAM', {}).get('Config', [])]})
+        volumes = self.runner(['docker', 'volume', 'ls', '--filter',
+                               'label=com.docker.compose.project=' + project, '--format', '{{.Name}}'],
+                              self.lab.compose_file.parent).splitlines()
+        return {'project': project, 'networks': networks, 'volumes': volumes, 'containers': [
+            {'name': r.get('Name'), 'service': r.get('Service'), 'state': r.get('State'),
+             'health': r.get('Health') or None} for r in rows]}
+
+    def access(self, session):
+        urls = []
+        for a in self.lab.access:
+            raw = self.command(session, 'port', a.service, str(a.port))
+            host, sep, port = raw.rpartition(':')
+            if host != '127.0.0.1' or not sep or not port.isdecimal() or not 1 <= int(port) <= 65535:
+                raise ValidationError(f'Unexpected published endpoint: {raw!r}')
+            urls.append({'service': a.service, 'container_port': a.port, 'host_port': int(port),
+                         'type': a.type, 'url': 'http://' + raw})
+        return {'access': urls}

@@ -1,5 +1,6 @@
 """SQLite local repository; atomic, additive and idempotent imports."""
 import sqlite3
+import json
 from contextlib import contextmanager, closing
 from datetime import datetime, timezone
 from pathlib import Path
@@ -24,6 +25,13 @@ CREATE TABLE IF NOT EXISTS sessions (
 );
 """
 
+RESOURCE_SCHEMA = """
+CREATE TABLE IF NOT EXISTS session_resources (
+    session_id TEXT PRIMARY KEY REFERENCES sessions(id),
+    details TEXT NOT NULL DEFAULT '{}'
+);
+"""
+
 
 class SessionRepository:
     def __init__(self, path: Path):
@@ -36,11 +44,18 @@ class SessionRepository:
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA foreign_keys = ON")
         try:
-            version = db.execute("PRAGMA user_version").fetchone()[0]
-            if version not in (0, 1):
-                raise ValidationError(f"Unsupported DB schema version: {version}")
-            if version == 0:
-                db.executescript("BEGIN IMMEDIATE;\n" + SCHEMA + "\nPRAGMA user_version = 1;\nCOMMIT;")
+            with db:
+                db.execute("BEGIN IMMEDIATE")
+                version = db.execute("PRAGMA user_version").fetchone()[0]
+                if version not in (0, 1, 2):
+                    raise ValidationError(f"Unsupported DB schema version: {version}")
+                if version == 0:
+                    for statement in SCHEMA.split(";"):
+                        if statement.strip():
+                            db.execute(statement)
+                if version < 2:
+                    db.execute(RESOURCE_SCHEMA)
+                    db.execute("PRAGMA user_version = 2")
             yield db
         finally:
             db.close()
@@ -54,7 +69,7 @@ class SessionRepository:
                 if self.path.exists():
                     with closing(sqlite3.connect(self.path.resolve().as_uri() + "?mode=ro", uri=True)) as source:
                         source.backup(db)
-                if db.execute("PRAGMA user_version").fetchone()[0] not in (0, 1):
+                if db.execute("PRAGMA user_version").fetchone()[0] not in (0, 1, 2):
                     raise ValidationError("Unsupported DB schema version")
                 db.execute("PRAGMA foreign_keys = ON")
                 db.executescript(SCHEMA)
@@ -105,3 +120,37 @@ class SessionRepository:
             return {"participants": db.execute("SELECT COUNT(*) FROM participants").fetchone()[0],
                     "groups": db.execute("SELECT COUNT(*) FROM groups").fetchone()[0],
                     "sessions": db.execute("SELECT COUNT(*) FROM sessions").fetchone()[0]}
+
+    def get_session(self, session_id):
+        for session in self.list_sessions():
+            if session.id == session_id:
+                return session
+        raise ValidationError(f"Unknown session: {session_id}")
+
+    def resources(self, session_id):
+        with self.connect() as db:
+            row = db.execute("SELECT details FROM session_resources WHERE session_id=?", (session_id,)).fetchone()
+        return json.loads(row[0]) if row else {}
+
+    def update_session(self, session_id, state, details):
+        with self.connect() as db, db:
+            changed = db.execute("UPDATE sessions SET state=? WHERE id=?", (state.value, session_id)).rowcount
+            if not changed:
+                raise ValidationError(f"Unknown session: {session_id}")
+            db.execute("INSERT INTO session_resources(session_id, details) VALUES (?, ?) "
+                       "ON CONFLICT(session_id) DO UPDATE SET details=excluded.details",
+                       (session_id, json.dumps(details, ensure_ascii=True)))
+
+    @contextmanager
+    def operation_lock(self):
+        # Separate lock DB: serialize local lifecycle commands without holding the data DB.
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with closing(sqlite3.connect(self.path.parent / "operations.sqlite3", timeout=2)) as db:
+            try:
+                db.execute("BEGIN IMMEDIATE")
+            except sqlite3.OperationalError as exc:
+                raise ValidationError("Another local lifecycle command is active; retry later") from exc
+            try:
+                yield
+            finally:
+                db.rollback()

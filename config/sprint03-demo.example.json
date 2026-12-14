@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "group": {"id": "sprint03-demo", "name": "Sprint 03 Docker Demo"},
+  "participants": [
+    {"id": "s03-demo01", "display_name": "Demo 01", "labs": ["GHDE-OT-001"]},
+    {"id": "s03-demo02", "display_name": "Demo 02", "labs": ["GHDE-OT-001"]}
+  ]
+}

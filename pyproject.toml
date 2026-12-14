@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ghde-labs"
-version = "0.2.0.dev0"
+version = "0.3.0.dev0"
 description = "GHDE Labs local control-plane core"
 requires-python = ">=3.10"
 dependencies = ["PyYAML>=6,<7", "jsonschema>=4.22,<5"]

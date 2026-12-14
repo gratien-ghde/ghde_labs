@@ -5,7 +5,9 @@ services:
     build:
       context: ../../images/terminal
     ports:
-      - "127.0.0.1:${GHDE_TERMINAL_PORT:-7681}:7681"
+      - target: 7681
+        host_ip: 127.0.0.1
+        protocol: tcp
     environment:
       GHDE_PARTICIPANT_NAME: OT-001 DEV
     cap_drop:
