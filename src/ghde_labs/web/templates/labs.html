@@ -32,6 +32,7 @@
           </div>
         {% endif %}
         <div class="lab-path">{{ lab.compose_relative }}</div>
+        <a class="action-link" href="{{ url_for('lab_page', lab_id=lab.id) }}">View details →</a>
       </article>
     {% else %}
       <div class="empty-state"><strong>Aucun lab détecté</strong><span>Vérifie le dossier labs/ et les manifestes lab.yaml.</span></div>

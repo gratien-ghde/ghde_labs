@@ -12,7 +12,7 @@ def project_name(session):
     return 'ghde-s-' + UUID(session.id).hex
 
 
-def run_command(args, cwd):
+def run_command(args, cwd, *, log=None, timeout=600):
     env = os.environ.copy()
     # Explicit project/file, no ambient Compose profiles or alternate files.
     for key in ('COMPOSE_FILE', 'COMPOSE_PROJECT_NAME', 'COMPOSE_PROFILES', 'COMPOSE_ENV_FILES'):
@@ -20,9 +20,13 @@ def run_command(args, cwd):
     env['COMPOSE_DISABLE_ENV_FILE'] = '1'
     try:
         result = subprocess.run(args, cwd=cwd, env=env, capture_output=True,
-                                text=True, encoding='utf-8', errors='replace', timeout=600)
+                                text=True, encoding='utf-8', errors='replace', timeout=timeout)
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise ValidationError(f'Docker command could not complete: {exc}') from exc
+    if log is not None:
+        for output in (result.stdout, result.stderr):
+            if output.strip():
+                log(output[-64000:])
     if result.returncode:
         raise ValidationError(f'Docker command failed ({result.returncode}): {result.stderr.strip()[-3000:]}')
     return result.stdout.strip()
@@ -64,17 +68,27 @@ class DockerBackend:
             raise ValidationError(f'Invalid Docker Compose configuration for {self.lab.id}')
         return cfg
 
-    def build(self):
+    def image_definitions(self):
+        """Describe effective Compose image references without creating resources."""
+        cfg = self._compose_config()
+        return [{'service': name, 'reference': spec.get('image'), 'buildable': bool(spec.get('build'))}
+                for name, spec in cfg.get('services', {}).items()]
+
+    def build(self, selected_services=None):
         """Build the lab's reusable images explicitly, outside participant provisioning."""
         cfg = self._compose_config()
         services = cfg.get('services', {})
         if not services:
             raise ValidationError('Compose must have at least one service')
 
+        if selected_services is not None:
+            selected_services = set(selected_services)
+            if not selected_services or any(name not in services or not services[name].get("build") for name in selected_services):
+                raise ValidationError("Selected service is not buildable")
         build_services = []
         images = []
         for name, spec in services.items():
-            if spec.get('build'):
+            if spec.get('build') and (selected_services is None or name in selected_services):
                 image = spec.get('image')
                 if not image:
                     raise ValidationError(

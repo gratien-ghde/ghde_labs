@@ -21,3 +21,11 @@ def build_dashboard_queries(root: Path) -> DashboardQueries:
         sessions=SQLiteSessionReadAdapter(root / "runtime" / "ghde-labs.sqlite3"),
         runtime=DockerRuntimeAdapter(),
     )
+
+
+def build_catalog_management(root: Path):
+    """Compose the local management service and a replaceable operation executor."""
+    from .application.catalog_management import CatalogManagement
+    from .application.operations import OperationService
+    from .infrastructure.adapters.catalog_management import LocalCatalogManagementAdapter
+    return CatalogManagement(LocalCatalogManagementAdapter(root)), OperationService()

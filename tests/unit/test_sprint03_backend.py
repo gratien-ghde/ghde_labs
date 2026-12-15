@@ -188,6 +188,7 @@ class BackendTests(unittest.TestCase):
         self.assertEqual(self.run_action('provision')['state'], 'RUNNING')
 
     def test_missing_compose_does_not_change_state(self):
+        (self.root/'labs/GHDE-APPSEC-001/compose.yaml').unlink()
         with self.assertRaisesRegex(ValidationError, 'missing'):
             self.run_action('provision', self.appsec)
         self.assertEqual(self.repo.get_session(self.appsec).state, SessionState.NEW)

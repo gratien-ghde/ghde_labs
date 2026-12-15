@@ -1,7 +1,7 @@
 schema_version: 1
 id: GHDE-APPSEC-001
 version: 0.1.0-draft
-status: planned
+status: development
 title: Secure Development
 category: AppSec
 language: fr

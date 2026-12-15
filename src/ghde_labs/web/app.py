@@ -4,6 +4,8 @@ This module is a composition boundary: routes depend on application queries,
 not on SQLite, YAML parsing, Docker commands, or session lifecycle classes.
 """
 from pathlib import Path
+from contextlib import asynccontextmanager
+from starlette.concurrency import run_in_threadpool
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
@@ -13,6 +15,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from ..application.dashboard_queries import DashboardQueries
 from .routes.dashboard import router as dashboard_router
 from .routes.labs import router as labs_router
+from .routes.catalog_management import router as management_router
 
 
 PACKAGE_DIR = Path(__file__).resolve().parent
@@ -20,7 +23,7 @@ TEMPLATES_DIR = PACKAGE_DIR / "templates"
 STATIC_DIR = PACKAGE_DIR / "static"
 
 
-def create_app(queries: DashboardQueries) -> FastAPI:
+def create_app(queries: DashboardQueries, management=None, operations=None) -> FastAPI:
     """Create the HTTP adapter around an already-assembled application service.
 
     Infrastructure selection is deliberately outside this module. Tests and
@@ -29,7 +32,16 @@ def create_app(queries: DashboardQueries) -> FastAPI:
     if queries is None:
         raise ValueError("Dashboard application queries must be provided")
 
+    @asynccontextmanager
+    async def lifespan(app):
+        try:
+            yield
+        finally:
+            if operations is not None:
+                await run_in_threadpool(operations.close)
+
     app = FastAPI(
+        lifespan=lifespan,
         title="GHDE-Labs Control Plane API",
         docs_url=None,
         redoc_url=None,
@@ -41,11 +53,14 @@ def create_app(queries: DashboardQueries) -> FastAPI:
     )
 
     app.state.dashboard_queries = queries
+    app.state.catalog_management = management
+    app.state.operations = operations
     app.state.templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
 
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
     app.include_router(dashboard_router)
     app.include_router(labs_router)
+    app.include_router(management_router)
 
     @app.middleware("http")
     async def security_headers(request, call_next):

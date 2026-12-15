@@ -1,0 +1,67 @@
+# Migration V2.4: trusted LOCAL development only, never expose these services publicly.
+# Build the shared terminal explicitly; pull the two upstream images before provisioning.
+services:
+  workstation:
+    image: ghde-terminal:0.1.0-dev
+    build:
+      context: ../../images/terminal
+    pull_policy: never
+    ports:
+      - target: 7681
+        host_ip: 127.0.0.1
+        protocol: tcp
+    environment:
+      GHDE_PARTICIPANT_NAME: APPSEC-001 DEV
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 128
+    healthcheck:
+      test: [CMD, curl, -fsS, 'http://127.0.0.1:7681/']
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+  juice-shop:
+    image: bkimminich/juice-shop:latest
+    pull_policy: never
+    ports:
+      - target: 3000
+        host_ip: 127.0.0.1
+        protocol: tcp
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 1g
+    cpus: 1.0
+    pids_limit: 256
+    healthcheck:
+      test: [CMD, node, -e, "require('http').get('http://127.0.0.1:3000/', r => {r.resume();process.exit(r.statusCode >= 200 && r.statusCode < 400 ? 0 : 1)}).on('error', () => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+  webgoat:
+    image: webgoat/webgoat:latest
+    pull_policy: never
+    ports:
+      - target: 8080
+        host_ip: 127.0.0.1
+        protocol: tcp
+      - target: 9090
+        host_ip: 127.0.0.1
+        protocol: tcp
+    environment:
+      TZ: Europe/Paris
+      JAVA_TOOL_OPTIONS: '-Xmx1024m'
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 2g
+    cpus: 2.0
+    pids_limit: 512
+    healthcheck:
+      test: [CMD, bash, -c, 'curl -fsS http://127.0.0.1:8080/WebGoat/actuator/health && : > /dev/tcp/127.0.0.1/9090']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s

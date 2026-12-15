@@ -26,6 +26,9 @@ def main(argv=None):
     lab = sub.add_parser("lab").add_subparsers(dest="action", required=True)
     build = lab.add_parser("build", help="Build reusable Docker images for a lab")
     build.add_argument("lab_id")
+    for action in ('prepare', 'pull'):
+        command = lab.add_parser(action, help='Prepare missing images' if action == 'prepare' else 'Pull missing external images')
+        command.add_argument('lab_id')
     session = sub.add_parser("session").add_subparsers(dest="action", required=True)
     session.add_parser("list")
     for action in ("provision", "start", "stop", "reset", "destroy", "inspect", "access"):
@@ -56,14 +59,22 @@ def main(argv=None):
             selected = labs.get(args.lab_id)
             if selected is None:
                 raise ValidationError(f"Unknown lab: {args.lab_id}")
-            output = DockerBackend(selected).build()
+            if args.action == 'build':
+                output = DockerBackend(selected).build()
+            else:
+                from .application.catalog_management import CatalogManagement
+                from .infrastructure.adapters.catalog_management import LocalCatalogManagementAdapter
+                management = CatalogManagement(LocalCatalogManagementAdapter(root))
+                output = management.execute(args.lab_id, 'prepare' if args.action == 'prepare' else 'pull_missing',
+                                            lambda message: print(message, file=sys.stderr))
         elif args.command == "dashboard":
             if not 1 <= args.port <= 65535:
                 raise ValidationError("Dashboard port must be between 1 and 65535")
             import uvicorn
             from .web.app import create_app
-            from .wiring import build_dashboard_queries
-            app = create_app(build_dashboard_queries(root))
+            from .wiring import build_dashboard_queries, build_catalog_management
+            management, operations = build_catalog_management(root)
+            app = create_app(build_dashboard_queries(root), management, operations)
             uvicorn.run(app, host="127.0.0.1", port=args.port, reload=False, access_log=False)
             return 0
         elif args.command == "session":

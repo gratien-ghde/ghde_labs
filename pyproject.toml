@@ -25,4 +25,4 @@ ghde-labs = "ghde_labs.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-ghde_labs = ["web/templates/*.html", "web/static/css/*.css"]
+ghde_labs = ["web/templates/*.html", "web/static/css/*.css", "web/static/js/*.js"]
