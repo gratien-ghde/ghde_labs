@@ -75,7 +75,9 @@ class ParticipantManager:
         self.root = root
 
     def load(self, path: Path, catalog: dict[str, Lab]) -> GroupImport:
-        data = read_json(path)
+        return self.parse(read_json(path), catalog)
+
+    def parse(self, data, catalog: dict[str, Lab]) -> GroupImport:
         validate(data, self.root / "schemas/participants.schema.json")
         assignments = []
         seen = set()

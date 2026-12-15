@@ -81,32 +81,36 @@ class SessionRepository:
 
     @staticmethod
     def _import(db, spec, catalog):
-        created, existing = 0, 0
         with db:
             db.execute("BEGIN IMMEDIATE")
-            group = spec.group
-            db.execute("INSERT OR IGNORE INTO groups VALUES (?, ?)", (group.id, group.name))
-            if db.execute("SELECT name FROM groups WHERE id=?", (group.id,)).fetchone()[0] != group.name:
-                raise ValidationError(f"Conflicting group name for {group.id}")
-            for a in spec.assignments:
-                p = a.participant
-                db.execute("INSERT OR IGNORE INTO participants VALUES (?, ?)", (p.id, p.display_name))
-                if db.execute("SELECT display_name FROM participants WHERE id=?", (p.id,)).fetchone()[0] != p.display_name:
-                    raise ValidationError(f"Conflicting participant identity for {p.id}")
-                db.execute("INSERT OR IGNORE INTO memberships VALUES (?, ?)", (group.id, p.id))
-                for lab_id in a.lab_ids:
-                    lab = catalog[lab_id]
-                    old = db.execute("SELECT lab_version FROM sessions WHERE group_id=? AND participant_id=? AND lab_id=?",
-                                     (group.id, p.id, lab_id)).fetchone()
-                    if old:
-                        if old[0] != lab.version:
-                            raise ValidationError(f"Existing assignment pinned to {old[0]} for {lab_id}; explicit upgrade required")
-                        existing += 1
-                        continue
-                    db.execute("INSERT INTO sessions VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                               (str(uuid4()), group.id, p.id, lab_id, lab.version, "docker", SessionState.NEW.value,
-                                datetime.now(timezone.utc).isoformat()))
-                    created += 1
+            return SessionRepository._import_in_transaction(db, spec, catalog)
+
+    @staticmethod
+    def _import_in_transaction(db, spec, catalog):
+        created, existing = 0, 0
+        group = spec.group
+        db.execute("INSERT OR IGNORE INTO groups VALUES (?, ?)", (group.id, group.name))
+        if db.execute("SELECT name FROM groups WHERE id=?", (group.id,)).fetchone()[0] != group.name:
+            raise ValidationError(f"Conflicting group name for {group.id}")
+        for a in spec.assignments:
+            p = a.participant
+            db.execute("INSERT OR IGNORE INTO participants VALUES (?, ?)", (p.id, p.display_name))
+            if db.execute("SELECT display_name FROM participants WHERE id=?", (p.id,)).fetchone()[0] != p.display_name:
+                raise ValidationError(f"Conflicting participant identity for {p.id}")
+            db.execute("INSERT OR IGNORE INTO memberships VALUES (?, ?)", (group.id, p.id))
+            for lab_id in a.lab_ids:
+                lab = catalog[lab_id]
+                old = db.execute("SELECT lab_version FROM sessions WHERE group_id=? AND participant_id=? AND lab_id=?",
+                                 (group.id, p.id, lab_id)).fetchone()
+                if old:
+                    if old[0] != lab.version:
+                        raise ValidationError(f"Existing assignment pinned to {old[0]} for {lab_id}; explicit upgrade required")
+                    existing += 1
+                    continue
+                db.execute("INSERT INTO sessions VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                           (str(uuid4()), group.id, p.id, lab_id, lab.version, "docker", SessionState.NEW.value,
+                            datetime.now(timezone.utc).isoformat()))
+                created += 1
         return {"created": created, "existing": existing}
 
     def list_sessions(self):

@@ -23,8 +23,8 @@
         <a class="nav-link {% if active_page == 'labs' %}active{% endif %}" href="/labs">
           <span class="nav-icon">▦</span><span>Lab catalog</span>
         </a>
-        <span class="nav-link disabled" aria-disabled="true"><span class="nav-icon">♙</span><span>Groups &amp; participants</span><small>SOON</small></span>
-        <span class="nav-link disabled" aria-disabled="true"><span class="nav-icon">▣</span><span>Sessions</span><small>SOON</small></span>
+        <a class="nav-link {% if active_page == 'groups' %}active{% endif %}" href="/groups"><span class="nav-icon">♙</span><span>Groups &amp; participants</span></a>
+        <a class="nav-link {% if active_page == 'sessions' %}active{% endif %}" href="/sessions"><span class="nav-icon">▣</span><span>Sessions</span></a>
       </nav>
 
       <div class="sidebar-bottom">

@@ -29,3 +29,15 @@ def build_catalog_management(root: Path):
     from .application.operations import OperationService
     from .infrastructure.adapters.catalog_management import LocalCatalogManagementAdapter
     return CatalogManagement(LocalCatalogManagementAdapter(root)), OperationService()
+
+
+def build_group_management(root: Path):
+    from .application.group_management import GroupManagement
+    from .infrastructure.adapters.groups import SQLiteGroupAdapter
+    return GroupManagement(SQLiteGroupAdapter(Path(root).resolve()))
+
+
+def build_session_management(root: Path):
+    from .application.session_management import SessionManagement
+    from .infrastructure.adapters.session_management import LocalSessionManagementAdapter
+    return SessionManagement(LocalSessionManagementAdapter(Path(root).resolve()))

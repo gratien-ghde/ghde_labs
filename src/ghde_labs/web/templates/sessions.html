@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Sessions · GHDE-Labs{% endblock %}
+{% block content %}
+<div id="sessions-page">
+  <div class="page-heading"><div><div class="eyebrow">WORKSPACE / RUNTIME</div><h1>Sessions</h1><p class="page-subtitle">Manage participant environments. Stored state and live observations are separate.</p></div><button id="session-refresh" class="action-button">Refresh</button></div>
+  <p id="session-feedback" role="status" aria-live="polite"></p>
+  <div class="group-workspace session-workspace">
+    <section class="panel"><div class="panel-heading"><h2>Session browser</h2><span id="session-count" class="count-pill"></span></div>
+      <label class="group-search-label">Training group<select id="session-group"></select></label>
+      <button id="session-group-provision" class="action-button primary" disabled>Provision NEW sessions</button>
+      <p class="panel-subtitle" id="session-group-note">Select a group to provision its new assignments.</p>
+      <label class="group-search-label">State<select id="session-state"></select></label>
+      <label class="group-search-label">Search sessions<input id="session-search" type="search" placeholder="Participant, lab or session ID"></label>
+      <div id="session-list" class="group-scroll session-list-scroll" role="region" aria-label="Sessions" tabindex="0"></div>
+    </section>
+    <section class="panel" aria-labelledby="session-detail-title"><div class="panel-heading"><h2 id="session-detail-title">Session details</h2><button id="session-inspect" class="action-button" disabled>Inspect live</button></div>
+      <div id="session-detail"><p class="panel-subtitle">Select a session.</p></div>
+      <div id="session-actions" class="detail-actions"></div>
+      <div id="session-live"></div>
+    </section>
+  </div>
+  <section class="panel session-operations"><div class="panel-heading"><h2>Operations</h2><button id="session-operations-refresh" class="action-button">Refresh operations</button></div><p class="panel-subtitle">Local history, shared with image operations. Logs are available as lifecycle steps finish.</p><div id="session-operations" class="group-scroll session-operation-scroll"></div><pre id="session-logs" class="detail-pre" hidden></pre></section>
+</div>
+<script src="{{ url_for('static', path='/js/sessions.js') }}" defer></script>
+{% endblock %}

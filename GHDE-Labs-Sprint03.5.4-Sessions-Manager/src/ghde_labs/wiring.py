@@ -1,0 +1,43 @@
+"""Composition root: select concrete adapters for application services.
+
+Only this module knows which infrastructure implementations are used by the
+local deployment.  A future web deployment can supply PostgreSQL and a remote
+runtime adapter without changing the dashboard routes or query services.
+"""
+from pathlib import Path
+
+from .application.dashboard_queries import DashboardQueries
+from .infrastructure.adapters.catalog import YamlLabCatalogAdapter
+from .infrastructure.adapters.docker_runtime import DockerRuntimeAdapter
+from .infrastructure.adapters.sqlite_sessions import SQLiteSessionReadAdapter
+
+
+def build_dashboard_queries(root: Path) -> DashboardQueries:
+    root = Path(root).resolve()
+    if not (root / "schemas").is_dir() or not (root / "labs").is_dir():
+        raise ValueError("Dashboard root must contain both 'schemas/' and 'labs/' directories")
+    return DashboardQueries(
+        catalog=YamlLabCatalogAdapter(root),
+        sessions=SQLiteSessionReadAdapter(root / "runtime" / "ghde-labs.sqlite3"),
+        runtime=DockerRuntimeAdapter(),
+    )
+
+
+def build_catalog_management(root: Path):
+    """Compose the local management service and a replaceable operation executor."""
+    from .application.catalog_management import CatalogManagement
+    from .application.operations import OperationService
+    from .infrastructure.adapters.catalog_management import LocalCatalogManagementAdapter
+    return CatalogManagement(LocalCatalogManagementAdapter(root)), OperationService()
+
+
+def build_group_management(root: Path):
+    from .application.group_management import GroupManagement
+    from .infrastructure.adapters.groups import SQLiteGroupAdapter
+    return GroupManagement(SQLiteGroupAdapter(Path(root).resolve()))
+
+
+def build_session_management(root: Path):
+    from .application.session_management import SessionManagement
+    from .infrastructure.adapters.session_management import LocalSessionManagementAdapter
+    return SessionManagement(LocalSessionManagementAdapter(Path(root).resolve()))

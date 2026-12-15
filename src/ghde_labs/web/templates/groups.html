@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Groups & participants · GHDE-Labs{% endblock %}
+{% block content %}
+<div id="groups-page">
+  <div class="page-heading"><div><div class="eyebrow">WORKSPACE / ADMINISTRATION</div><h1>Groups &amp; participants</h1><p class="page-subtitle">Manage training groups, participants and lab assignments. No containers are started here.</p></div><button id="group-refresh" class="action-button">Refresh</button></div>
+  <p id="group-feedback" role="status" aria-live="polite"></p>
+  <div class="group-workspace">
+    <section class="panel group-browser" aria-labelledby="groups-heading">
+      <div class="panel-heading"><h2 id="groups-heading">Training groups</h2><span id="group-count" class="count-pill" aria-live="polite">0 groups</span></div>
+      <label class="group-search-label">Search groups<input id="group-search" type="search" placeholder="Name or group ID" autocomplete="off"></label>
+      <div id="group-list" class="group-scroll group-list-scroll" role="region" aria-label="Training groups list" tabindex="0"></div>
+      <p id="group-empty" class="group-empty muted-cell" hidden></p>
+      <details class="group-disclosure"><summary>Create group</summary>
+        <form id="create-group" class="group-form"><label>Group ID<input name="id" required maxlength="64" pattern="[a-z0-9][a-z0-9_\-]{0,63}" placeholder="formation-2027-01"></label><label>Name<input name="name" required maxlength="160" placeholder="Secure Development – January"></label><button class="action-button primary">Create group</button></form>
+      </details>
+      <details class="group-disclosure"><summary>Import JSON</summary><p class="panel-subtitle">Select a schema version 1 file or paste its contents. Preview is read-only.</p>
+        <div class="group-form"><label>JSON file<input id="group-file" type="file" accept=".json,application/json"></label><label>JSON content<textarea id="group-json" rows="7" spellcheck="false" placeholder='{"schema_version":1,"group":...,"participants":[...]}'></textarea></label><div class="detail-actions"><button id="preview-import" class="action-button">Preview import</button><button id="apply-import" class="action-button primary" disabled>Confirm import</button></div><pre id="import-result" class="detail-pre" hidden></pre></div>
+      </details>
+    </section>
+    <section id="group-placeholder" class="panel empty-state"><strong>Select a training group</strong><span>Participants and lab assignments will appear here.</span></section>
+    <section id="group-detail" class="panel group-detail" hidden aria-labelledby="selected-group">
+      <div class="group-detail-heading"><div class="eyebrow">SELECTED GROUP</div><h2 id="selected-group"></h2><p id="selected-group-id" class="panel-subtitle"></p></div>
+      <div class="group-metrics"><div><strong id="participant-total">0</strong><span>Participants</span></div><div><strong id="session-total">0</strong><span>Sessions</span></div></div>
+      <details class="group-disclosure"><summary>Group settings</summary><form id="rename-group" class="group-form group-inline"><label>Group name<input name="name" required maxlength="160"></label><button class="action-button">Rename group</button></form><button id="delete-group" class="action-button group-delete">Delete empty group</button></details>
+      <details class="group-disclosure"><summary>Add participant</summary><form id="add-participant" class="group-form"><div class="group-grid"><label>Participant ID<input name="id" required maxlength="64" pattern="[a-z0-9][a-z0-9_\-]{0,63}" placeholder="student01"></label><label>Display name<input name="display_name" required maxlength="160"></label></div><fieldset><legend>Assign labs (optional)</legend><div id="participant-labs" class="group-options"></div></fieldset><button class="action-button primary">Add participant</button></form></details>
+      <div class="panel-heading group-participant-heading"><h2>Participants</h2><span id="participant-count" class="count-pill" aria-live="polite">0 participants</span></div>
+      <label class="group-search-label">Search participants<input id="participant-search" type="search" placeholder="Name, ID or assigned lab" autocomplete="off"></label>
+      <div id="group-participants" class="group-scroll participant-list-scroll" role="region" aria-label="Participants list" tabindex="0"></div>
+      <p id="participant-empty" class="group-empty muted-cell" hidden></p>
+    </section>
+  </div>
+</div>
+<script src="{{ url_for('static', path='/js/groups.js') }}" defer></script>
+{% endblock %}

@@ -10,9 +10,11 @@ class SessionManager:
     def __init__(self, repo, catalog, backend_factory=DockerBackend):
         self.repo, self.catalog, self.backend_factory = repo, catalog, backend_factory
 
-    def execute(self, action, session_id):
+    def execute(self, action, session_id, *, expected_states=None):
         with self.repo.operation_lock():
             session = self.repo.get_session(session_id)
+            if expected_states is not None and session.state.value not in expected_states:
+                raise ValidationError(f"Session state changed to {session.state.value}; refresh before retrying")
             details = self.repo.resources(session_id)
             if action in ('inspect', 'access') and not details.get('config_sha256'):
                 return {'session': asdict(session), 'resources': details, 'observed': None, 'access': []}
