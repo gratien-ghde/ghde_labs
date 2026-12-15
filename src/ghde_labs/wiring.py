@@ -1,0 +1,23 @@
+"""Composition root: select concrete adapters for application services.
+
+Only this module knows which infrastructure implementations are used by the
+local deployment.  A future web deployment can supply PostgreSQL and a remote
+runtime adapter without changing the dashboard routes or query services.
+"""
+from pathlib import Path
+
+from .application.dashboard_queries import DashboardQueries
+from .infrastructure.adapters.catalog import YamlLabCatalogAdapter
+from .infrastructure.adapters.docker_runtime import DockerRuntimeAdapter
+from .infrastructure.adapters.sqlite_sessions import SQLiteSessionReadAdapter
+
+
+def build_dashboard_queries(root: Path) -> DashboardQueries:
+    root = Path(root).resolve()
+    if not (root / "schemas").is_dir() or not (root / "labs").is_dir():
+        raise ValueError("Dashboard root must contain both 'schemas/' and 'labs/' directories")
+    return DashboardQueries(
+        catalog=YamlLabCatalogAdapter(root),
+        sessions=SQLiteSessionReadAdapter(root / "runtime" / "ghde-labs.sqlite3"),
+        runtime=DockerRuntimeAdapter(),
+    )

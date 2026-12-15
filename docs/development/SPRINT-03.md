@@ -75,7 +75,7 @@ Une erreur Docker pendant une opération enregistre `ERROR` et `last_error` ; de
 
 ## Validation et limites
 
-29 tests locaux : 14 tests existants + 15 tests du backend avec un simulateur des commandes Docker. La migration d'une base v1 et le cycle de vie simulé sont couverts. Le runtime Docker n'est pas disponible dans l'environnement de génération : le test réel reste à effectuer sur Windows. Aucun test de charge ou d'intrusion réalisé. Les ports loopback ne sont pas un contrôle d'accès individuel ; conserver un Docker Engine à jour, les labs en local, sans utilisateurs non fiables ni publication Internet. Les conteneurs partagent le noyau ; les sorties réseau ne sont pas filtrées. Quotas de ressources du terminal conservés. Isolation commerciale Proxmox, authentification, quotas de durée, comptes WebGoat et intégration Moodle restent à développer.
+Le jeu de tests du dépôt couvre le Core et le backend Docker avec un simulateur des commandes Docker. Le dashboard ajoute ses propres tests dans `test_sprint035_dashboard.py`. La migration d'une base v1 et le cycle de vie simulé sont couverts. Le runtime Docker n'est pas disponible dans l'environnement de génération : le test réel reste à effectuer sur Windows. Aucun test de charge ou d'intrusion réalisé. Les ports loopback ne sont pas un contrôle d'accès individuel ; conserver un Docker Engine à jour, les labs en local, sans utilisateurs non fiables ni publication Internet. Les conteneurs partagent le noyau ; les sorties réseau ne sont pas filtrées. Quotas de ressources du terminal conservés. Isolation commerciale Proxmox, authentification, quotas de durée, comptes WebGoat et intégration Moodle restent à développer.
 
 ## Validation Git
 

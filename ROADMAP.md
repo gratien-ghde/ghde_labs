@@ -1,109 +1,92 @@
-# ROADMAP — GHDE-Labs
+# Roadmap — GHDE-Labs
 
-Version 0.1.0-draft — 13 décembre 2026. Docker-first, OT-001 prioritaire. Les jalons sont séquentiels par défaut ; la documentation pédagogique peut avancer en parallèle. Pas de dates de livraison imposées. Seule l’analyse statique V2.4 et l’initialisation documentaire ont été réalisées dans cette livraison.
+**Version du Core :** `0.3.0.dev0`  
+**État :** prototype local  
+**Mise à jour :** 14 décembre 2026
 
-## M0 — Initialisation et référence V2.4
+Les sprints sont réalisés progressivement, sans date de livraison imposée. Les critères de sécurité de `docs/security/SECURITY.md` restent obligatoires avant toute exposition à des utilisateurs non fiables ou toute commercialisation.
 
-**Livrable :** Documentation et baseline.
+## Sprint 01 — Terminal Web
 
-- [ ] Valider la structure du dépôt et les décisions d’architecture
-- [ ] Initialiser le dépôt Git privé
-- [ ] Archiver la V2.4 originale et enregistrer son SHA-256
-- [ ] Vérifier Docker Engine, Compose et contexte actif
-- [ ] Exécuter une recette de référence AppSec en environnement privé et noter les résultats
-- [ ] Identifier les ressources et scripts à reprendre
+**État : réalisé pour le prototype local.** Image ttyd, utilisateur non privilégié `student`, accès terminal et mesures initiales.
 
-## M1 — Prototype OT Docker local
+## Sprint 02 — Core générique
 
-**Livrable :** Un lab technique fonctionnel.
+**État : réalisé pour le prototype local.** Modèles Lab/Group/Participant/Session, validation des manifestes et JSON, import atomique et idempotent, persistance SQLite et CLI.
 
-- [ ] Reprendre et tester l’image terminal ttyd Ubuntu existante
-- [ ] Ajouter les outils réseau nécessaires (Tshark, Tcpdump, iproute2, client Modbus)
-- [ ] Définir l’accès terminal local et les privilèges minimaux
-- [ ] Créer les images firewall nftables, DMZ et PLC simulé
-- [ ] Créer compose.yaml et épingler les versions
-- [ ] Configurer trois réseaux pédagogiques et les routes explicites
-- [ ] Empêcher le contournement via le réseau d’accès ou les bridges
-- [ ] Créer les scénarios initial et corrigé
-- [ ] Tester les flux et la réinitialisation
-- [ ] Mesurer CPU, RAM et disque
+## Sprint 03 — Backend Docker
 
-## M2 — Sessions locales
+**État : réalisé pour le prototype local, sous réserve des limites documentées.** Projet Compose par session, ports dynamiques, réseaux et ressources propres, cycle de vie, healthchecks, construction explicite des images et réutilisation d'une image commune au provisionnement. Les tests unitaires couvrent le moteur simulé ; les tests réels et de sécurité ne remplacent pas une recette de production.
 
-**Livrable :** Deux sessions indépendantes.
+## Sprint 03.5 — Dashboard privé local
 
-- [ ] Définir les identifiants et labels de session
-- [ ] Créer un allocateur de réseaux non chevauchants et paramétrer les TP
-- [ ] Créer la CLI minimale et le backend Docker
-- [ ] Implémenter provision/start/stop/reset/destroy/inspect
-- [ ] Gérer la santé, les erreurs, le rollback et les orphelins
-- [ ] Appliquer limites de ressources
-- [ ] Tester deux sessions et les accès croisés
-- [ ] Mesurer performances à froid, à chaud et en concurrence
+**État : en cours.**
 
-## M3 — Produit pédagogique
+- [x] Ajouter FastAPI et Uvicorn au projet.
+- [x] Créer l'application Web locale et les pages Overview / Lab Catalog en lecture seule.
+- [x] Lier le serveur à `127.0.0.1` et filtrer les en-têtes Host.
+- [x] Ajouter les en-têtes HTTP de sécurité et désactiver OpenAPI interactif.
+- [x] Ajouter les tests du premier incrément.
+- [x] Introduire les ports applicatifs et les adaptateurs YAML/SQLite/Docker pour découpler le dashboard du Core.
+- [x] Ajouter les routes de lecture versionnées `/api/v1` et conserver les alias locaux historiques.
+- [x] Comparer les états persistés SQLite aux observations Docker ponctuelles sans réconciliation destructive.
+- [ ] Valider l'installation et le démarrage de cette séparation sur le PC Windows de développement.
+- [ ] Ajouter la gestion des groupes et participants (import JSON et Dry-run).
+- [ ] Ajouter les opérations de cycle de vie des sessions avec confirmations explicites et tâches asynchrones.
+- [ ] Ajouter les commandes de build sous forme de tâches suivies, sans commande système déclenchée par le navigateur.
+- [ ] Ajouter les tests d'intégration et mettre à jour la documentation d'exploitation.
 
-**Livrable :** TP validé par pilotes.
+## Sprint 04 — Migration Secure Development V2.4
 
-- [ ] Définir public, objectifs et prérequis
-- [ ] Rédiger scénario, consignes, indices et corrigés
-- [ ] Créer les preuves de validation et quiz
-- [ ] Créer une fiche produit et une attestation adaptée
-- [ ] Faire tester le TP par des pilotes en environnement contrôlé
-- [ ] Corriger les retours et versionner la release du lab
+- [ ] Geler et préserver l'archive V2.4 de référence.
+- [ ] Établir une recette fonctionnelle de référence.
+- [ ] Migrer Juice Shop, WebGoat/WebWolf et les comptes applicatifs.
+- [ ] Adapter le Compose et le manifeste au Core générique.
+- [ ] Comparer les fonctions avec la V2.4, sans régression.
 
-## M4 — Services et accès
+## Sprint 05 — Automatisation pédagogique
 
-**Livrable :** Plan de contrôle et terminal sécurisé.
+- [ ] Créer les comptes applicatifs par participant.
+- [ ] Définir les adaptateurs de suivi de progression propres à chaque lab.
+- [ ] Collecter et exporter les résultats JSON/CSV.
+- [ ] Définir les règles de reset pédagogique sans effacer les résultats par erreur.
 
-- [ ] Formaliser les API et le stockage durable
-- [ ] Développer le Lab Manager et la gestion des droits
-- [ ] Configurer passerelle HTTPS/WebSocket avec accès par session
-- [ ] Sécuriser le dashboard formateur
-- [ ] Implémenter quotas, expiration et révocation
-- [ ] Tester accès direct, accès croisés et reprise après panne
-- [ ] Migrer les composants AppSec utiles sans régression (non bloquant pour OT)
+## Sprint 06 — Dashboard formateur enrichi
 
-## M5 — Backend Proxmox
+- [ ] Vue groupes, participants et affectations de labs.
+- [ ] Actions de groupe et gestion détaillée des sessions.
+- [ ] Accès aux terminaux et applications depuis le dashboard.
+- [ ] Historique des opérations et diagnostic.
 
-**Livrable :** Isolation de production validée.
+## Sprint 07 — Gateway et sécurisation des accès
 
-- [ ] Préparer une VM Linux de référence et y déployer le même Compose
-- [ ] Créer un template et tester linked clones
-- [ ] Implémenter backend Proxmox avec jeton limité
-- [ ] Isoler réseaux de VM et accès gateway ; filtrer hors VM
-- [ ] Tester deux VM avec adresses pédagogiques identiques
-- [ ] Tester cycle de vie, suppression et restauration
-- [ ] Mesurer densité de sessions et ressources
+- [ ] Reverse proxy HTTPS et WebSocket.
+- [ ] Authentification et autorisation individuelles par session.
+- [ ] Révocation au stop/expire, quotas, expiration et contrôle des sorties réseau.
+- [ ] Tests d'accès croisé, de privilèges et de restauration.
 
-## M6 — Moodle
+## Sprint 08 — Intégration Moodle
 
-**Livrable :** Parcours d’achat en préproduction.
+- [ ] Étudier LTI 1.3 et l'API d'intégration.
+- [ ] Associer les identités Moodle aux groupes et sessions GHDE-Labs.
+- [ ] Tester le parcours complet d'inscription, lancement, suivi et fin de session.
 
-- [ ] Inventorier Moodle/PHP/plugins et sauvegarder base, fichiers et moodledata
-- [ ] Mettre à jour une copie de préproduction si nécessaire
-- [ ] Créer cours OT-001 et activités
-- [ ] Intégrer LTI 1.3 et vérifier identité/droits
-- [ ] Configurer accès, paiement et échéances
-- [ ] Tester achat, lancement, arrêt, reset et expiration
-- [ ] Valider le suivi pédagogique et l’assistance
+## Sprint 09 — Lab Segmentation IT/OT
 
-## M7 — Recette et commercialisation
+- [ ] Définir les réseaux IT/DMZ/OT et les routes explicites.
+- [ ] Ajouter firewall, service DMZ et PLC simulé.
+- [ ] Développer les scénarios, exercices, corrigés et validations.
+- [ ] Tester les contournements réseau et les communications interzones.
 
-**Livrable :** GO/NO GO formalisé.
+## Sprint 10 — Industrialisation et commercialisation
 
-- [ ] Dimensionner et choisir le serveur dédié après mesures
-- [ ] Installer Proxmox et services en production
-- [ ] Configurer TLS, supervision et sauvegardes externes
-- [ ] Exécuter intégralement la checklist SECURITY.md
-- [ ] Tester charge, restauration et incident
-- [ ] Valider licences, RGPD, CGV, prix et quotas
-- [ ] Réaliser une recette avec pilotes
-- [ ] Publier OT-001 seulement après validation GO
-- [ ] Planifier maintenance et évolution du catalogue
+- [ ] Mesurer la capacité et dimensionner le serveur dédié.
+- [ ] Valider le backend Proxmox pour l'isolation des sessions publiques.
+- [ ] Configurer sauvegardes, supervision, TLS et procédures d'incident.
+- [ ] Vérifier licences, RGPD, conditions commerciales et rétention.
+- [ ] Réaliser les tests de charge et la recette de sécurité formelle.
+- [ ] Autoriser la commercialisation uniquement après validation de tous les critères bloquants.
 
 ## Règles de passage
 
-M1 : quatre services et flux validés. M2 : deux sessions sans collision. M3 : pilote pédagogique. M4 : accès authentifiés. M5 : isolation indépendante du lab. M6 : parcours complet. M7 : tous les critères bloquants de sécurité démontrés, sinon NO GO.
-
-**Prochaine action :** valider M0 puis reprendre le terminal existant, sans créer de VM supplémentaire ni modifier Moodle.
+Le passage d'un sprint au suivant ne vaut pas validation de sécurité pour la production. Le prototype Docker local est destiné au développement et aux formations contrôlées ; il ne doit pas héberger des utilisateurs publics ou non fiables avant validation de l'architecture d'isolation et des contrôles de sécurité.

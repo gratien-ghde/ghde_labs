@@ -1,0 +1,296 @@
+--- a/src/ghde_labs/docker_backend.py
++++ b/src/ghde_labs/docker_backend.py
+@@ -47,10 +47,75 @@
+         return self.runner(['docker', 'compose', '-p', project_name(session),
+                             '-f', str(self.lab.compose_file), *args], self.lab.compose_file.parent)
+ 
+-    def validate(self, session):
++    def _compose_config(self, session=None):
++        """Return the normalized Compose config, with a session project when supplied."""
+         if not self.lab.compose_file.is_file():
+             raise ValidationError(f'Compose file missing for {self.lab.id}; session not deployable yet')
+-        cfg = json.loads(self.command(session, 'config', '--format', 'json'))
++        if session is None:
++            args = ['docker', 'compose', '-f', str(self.lab.compose_file), 'config', '--format', 'json']
++            raw = self.runner(args, self.lab.compose_file.parent)
++        else:
++            raw = self.command(session, 'config', '--format', 'json')
++        try:
++            cfg = json.loads(raw)
++        except json.JSONDecodeError as exc:
++            raise ValidationError(f'Invalid Docker Compose configuration for {self.lab.id}') from exc
++        if not isinstance(cfg, dict):
++            raise ValidationError(f'Invalid Docker Compose configuration for {self.lab.id}')
++        return cfg
++
++    def build(self):
++        """Build the lab's reusable images explicitly, outside participant provisioning."""
++        cfg = self._compose_config()
++        services = cfg.get('services', {})
++        if not services:
++            raise ValidationError('Compose must have at least one service')
++
++        build_services = []
++        images = []
++        for name, spec in services.items():
++            if spec.get('build'):
++                image = spec.get('image')
++                if not image:
++                    raise ValidationError(
++                        f'{name}: a service with build: must declare image: so participants can share one image'
++                    )
++                build_services.append(name)
++                images.append(image)
++
++        if not build_services:
++            raise ValidationError(f'No services with build: configuration found for {self.lab.id}')
++
++        args = ['docker', 'compose', '-f', str(self.lab.compose_file),
++                'build', *build_services]
++        self.runner(args, self.lab.compose_file.parent)
++        return {
++            'lab_id': self.lab.id,
++            'built_services': build_services,
++            'images': sorted(set(images)),
++        }
++
++    def _ensure_build_images_exist(self, session):
++        """Never build during provisioning; require local images for build-backed services."""
++        cfg = self._compose_config(session)
++        for name, spec in cfg.get('services', {}).items():
++            if not spec.get('build'):
++                continue
++            image = spec.get('image')
++            if not image:
++                raise ValidationError(
++                    f'{name}: a service with build: must declare image: for reusable participant sessions'
++                )
++            try:
++                self.runner(['docker', 'image', 'inspect', image], self.lab.compose_file.parent)
++            except ValidationError as exc:
++                raise ValidationError(
++                    f"Image '{image}' for service '{name}' is not available locally. "
++                    f"Build it first with: python -m ghde_labs lab build {self.lab.id}"
++                ) from exc
++
++    def validate(self, session):
++        cfg = self._compose_config(session)
+         services = cfg.get('services', {})
+         if not services:
+             raise ValidationError('Compose must have at least one service')
+@@ -89,10 +154,12 @@
+         return digest, set(services)
+ 
+     def provision(self, session, lab):
+-        self.command(session, 'up', '-d', '--build', '--no-recreate', '--wait', '--wait-timeout', '180')
++        self._ensure_build_images_exist(session)
++        self.command(session, 'up', '-d', '--no-build', '--no-recreate', '--wait', '--wait-timeout', '180')
+ 
+     def start(self, session):
+-        self.command(session, 'up', '-d', '--no-recreate', '--wait', '--wait-timeout', '180')
++        self._ensure_build_images_exist(session)
++        self.command(session, 'up', '-d', '--no-build', '--no-recreate', '--wait', '--wait-timeout', '180')
+ 
+     def stop(self, session):
+         self.command(session, 'stop')
+--- a/src/ghde_labs/cli.py
++++ b/src/ghde_labs/cli.py
+@@ -7,6 +7,7 @@
+ from pathlib import Path
+ 
+ import yaml
++from .docker_backend import DockerBackend
+ from .storage import SessionRepository
+ from .session_manager import SessionManager
+ from .validation import CatalogManager, ParticipantManager, ValidationError
+@@ -22,6 +23,9 @@
+     importer = group.add_parser("import")
+     importer.add_argument("--file", type=Path, required=True)
+     importer.add_argument("--dry-run", action="store_true")
++    lab = sub.add_parser("lab").add_subparsers(dest="action", required=True)
++    build = lab.add_parser("build", help="Build reusable Docker images for a lab")
++    build.add_argument("lab_id")
+     session = sub.add_parser("session").add_subparsers(dest="action", required=True)
+     session.add_parser("list")
+     for action in ("provision", "start", "stop", "reset", "destroy", "inspect", "access"):
+@@ -35,7 +39,6 @@
+     try:
+         if not (root / "schemas").is_dir() or not (root / "labs").is_dir():
+             raise ValidationError("Run from the GHDE-Labs root or supply --root")
+-        repo = SessionRepository(root / "runtime/ghde-labs.sqlite3")
+         if args.command == "catalog":
+             labs = CatalogManager(root).list()
+             output = [{"id": l.id, "version": l.version, "title": l.title, "status": l.status,
+@@ -43,9 +46,17 @@
+         elif args.command == "group":
+             labs = CatalogManager(root).list()
+             spec = ParticipantManager(root).load(args.file, labs)
++            repo = SessionRepository(root / "runtime/ghde-labs.sqlite3")
+             output = repo.import_group(spec, labs, dry_run=args.dry_run)
+             output.update({"dry_run": args.dry_run, "state": "NEW", "containers_created": 0})
++        elif args.command == "lab":
++            labs = CatalogManager(root).list()
++            selected = labs.get(args.lab_id)
++            if selected is None:
++                raise ValidationError(f"Unknown lab: {args.lab_id}")
++            output = DockerBackend(selected).build()
+         elif args.command == "session":
++            repo = SessionRepository(root / "runtime/ghde-labs.sqlite3")
+             if args.action == "list":
+                 output = [asdict(s) for s in repo.list_sessions()]
+             else:
+@@ -53,6 +64,7 @@
+                     raise ValidationError("This deletes session data; repeat with --yes to confirm")
+                 output = SessionManager(repo, CatalogManager(root).list()).execute(args.action, args.session_id)
+         else:
++            repo = SessionRepository(root / "runtime/ghde-labs.sqlite3")
+             output = repo.counts()
+         print(json.dumps(output, indent=2, ensure_ascii=True))
+         return 0
+--- a/tests/unit/test_sprint03_backend.py
++++ b/tests/unit/test_sprint03_backend.py
+@@ -3,6 +3,7 @@
+ import sqlite3
+ import tempfile
+ import unittest
++from unittest.mock import patch
+ from contextlib import closing
+ from pathlib import Path
+ from uuid import uuid4
+@@ -27,6 +28,9 @@
+         self.bad_port = False
+         self.changed = False
+         self.shared = False
++        self.image_missing = False
++        self.build_calls = []
++        self.images = {'ghde-terminal:0.1.0-dev'}
+ 
+     def __call__(self, args, cwd):
+         self.calls.append(args)
+@@ -38,36 +42,54 @@
+                                 'IPAM': {'Config': [{'Subnet': self.projects[p]['subnet']}]}} for p in args[3:]])
+         if args[:3] == ['docker', 'volume', 'ls']:
+             return ''
+-        project = args[3]
+-        cmd = args[6:]
+-        if cmd[0] == 'config':
+-            spec = {'services': {'workstation': {'image': 'ghde-terminal:0.1.0-dev', 'ports': [
+-                    {'target': 7681, 'host_ip': '0.0.0.0' if self.bad_port else '127.0.0.1', 'protocol': 'tcp'}]}},
+-                    'networks': {'default': {'name': project+'_default', 'external': self.shared}}}
+-            if self.changed:
+-                spec['services']['workstation']['image'] = 'another-image'
+-            return json.dumps(spec)
+-        if cmd[0] == 'up':
+-            if self.fail_up:
+-                raise ValidationError('simulated Docker failure')
+-            if project not in self.projects:
+-                self.next_port += 1
+-                self.projects[project] = {'port': self.next_port, 'subnet': f'172.31.{self.next_port-49000}.0/24'}
+-            self.projects[project]['state'] = 'running'
+-            return ''
+-        if cmd[0] == 'ps':
+-            data = self.projects.get(project)
+-            return json.dumps([{'Name': project+'-workstation-1', 'Service': 'workstation', 'State': data['state'],
+-                                'Health': 'healthy' if data['state']=='running' else ''}]) if data else '[]'
+-        if cmd[0] == 'port':
+-            return '127.0.0.1:' + str(self.projects[project]['port'])
+-        if cmd[0] == 'stop':
+-            if project in self.projects:
+-                self.projects[project]['state'] = 'exited'
+-            return ''
+-        if cmd[0] == 'down':
+-            self.projects.pop(project, None)
+-            return ''
++        if args[:3] == ['docker', 'image', 'inspect']:
++            image = args[3]
++            if self.image_missing or image not in self.images:
++                raise ValidationError(f'No such image: {image}')
++            return json.dumps([{'Id': 'sha256:fake-image-id'}])
++        if args[:2] == ['docker', 'compose']:
++            project = args[args.index('-p') + 1] if '-p' in args else 'ghde-build'
++            compose_file_index = args.index('-f')
++            cmd = args[compose_file_index + 2:]
++            if cmd[0] == 'config':
++                spec = {
++                    'services': {'workstation': {
++                        'image': 'ghde-terminal:0.1.0-dev',
++                        'build': {'context': '../../images/terminal'},
++                        'ports': [{'target': 7681,
++                                   'host_ip': '0.0.0.0' if self.bad_port else '127.0.0.1',
++                                   'protocol': 'tcp'}]}},
++                    'networks': {'default': {'name': project+'_default', 'external': self.shared}}
++                }
++                if self.changed:
++                    spec['services']['workstation']['image'] = 'another-image'
++                return json.dumps(spec)
++            if cmd[0] == 'build':
++                self.build_calls.append(args)
++                self.images.add('ghde-terminal:0.1.0-dev')
++                return ''
++            if cmd[0] == 'up':
++                if self.fail_up:
++                    raise ValidationError('simulated Docker failure')
++                if project not in self.projects:
++                    self.next_port += 1
++                    self.projects[project] = {'port': self.next_port,
++                                              'subnet': f'172.31.{self.next_port-49000}.0/24'}
++                self.projects[project]['state'] = 'running'
++                return ''
++            if cmd[0] == 'ps':
++                data = self.projects.get(project)
++                return json.dumps([{'Name': project+'-workstation-1', 'Service': 'workstation', 'State': data['state'],
++                                    'Health': 'healthy' if data['state']=='running' else ''}]) if data else '[]'
++            if cmd[0] == 'port':
++                return '127.0.0.1:' + str(self.projects[project]['port'])
++            if cmd[0] == 'stop':
++                if project in self.projects:
++                    self.projects[project]['state'] = 'exited'
++                return ''
++            if cmd[0] == 'down':
++                self.projects.pop(project, None)
++                return ''
+         raise AssertionError(args)
+ 
+ 
+@@ -102,6 +124,41 @@
+         self.assertNotEqual(a['resources']['observed']['networks'][0]['subnets'], b['resources']['observed']['networks'][0]['subnets'])
+         self.assertEqual(self.repo.counts()['sessions'], 3)
+ 
++    def test_provision_uses_prebuilt_image_without_build(self):
++        self.run_action('provision')
++        self.run_action('provision', self.b)
++        compose_calls = [c for c in self.docker.calls if c[:2] == ['docker', 'compose']]
++        up_calls = [c for c in compose_calls if 'up' in c]
++        self.assertEqual(self.docker.build_calls, [])
++        self.assertEqual(len(up_calls), 2)
++        self.assertTrue(all('--no-build' in c for c in up_calls))
++        self.assertTrue(all('--build' not in c for c in up_calls))
++
++    def test_provision_requires_prebuilt_image(self):
++        self.docker.image_missing = True
++        with self.assertRaisesRegex(ValidationError, 'lab build GHDE-OT-001'):
++            self.run_action('provision')
++        self.assertFalse(any('up' in c for c in self.docker.calls if c[:2] == ['docker', 'compose']))
++
++    def test_explicit_lab_build_builds_reusable_image(self):
++        backend = DockerBackend(self.catalog['GHDE-OT-001'], self.docker)
++        result = backend.build()
++        self.assertEqual(result['lab_id'], 'GHDE-OT-001')
++        self.assertEqual(result['built_services'], ['workstation'])
++        self.assertEqual(result['images'], ['ghde-terminal:0.1.0-dev'])
++        self.assertEqual(len(self.docker.build_calls), 1)
++        self.assertIn('workstation', self.docker.build_calls[0])
++
++    def test_cli_lab_build_dispatches_to_backend(self):
++        expected = {'lab_id': 'GHDE-OT-001', 'built_services': ['workstation'],
++                    'images': ['ghde-terminal:0.1.0-dev']}
++        with patch('ghde_labs.cli.DockerBackend') as backend_type:
++            backend_type.return_value.build.return_value = expected
++            code = main(['--root', str(self.root), 'lab', 'build', 'GHDE-OT-001'])
++        self.assertEqual(code, 0)
++        self.assertEqual(backend_type.call_args.args[0].id, 'GHDE-OT-001')
++        backend_type.return_value.build.assert_called_once_with()
++
+     def test_repeat_provision_no_second_up(self):
+         one = self.run_action('provision')
+         two = self.run_action('provision')

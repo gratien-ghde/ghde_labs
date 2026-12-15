@@ -7,10 +7,22 @@ name = "ghde-labs"
 version = "0.3.0.dev0"
 description = "GHDE Labs local control-plane core"
 requires-python = ">=3.10"
-dependencies = ["PyYAML>=6,<7", "jsonschema>=4.22,<5"]
+dependencies = [
+  "PyYAML>=6,<7",
+  "jsonschema>=4.22,<5",
+  "fastapi>=0.115,<1",
+  "uvicorn>=0.30,<1",
+  "Jinja2>=3.1,<4",
+]
+
+[project.optional-dependencies]
+test = ["httpx>=0.27,<1"]
 
 [project.scripts]
 ghde-labs = "ghde_labs.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+ghde_labs = ["web/templates/*.html", "web/static/css/*.css"]

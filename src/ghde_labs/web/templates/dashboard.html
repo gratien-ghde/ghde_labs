@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Overview · GHDE-Labs{% endblock %}
+{% block content %}
+  <div class="page-heading">
+    <div>
+      <div class="eyebrow">CONTROL CENTER</div>
+      <h1>Overview</h1>
+      <p class="page-subtitle">Vue générale de ton environnement de travaux pratiques.</p>
+    </div>
+    <div class="page-meta"><span class="meta-dot"></span> Administration locale · <span class="source-label">CONFIGURED</span> <span class="source-label">PERSISTED</span> <span class="source-label">LIVE</span></div>
+  </div>
+
+  <section class="stats-grid" aria-label="Statistiques générales">
+    <article class="stat-card">
+      <div class="stat-top"><span class="stat-label">Labs catalogués</span><span class="stat-icon">▦</span></div>
+      <div class="stat-value">{{ stats.labs }}</div>
+      <div class="stat-foot">Définitions présentes dans le catalogue</div>
+    </article>
+    <article class="stat-card">
+      <div class="stat-top"><span class="stat-label">Groupes</span><span class="stat-icon">▤</span></div>
+      <div class="stat-value">{{ stats.groups }}</div>
+      <div class="stat-foot">Groupes enregistrés dans SQLite</div>
+    </article>
+    <article class="stat-card">
+      <div class="stat-top"><span class="stat-label">Participants</span><span class="stat-icon">♙</span></div>
+      <div class="stat-value">{{ stats.participants }}</div>
+      <div class="stat-foot">Identités enregistrées</div>
+    </article>
+    <article class="stat-card">
+      <div class="stat-top"><span class="stat-label">Sessions</span><span class="stat-icon">▣</span></div>
+      <div class="stat-value">{{ stats.sessions }}</div>
+      <div class="stat-foot">
+        {% if stats.running is not none %}<span class="state-good">{{ stats.running }} observed running</span>{% else %}<span class="state-bad">Runtime observation unavailable</span>{% endif %}
+        <span> · SQLite: {{ stats.persisted_running }} RUNNING</span>
+        {% if stats.errors %}<span class="state-bad"> · {{ stats.errors }} ERROR</span>{% endif %}
+      </div>
+    </article>
+  </section>
+
+  <section class="content-grid">
+    <article class="panel engine-panel">
+      <div class="panel-heading">
+        <div><div class="eyebrow">INFRASTRUCTURE</div><h2>Docker Engine</h2></div>
+        {% if docker.available %}<span class="status-badge status-ready"><span></span> Connected</span>{% else %}<span class="status-badge status-muted"><span></span> Unavailable</span>{% endif %}
+      </div>
+      <div class="engine-content">
+        <div class="engine-symbol">▣</div>
+        <div>
+          {% if docker.available %}
+            <div class="engine-title">Docker Engine opérationnel</div>
+            <div class="engine-description">Version serveur {{ docker.version }}</div>
+          {% else %}
+            <div class="engine-title">Docker Engine non détecté</div>
+            <div class="engine-description">Vérifie que Docker Desktop est démarré et que le contexte Docker est accessible.</div>
+          {% endif %}
+        </div>
+      </div>
+      <div class="panel-note">
+        Observation ponctuelle · {{ docker.observed_at }}
+        {% if docker.containers_available %}· Conteneurs interrogés en direct{% else %}· Observation des conteneurs indisponible{% endif %}
+      </div>
+    </article>
+
+    <article class="panel states-panel">
+      <div class="panel-heading"><div><div class="eyebrow">SESSION MONITOR</div><h2>État enregistré (SQLite)</h2></div></div>
+      {% if state_counts %}
+        <div class="state-list">
+          {% for state, count in state_counts|dictsort %}
+            <div class="state-row"><span class="state-name"><i class="state-dot state-{{ state|lower }}"></i>{{ state }}</span><strong>{{ count }}</strong></div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-small">Aucune session enregistrée.</div>
+      {% endif %}
+    </article>
+  </section>
+
+  <section class="panel table-panel">
+    <div class="panel-heading table-heading">
+      <div><div class="eyebrow">ACTIVITY · PERSISTED + LIVE</div><h2>Sessions récentes</h2><p class="panel-subtitle">État métier issu de SQLite, comparé à l'observation Docker ponctuelle.</p></div>
+      <span class="count-pill">{{ recent_sessions|length }} affichées</span>
+    </div>
+    {% if recent_sessions %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Participant</th><th>Groupe</th><th>Lab</th><th>Version</th><th>SQLite</th><th>Docker live</th><th>Création</th></tr></thead>
+          <tbody>
+            {% for session in recent_sessions %}
+              <tr>
+                <td class="primary-cell">{{ session.participant_id }}</td>
+                <td>{{ session.group_id }}</td>
+                <td>{{ session.lab_id }}</td>
+                <td class="muted-cell">{{ session.lab_version }}</td>
+                <td><span class="state-badge state-badge-{{ session.persisted_state|lower }}">{{ session.persisted_state }}</span></td>
+                <td>
+                  <span class="state-badge runtime-badge runtime-{{ session.runtime_state|lower }}">{{ session.runtime_state }}</span>
+                  {% if session.state_mismatch %}<span class="state-badge state-badge-error">MISMATCH</span>{% endif %}
+                </td>
+                <td class="muted-cell">{{ session.created_at[:19].replace('T', ' ') }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state"><div class="empty-icon">▣</div><strong>Aucune session pour le moment</strong><span>Les sessions créées depuis la CLI apparaîtront ici.</span></div>
+    {% endif %}
+  </section>
+{% endblock %}

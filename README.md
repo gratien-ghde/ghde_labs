@@ -1,45 +1,88 @@
 # GHDE-Labs
 
-**Version documentaire :** 0.1.0-draft | **Date :** 13 décembre 2026 | **Statut :** initialisation
+**Version du package :** `0.3.0.dev0`  
+**État :** prototype local en développement  
+**Date de mise à jour :** 14 décembre 2026
 
-Plateforme GHDE Formation de travaux pratiques en cybersécurité, destinée aux formations encadrées et, après validation de sécurité, à la vente de labs autonomes via Moodle.
+GHDE-Labs est le moteur de travaux pratiques de GHDE Formation pour les formations en cybersécurité. Le dépôt sépare le catalogue pédagogique, les images Docker, le cycle de vie des sessions et les futures intégrations Moodle.
 
-## Objectifs
+## État actuel
 
-- Réutiliser les acquis de GHDE Cyber Lab V2.4 sans modifier l'archive historique.
-- Développer des labs Docker reproductibles, indépendants du système hôte.
-- Séparer le contenu pédagogique, les images, le cycle de vie des sessions et l'intégration Moodle.
-- Développer localement avec Docker ; valider ensuite le backend Proxmox pour l'offre publique.
+- Core Python : catalogue YAML, validation JSON Schema, groupes, participants et sessions.
+- Stockage local : SQLite avec import de groupes atomique et idempotent.
+- Backend Docker Compose : projets indépendants par session, cycle de vie et contrôles de santé.
+- Images : construction explicite par lab ; le provisionnement réutilise les images locales sans `--build`.
+- Dashboard privé : adaptateur de présentation en lecture seule, accessible uniquement sur `127.0.0.1`, découplé du Core par des services applicatifs et des ports d'infrastructure. API de lecture versionnée sous `/api/v1`.
 
 ## Catalogue initial
 
-| ID | Intitulé | État |
+| ID | Intitulé | État dans le manifeste |
 |---|---|---|
-| GHDE-OT-001 | Segmentation des réseaux IT/DMZ/OT | Priorité : à construire |
-| GHDE-APPSEC-001 | Secure Development (Juice Shop, WebGoat/WebWolf) | V2.4 existante ; migration à qualifier |
+| `GHDE-OT-001` | Segmentation IT/OT | `planned` — Compose terminal de développement présent |
+| `GHDE-APPSEC-001` | Secure Development | `planned` — migration V2.4 non réalisée |
 
-## Démarrage du projet (pas encore du lab)
+La présence d'un fichier Compose ne signifie pas que le lab est pédagogiquement terminé ou prêt à être commercialisé.
 
-Le dépôt initial contient uniquement la documentation, les conventions et les répertoires réservés. Aucun moteur de session ni scénario Docker opérationnel n'est livré à ce stade. Ne pas exposer l'ancien lab sur Internet.
+## Installation locale sous Windows
 
-1. Initialiser Git dans ce répertoire et créer le commit documentaire.
-2. Conserver la V2.4 dans une archive privée hors de ce dépôt ; vérifier son empreinte et sa capacité de redémarrage.
-3. Vérifier `docker version`, `docker compose version` et `docker context ls` sur le poste de développement.
-4. Suivre le jalon M0 puis M1 de [ROADMAP.md](ROADMAP.md).
+Depuis la racine du dépôt, avec Python 3.10 ou supérieur et Docker Desktop démarré :
+
+```powershell
+py -m venv .venv
+$py = '.\.venv\Scripts\python.exe'
+& $py -m pip install -e ".[test]"
+```
+
+Afficher le catalogue et l'état du Core :
+
+```powershell
+& $py -m ghde_labs catalog list
+& $py -m ghde_labs status
+```
+
+Démarrer le dashboard privé :
+
+```powershell
+& $py -m ghde_labs dashboard
+```
+
+Ouvrir `http://127.0.0.1:8765/` puis arrêter le serveur avec `Ctrl+C`.
+
+Le dashboard de ce premier incrément est en lecture seule. Il écoute exclusivement sur la boucle locale ; ne pas le rendre accessible sur le réseau ni sur Internet.
+
+## Construction et provisionnement d'un lab
+
+Construire les images d'un lab explicitement, avant de créer les sessions :
+
+```powershell
+& $py -m ghde_labs lab build GHDE-OT-001
+```
+
+Le provisionnement des sessions utilise ensuite les images déjà construites et ne déclenche pas de build.
+
+## Tests
+
+```powershell
+& $py -m unittest discover -s tests/unit -v
+```
+
+## Données locales
+
+Les bases SQLite, sauvegardes, fichiers d'environnement et artefacts d'exécution sont stockés localement et exclus de Git. Ne pas partager `runtime/` ou `.venv/` dans une archive de travail : la base peut contenir des identités et des données de formation, et l'environnement virtuel est propre à une machine.
+
+## Sécurité et limites
+
+Ce dépôt reste un prototype local. Les conteneurs partagent le noyau de l'hôte ; l'écoute locale et les réseaux Compose séparés ne constituent pas une frontière de sécurité suffisante pour des utilisateurs publics ou non fiables. Aucune exposition publique n'est autorisée à ce stade.
+
+Avant commercialisation, les contrôles de `docs/security/SECURITY.md` restent bloquants : isolation de production, authentification et autorisation par session, gateway HTTPS/WebSocket, quotas, contrôle des sorties réseau, sauvegardes restaurées, supervision, licences et conformité RGPD.
 
 ## Documentation
 
-- [Architecture générale et arborescence](docs/architecture/ARCHITECTURE.md)
-- [Décisions d'architecture](docs/architecture/ADR-0001.md)
-- [Analyse et plan de migration V2.4](docs/migration/V2.4.md)
-- [Sécurité et conditions d'ouverture commerciale](docs/security/SECURITY.md)
-- [Conventions de développement et Git](docs/development/CONTRIBUTING.md)
+- [Architecture générale](docs/architecture/ARCHITECTURE.md)
 - [Contrat de session](docs/architecture/SESSION-CONTRACT.md)
-- [Spécification du lab OT-001](labs/GHDE-OT-001/README.md)
-- [Checklist complète](ROADMAP.md)
-
-## Hors périmètre initial
-
-Kubernetes, Guacamole, Kali, OPNsense, interface graphique, mise à niveau Moodle et paiement ne sont pas des prérequis du prototype Docker. Moodle demeure sur son serveur existant. Proxmox n'est pas abandonné : il est réservé au jalon d'isolation publique.
-
-Dépôt privé recommandé. Droits de redistribution et licences des composants tiers à vérifier avant vente. Aucune licence open source n'est attribuée au code GHDE à ce stade.
+- [Décisions d'architecture](docs/architecture/ADR-0001.md), [ADR-0002](docs/architecture/ADR-0002.md), [ADR-0003](docs/architecture/ADR-0003.md) et [ADR-0004](docs/architecture/ADR-0004.md)
+- [Migration GHDE Cyber Lab V2.4](docs/migration/V2.4.md)
+- [Sécurité et critères bloquants](docs/security/SECURITY.md)
+- [Sprint 03 — Backend Docker](docs/development/SPRINT-03.md)
+- [Sprint 03.5 — Dashboard privé](docs/development/SPRINT-03.5.md)
+- [Roadmap](ROADMAP.md)

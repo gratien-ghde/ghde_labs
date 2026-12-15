@@ -33,6 +33,8 @@ def main(argv=None):
         cmd.add_argument("session_id")
         if action in ("reset", "destroy"):
             cmd.add_argument("--yes", action="store_true", help="Confirm deletion of session data")
+    dashboard = sub.add_parser("dashboard", help="Start the private local administration dashboard")
+    dashboard.add_argument("--port", type=int, default=8765, help="Local HTTP port (default: 8765)")
     sub.add_parser("status")
     args = parser.parse_args(argv)
     root = args.root.resolve()
@@ -55,6 +57,15 @@ def main(argv=None):
             if selected is None:
                 raise ValidationError(f"Unknown lab: {args.lab_id}")
             output = DockerBackend(selected).build()
+        elif args.command == "dashboard":
+            if not 1 <= args.port <= 65535:
+                raise ValidationError("Dashboard port must be between 1 and 65535")
+            import uvicorn
+            from .web.app import create_app
+            from .wiring import build_dashboard_queries
+            app = create_app(build_dashboard_queries(root))
+            uvicorn.run(app, host="127.0.0.1", port=args.port, reload=False, access_log=False)
+            return 0
         elif args.command == "session":
             repo = SessionRepository(root / "runtime/ghde-labs.sqlite3")
             if args.action == "list":

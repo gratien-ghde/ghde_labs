@@ -1,4 +1,4 @@
-# Contrat de session — proposition v0.1
+# Contrat de session — prototype v0.3
 
 Un lab est une définition versionnée. Une session associe un utilisateur opaque, un lab/version, un backend et des ressources attribuées. Une session n'est pas un participant global : un utilisateur peut avoir plusieurs labs ou tentatives.
 
@@ -20,4 +20,4 @@ Un lab est une définition versionnée. Une session associe un utilisateur opaqu
 
 États : NEW → PROVISIONING → READY → RUNNING ↔ STOPPED. ERROR et EXPIRED sont possibles ; DESTROYED est terminal. RESETTING et DESTROYING sont des états transitoires. Les transitions sont persistées ; les requêtes répétées sont idempotentes, les opérations concurrentes verrouillées par session. Prévoir rollback, réconciliation des orphelins et délais maximaux. La durée d'accès commercial est distincte du quota d'exécution. Le reset ne restaure pas le quota et ne doit pas effacer les résultats Moodle sans décision explicite.
 
-Aucune implémentation livrée. Une CLI locale précède l'API HTTP ; les opérations de contrôle sont séparées des terminaux stagiaires.
+Le modèle de session, le stockage SQLite, la CLI et le backend Docker local sont implémentés dans le prototype. Le premier dashboard HTTP est en lecture seule et local. Les quotas, expirations, références d'accès opaques, réconciliation des orphelins et contrôle d'accès distant restent à développer avant production.

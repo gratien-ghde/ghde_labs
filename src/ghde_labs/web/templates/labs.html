@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Lab catalog · GHDE-Labs{% endblock %}
+{% block content %}
+  <div class="page-heading">
+    <div>
+      <div class="eyebrow">WORKSPACE / CATALOG</div>
+      <h1>Lab catalog</h1>
+      <p class="page-subtitle">Définitions de labs découvertes dans le dépôt GHDE-Labs.</p>
+    </div>
+    <div class="page-meta">{{ labs|length }} lab(s)</div>
+  </div>
+
+  <section class="lab-grid">
+    {% for lab in labs %}
+      <article class="panel lab-card">
+        <div class="lab-card-top">
+          <span class="lab-symbol">{% if 'OT' in lab.id %}⌁{% else %}⌘{% endif %}</span>
+          {% if lab.status == 'ready' %}<span class="status-badge status-ready"><span></span> Ready</span>{% elif lab.status == 'development' %}<span class="status-badge status-progress"><span></span> Development</span>{% else %}<span class="status-badge status-muted"><span></span> Planned</span>{% endif %}
+        </div>
+        <div class="lab-id">{{ lab.id }}</div>
+        <h2>{{ lab.title }}</h2>
+        <div class="lab-version">Version {{ lab.version }} · {{ lab.runtime }}</div>
+        <div class="lab-divider"></div>
+        <div class="lab-detail-row"><span>Source</span><strong>CONFIGURED</strong></div>
+        <div class="lab-detail-row"><span>Compose</span>{% if lab.compose_present %}<strong class="state-good">AVAILABLE</strong>{% else %}<strong class="muted-cell">MISSING</strong>{% endif %}</div>
+        <div class="lab-detail-row"><span>Points d'accès déclarés</span><strong>{{ lab.access|length }}</strong></div>
+        {% if lab.access %}
+          <div class="access-list">
+            {% for endpoint in lab.access %}
+              <span class="access-chip">{{ endpoint.service }} · {{ endpoint.port }} / {{ endpoint.type }}</span>
+            {% endfor %}
+          </div>
+        {% endif %}
+        <div class="lab-path">{{ lab.compose_relative }}</div>
+      </article>
+    {% else %}
+      <div class="empty-state"><strong>Aucun lab détecté</strong><span>Vérifie le dossier labs/ et les manifestes lab.yaml.</span></div>
+    {% endfor %}
+  </section>
+{% endblock %}

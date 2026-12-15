@@ -132,6 +132,12 @@ class SessionRepository:
             row = db.execute("SELECT details FROM session_resources WHERE session_id=?", (session_id,)).fetchone()
         return json.loads(row[0]) if row else {}
 
+    def list_session_resources(self):
+        """Return persisted resource metadata indexed by session ID in one read."""
+        with self.connect() as db:
+            rows = db.execute("SELECT session_id, details FROM session_resources").fetchall()
+        return {row["session_id"]: json.loads(row["details"]) for row in rows}
+
     def update_session(self, session_id, state, details):
         with self.connect() as db, db:
             changed = db.execute("UPDATE sessions SET state=? WHERE id=?", (state.value, session_id)).rowcount
