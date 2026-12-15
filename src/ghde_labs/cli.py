@@ -38,6 +38,7 @@ def main(argv=None):
             cmd.add_argument("--yes", action="store_true", help="Confirm deletion of session data")
     dashboard = sub.add_parser("dashboard", help="Start the private local administration dashboard")
     dashboard.add_argument("--port", type=int, default=8765, help="Local HTTP port (default: 8765)")
+    sub.add_parser("participant-portal", help="Start the separate loopback participant demo on port 8766")
     sub.add_parser("status")
     args = parser.parse_args(argv)
     root = args.root.resolve()
@@ -72,10 +73,16 @@ def main(argv=None):
                 raise ValidationError("Dashboard port must be between 1 and 65535")
             import uvicorn
             from .web.app import create_app
-            from .wiring import build_dashboard_queries, build_catalog_management, build_group_management, build_session_management
+            from .wiring import build_dashboard_queries, build_catalog_management, build_group_management, build_session_management, build_participant_access
             management, operations = build_catalog_management(root)
-            app = create_app(build_dashboard_queries(root), management, operations, build_group_management(root), build_session_management(root))
+            app = create_app(build_dashboard_queries(root), management, operations, build_group_management(root), build_session_management(root), build_participant_access(root))
             uvicorn.run(app, host="127.0.0.1", port=args.port, reload=False, access_log=False)
+            return 0
+        elif args.command == "participant-portal":
+            import uvicorn
+            from .web.participant_app import create_participant_app
+            from .wiring import build_participant_access
+            uvicorn.run(create_participant_app(build_participant_access(root)), host="127.0.0.1", port=8766, reload=False, access_log=False)
             return 0
         elif args.command == "session":
             repo = SessionRepository(root / "runtime/ghde-labs.sqlite3")

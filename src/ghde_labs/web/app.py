@@ -20,13 +20,14 @@ from .routes.catalog_management import router as management_router
 
 from .routes.groups import router as groups_router
 from .routes.sessions import router as sessions_router
+from .routes.participant_access import router as participant_access_router
 
 PACKAGE_DIR = Path(__file__).resolve().parent
 TEMPLATES_DIR = PACKAGE_DIR / "templates"
 STATIC_DIR = PACKAGE_DIR / "static"
 
 
-def create_app(queries: DashboardQueries, management=None, operations=None, groups=None, sessions=None) -> FastAPI:
+def create_app(queries: DashboardQueries, management=None, operations=None, groups=None, sessions=None, participant_access=None) -> FastAPI:
     """Create the HTTP adapter around an already-assembled application service.
 
     Infrastructure selection is deliberately outside this module. Tests and
@@ -60,6 +61,7 @@ def create_app(queries: DashboardQueries, management=None, operations=None, grou
     app.state.operations = operations
     app.state.group_management = groups
     app.state.session_management = sessions
+    app.state.participant_access = participant_access
     app.state.templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
 
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
@@ -68,6 +70,7 @@ def create_app(queries: DashboardQueries, management=None, operations=None, grou
     app.include_router(management_router)
     app.include_router(groups_router)
     app.include_router(sessions_router)
+    app.include_router(participant_access_router)
 
     @app.middleware("http")
     async def security_headers(request, call_next):

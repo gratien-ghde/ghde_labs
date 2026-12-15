@@ -41,3 +41,10 @@ def build_session_management(root: Path):
     from .application.session_management import SessionManagement
     from .infrastructure.adapters.session_management import LocalSessionManagementAdapter
     return SessionManagement(LocalSessionManagementAdapter(Path(root).resolve()))
+
+
+def build_participant_access(root: Path):
+    from .application.participant_access import ParticipantAccess
+    from .infrastructure.adapters.participant_access import SQLiteParticipantAccessAdapter
+    root = Path(root).resolve()
+    return ParticipantAccess(SQLiteParticipantAccessAdapter(root / 'runtime/ghde-labs.sqlite3'), build_session_management(root))

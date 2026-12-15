@@ -1,0 +1,95 @@
+"""Participant authorisation use cases, independent of HTTP and storage."""
+from datetime import datetime, timezone
+from hashlib import sha256
+from secrets import token_urlsafe
+from typing import Protocol
+from urllib.parse import urlsplit
+import re
+
+
+class AccessDenied(ValueError):
+    pass
+
+
+class AccessNotFound(ValueError):
+    pass
+
+
+class AccessConflict(ValueError):
+    pass
+
+
+class AccessPort(Protocol):
+    def list(self, now: int) -> list[dict]: ...
+    def issue(self, session_id: str, digest: str, now: int, expiry: int, invite_expiry: int, replace: bool) -> dict: ...
+    def revoke(self, session_id: str, now: int) -> None: ...
+    def activate(self, digest: str, browser_digest: str, now: int) -> int: ...
+    def authenticate(self, digest: str, now: int) -> dict: ...
+    def logout(self, digest: str) -> None: ...
+
+
+def digest(token):
+    if not isinstance(token, str) or not re.fullmatch(r'[A-Za-z0-9_-]{43}', token):
+        raise AccessDenied('Invalid or expired access')
+    return sha256(token.encode('ascii')).hexdigest()
+
+
+def utc_now():
+    return int(datetime.now(timezone.utc).timestamp())
+
+
+class ParticipantAccess:
+    def __init__(self, adapter: AccessPort, sessions, clock=utc_now):
+        self.adapter, self.sessions, self.clock = adapter, sessions, clock
+
+    def list(self):
+        return {'sessions': self.adapter.list(self.clock()), 'scope': 'LOCAL_DEMO'}
+
+    def issue(self, session_id, hours, replace=False):
+        if type(hours) is not int or not 1 <= hours <= 720 or type(replace) is not bool:
+            raise ValueError('Access duration must be 1–720 hours; replace must be boolean')
+        now = self.clock()
+        token = token_urlsafe(32)
+        row = self.adapter.issue(session_id, digest(token), now, now + hours * 3600,
+                                 now + min(hours, 24) * 3600, replace)
+        return {**row, 'invitation_url': 'http://localhost:8766/participant/#' + token,
+                'scope': 'LOCAL_DEMO'}
+
+    def revoke(self, session_id):
+        self.adapter.revoke(session_id, self.clock())
+        return {'status': 'REVOKED'}
+
+    def activate(self, token):
+        browser_token = token_urlsafe(32)
+        now = self.clock()
+        expiry = self.adapter.activate(digest(token), digest(browser_token), now)
+        return browser_token, expiry - now
+
+    def logout(self, token):
+        if token:
+            try:
+                self.adapter.logout(digest(token))
+            except AccessDenied:
+                pass
+
+    def portal(self, token):
+        hashed = digest(token)
+        row = self.adapter.authenticate(hashed, self.clock())
+        # Never disclose stored ports: resolve only live endpoints for the authorised session.
+        links, availability = [], 'NOT_RUNNING'
+        if row['state'] == 'RUNNING':
+            try:
+                live = self.sessions.inspect(row['session_id'])
+                for item in live.get('access', []):
+                    url = urlsplit(item['url'])
+                    if (url.scheme == 'http' and url.hostname == '127.0.0.1' and url.port
+                            and not url.username and not url.password and not url.query and not url.fragment):
+                        links.append({k: item[k] for k in ('service', 'container_port', 'type', 'url')})
+                availability = 'READY' if links else 'UNAVAILABLE'
+            except (ValueError, OSError):
+                availability = 'UNAVAILABLE'
+        # Check again after runtime inspection in case access was revoked or replaced.
+        current = self.adapter.authenticate(hashed, self.clock())
+        if current['state'] != 'RUNNING':
+            links, availability = [], 'NOT_RUNNING'
+        return {**current, 'access': links, 'availability': availability, 'scope': 'LOCAL_DEMO'}
