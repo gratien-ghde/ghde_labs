@@ -206,3 +206,50 @@ td { color: #b7c3d5; border-top: 1px solid #202c40; padding: 13px 16px; font-siz
 #sessions-page .detail-actions { flex-wrap:wrap; }
 #sessions-page :is(button,input,select,a):focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 @media (max-width:1100px) { .session-workspace { grid-template-columns:minmax(0,1fr); } .session-list-scroll { max-height:360px; } }
+
+/* Sprint 03.5.5.1 — graphical, on-demand diagnostic snapshots. */
+.diag-container { border:1px solid var(--line); background:#10192b; border-radius:10px; padding:14px; margin:12px 0; min-width:0; }
+.diag-container-header,.diag-toolbar { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.diag-identity { min-width:0; display:grid; gap:7px; }
+.diag-container h4 { margin:0; font-size:14px; overflow-wrap:anywhere; }
+.diag-status-row { display:flex; gap:6px; flex-wrap:wrap; }
+.diag-status { display:inline-flex; align-items:center; gap:5px; background:#253247; color:#b6c3d7; padding:4px 8px; border-radius:20px; font-size:10px; font-weight:650; }
+.diag-dot { width:6px; height:6px; border-radius:50%; background:currentColor; }
+.diag-status.good { color:#80e1b8; background:#17382f; }
+.diag-status.bad { color:#ff9e9e; background:#45252f; }
+.diag-status.warn { color:var(--amber); background:#3b3020; }
+.diag-output { border-top:1px solid var(--line); margin-top:14px; padding-top:14px; min-width:0; }
+.diag-output > .diag-status-row { margin-top:10px; }
+.diag-kicker { color:var(--muted); font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+.diag-muted { color:var(--muted); font-size:11px; overflow-wrap:anywhere; }
+.diag-metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:12px 0; }
+.diag-metric { background:#151f35; border:1px solid var(--line); border-radius:8px; padding:12px; display:grid; gap:8px; align-content:start; min-width:0; }
+.diag-metric:last-child { grid-column:1/-1; grid-template-columns:1fr auto; align-items:center; }
+.diag-metric:last-child small { grid-column:1/-1; }
+.diag-label { color:var(--muted); font-size:12px; }
+.diag-value { font-size:24px; font-weight:700; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.diag-meter { appearance:none; width:100%; height:9px; border:0; border-radius:10px; overflow:hidden; background:#28374e; color:#78a9f8; }
+.diag-meter::-webkit-progress-bar { background:#28374e; border-radius:10px; }
+.diag-meter::-webkit-progress-value { background:#78a9f8; border-radius:10px; }
+.diag-meter::-moz-progress-bar { background:#78a9f8; border-radius:10px; }
+.diag-meter.memory::-webkit-progress-value { background:#42c995; }
+.diag-meter.memory::-moz-progress-bar { background:#42c995; }
+.diag-facts { display:flex; gap:10px 20px; flex-wrap:wrap; font-size:11px; color:var(--muted); margin:12px 0; }
+.diag-error { color:var(--red); overflow-wrap:anywhere; }
+.diag-health { margin:16px 0; }
+.diag-timeline { display:grid; gap:6px; grid-template-columns:repeat(auto-fit,minmax(72px,1fr)); margin:10px 0; align-items:start; }
+.diag-check { min-width:0; }
+.diag-check-summary { display:grid; justify-items:center; gap:4px; padding:8px 3px; border:1px solid var(--line); border-radius:7px; background:#151f35; cursor:pointer; list-style:none; font-size:11px; }
+.diag-check-summary::-webkit-details-marker { display:none; }
+.diag-check-summary.good { border-color:#285447; }
+.diag-check-summary.bad { border-color:#77424b; }
+.diag-check-icon { width:24px; height:24px; display:grid; place-items:center; border-radius:50%; font-weight:700; background:#17382f; color:var(--green); }
+.diag-check-summary.bad .diag-check-icon { background:#45252f; color:var(--red); }
+.diag-check-time,.diag-check-summary small { font-variant-numeric:tabular-nums; color:var(--muted); font-size:10px; }
+.diag-check[open] { grid-column:1/-1; }
+.diag-check-output { margin:5px 0 0; max-height:140px; font-size:11px; }
+.diag-logs { border-top:1px solid var(--line); padding-top:12px; }
+.diag-logs summary { cursor:pointer; color:#bcd0eb; font-size:12px; font-weight:600; }
+.diag-logs pre { max-height:300px; font-size:11px; }
+#sessions-page .diag-container :is(summary,button):focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+@media (max-width:480px) { .diag-metrics { grid-template-columns:minmax(0,1fr); } .diag-value { font-size:21px; } }

@@ -21,7 +21,7 @@ class YamlLabCatalogAdapter:
                     compose_present=lab.compose_file.is_file(),
                     compose_relative=f"labs/{lab.id}/{lab.compose_file.name}",
                     access=tuple(
-                        {"service": item.service, "port": item.port, "type": item.type}
+                        {"service": item.service, "port": item.port, "type": item.type, "path": item.path}
                         for item in lab.access
                     ),
                 )

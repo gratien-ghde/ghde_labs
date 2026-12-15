@@ -23,6 +23,7 @@ ACTIONS = {
 class SessionManagementPort(Protocol):
     def list_sessions(self) -> list[dict]: ...
     def inspect(self, session_id: str) -> dict: ...
+    def diagnostics(self, session_id: str, service: str) -> dict: ...
     def execute(self, action: str, session_id: str, expected_states: tuple[str, ...]) -> dict: ...
 
 
@@ -45,6 +46,20 @@ class SessionManagement:
     def inspect(self, session_id):
         self.detail(session_id)
         return self.adapter.inspect(session_id)
+
+    def diagnostics(self, session_id, service):
+        self.detail(session_id)
+        return self.adapter.diagnostics(session_id, service)
+
+    def access_sheet(self, session_id):
+        row = self.detail(session_id)
+        live = self.adapter.inspect(session_id)
+        if not live.get('access'):
+            raise SessionConflict('No live ready access endpoints for this session')
+        return {'scope': 'LOCAL_ONLY', 'session_id': session_id,
+                'participant_id': row['participant_id'], 'group_id': row['group_id'],
+                'lab_id': row['lab_id'], 'access': live['access'],
+                'warning': 'Local host only. Not a participant invitation. URLs may change after restart or reset.'}
 
     def check(self, action, session_id):
         row = self.detail(session_id)

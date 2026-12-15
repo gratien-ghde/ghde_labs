@@ -214,5 +214,50 @@ class DockerBackend:
             if host != '127.0.0.1' or not sep or not port.isdecimal() or not 1 <= int(port) <= 65535:
                 raise ValidationError(f'Unexpected published endpoint: {raw!r}')
             urls.append({'service': a.service, 'container_port': a.port, 'host_port': int(port),
-                         'type': a.type, 'url': 'http://' + raw})
+                         'type': a.type, 'url': 'http://' + raw + a.path})
         return {'access': urls}
+
+    def diagnostics(self, session, service):
+        """Bounded read-only diagnostic snapshot for a single owned service."""
+        if service not in self._compose_config(session).get('services', {}):
+            raise ValidationError('Unknown service for this lab')
+        rows = [c for c in self.inspect(session)['containers'] if c['service'] == service]
+        if len(rows) != 1 or not rows[0]['name']:
+            raise ValidationError('Expected exactly one observed service container')
+        name = rows[0]['name']
+        # Never accept a container name from the HTTP client. Check ownership before reading logs.
+        info = json.loads(self.runner(['docker', 'container', 'inspect', '--', name], self.lab.compose_file.parent))[0]
+        labels = info.get('Config', {}).get('Labels') or {}
+        if labels.get('com.docker.compose.project') != project_name(session) or labels.get('com.docker.compose.service') != service:
+            raise ValidationError('Unexpected container owner')
+        cid = info['Id']
+        state = info.get('State') or {}
+        health = state.get('Health') or {}
+        # Bound outputs and avoid returning full inspect data (environment, secrets, mounts).
+        checks = [{**{k: row.get(k) for k in ('Start', 'End', 'ExitCode')},
+                   'Output': str(row.get('Output', ''))[-4096:]} for row in health.get('Log', [])[-5:]]
+        log_parts = []
+        # Default runner returns stdout; log callback also collects stderr.
+        try:
+            stdout = self.runner(['docker', 'logs', '--tail', '100', '--timestamps', cid],
+                                 self.lab.compose_file.parent, log=log_parts.append, timeout=15)
+            logs = '\n'.join(log_parts) if log_parts else stdout
+            log_error = None
+        except ValidationError as exc:
+            logs, log_error = '', str(exc)
+        stats, stats_error = None, None
+        if state.get('Running'):
+            try:
+                raw = self.runner(['docker', 'stats', '--no-stream', '--format', '{{json .}}', cid],
+                                  self.lab.compose_file.parent, timeout=15)
+                data = json_records(raw)
+                if len(data) != 1:
+                    raise ValidationError('No unique statistics sample')
+                stats = {k: data[0].get(k) for k in ('CPUPerc', 'MemUsage', 'MemPerc', 'PIDs')}
+            except (ValueError, OSError) as exc:
+                stats_error = str(exc)
+        return {'service': service, 'container': name, 'state': state.get('Status'),
+                'health': health.get('Status'), 'healthchecks': checks,
+                'exit_code': state.get('ExitCode'), 'oom_killed': state.get('OOMKilled'),
+                'logs': logs[-32000:], 'logs_error': log_error,
+                'stats': stats, 'stats_error': stats_error, 'source': 'LIVE'}

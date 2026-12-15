@@ -48,6 +48,16 @@ def inspect(request: Request, session_id: str):
     return call(service(request).inspect, session_id)
 
 
+@router.get('/api/v1/sessions/{session_id}/diagnostics/{service_name}')
+def diagnostics(request: Request, session_id: str, service_name: str):
+    return call(service(request).diagnostics, session_id, service_name)
+
+
+@router.get('/api/v1/sessions/{session_id}/access-sheet')
+def access_sheet(request: Request, session_id: str):
+    return call(service(request).access_sheet, session_id)
+
+
 @router.post('/api/v1/sessions/{session_id}/actions/{action}', status_code=202)
 async def execute(request: Request, session_id: str, action: str):
     data = await body(request, 'session-' + action)

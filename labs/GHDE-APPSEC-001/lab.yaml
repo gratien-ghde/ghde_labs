@@ -11,5 +11,5 @@ services: [workstation, juice-shop, webgoat]
 access:
   - {service: workstation, port: 7681, type: terminal}
   - {service: juice-shop, port: 3000, type: web}
-  - {service: webgoat, port: 8080, type: web}
-  - {service: webgoat, port: 9090, type: web}
+  - {service: webgoat, port: 8080, type: web, path: /WebGoat/login}
+  - {service: webgoat, port: 9090, type: web, path: /WebWolf/}

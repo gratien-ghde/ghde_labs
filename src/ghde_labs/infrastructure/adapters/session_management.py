@@ -2,7 +2,8 @@
 from dataclasses import asdict
 from ...storage import SessionRepository
 from ...session_manager import SessionManager
-from ...validation import CatalogManager
+from ...validation import CatalogManager, ValidationError
+from ...docker_backend import DockerBackend, project_name
 
 
 class LocalSessionManagementAdapter:
@@ -22,3 +23,14 @@ class LocalSessionManagementAdapter:
 
     def execute(self, action, session_id, expected_states):
         return SessionManager(self.repo, self.catalog.list()).execute(action, session_id, expected_states=expected_states)
+
+    def diagnostics(self, session_id, service):
+        with self.repo.operation_lock():
+            session = self.repo.get_session(session_id)
+            details = self.repo.resources(session_id)
+            if session.backend != 'docker' or details.get('project') != project_name(session):
+                raise ValidationError('No tracked Docker project for this session')
+            lab = self.catalog.list().get(session.lab_id)
+            if not lab or lab.version != session.lab_version:
+                raise ValidationError('Assigned lab version unavailable')
+            return DockerBackend(lab).diagnostics(session, service)

@@ -28,7 +28,7 @@
     byId('lab-status').textContent = lab.status.toUpperCase();
     const props = byId('lab-properties'); props.replaceChildren();
     for (const [k,v] of Object.entries({'Source':lab.source,'Version':lab.version,'Runtime':lab.runtime,'Compose':lab.compose_present ? 'AVAILABLE' : 'MISSING','Path':lab.compose_relative})) props.append(text('dt',k),text('dd',v));
-    byId('lab-access').replaceChildren(...lab.access.map(a => text('span',`${a.service} · ${a.port} / ${a.type}`,'access-chip')));
+    byId('lab-access').replaceChildren(...lab.access.map(a => text('span',`${a.service} · ${a.port} / ${a.type} · ${a.path || "/"}`,'access-chip')));
   }
   async function manifest() {byId('manifest-content').textContent = (await api(base+'/manifest')).manifest;}
   async function images() {

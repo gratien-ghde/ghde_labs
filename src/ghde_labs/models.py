@@ -34,6 +34,7 @@ class Access:
     service: str
     port: int
     type: str
+    path: str = "/"
 
 
 @dataclass(frozen=True)
