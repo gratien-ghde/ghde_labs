@@ -93,3 +93,19 @@ Les sprints sont réalisés progressivement, sans date de livraison imposée. Le
 ## Règles de passage
 
 Le passage d'un sprint au suivant ne vaut pas validation de sécurité pour la production. Le prototype Docker local est destiné au développement et aux formations contrôlées ; il ne doit pas héberger des utilisateurs publics ou non fiables avant validation de l'architecture d'isolation et des contrôles de sécurité.
+
+### Roadmap revision (Sprint 04.1)
+
+1. Access layer and deployment profiles: local pilot implemented; isolated LAN validation pending.
+2. Learning Engine & Analytics: generic learning events, results retained outside container lifecycle, trainer dashboard.
+3. Industrial cybersecurity lab: reusable IT/DMZ/OT environment and scenario adapters.
+4. Pedagogical content and assessment engine.
+5. Moodle integration.
+6. Commercial deployment and hardening: same core and logical access contracts, production adapters and isolation, not a separate product.
+
+### Sprint 04.2 — LAN deployment
+- [x] Generate separate LAN deployment draft without overwriting the local profile.
+- [x] Diagnose server IP, DNS, wildcard DNS, published Docker ports and live HTTP.
+- [x] Enforce training CIDR at direct LAN HTTP/WS ingress.
+- [ ] Verify on the physical training network with two devices and controlled containment checks.
+- Next: Sprint 05 — Learning Engine & Analytics, external persistence of educational results across reprovision.

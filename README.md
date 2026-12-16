@@ -96,3 +96,7 @@ Avant commercialisation, les contrôles de `docs/security/SECURITY.md` restent b
 - [Sprint 03 — Backend Docker](docs/development/SPRINT-03.md)
 - [Sprint 03.5 — Dashboard privé](docs/development/SPRINT-03.5.md)\n- [Sprint 03.5.7 — Reprovisionnement ciblé](docs/development/sprint-03.5.7-reprovision.md)
 - [Roadmap](ROADMAP.md)
+
+### Sprint 04.1 — Deployment profiles and application gateway
+
+See [INSTALL-SPRINT-04.1.md](INSTALL-SPRINT-04.1.md) for installation, local gateway validation and the gated private-LAN pilot. Existing local-demo mode is preserved when no `config/deployment.yaml` exists. The online profile is deliberately disabled until production hardening.

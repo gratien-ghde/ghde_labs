@@ -22,3 +22,16 @@
 - Décision proposée Docker-first et isolation Proxmox pour le public.
 - Inventaire de migration V2.4 et spécification OT-001.
 - Contrat de session, critères de sécurité et roadmap.
+
+## Sprint 04.1 — Access layer and deployment profiles
+- Add local gateway and guarded LAN pilot configuration; legacy loopback demo unchanged by default.
+- Add stable per-session application origins, one-use launch tickets, scoped cookies, HTTP and WebSocket forwarding, grant/state rechecks and revocation.
+- Add real loopback HTTP/WebSocket fixture tests with SQLite and simulated runtime discovery.
+- Internet mode reserved; real Docker/browser and LAN isolation still require validation. See INSTALL-SPRINT-04.1.md.
+
+## Sprint 04.2 — Private LAN deployment
+- Add non-activating LAN draft generation and read-only server readiness checks (DNS, IP, Docker published ports, optional live HTTP).
+- Require an explicit private training CIDR; reject out-of-subnet peers for HTTP and WebSocket without trusting forwarded headers.
+- Show the configured portal origin in the administration interface.
+- Preserve the local and future commercial contracts; no automatic firewall, DNS, runtime or data changes.
+- See INSTALL-SPRINT-04.2.md for two-device acceptance tests. Physical LAN and containment are not validated by unit tests.

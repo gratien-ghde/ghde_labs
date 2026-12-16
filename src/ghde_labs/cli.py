@@ -38,7 +38,21 @@ def main(argv=None):
             cmd.add_argument("--yes", action="store_true", help="Confirm deletion of session data")
     dashboard = sub.add_parser("dashboard", help="Start the private local administration dashboard")
     dashboard.add_argument("--port", type=int, default=8765, help="Local HTTP port (default: 8765)")
-    sub.add_parser("participant-portal", help="Start the separate loopback participant demo on port 8766")
+    portal = sub.add_parser("participant-portal", help="Start participant access using the deployment profile")
+    for command in (portal, dashboard):
+        command.add_argument("--deployment", type=Path, help="Deployment YAML (default config/deployment.yaml)")
+    deployment_cmd = sub.add_parser('deployment', help='Prepare and diagnose deployment profiles')
+    deploy_sub = deployment_cmd.add_subparsers(dest='action', required=True)
+    plan = deploy_sub.add_parser('lan-plan', help='Create a LAN draft (does not activate it)')
+    plan.add_argument('--ip', required=True)
+    plan.add_argument('--cidr', required=True)
+    plan.add_argument('--port', type=int, default=8766)
+    plan.add_argument('--portal-host', default='portal.ghde.test')
+    plan.add_argument('--app-domain', default='apps.ghde-labs.test')
+    plan.add_argument('--output', type=Path)
+    check = deploy_sub.add_parser('check', help='Read-only LAN readiness checks')
+    check.add_argument('--deployment', type=Path, default=Path('config/deployment.lan.yaml'))
+    check.add_argument('--live', action='store_true', help='Also probe HTTP gateway after activation')
     sub.add_parser("status")
     args = parser.parse_args(argv)
     root = args.root.resolve()
@@ -68,21 +82,36 @@ def main(argv=None):
                 management = CatalogManagement(LocalCatalogManagementAdapter(root))
                 output = management.execute(args.lab_id, 'prepare' if args.action == 'prepare' else 'pull_missing',
                                             lambda message: print(message, file=sys.stderr))
+        elif args.command == 'deployment':
+            from .lan import lan_plan, check_lan
+            from .deployment import Deployment
+            if args.action == 'lan-plan':
+                output = lan_plan(root, args.ip, args.cidr, args.port, args.portal_host, args.app_domain, args.output)
+            else:
+                output = check_lan(Deployment.load(root, args.deployment, allow_unverified_lan=True), live=args.live)
+                print(json.dumps(output, indent=2, ensure_ascii=True))
+                return 0 if output['passed'] else 1
         elif args.command == "dashboard":
             if not 1 <= args.port <= 65535:
                 raise ValidationError("Dashboard port must be between 1 and 65535")
             import uvicorn
             from .web.app import create_app
             from .wiring import build_dashboard_queries, build_catalog_management, build_group_management, build_session_management, build_participant_access
+            from .deployment import Deployment
+            deployment = Deployment.load(root, args.deployment)
+            if args.port == deployment.port:
+                raise ValidationError("Dashboard and participant listener ports must differ")
             management, operations = build_catalog_management(root)
-            app = create_app(build_dashboard_queries(root), management, operations, build_group_management(root), build_session_management(root), build_participant_access(root))
+            app = create_app(build_dashboard_queries(root), management, operations, build_group_management(root), build_session_management(root), build_participant_access(root, deployment))
             uvicorn.run(app, host="127.0.0.1", port=args.port, reload=False, access_log=False)
             return 0
         elif args.command == "participant-portal":
             import uvicorn
             from .web.participant_app import create_participant_app
             from .wiring import build_participant_access
-            uvicorn.run(create_participant_app(build_participant_access(root)), host="127.0.0.1", port=8766, reload=False, access_log=False)
+            from .deployment import Deployment
+            deployment = Deployment.load(root, args.deployment)
+            uvicorn.run(create_participant_app(build_participant_access(root, deployment)), host=deployment.bind_host, port=deployment.port, reload=False, access_log=False, proxy_headers=False)
             return 0
         elif args.command == "session":
             repo = SessionRepository(root / "runtime/ghde-labs.sqlite3")

@@ -3,8 +3,23 @@
   const $=id=>document.getElementById(id), base='/participant/api/';
   async function api(path,action,data){const options={cache:'no-store',credentials:'same-origin'};if(action)Object.assign(options,{method:'POST',headers:{'Content-Type':'application/json','X-GHDE-Action':action},body:JSON.stringify(data)});const r=await fetch(base+path,options),v=await r.json();if(!r.ok){const e=Error(v.detail||`HTTP ${r.status}`);e.status=r.status;throw e;}return v;}
   function signedOut(){ $('session').hidden=true;$('logout').hidden=true;$('activation').hidden=false;$('apps').replaceChildren();$('title').textContent='Votre espace de formation';$('subtitle').textContent='Accès individuel'; }
-  function card(a){const div=document.createElement('article');div.className='app';const icon=document.createElement('span');icon.className='icon';icon.textContent=a.type==='terminal'?'TERMINAL':'APPLICATION WEB';const title=document.createElement('h2');const link=document.createElement('a');const u=new URL(a.url);const context=u.pathname.split('/').filter(Boolean)[0];title.textContent=context||a.service;if(u.protocol!=='http:'||u.hostname!=='127.0.0.1')return null;link.href=u.href;link.className='open';link.textContent='Ouvrir ↗';link.target='_blank';link.rel='noopener noreferrer';const description=document.createElement('span');description.className='muted';description.textContent=`Port ${a.container_port}${u.pathname==='/'?'':' · '+u.pathname}`;div.append(icon,title,description,link);return div;}
-  async function load(){try{const d=await api('session');$('activation').hidden=true;$('session').hidden=false;$('logout').hidden=false;$('title').textContent=`Bienvenue, ${d.display_name}`;$('subtitle').textContent=d.group_name;$('lab').textContent=`${d.lab_id} · ${d.lab_version}`;$('status').textContent=d.availability==='READY'?'Environnement disponible (local)':`Environnement indisponible · ${d.state}`;$('status').classList.toggle('ready',d.availability==='READY');$('expiry').textContent='Accès valable jusqu’au '+new Date(d.expires_at*1000).toLocaleString();$('apps').replaceChildren(...d.access.map(card).filter(Boolean));$('feedback').textContent='';}catch(e){signedOut();$('feedback').textContent=e.status===401?'Une invitation valide est nécessaire.':e.message;}}
+  function card(a){
+    const div=document.createElement('article');div.className='app';
+    const icon=document.createElement('span');icon.className='icon';icon.textContent=a.type==='terminal'?'TERMINAL':'APPLICATION WEB';
+    const title=document.createElement('h2');const path=a.path||(a.url?new URL(a.url).pathname:'/');
+    title.textContent=path.split('/').filter(Boolean)[0]||a.service;
+    const description=document.createElement('span');description.className='muted';description.textContent=path==='/'?a.service:path;
+    let link;
+    if(a.endpoint){
+      link=document.createElement('button');link.type='button';link.className='open';link.textContent='Ouvrir ↗';
+      link.onclick=async()=>{const tab=window.open('about:blank','_blank');if(tab)tab.opener=null;try{const v=await api('launch','gateway-launch',{endpoint:a.endpoint});if(tab)tab.location.replace(v.url);else location.assign(v.url);}catch(e){if(tab)tab.close();$('feedback').textContent=e.message;}};
+    }else{
+      const u=new URL(a.url);if(u.protocol!=='http:'||u.hostname!=='127.0.0.1')return null;
+      link=document.createElement('a');link.href=u.href;link.className='open';link.textContent='Ouvrir ↗';link.target='_blank';link.rel='noopener noreferrer';
+    }
+    div.append(icon,title,description,link);return div;
+  }
+  async function load(){try{const d=await api('session');$('activation').hidden=true;$('session').hidden=false;$('logout').hidden=false;$('title').textContent=`Bienvenue, ${d.display_name}`;$('subtitle').textContent=d.group_name;$('lab').textContent=`${d.lab_id} · ${d.lab_version}`;$('status').textContent=d.availability==='READY'?'Environnement disponible':`Environnement indisponible · ${d.state}`;$('status').classList.toggle('ready',d.availability==='READY');$('expiry').textContent='Accès valable jusqu’au '+new Date(d.expires_at*1000).toLocaleString();$('apps').replaceChildren(...d.access.map(card).filter(Boolean));$('feedback').textContent='';}catch(e){signedOut();$('feedback').textContent=e.status===401?'Une invitation valide est nécessaire.':e.message;}}
   async function start(){const token=location.hash.slice(1);if(token){history.replaceState(null,'',location.pathname);try{await api('activate','participant-activate',{token});}catch(e){signedOut();$('feedback').textContent=e.message;return;}}await load();}
   $('refresh').onclick=load;$('logout').onclick=async()=>{try{await api('logout','participant-logout',{});signedOut();$('feedback').textContent='Vous êtes déconnecté. Demandez une nouvelle invitation pour vous reconnecter.';}catch(e){$('feedback').textContent=e.message;}};start();
 })();

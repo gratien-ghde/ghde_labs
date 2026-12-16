@@ -81,3 +81,60 @@ class SQLiteParticipantAccessAdapter:
     def logout(self, digest):
         with self.transaction() as db:
             db.execute('UPDATE participant_access_v1 SET browser_hash=NULL WHERE browser_hash=?', (digest,))
+
+    def _gateway_schema(self, db):
+        db.execute('''CREATE TABLE IF NOT EXISTS gateway_grants_v1 (
+            session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+            endpoint TEXT NOT NULL, browser_hash TEXT NOT NULL,
+            ticket_hash TEXT UNIQUE, ticket_expires INTEGER NOT NULL,
+            cookie_hash TEXT UNIQUE, PRIMARY KEY(session_id, endpoint))''')
+
+    @staticmethod
+    def _gateway_endpoint(db, sid, endpoint):
+        import json
+        from ...application.gateway import endpoint_id, safe_endpoint
+        row = db.execute('''SELECT s.state, r.details FROM sessions s LEFT JOIN session_resources r
+                           ON s.id=r.session_id WHERE s.id=?''', (sid,)).fetchone()
+        if row is None or row['state'] != 'RUNNING': raise AccessDenied('Environment unavailable')
+        details = json.loads(row['details'] or '{}')
+        matches = [x for x in details.get('access', []) if safe_endpoint(x) and endpoint_id(x) == endpoint]
+        if len(matches) != 1: raise AccessDenied('Environment unavailable')
+        return matches[0]['url']
+
+    def gateway_issue(self, browser_hash, sid, endpoint, ticket_hash, now):
+        with self.transaction() as db:
+            self._gateway_schema(db)
+            a = db.execute('''SELECT 1 FROM participant_access_v1 WHERE session_id=? AND browser_hash=?
+                AND revoked_at IS NULL AND expires_at>? AND used_at IS NOT NULL''', (sid,browser_hash,now)).fetchone()
+            if not a: raise AccessDenied('Invalid or expired access')
+            self._gateway_endpoint(db,sid,endpoint)
+            db.execute('''INSERT INTO gateway_grants_v1 VALUES(?,?,?,?,?,NULL)
+                ON CONFLICT(session_id,endpoint) DO UPDATE SET browser_hash=excluded.browser_hash,
+                ticket_hash=excluded.ticket_hash,ticket_expires=excluded.ticket_expires,cookie_hash=NULL''',
+                (sid,endpoint,browser_hash,ticket_hash,now+60))
+
+    def gateway_activate(self, sid, endpoint, ticket_hash, cookie_hash, now):
+        from urllib.parse import urlsplit
+        with self.transaction() as db:
+            self._gateway_schema(db)
+            row = db.execute('''SELECT a.expires_at FROM gateway_grants_v1 g JOIN participant_access_v1 a
+                ON a.session_id=g.session_id AND a.browser_hash=g.browser_hash
+                WHERE g.session_id=? AND g.endpoint=? AND g.ticket_hash=? AND g.ticket_expires>?
+                AND a.revoked_at IS NULL AND a.expires_at>? AND a.used_at IS NOT NULL''',
+                (sid,endpoint,ticket_hash,now,now)).fetchone()
+            if not row: raise AccessDenied('Invalid or expired launch')
+            target = self._gateway_endpoint(db,sid,endpoint)
+            db.execute('UPDATE gateway_grants_v1 SET ticket_hash=NULL,cookie_hash=? WHERE session_id=? AND endpoint=?',
+                       (cookie_hash,sid,endpoint))
+            return row['expires_at']-now, urlsplit(target).path or '/'
+
+    def gateway_target(self, sid, endpoint, cookie_hash, now):
+        with self.transaction() as db:
+            self._gateway_schema(db)
+            row = db.execute('''SELECT 1 FROM gateway_grants_v1 g JOIN participant_access_v1 a
+                ON a.session_id=g.session_id AND a.browser_hash=g.browser_hash
+                WHERE g.session_id=? AND g.endpoint=? AND g.cookie_hash=?
+                AND a.revoked_at IS NULL AND a.expires_at>? AND a.used_at IS NOT NULL''',
+                (sid,endpoint,cookie_hash,now)).fetchone()
+            if not row: raise AccessDenied('Invalid or expired access')
+            return self._gateway_endpoint(db,sid,endpoint)

@@ -27,3 +27,6 @@ __pycache__/
 
 /build/
 /dist/
+/config/deployment.yaml
+
+/config/deployment.lan.yaml

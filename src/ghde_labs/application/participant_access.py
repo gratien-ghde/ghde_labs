@@ -39,11 +39,14 @@ def utc_now():
 
 
 class ParticipantAccess:
-    def __init__(self, adapter: AccessPort, sessions, clock=utc_now):
+    def __init__(self, adapter: AccessPort, sessions, clock=utc_now, deployment=None):
         self.adapter, self.sessions, self.clock = adapter, sessions, clock
+        from ..deployment import Deployment
+        self.deployment = deployment or Deployment()
 
     def list(self):
-        return {'sessions': self.adapter.list(self.clock()), 'scope': 'LOCAL_DEMO'}
+        return {'sessions': self.adapter.list(self.clock()), 'scope': self.deployment.scope,
+                'public_base_url': self.deployment.public_base_url}
 
     def issue(self, session_id, hours, replace=False):
         if type(hours) is not int or not 1 <= hours <= 720 or type(replace) is not bool:
@@ -52,8 +55,8 @@ class ParticipantAccess:
         token = token_urlsafe(32)
         row = self.adapter.issue(session_id, digest(token), now, now + hours * 3600,
                                  now + min(hours, 24) * 3600, replace)
-        return {**row, 'invitation_url': 'http://localhost:8766/participant/#' + token,
-                'scope': 'LOCAL_DEMO'}
+        return {**row, 'invitation_url': self.deployment.public_base_url + '/participant/#' + token,
+                'scope': self.deployment.scope}
 
     def revoke(self, session_id):
         self.adapter.revoke(session_id, self.clock())
@@ -84,7 +87,13 @@ class ParticipantAccess:
                     url = urlsplit(item['url'])
                     if (url.scheme == 'http' and url.hostname == '127.0.0.1' and url.port
                             and not url.username and not url.password and not url.query and not url.fragment):
-                        links.append({k: item[k] for k in ('service', 'container_port', 'type', 'url')})
+                        if self.deployment.gateway:
+                            from .gateway import endpoint_id, safe_endpoint
+                            if safe_endpoint(item):
+                                links.append({**{k: item[k] for k in ('service','container_port','type')},
+                                              'endpoint': endpoint_id(item), 'path': url.path or '/'})
+                        else:
+                            links.append({k: item[k] for k in ('service', 'container_port', 'type', 'url')})
                 availability = 'READY' if links else 'UNAVAILABLE'
             except (ValueError, OSError):
                 availability = 'UNAVAILABLE'
@@ -92,4 +101,4 @@ class ParticipantAccess:
         current = self.adapter.authenticate(hashed, self.clock())
         if current['state'] != 'RUNNING':
             links, availability = [], 'NOT_RUNNING'
-        return {**current, 'access': links, 'availability': availability, 'scope': 'LOCAL_DEMO'}
+        return {**current, 'access': links, 'availability': availability, 'scope': self.deployment.scope}

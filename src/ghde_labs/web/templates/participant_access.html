@@ -1,8 +1,8 @@
 {% extends 'base.html' %}
 {% block title %}Participant access · GHDE-Labs{% endblock %}
 {% block content %}
-<div class="page-heading"><div><div class="eyebrow">WORKSPACE / ACCESS</div><h1>Participant access</h1><p class="page-subtitle">Issue individual, one-use invitations to the separate local participant portal.</p></div><button id="access-refresh" class="action-button">Refresh</button></div>
-<section class="panel"><h2>Local demonstration only</h2><p class="panel-subtitle">Start participant-portal separately on localhost:8766. Invitations and application URLs are local-only. Revocation controls the portal, not direct Docker ports. Never distribute these links to remote trainees.</p></section>
+<div class="page-heading"><div><div class="eyebrow">WORKSPACE / ACCESS</div><h1>Participant access</h1><p class="page-subtitle">Issue individual, one-use invitations to the separate participant portal.</p></div><button id="access-refresh" class="action-button">Refresh</button></div>
+<section class="panel"><h2>Deployment profile</h2><p class="panel-subtitle" id="access-profile">Loading deployment profile…</p></section>
 <p id="access-feedback" role="status" aria-live="polite"></p>
 <div class="group-workspace session-workspace">
 <section class="panel"><div class="panel-heading"><h2>Session browser</h2><span id="access-count" class="count-pill"></span></div>
@@ -11,7 +11,7 @@
 <div id="access-list" class="group-scroll session-list-scroll" role="region" aria-label="Sessions" tabindex="0"></div></section>
 <section class="panel"><h2>Individual invitation</h2><div id="access-detail"><p class="panel-subtitle">Select a session.</p></div>
 <div id="access-controls" hidden><label class="group-search-label">Access duration (hours, 1–720)<input id="access-hours" type="number" min="1" max="720" value="168"></label><p class="panel-subtitle">The one-use invitation expires after at most 24 hours. Renewing revokes the previous browser session.</p><div class="detail-actions"><button id="access-issue" class="action-button primary">Generate invitation</button><button id="access-revoke" class="action-button">Revoke</button></div></div>
-<div id="access-secret" hidden><p>Copy this invitation now; its secret cannot be retrieved again.</p><label class="group-search-label">Local invitation URL<input id="access-url" readonly autocomplete="off" spellcheck="false"></label><button id="access-copy" class="action-button">Copy invitation</button><button id="access-clear" class="action-button">Hide invitation</button></div></section>
+<div id="access-secret" hidden><p>Copy this invitation now; its secret cannot be retrieved again.</p><label class="group-search-label">Invitation URL<input id="access-url" readonly autocomplete="off" spellcheck="false"></label><button id="access-copy" class="action-button">Copy invitation</button><button id="access-clear" class="action-button">Hide invitation</button></div></section>
 </div>
-<script src="{{ url_for('static', path='/js/participant_access.js') }}" defer></script>
+<script src="{{ url_for('static', path='/js/participant_access.js') }}?v=04.2" defer></script>
 {% endblock %}
