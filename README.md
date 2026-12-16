@@ -2,7 +2,7 @@
 
 **Version du package :** `0.3.0.dev0`  
 **État :** prototype local en développement  
-**Date de mise à jour :** 14 décembre 2026
+**Date de mise à jour :** 15 décembre 2026
 
 GHDE-Labs est le moteur de travaux pratiques de GHDE Formation pour les formations en cybersécurité. Le dépôt sépare le catalogue pédagogique, les images Docker, le cycle de vie des sessions et les futures intégrations Moodle.
 
@@ -12,7 +12,9 @@ GHDE-Labs est le moteur de travaux pratiques de GHDE Formation pour les formatio
 - Stockage local : SQLite avec import de groupes atomique et idempotent.
 - Backend Docker Compose : projets indépendants par session, cycle de vie et contrôles de santé.
 - Images : construction explicite par lab ; le provisionnement réutilise les images locales sans `--build`.
-- Dashboard privé : adaptateur de présentation en lecture seule, accessible uniquement sur `127.0.0.1`, découplé du Core par des services applicatifs et des ports d'infrastructure. API de lecture versionnée sous `/api/v1`.
+- Dashboard privé local : gestion des groupes, participants, affectations et sessions ; opérations asynchrones, diagnostics et historique local. Le serveur écoute uniquement sur `127.0.0.1`.
+- Architecture : le dashboard délègue aux services applicatifs et ports d'infrastructure ; SQLite et Docker restent des adaptateurs remplaçables.
+- Reprovisionnement : recréation ciblée d'un environnement sans supprimer l'inscription ni l'identité de session ; nettoyage des ressources Docker par labels.
 
 ## Catalogue initial
 
@@ -48,7 +50,7 @@ Démarrer le dashboard privé :
 
 Ouvrir `http://127.0.0.1:8765/` puis arrêter le serveur avec `Ctrl+C`.
 
-Le dashboard de ce premier incrément est en lecture seule. Il écoute exclusivement sur la boucle locale ; ne pas le rendre accessible sur le réseau ni sur Internet.
+Le dashboard permet notamment de gérer les groupes et sessions, de provisionner les labs, d'inspecter les ressources et de suivre les opérations. Il reste strictement local et ne doit pas être rendu accessible sur le réseau ni sur Internet.
 
 ## Construction et provisionnement d'un lab
 
@@ -59,6 +61,14 @@ Construire les images d'un lab explicitement, avant de créer les sessions :
 ```
 
 Le provisionnement des sessions utilise ensuite les images déjà construites et ne déclenche pas de build.
+
+Pour recréer l'environnement d'un participant en conservant son groupe, son affectation et son identifiant de session :
+
+```powershell
+& $py -m ghde_labs session reprovision <SESSION_ID> --yes
+```
+
+Cette opération est destructive pour les données du laboratoire. Elle vérifie d'abord la configuration et la présence des images, supprime uniquement les conteneurs, réseaux et volumes portant le label du projet Docker de la session, puis reprovisionne l'environnement. Les images partagées et les autres participants ne sont pas supprimés. Le dashboard propose la même action dans la page **Sessions**.
 
 ## Tests
 
@@ -84,5 +94,5 @@ Avant commercialisation, les contrôles de `docs/security/SECURITY.md` restent b
 - [Migration GHDE Cyber Lab V2.4](docs/migration/V2.4.md)
 - [Sécurité et critères bloquants](docs/security/SECURITY.md)
 - [Sprint 03 — Backend Docker](docs/development/SPRINT-03.md)
-- [Sprint 03.5 — Dashboard privé](docs/development/SPRINT-03.5.md)
+- [Sprint 03.5 — Dashboard privé](docs/development/SPRINT-03.5.md)\n- [Sprint 03.5.7 — Reprovisionnement ciblé](docs/development/sprint-03.5.7-reprovision.md)
 - [Roadmap](ROADMAP.md)

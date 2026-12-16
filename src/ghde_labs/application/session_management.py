@@ -16,6 +16,7 @@ ACTIONS = {
     'start': ('STOPPED', 'ERROR', 'RUNNING'),
     'stop': ('RUNNING', 'ERROR'),
     'reset': ('RUNNING', 'STOPPED', 'ERROR'),
+    'reprovision': ('READY', 'RUNNING', 'STOPPED', 'ERROR', 'DESTROYED', 'EXPIRED'),
     'destroy': ('NEW', 'RUNNING', 'STOPPED', 'ERROR', 'READY', 'EXPIRED', 'PROVISIONING', 'RESETTING', 'DESTROYING'),
 }
 

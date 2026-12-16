@@ -61,7 +61,7 @@ def access_sheet(request: Request, session_id: str):
 @router.post('/api/v1/sessions/{session_id}/actions/{action}', status_code=202)
 async def execute(request: Request, session_id: str, action: str):
     data = await body(request, 'session-' + action)
-    if action in ('reset', 'destroy') and data.get('confirm_session_id') != session_id:
+    if action in ('reset', 'destroy', 'reprovision') and data.get('confirm_session_id') != session_id:
         raise HTTPException(422, 'Explicit session ID confirmation required for destructive actions')
     svc = service(request)
     await run_in_threadpool(call, svc.check, action, session_id)

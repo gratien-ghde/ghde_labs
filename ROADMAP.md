@@ -2,7 +2,7 @@
 
 **Version du Core :** `0.3.0.dev0`  
 **État :** prototype local  
-**Mise à jour :** 14 décembre 2026
+**Mise à jour :** 15 décembre 2026
 
 Les sprints sont réalisés progressivement, sans date de livraison imposée. Les critères de sécurité de `docs/security/SECURITY.md` restent obligatoires avant toute exposition à des utilisateurs non fiables ou toute commercialisation.
 
@@ -31,10 +31,13 @@ Les sprints sont réalisés progressivement, sans date de livraison imposée. Le
 - [x] Ajouter les routes de lecture versionnées `/api/v1` et conserver les alias locaux historiques.
 - [x] Comparer les états persistés SQLite aux observations Docker ponctuelles sans réconciliation destructive.
 - [ ] Valider l'installation et le démarrage de cette séparation sur le PC Windows de développement.
-- [ ] Ajouter la gestion des groupes et participants (import JSON et Dry-run).
-- [ ] Ajouter les opérations de cycle de vie des sessions avec confirmations explicites et tâches asynchrones.
-- [ ] Ajouter les commandes de build sous forme de tâches suivies, sans commande système déclenchée par le navigateur.
-- [ ] Ajouter les tests d'intégration et mettre à jour la documentation d'exploitation.
+- [x] Ajouter la gestion des groupes et participants (création, affectation, import JSON et Dry-run).
+- [x] Ajouter les opérations de cycle de vie des sessions avec confirmations explicites et tâches asynchrones.
+- [x] Ajouter les opérations de préparation, pull et build des images sous forme de tâches suivies.
+- [x] Ajouter les diagnostics, journaux bornés, feuilles d'accès locales et portail participant de démonstration.
+- [x] Ajouter le reprovisionnement ciblé d'une session, indépendant du hash Compose historique, avec nettoyage Docker par labels.
+- [x] Documenter l'exploitation des groupes, sessions et du reprovisionnement.
+- [ ] Réaliser la recette complète avec Docker Desktop sur le PC Windows de développement.
 
 ## Sprint 04 — Migration Secure Development V2.4
 

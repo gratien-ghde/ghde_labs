@@ -128,6 +128,27 @@ class DockerBackend:
                     f"Build it first with: python -m ghde_labs lab build {self.lab.id}"
                 ) from exc
 
+    def ensure_images_exist(self, session):
+        """Preflight every image before a destructive reprovision operation."""
+        cfg = self._compose_config(session)
+        for name, spec in cfg.get('services', {}).items():
+            image = spec.get('image')
+            if not image:
+                if spec.get('build'):
+                    raise ValidationError(
+                        f"{name}: build-backed service must declare image: for reusable participant sessions"
+                    )
+                continue
+            try:
+                self.runner(['docker', 'image', 'inspect', image], self.lab.compose_file.parent)
+            except ValidationError as exc:
+                hint = (f"Build it first with: python -m ghde_labs lab build {self.lab.id}"
+                        if spec.get('build') else
+                        f"Pull it first with: python -m ghde_labs lab pull {self.lab.id}")
+                raise ValidationError(
+                    f"Image '{image}' for service '{name}' is not available locally. {hint}"
+                ) from exc
+
     def validate(self, session):
         cfg = self._compose_config(session)
         services = cfg.get('services', {})
@@ -185,26 +206,112 @@ class DockerBackend:
     def destroy(self, session):
         self.command(session, 'down', '--volumes', '--remove-orphans')
 
-    def inspect(self, session):
-        rows = json_records(self.command(session, 'ps', '--all', '--format', 'json'))
+    @staticmethod
+    def _project_label(project):
+        return 'label=com.docker.compose.project=' + project
+
+    def _project_resources(self, session):
+        """Enumerate and verify only Docker objects carrying this session's project label."""
         project = project_name(session)
-        ids = self.runner(['docker', 'network', 'ls', '--filter',
-                           'label=com.docker.compose.project=' + project, '--format', '{{.ID}}'],
-                          self.lab.compose_file.parent).splitlines()
+        label = self._project_label(project)
+        cwd = self.lab.compose_file.parent
+
+        container_ids = [value.strip() for value in self.runner(
+            ['docker', 'ps', '-aq', '--filter', label], cwd
+        ).splitlines() if value.strip()]
+        containers = []
+        if container_ids:
+            rows = json_records(self.runner(['docker', 'container', 'inspect', *container_ids], cwd))
+            if len(rows) != len(container_ids):
+                raise ValidationError('Docker returned an incomplete container inspection')
+            for row in rows:
+                labels = (row.get('Config') or {}).get('Labels') or {}
+                if labels.get('com.docker.compose.project') != project:
+                    raise ValidationError('Unexpected container owner; refusing to manage it')
+                state = row.get('State') or {}
+                health = state.get('Health') or {}
+                containers.append({
+                    'id': row.get('Id'),
+                    'name': str(row.get('Name') or '').lstrip('/'),
+                    'service': labels.get('com.docker.compose.service'),
+                    'state': state.get('Status', 'unknown'),
+                    'health': health.get('Status') or None,
+                })
+
+        network_ids = [value.strip() for value in self.runner(
+            ['docker', 'network', 'ls', '--filter', label, '--format', '{{.ID}}'], cwd
+        ).splitlines() if value.strip()]
         networks = []
-        if ids:
-            raw = self.runner(['docker', 'network', 'inspect', *ids], self.lab.compose_file.parent)
-            for network in json.loads(raw):
-                if network.get('Labels', {}).get('com.docker.compose.project') != project:
-                    raise ValidationError('Unexpected network owner')
-                networks.append({'name': network['Name'], 'id': network['Id'],
-                                 'subnets': [c.get('Subnet') for c in network.get('IPAM', {}).get('Config', [])]})
-        volumes = self.runner(['docker', 'volume', 'ls', '--filter',
-                               'label=com.docker.compose.project=' + project, '--format', '{{.Name}}'],
-                              self.lab.compose_file.parent).splitlines()
-        return {'project': project, 'networks': networks, 'volumes': volumes, 'containers': [
-            {'name': r.get('Name'), 'service': r.get('Service'), 'state': r.get('State'),
-             'health': r.get('Health') or None} for r in rows]}
+        if network_ids:
+            rows = json_records(self.runner(['docker', 'network', 'inspect', *network_ids], cwd))
+            if len(rows) != len(network_ids):
+                raise ValidationError('Docker returned an incomplete network inspection')
+            for row in rows:
+                if (row.get('Labels') or {}).get('com.docker.compose.project') != project:
+                    raise ValidationError('Unexpected network owner; refusing to manage it')
+                networks.append({
+                    'id': row.get('Id'),
+                    'name': row.get('Name'),
+                    'subnets': [item.get('Subnet') for item in (row.get('IPAM') or {}).get('Config', [])],
+                })
+
+        volume_names = [value.strip() for value in self.runner(
+            ['docker', 'volume', 'ls', '--filter', label, '--format', '{{.Name}}'], cwd
+        ).splitlines() if value.strip()]
+        volumes = []
+        if volume_names:
+            rows = json_records(self.runner(['docker', 'volume', 'inspect', *volume_names], cwd))
+            if len(rows) != len(volume_names):
+                raise ValidationError('Docker returned an incomplete volume inspection')
+            for row in rows:
+                if (row.get('Labels') or {}).get('com.docker.compose.project') != project:
+                    raise ValidationError('Unexpected volume owner; refusing to manage it')
+                volumes.append({'name': row.get('Name')})
+
+        return {'project': project, 'containers': containers, 'networks': networks, 'volumes': volumes}
+
+    def inspect_project(self, session):
+        """Observe session resources from Docker labels, independent of today's Compose file."""
+        resources = self._project_resources(session)
+        return {
+            'project': resources['project'],
+            'networks': [{'name': item['name'], 'id': item['id'], 'subnets': item['subnets']}
+                         for item in resources['networks']],
+            'volumes': [item['name'] for item in resources['volumes']],
+            'containers': [{'name': item['name'], 'service': item['service'],
+                            'state': item['state'], 'health': item['health']}
+                           for item in resources['containers']],
+        }
+
+    def destroy_project(self, session):
+        """Remove only containers, networks and volumes owned by this session project.
+
+        This deliberately does not invoke Docker Compose: the deployed Compose file may
+        have changed or disappeared since the project was created.
+        """
+        resources = self._project_resources(session)
+        cwd = self.lab.compose_file.parent
+        container_ids = [item['id'] for item in resources['containers'] if item['id']]
+        network_ids = [item['id'] for item in resources['networks'] if item['id']]
+        volume_names = [item['name'] for item in resources['volumes'] if item['name']]
+
+        if container_ids:
+            self.runner(['docker', 'container', 'rm', '--force', *container_ids], cwd)
+        if network_ids:
+            self.runner(['docker', 'network', 'rm', *network_ids], cwd)
+        if volume_names:
+            self.runner(['docker', 'volume', 'rm', *volume_names], cwd)
+
+        remaining = self._project_resources(session)
+        if remaining['containers'] or remaining['networks'] or remaining['volumes']:
+            raise ValidationError('Session resources remain after project cleanup')
+        return {'project': resources['project'], 'removed': {
+            'containers': len(container_ids), 'networks': len(network_ids), 'volumes': len(volume_names)
+        }}
+
+    def inspect(self, session):
+        """Backward-compatible alias for label-based live inspection."""
+        return self.inspect_project(session)
 
     def access(self, session):
         urls = []

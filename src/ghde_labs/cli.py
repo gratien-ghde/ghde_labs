@@ -31,10 +31,10 @@ def main(argv=None):
         command.add_argument('lab_id')
     session = sub.add_parser("session").add_subparsers(dest="action", required=True)
     session.add_parser("list")
-    for action in ("provision", "start", "stop", "reset", "destroy", "inspect", "access"):
+    for action in ("provision", "start", "stop", "reset", "reprovision", "destroy", "inspect", "access"):
         cmd = session.add_parser(action)
         cmd.add_argument("session_id")
-        if action in ("reset", "destroy"):
+        if action in ("reset", "destroy", "reprovision"):
             cmd.add_argument("--yes", action="store_true", help="Confirm deletion of session data")
     dashboard = sub.add_parser("dashboard", help="Start the private local administration dashboard")
     dashboard.add_argument("--port", type=int, default=8765, help="Local HTTP port (default: 8765)")
@@ -89,7 +89,7 @@ def main(argv=None):
             if args.action == "list":
                 output = [asdict(s) for s in repo.list_sessions()]
             else:
-                if args.action in ("reset", "destroy") and not args.yes:
+                if args.action in ("reset", "destroy", "reprovision") and not args.yes:
                     raise ValidationError("This deletes session data; repeat with --yes to confirm")
                 output = SessionManager(repo, CatalogManager(root).list()).execute(args.action, args.session_id)
         else:

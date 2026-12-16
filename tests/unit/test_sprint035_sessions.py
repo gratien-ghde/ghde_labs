@@ -91,6 +91,60 @@ class SessionsTests(unittest.TestCase):
         self.assertEqual(self.fake.projects,{})
         self.assertEqual(self.fake.build_calls,[])
 
+    def test_reprovision_requires_explicit_session_confirmation(self):
+        for data in ({}, {'confirm_session_id': self.b}):
+            response = self.action(self.a, 'reprovision', data)
+            self.assertEqual(response.status_code, 422)
+        self.assertEqual(self.repo.get_session(self.a).state, SessionState.NEW)
+        self.assertEqual(self.ops.list(), [])
+
+    def test_reprovision_api_after_compose_change(self):
+        self.assertEqual(self.wait(self.action(self.a, 'provision'))['state'], 'SUCCEEDED')
+        self.assertEqual(self.wait(self.action(self.b, 'provision'))['state'], 'SUCCEEDED')
+        self.fake.changed = True
+        inspection = self.client.get(f'{BASE}/{self.a}/inspect').json()
+        self.assertFalse(inspection['configuration_matches'])
+        self.assertEqual(len(inspection['observed']['containers']), 1)
+        result = self.wait(self.action(self.a, 'reprovision', {'confirm_session_id': self.a}))
+        self.assertEqual(result['state'], 'SUCCEEDED')
+        self.assertTrue(result['result']['reprovisioned'])
+        self.assertEqual(self.repo.get_session(self.a).state, SessionState.RUNNING)
+        self.assertEqual(self.repo.get_session(self.b).state, SessionState.RUNNING)
+        self.assertEqual(len(self.fake.projects), 2)
+        self.assertFalse(any(c[:2] == ['docker', 'compose'] and 'down' in c for c in self.fake.calls))
+
+    def test_missing_runtime_with_compose_drift_can_be_recreated_from_dashboard(self):
+        # Reproduce p1: SQLite still STOPPED, no Docker resources on current daemon.
+        self.assertEqual(self.wait(self.action(self.a, 'provision'))['state'], 'SUCCEEDED')
+        self.assertEqual(self.wait(self.action(self.b, 'provision'))['state'], 'SUCCEEDED')
+        self.assertEqual(self.wait(self.action(self.a, 'stop'))['state'], 'SUCCEEDED')
+        original = self.repo.get_session(self.a)
+        project = self.repo.resources(self.a)['project']
+        other_project = self.repo.resources(self.b)['project']
+        other = self.fake.projects[other_project].copy()
+        self.fake.projects.pop(project)
+        self.fake.changed = True
+        inspection = self.client.get(f'{BASE}/{self.a}/inspect').json()
+        self.assertEqual(inspection['session']['state'], 'STOPPED')
+        self.assertFalse(inspection['configuration_matches'])
+        self.assertEqual(inspection['observed']['containers'], [])
+        self.assertEqual(inspection['access'], [])
+        row = self.client.get(f'{BASE}/{self.a}').json()
+        self.assertIn('reprovision', row['allowed_actions'])
+        page = self.client.get('/sessions').text
+        self.assertIn('sessions.js?v=0357-reprovision', page)
+        js = self.client.get('/static/js/sessions.js').text
+        self.assertIn('Recreate environment', js)
+        result = self.wait(self.action(self.a, 'reprovision', {'confirm_session_id':self.a}))
+        self.assertEqual(result['state'], 'SUCCEEDED')
+        recreated = self.repo.get_session(self.a)
+        self.assertEqual(recreated.state, SessionState.RUNNING)
+        for field in ('id', 'group_id', 'participant_id', 'lab_id', 'lab_version', 'created_at'):
+            self.assertEqual(getattr(recreated, field), getattr(original, field))
+        self.assertEqual(self.fake.projects[other_project], other)
+        self.assertEqual(self.repo.get_session(self.b).state, SessionState.RUNNING)
+        self.assertTrue(self.client.get(f'{BASE}/{self.a}/inspect').json()['configuration_matches'])
+
     def test_destructive_confirmation(self):
         for data in ({},{'confirm_session_id':self.b}):
             self.assertEqual(self.action(self.a,'destroy',data).status_code,422)

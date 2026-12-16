@@ -13,11 +13,11 @@ Un lab est une définition versionnée. Une session associe un utilisateur opaqu
 | provision | Réserve les ressources, crée la session, vérifie la santé |
 | start | Démarre sans recréer les données conservées |
 | stop | Arrête, conserve les données autorisées, révoque l'accès actif |
-| reset | Réinitialise l'état technique défini ; action explicite et destructive |
+| reset | Réinitialise l'état technique défini ; action explicite et destructive |\n| reprovision | Supprime puis recrée toutes les ressources Docker de la session avec la définition actuelle du même lab versionné ; conserve l'affectation et l'identité de session, supprime les données du lab |
 | destroy | Révoque, supprime uniquement les ressources attribuées, libère les allocations |
 | inspect | État observé, santé et consommation ; aucune donnée secrète |
 | access | Référence d'accès opaque et temporaire, après contrôle des droits |
 
-États : NEW → PROVISIONING → READY → RUNNING ↔ STOPPED. ERROR et EXPIRED sont possibles ; DESTROYED est terminal. RESETTING et DESTROYING sont des états transitoires. Les transitions sont persistées ; les requêtes répétées sont idempotentes, les opérations concurrentes verrouillées par session. Prévoir rollback, réconciliation des orphelins et délais maximaux. La durée d'accès commercial est distincte du quota d'exécution. Le reset ne restaure pas le quota et ne doit pas effacer les résultats Moodle sans décision explicite.
+États : NEW → PROVISIONING → READY → RUNNING ↔ STOPPED. ERROR et EXPIRED sont possibles. DESTROYED signifie que les ressources sont absentes ; une action explicite `provision` ou `reprovision` peut créer un nouvel environnement sans recréer l'affectation. RESETTING et DESTROYING sont des états transitoires. Les transitions sont persistées ; les requêtes répétées sont idempotentes, les opérations concurrentes verrouillées par session. Prévoir rollback, réconciliation des orphelins et délais maximaux. La durée d'accès commercial est distincte du quota d'exécution. Le reset ne restaure pas le quota et ne doit pas effacer les résultats Moodle sans décision explicite.
 
-Le modèle de session, le stockage SQLite, la CLI et le backend Docker local sont implémentés dans le prototype. Le premier dashboard HTTP est en lecture seule et local. Les quotas, expirations, références d'accès opaques, réconciliation des orphelins et contrôle d'accès distant restent à développer avant production.
+Le modèle de session, le stockage SQLite, la CLI, le backend Docker local et le dashboard d'administration local sont implémentés dans le prototype. Le reprovisionnement et la destruction utilisent les labels Docker du projet pour cibler les ressources indépendamment du fichier Compose courant. Les quotas, expirations, réconciliation générale des orphelins et contrôle d'accès distant restent à développer avant production.
