@@ -53,6 +53,35 @@ def main(argv=None):
     check = deploy_sub.add_parser('check', help='Read-only LAN readiness checks')
     check.add_argument('--deployment', type=Path, default=Path('config/deployment.lan.yaml'))
     check.add_argument('--live', action='store_true', help='Also probe HTTP gateway after activation')
+    learning = sub.add_parser('learning', help='Standalone learning records and local artifact storage')
+    learning_sub = learning.add_subparsers(dest='action', required=True)
+    definition = learning_sub.add_parser('definition', help='Validate and display a lab learning.yaml')
+    definition.add_argument('lab_id')
+    attempt = learning_sub.add_parser('attempt-start', help='Create a pedagogical attempt for an existing session')
+    attempt.add_argument('session_id')
+    attempt.add_argument('exercise_id')
+    attempts = learning_sub.add_parser('attempt-list')
+    attempts.add_argument('session_id')
+    detail = learning_sub.add_parser('attempt-show')
+    detail.add_argument('attempt_id')
+    event = learning_sub.add_parser('event-add', help='Record a local trainer-supplied JSON event')
+    event.add_argument('attempt_id')
+    event.add_argument('event_type')
+    event.add_argument('--file', type=Path, required=True)
+    assessment = learning_sub.add_parser('assessment-add', help='Record a trainer-assigned score, not automatic grading')
+    assessment.add_argument('attempt_id')
+    assessment.add_argument('--score', required=True, type=float)
+    assessment.add_argument('--feedback', default='')
+    artifact = learning_sub.add_parser('artifact-add', help='Snapshot a local file or directory (not a container path)')
+    artifact.add_argument('attempt_id')
+    artifact.add_argument('--path', type=Path, required=True)
+    artifact.add_argument('--label')
+    export = learning_sub.add_parser('artifact-export', help='Export a verified file or directory ZIP without overwriting')
+    export.add_argument('artifact_id')
+    export.add_argument('--output', type=Path, required=True)
+    collect = learning_sub.add_parser('collect', help='Collect declared runtime evidence for one attempt')
+    collect.add_argument('attempt_id')
+    collect.add_argument('--collector', help='Only run the selected declared collector')
     sub.add_parser("status")
     args = parser.parse_args(argv)
     root = args.root.resolve()
@@ -113,6 +142,33 @@ def main(argv=None):
             deployment = Deployment.load(root, args.deployment)
             uvicorn.run(create_participant_app(build_participant_access(root, deployment)), host=deployment.bind_host, port=deployment.port, reload=False, access_log=False, proxy_headers=False)
             return 0
+        elif args.command == 'learning':
+            from .wiring import build_learning_engine
+            from .validation import read_json
+            engine = build_learning_engine(root)
+            if args.action == 'definition':
+                output = engine.definition(args.lab_id)
+            elif args.action == 'attempt-start':
+                output = engine.start_attempt(args.session_id, args.exercise_id)
+            elif args.action == 'attempt-list':
+                output = engine.list_attempts(args.session_id)
+            elif args.action == 'attempt-show':
+                output = engine.detail(args.attempt_id)
+            elif args.action == 'event-add':
+                if args.file.stat().st_size > 65536:
+                    raise ValidationError('Learning event file exceeds 64 KiB')
+                output = engine.record_event(args.attempt_id, args.event_type, read_json(args.file))
+            elif args.action == 'assessment-add':
+                output = engine.record_assessment(args.attempt_id, args.score, args.feedback)
+            elif args.action == 'artifact-add':
+                output = engine.add_artifact(args.attempt_id, args.path, args.label)
+            elif args.action == 'collect':
+                from .wiring import build_collection_engine
+                output = build_collection_engine(root, engine).collect(args.attempt_id, args.collector)
+                print(json.dumps(output, indent=2, ensure_ascii=True))
+                return 0 if output['status'] == 'collected' else 1
+            else:
+                output = engine.export_artifact(args.artifact_id, args.output)
         elif args.command == "session":
             repo = SessionRepository(root / "runtime/ghde-labs.sqlite3")
             if args.action == "list":

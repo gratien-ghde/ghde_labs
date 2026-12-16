@@ -49,6 +49,15 @@ Les sprints sont réalisés progressivement, sans date de livraison imposée. Le
 
 ## Sprint 05 — Automatisation pédagogique
 
+- [x] 05.1 — Modèle pédagogique et stockage des artefacts autonome.
+- [x] 05.2 — Collecteurs génériques Docker, interface runtime indépendante, CLI et tests simulés; recette Docker réelle restante.
+- [ ] 05.3 — Évaluation automatique et manuelle.
+- [ ] 05.4 — Dashboard pédagogique.
+- [ ] 05.5 — Service de soumission autonome, compatible avec un futur adaptateur LMS.
+- [ ] 05.6 — Collecteurs de progression applicatifs.
+- [ ] 05.7 — Exports et rapports.
+- [ ] 05.8 — Collecte avant opérations de cycle de vie.
+
 - [ ] Créer les comptes applicatifs par participant.
 - [ ] Définir les adaptateurs de suivi de progression propres à chaque lab.
 - [ ] Collecter et exporter les résultats JSON/CSV.

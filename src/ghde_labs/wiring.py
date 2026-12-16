@@ -48,3 +48,23 @@ def build_participant_access(root: Path, deployment=None):
     from .infrastructure.adapters.participant_access import SQLiteParticipantAccessAdapter
     root = Path(root).resolve()
     return ParticipantAccess(SQLiteParticipantAccessAdapter(root / 'runtime/ghde-labs.sqlite3'), build_session_management(root), deployment=deployment)
+
+
+def build_learning_engine(root: Path):
+    from .storage import SessionRepository
+    from .learning.manifest import LearningCatalog
+    from .learning.repository import SQLiteLearningStore
+    from .learning.artifacts import FilesystemArtifactStore
+    from .learning.engine import LearningEngine
+    root = Path(root).resolve()
+    sessions = SessionRepository(root / 'runtime/ghde-labs.sqlite3')
+    return LearningEngine(sessions, LearningCatalog(root), SQLiteLearningStore(sessions),
+                          FilesystemArtifactStore(root / 'runtime/learning/artifacts'))
+
+
+def build_collection_engine(root: Path, learning=None):
+    from .learning.collectors import CollectionEngine
+    from .infrastructure.adapters.learning_runtime import DockerCollectorRuntime
+    from .validation import CatalogManager
+    learning = learning or build_learning_engine(root)
+    return CollectionEngine(learning, DockerCollectorRuntime(learning.sessions, CatalogManager(Path(root)).list()))

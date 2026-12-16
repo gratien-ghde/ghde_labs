@@ -1,0 +1,67 @@
+"""Runtime-independent orchestration. Collector definitions come from the pinned attempt.
+
+All observations are untrusted evidence, never verified grades. Explicit trainer action only.
+"""
+from dataclasses import dataclass, field
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from typing import Protocol
+from uuid import uuid4
+
+from ..validation import ValidationError
+from ..models import SessionState
+
+SUPPORTED = frozenset(('file', 'directory', 'command', 'test', 'api'))
+
+
+@dataclass
+class Capture:
+    files: list[Path] = field(default_factory=list)
+    metadata: dict = field(default_factory=dict)
+
+
+class CollectorRuntime(Protocol):
+    def capture(self, session, spec: dict, staging: Path) -> Capture: ...
+
+
+class CollectionEngine:
+    def __init__(self, learning, runtime: CollectorRuntime):
+        self.learning, self.runtime = learning, runtime
+
+    def collect(self, attempt_id, collector_id=None):
+        # Shared cross-process lifecycle lock, not the learning DB transaction.
+        with self.learning.sessions.operation_lock():
+            attempt = self.learning.detail(attempt_id)
+            session = self.learning.sessions.get_session(attempt['session_id'])
+            if session.state not in (SessionState.RUNNING, SessionState.STOPPED):
+                raise ValidationError('Collect from a provisioned RUNNING or STOPPED session')
+            specs = attempt['exercise_definition'].get('collectors', [])
+            if collector_id is not None:
+                specs = [s for s in specs if s['id'] == collector_id]
+                if not specs:
+                    raise ValidationError('Unknown collector for this attempt')
+            specs = [s for s in specs if s['type'] in SUPPORTED]
+            if not specs:
+                raise ValidationError('No automatic collectors in this attempt; manual/event inputs remain separate')
+            batch = str(uuid4())
+            results = []
+            for spec in specs:
+                source = 'runtime_collector:' + spec['id']
+                result = {'collector_id': spec['id'], 'type': spec['type'], 'collection_id': batch,
+                          'artifact_ids': [], 'status': 'collected', 'trust': 'unverified_runtime'}
+                try:
+                    with TemporaryDirectory(prefix='ghde-collect-') as temp:
+                        captured = self.runtime.capture(session, spec, Path(temp))
+                        result['metadata'] = captured.metadata
+                        for path in captured.files:
+                            artifact = self.learning.add_artifact(attempt_id, path, spec['id'], provenance=source)
+                            result['artifact_ids'].append(artifact['id'])
+                except (ValidationError, OSError) as exc:
+                    result['status'] = 'failed'
+                    result['error'] = str(exc)[:1000]
+                self.learning.record_event(attempt_id, 'collection.result', result, source=source)
+                results.append(result)
+            successes = sum(r['status'] == 'collected' for r in results)
+            return {'collection_id': batch, 'attempt_id': attempt_id, 'session_id': session.id,
+                    'status': 'collected' if successes == len(results) else ('partial' if successes else 'failed'),
+                    'results': results}

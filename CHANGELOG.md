@@ -35,3 +35,16 @@
 - Show the configured portal origin in the administration interface.
 - Preserve the local and future commercial contracts; no automatic firewall, DNS, runtime or data changes.
 - See INSTALL-SPRINT-04.2.md for two-device acceptance tests. Physical LAN and containment are not validated by unit tests.
+
+## Sprint 05.1 — Learning Data Model & Artifact Store
+- Optional per-lab `learning.yaml` and schema; versioned exercise snapshots and independent attempts tied to the existing session IDs.
+- Additive SQLite learning tables with independent component schema; structured JSON events, trainer-assigned assessment records and artifact metadata.
+- Standalone filesystem artifact adapter for files and directory ZIP snapshots, size and entry limits, integrity-checked export and local trainer CLI.
+- Preserve collected evidence across technical lifecycle operations. No Docker collector, web upload, automatic grading or Moodle network integration yet.
+- Provider-neutral storage contracts and optional external LMS references. See INSTALL-SPRINT-05.1.md.
+
+## Sprint 05.2 — Collectors Engine
+- Add a runtime-neutral collector service and a Docker adapter with session ownership, lifecycle locking, pinned exercise definitions and runtime configuration checks.
+- Collect files/directories through bounded TAR staging, explicit non-root command/test outputs and GET responses from declared local endpoints. Preserve provenance and per-collector batch status; partial successes remain accessible.
+- Add `learning collect <attempt_id> [--collector <id>]` and `APPSEC-COLLECT-DEMO`; no changes to Compose/images or learning database schema. No automatic scoring, application-specific progress or Moodle integration.
+- See INSTALL-SPRINT-05.2.md for real Docker acceptance tests and current limits.
