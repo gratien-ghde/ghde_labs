@@ -6,6 +6,11 @@ services:
     build:
       context: ../../images/terminal
     pull_policy: never
+    volumes:
+      - type: bind
+        source: ./ressources
+        target: /opt/ressources
+        read_only: true
     ports:
       - target: 7681
         host_ip: 127.0.0.1

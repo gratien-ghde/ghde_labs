@@ -101,6 +101,6 @@ Avant commercialisation, les contrôles de `docs/security/SECURITY.md` restent b
 
 See [INSTALL-SPRINT-04.1.md](INSTALL-SPRINT-04.1.md) for installation, local gateway validation and the gated private-LAN pilot. Existing local-demo mode is preserved when no `config/deployment.yaml` exists. The online profile is deliberately disabled until production hardening.
 
-## Learning foundation — Sprint 05.1
+## Learning foundation — Sprints 05.1 to 05.2.1
 
-GHDE-Labs can now store independent learning attempts, JSON observations, trainer-entered grades and local file/directory artifacts. It does not require Moodle or an internet connection. See [INSTALL-SPRINT-05.1.md](INSTALL-SPRINT-05.1.md) for the local CLI smoke test, manifest contract, storage and limitations. Automatic lab collection and the pedagogical UI are upcoming increments.
+GHDE-Labs stores independent learning attempts, observations, trainer-entered grades and immutable artifacts. Docker collectors can capture files, directories, command output and declared HTTP responses. The workstation uses a standard participant workspace (`/home/student/workspace/{exercises,projects,exchange,livrable}`); lab resources are read-only at `/opt/ressources`, while reference corrections remain host-side until the trainer explicitly publishes them into `/opt/correction`. Correction publication is available from the local CLI with an audit history; the Dashboard interface is planned for Sprint 05.4. No Moodle or Internet connection is required for the local trainer workflow. See [INSTALL-SPRINT-05.2.1.md](INSTALL-SPRINT-05.2.1.md), [Sprint 05.2.1 design](docs/development/SPRINT-05.2.1.md), [INSTALL-SPRINT-05.2.md](INSTALL-SPRINT-05.2.md) and [INSTALL-SPRINT-05.1.md](INSTALL-SPRINT-05.1.md).

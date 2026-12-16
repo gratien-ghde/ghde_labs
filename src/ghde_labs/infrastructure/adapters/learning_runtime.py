@@ -2,10 +2,14 @@
 
 Stage bounded bytes in a private host directory; never extract an untrusted TAR wholesale.
 """
+import hashlib
 import json
 import os
 import re
+import shutil
+import stat
 import subprocess
+import tempfile
 import tarfile
 import threading
 import time
@@ -266,3 +270,115 @@ class DockerCollectorRuntime:
                     raise ValidationError('API returned invalid JSON') from exc
             return Capture([file], {**metadata, 'path': path, 'http_status': status})
         raise ValidationError('Unsupported runtime collector type')
+
+
+    def publish_corrections(self, session, files, *, target_path='/opt/correction'):
+        """Copy trusted, flat correction files into one owned participant container.
+
+        Corrections are deliberately not bind-mounted. The copy occurs only after
+        the trainer explicitly invokes the release operation.
+        """
+        from ...learning.artifacts import _portable_name
+
+        if target_path != '/opt/correction':
+            raise ValidationError('Correction destination is fixed to /opt/correction')
+        if session.backend != 'docker':
+            raise ValidationError('No correction publisher for this runtime')
+        lab = self.catalog.get(session.lab_id)
+        if lab is None or lab.version != session.lab_version:
+            raise ValidationError('Assigned runtime lab version unavailable')
+        backend = self.backend_factory(lab)
+        details = self.sessions.resources(session.id)
+        digest, services = backend.validate(session)
+        if details.get('project') != project_name(session) or details.get('config_sha256') != digest:
+            raise ValidationError('Runtime configuration mismatch; inspect/reprovision before correction release')
+        service = 'workstation'
+        if service not in services:
+            raise ValidationError('Lab has no workstation service for correction release')
+        cwd = lab.compose_file.parent
+        project = project_name(session)
+        raw = backend.runner(['docker', 'ps', '-aq', '--filter', 'label=com.docker.compose.project='+project,
+                              '--filter', 'label=com.docker.compose.service='+service], cwd, timeout=15)
+        ids = raw.split()
+        if len(ids) != 1 or not re.fullmatch('[a-f0-9]{12,64}', ids[0]):
+            raise ValidationError('Expected exactly one owned workstation container for correction release')
+        info = self._inspect(backend, ids[0], cwd)
+        cid = info.get('Id', '')
+        labels = (info.get('Config') or {}).get('Labels') or {}
+        state = (info.get('State') or {}).get('Status')
+        if (not re.fullmatch('[a-f0-9]{64}', cid) or not cid.startswith(ids[0]) or
+                labels.get('com.docker.compose.project') != project or
+                labels.get('com.docker.compose.service') != service or
+                labels.get('com.docker.compose.oneoff', 'False').lower() == 'true'):
+            raise ValidationError('Correction container ownership mismatch')
+        if state not in ('running', 'exited') or (session.state == SessionState.RUNNING) != (state == 'running'):
+            raise ValidationError('Live container state differs from the recorded session')
+        # Never publish through a host mount: /opt/correction must be part of the image.
+        for mount in info.get('Mounts') or []:
+            destination = str(mount.get('Destination') or '').rstrip('/') or '/'
+            if (destination in ('/', '/opt') or destination == target_path
+                    or target_path.startswith(destination + '/') or destination.startswith(target_path + '/')):
+                raise ValidationError('Correction destination is covered by a container mount')
+
+        correction_root = (lab.compose_file.parent / 'correction').resolve()
+        results = []
+        with tempfile.TemporaryDirectory(prefix='ghde-correction-release-') as temp:
+            stage = Path(temp)
+            for item in files:
+                name = _portable_name(item.get('name', ''))
+                source = Path(item.get('path', '')).absolute()
+                if source.name != name or source.parent.resolve() != correction_root:
+                    raise ValidationError('Correction source must be a direct child of the lab correction directory')
+                try:
+                    before = source.lstat()
+                    if (stat.S_ISLNK(before.st_mode)
+                            or getattr(before, 'st_file_attributes', 0) & getattr(stat, 'FILE_ATTRIBUTE_REPARSE_POINT', 0)
+                            or not stat.S_ISREG(before.st_mode)):
+                        raise ValidationError('Correction source must be a regular file')
+                    staged = stage / name
+                    digest_file, size = hashlib.sha256(), 0
+                    fd = os.open(source, os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0))
+                    with os.fdopen(fd, 'rb') as src, staged.open('xb') as dst:
+                        opened = os.fstat(src.fileno())
+                        if not stat.S_ISREG(opened.st_mode) or (before.st_dev, before.st_ino) != (opened.st_dev, opened.st_ino):
+                            raise ValidationError('Correction source changed while opening')
+                        while chunk := src.read(1024 * 1024):
+                            size += len(chunk)
+                            if size > 50 * 1024 * 1024:
+                                raise ValidationError('Correction file exceeds the 50 MiB limit')
+                            digest_file.update(chunk)
+                            dst.write(chunk)
+                    after = source.lstat()
+                    sha256 = digest_file.hexdigest()
+                    if (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns) != (
+                            after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns):
+                        raise ValidationError('Correction source changed during publication')
+                    if size != item.get('size_bytes') or sha256 != item.get('sha256'):
+                        raise ValidationError('Correction source changed after it was listed; refresh and retry')
+                    try:
+                        # Windows chmod cannot express POSIX ownership/mode. Send a
+                        # single regular TAR member with explicit Linux metadata.
+                        # docker cp accepts a TAR stream even for a stopped container.
+                        with tempfile.TemporaryFile(mode='w+b') as archive:
+                            with tarfile.open(fileobj=archive, mode='w', format=tarfile.PAX_FORMAT) as tar:
+                                entry = tarfile.TarInfo(name)
+                                entry.size = size
+                                entry.mode = 0o644
+                                entry.uid = entry.gid = 0
+                                entry.uname = entry.gname = 'root'
+                                with staged.open('rb') as payload:
+                                    tar.addfile(entry, payload)
+                            archive.seek(0)
+                            backend.runner(['docker', 'cp', '-', f'{cid}:{target_path}/'], cwd,
+                                           timeout=60, stdin=archive)
+                        results.append({'name': name, 'size_bytes': size, 'sha256': sha256, 'status': 'published'})
+                    except ValidationError as exc:
+                        results.append({'name': name, 'size_bytes': size, 'sha256': sha256,
+                                        'status': 'failed', 'error': str(exc)[:500]})
+                except (OSError, ValueError) as exc:
+                    results.append({'name': name, 'status': 'failed', 'error': str(exc)[:500]})
+        successes = sum(item['status'] == 'published' for item in results)
+        status = 'published' if successes == len(results) else ('partial' if successes else 'failed')
+        errors = [item.get('error') for item in results if item.get('error')]
+        return {'status': status, 'container_id': cid, 'service': service, 'target_path': target_path,
+                'files': results, 'error': '; '.join(errors)[:1000] if errors else None}

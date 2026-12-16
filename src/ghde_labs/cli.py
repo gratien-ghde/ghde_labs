@@ -82,6 +82,21 @@ def main(argv=None):
     collect = learning_sub.add_parser('collect', help='Collect declared runtime evidence for one attempt')
     collect.add_argument('attempt_id')
     collect.add_argument('--collector', help='Only run the selected declared collector')
+    correction_list = learning_sub.add_parser('correction-list', help='List trainer-only reference corrections for a lab')
+    correction_list.add_argument('lab_id')
+    correction_release = learning_sub.add_parser('correction-release', help='Explicitly publish reference corrections to a participant or group')
+    correction_target = correction_release.add_mutually_exclusive_group(required=True)
+    correction_target.add_argument('--session-id')
+    correction_target.add_argument('--group-id')
+    correction_release.add_argument('--lab-id', help='Required with --group-id')
+    correction_release.add_argument('--file', action='append', dest='files', help='Correction filename; repeat to select multiple (default: all)')
+    correction_release.add_argument('--released-by', default='trainer_local')
+    correction_release.add_argument('--yes', action='store_true', help='Confirm disclosure of reference corrections')
+    correction_history = learning_sub.add_parser('correction-history', help='Show the audit history of correction releases')
+    correction_history.add_argument('--session-id')
+    correction_history.add_argument('--group-id')
+    correction_history.add_argument('--lab-id')
+    correction_history.add_argument('--limit', type=int, default=500)
     sub.add_parser("status")
     args = parser.parse_args(argv)
     root = args.root.resolve()
@@ -146,7 +161,24 @@ def main(argv=None):
             from .wiring import build_learning_engine
             from .validation import read_json
             engine = build_learning_engine(root)
-            if args.action == 'definition':
+            if args.action == 'correction-list':
+                from .wiring import build_correction_engine
+                output = build_correction_engine(root).list_corrections(args.lab_id)
+            elif args.action == 'correction-release':
+                if not args.yes:
+                    raise ValidationError('This publishes reference corrections to participants; repeat with --yes to confirm')
+                from .wiring import build_correction_engine
+                output = build_correction_engine(root).release(
+                    session_id=args.session_id, group_id=args.group_id, lab_id=args.lab_id,
+                    files=args.files, released_by=args.released_by)
+                print(json.dumps(output, indent=2, ensure_ascii=True))
+                return 0 if output['status'] == 'published' else 1
+            elif args.action == 'correction-history':
+                from .wiring import build_correction_engine
+                output = build_correction_engine(root).history(
+                    session_id=args.session_id, group_id=args.group_id,
+                    lab_id=args.lab_id, limit=args.limit)
+            elif args.action == 'definition':
                 output = engine.definition(args.lab_id)
             elif args.action == 'attempt-start':
                 output = engine.start_attempt(args.session_id, args.exercise_id)

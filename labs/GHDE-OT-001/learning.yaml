@@ -2,12 +2,16 @@
 schema_version: 1
 lab_id: GHDE-OT-001
 lab_version: 0.1.0-draft
-learning_version: 0.1.0-draft
+learning_version: 0.2.0-draft
 exercises:
   - id: OT-SEGMENTATION
     title: IT/OT segmentation — evidence
     description: Draft exercise for future industrial topology. Manual evidence only in Sprint 05.1.
     collectors:
+      - id: participant-workspace
+        type: directory
+        service: workstation
+        path: /home/student/workspace
       - id: evidence
         type: manual
         description: Network diagrams, configuration exports, traces and reports.

@@ -2,7 +2,7 @@
 schema_version: 1
 lab_id: GHDE-APPSEC-001
 lab_version: 0.1.0-draft
-learning_version: 0.2.0-draft
+learning_version: 0.3.0-draft
 exercises:
   - id: APPSEC-EVIDENCE
     title: Application security — evidence and observations
@@ -35,3 +35,12 @@ exercises:
         port: 3000
         path: /
         format: html
+
+  - id: APPSEC-WORKSPACE-DEMO
+    title: Standard participant workspace — collection demonstration
+    description: Create arbitrary files and directories below /home/student/workspace; the whole workspace is captured recursively.
+    collectors:
+      - id: participant-workspace
+        type: directory
+        service: workstation
+        path: /home/student/workspace

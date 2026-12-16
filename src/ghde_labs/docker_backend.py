@@ -2,7 +2,10 @@
 import hashlib
 import json
 import os
+import os
+import stat
 import subprocess
+from pathlib import Path
 from uuid import UUID
 
 from .validation import ValidationError
@@ -12,14 +15,14 @@ def project_name(session):
     return 'ghde-s-' + UUID(session.id).hex
 
 
-def run_command(args, cwd, *, log=None, timeout=600):
+def run_command(args, cwd, *, log=None, timeout=600, stdin=None):
     env = os.environ.copy()
     # Explicit project/file, no ambient Compose profiles or alternate files.
     for key in ('COMPOSE_FILE', 'COMPOSE_PROJECT_NAME', 'COMPOSE_PROFILES', 'COMPOSE_ENV_FILES'):
         env.pop(key, None)
     env['COMPOSE_DISABLE_ENV_FILE'] = '1'
     try:
-        result = subprocess.run(args, cwd=cwd, env=env, capture_output=True,
+        result = subprocess.run(args, cwd=cwd, env=env, capture_output=True, stdin=stdin,
                                 text=True, encoding='utf-8', errors='replace', timeout=timeout)
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise ValidationError(f'Docker command could not complete: {exc}') from exc
@@ -149,6 +152,29 @@ class DockerBackend:
                     f"Image '{image}' for service '{name}' is not available locally. {hint}"
                 ) from exc
 
+    @staticmethod
+    def _validate_resource_directory(source: Path):
+        """Resources are a flat, trainer-managed set of regular files only."""
+        try:
+            root_info = source.lstat()
+            if (stat.S_ISLNK(root_info.st_mode)
+                    or getattr(root_info, 'st_file_attributes', 0) & getattr(stat, 'FILE_ATTRIBUTE_REPARSE_POINT', 0)
+                    or not stat.S_ISDIR(root_info.st_mode)):
+                raise ValidationError('Lab resources must be a real directory, not a link or reparse point')
+            with os.scandir(source) as entries:
+                for entry in entries:
+                    if entry.name == '.gitkeep':
+                        continue
+                    info = entry.stat(follow_symlinks=False)
+                    if (stat.S_ISLNK(info.st_mode)
+                            or getattr(info, 'st_file_attributes', 0) & getattr(stat, 'FILE_ATTRIBUTE_REPARSE_POINT', 0)
+                            or not stat.S_ISREG(info.st_mode)):
+                        raise ValidationError('Lab resources must be flat regular files; subdirectories and links are refused')
+        except ValidationError:
+            raise
+        except OSError as exc:
+            raise ValidationError('Cannot safely inspect the lab resources directory') from exc
+
     def validate(self, session):
         cfg = self._compose_config(session)
         services = cfg.get('services', {})
@@ -165,8 +191,27 @@ class DockerBackend:
             if spec.get('scale', 1) != 1 or spec.get('deploy', {}).get('replicas', 1) != 1:
                 raise ValidationError(f'{name}: exactly one replica required')
             for volume in spec.get('volumes', []):
-                if not isinstance(volume, dict) or volume.get('type') not in ('volume', 'tmpfs'):
-                    raise ValidationError(f'{name}: host bind mounts not supported in this sprint')
+                if not isinstance(volume, dict):
+                    raise ValidationError(f'{name}: invalid volume declaration')
+                if volume.get('type') == 'bind':
+                    # The only permitted host bind is the lab's own read-only
+                    # pedagogical resources directory on the workstation.
+                    expected_source = (self.lab.compose_file.parent / 'ressources').resolve()
+                    source_value = volume.get('source')
+                    source_path = Path(source_value) if isinstance(source_value, str) else None
+                    if source_path is not None and not source_path.is_absolute():
+                        source_path = self.lab.compose_file.parent / source_path
+                    source = source_path.resolve() if source_path is not None else None
+                    if (name != 'workstation' or volume.get('target') != '/opt/ressources'
+                            or volume.get('read_only') is not True or source is None
+                            or source != expected_source or source_path is None):
+                        raise ValidationError('Only ./ressources -> /opt/ressources as a read-only workstation bind is allowed')
+                    bind_options = volume.get('bind') or {}
+                    if not isinstance(bind_options, dict) or set(bind_options) - {'create_host_path'}:
+                        raise ValidationError('Unsupported bind options for lab resources')
+                    self._validate_resource_directory(source_path)
+                elif volume.get('type') not in ('volume', 'tmpfs'):
+                    raise ValidationError(f'{name}: unsupported volume type')
             for port in spec.get('ports', []):
                 if (port.get('host_ip') != '127.0.0.1' or port.get('protocol', 'tcp') != 'tcp'
                         or port.get('published') not in (None, '', 0, '0')):

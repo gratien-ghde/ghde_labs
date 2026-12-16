@@ -50,7 +50,8 @@ Les sprints sont réalisés progressivement, sans date de livraison imposée. Le
 ## Sprint 05 — Automatisation pédagogique
 
 - [x] 05.1 — Modèle pédagogique et stockage des artefacts autonome.
-- [x] 05.2 — Collecteurs génériques Docker, interface runtime indépendante, CLI et tests simulés; recette Docker réelle restante.
+- [x] 05.2 — Collecteurs génériques Docker, interface runtime indépendante, CLI et tests simulés; recette Docker réelle validée par l'utilisateur.
+- [x] 05.2.1 — Workspace standardisé, ressources en lecture seule, collecte récursive et publication/audit des corrigés.
 - [ ] 05.3 — Évaluation automatique et manuelle.
 - [ ] 05.4 — Dashboard pédagogique.
 - [ ] 05.5 — Service de soumission autonome, compatible avec un futur adaptateur LMS.

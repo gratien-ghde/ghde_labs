@@ -68,3 +68,18 @@ def build_collection_engine(root: Path, learning=None):
     from .validation import CatalogManager
     learning = learning or build_learning_engine(root)
     return CollectionEngine(learning, DockerCollectorRuntime(learning.sessions, CatalogManager(Path(root)).list()))
+
+
+def build_correction_engine(root: Path):
+    """Compose the explicit trainer-only correction publication service."""
+    from .storage import SessionRepository
+    from .learning.repository import SQLiteLearningStore
+    from .learning.corrections import CorrectionReleaseEngine
+    from .infrastructure.adapters.learning_runtime import DockerCollectorRuntime
+    from .validation import CatalogManager
+    root = Path(root).resolve()
+    sessions = SessionRepository(root / 'runtime/ghde-labs.sqlite3')
+    catalog = CatalogManager(root).list()
+    repository = SQLiteLearningStore(sessions)
+    runtime = DockerCollectorRuntime(sessions, catalog)
+    return CorrectionReleaseEngine(root, sessions, catalog, repository, runtime)

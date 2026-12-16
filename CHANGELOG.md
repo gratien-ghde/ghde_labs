@@ -1,5 +1,18 @@
 # Changelog
 
+## Sprint 05.2.1 — Windows hotfix
+- Publish corrections using a binary TAR stream with explicit POSIX mode 0644 and root ownership, independent of host filesystem permissions. Supports stopped containers.
+- Verify TAR permissions/ownership and binary subprocess input in unit tests.
+- Refresh editable package dependencies before running tests (including the existing websockets requirement).
+
+## Sprint 05.2.1 — Workspace Standardization & Correction Release
+- Standardize the participant workspace at `/home/student/workspace/{exercises,projects,exchange,livrable}` and create it idempotently at workstation startup.
+- Mount each lab's `ressources/` directory read-only at `/opt/ressources`; the Docker validator permits only this narrowly scoped workstation bind mount.
+- Keep reference solutions in the lab's host-side `correction/` directory, flat and unmounted. Explicit trainer publication copies selected files to `/opt/correction/`.
+- Add group/participant correction release, per-file hash/size checks, partial outcomes, pending/final audit records and SQLite learning schema v2 migration.
+- Add a whole-workspace collection exercise for AppSec and the OT draft, plus CLI commands `correction-list`, `correction-release` and `correction-history`.
+- Dashboard UI, scheduled release, Moodle and Proxmox publishing remain later work. See `INSTALL-SPRINT-05.2.1.md`.
+
 ## 0.3.0.dev0 — 2026-12-15
 
 - Sessions : nouvelle action destructive `reprovision` disponible en CLI et dans le Dashboard ; elle conserve l'affectation (groupe, participant, session, lab) et recrée uniquement les ressources Docker de la session.

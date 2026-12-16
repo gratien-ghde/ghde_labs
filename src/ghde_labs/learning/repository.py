@@ -38,6 +38,15 @@ SCHEMA = (
     'CREATE INDEX IF NOT EXISTS learning_assessments_attempt ON learning_assessments(attempt_id)',
     'CREATE INDEX IF NOT EXISTS learning_events_attempt ON learning_events(attempt_id)',
     'CREATE INDEX IF NOT EXISTS learning_artifacts_attempt ON learning_artifacts(attempt_id)',
+    '''CREATE TABLE IF NOT EXISTS learning_correction_releases (
+        id TEXT PRIMARY KEY, batch_id TEXT NOT NULL,
+        session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE RESTRICT,
+        group_id TEXT NOT NULL, participant_id TEXT NOT NULL, lab_id TEXT NOT NULL, lab_version TEXT NOT NULL,
+        target_path TEXT NOT NULL, released_by TEXT NOT NULL,
+        status TEXT NOT NULL CHECK(status IN ('pending','published','partial','failed')),
+        files_json TEXT NOT NULL, error TEXT, created_at TEXT NOT NULL)''',
+    'CREATE INDEX IF NOT EXISTS learning_correction_releases_session ON learning_correction_releases(session_id,created_at)',
+    'CREATE INDEX IF NOT EXISTS learning_correction_releases_batch ON learning_correction_releases(batch_id)',
 )
 
 
@@ -63,11 +72,15 @@ class SQLiteLearningStore:
                 db.execute('BEGIN IMMEDIATE')
                 db.execute(SCHEMA[0])
                 version = db.execute('SELECT version FROM learning_schema WHERE singleton=1').fetchone()
-                if version is not None and version[0] != 1:
-                    raise ValidationError(f'Unsupported learning DB schema version: {version[0]}')
+                current = version[0] if version is not None else 0
+                if current not in (0, 1, 2):
+                    raise ValidationError(f'Unsupported learning DB schema version: {current}')
                 for sql in SCHEMA[1:]:
                     db.execute(sql)
-                db.execute('INSERT OR IGNORE INTO learning_schema VALUES (1,1)')
+                if current == 0:
+                    db.execute('INSERT INTO learning_schema VALUES (1,2)')
+                elif current == 1:
+                    db.execute('UPDATE learning_schema SET version=2 WHERE singleton=1')
             yield db
 
     @staticmethod
@@ -149,6 +162,72 @@ class SQLiteLearningStore:
                        (id,attempt_id,name,kind,media_type,sha256,size_bytes,source_bytes,entry_count,label,source,created_at)
                        VALUES (:id,:attempt_id,:name,:kind,:media_type,:sha256,:size_bytes,:source_bytes,:entry_count,:label,:source,:created_at)''', record)
             return record
+
+
+    def record_correction_release(self, session_id, batch_id, target_path, released_by, status, files, error=None):
+        if status not in ('pending', 'published', 'partial', 'failed'):
+            raise ValidationError('Invalid correction release status')
+        with self.connect() as db, db:
+            db.execute('BEGIN IMMEDIATE')
+            session = self._session(db, session_id)
+            record = {
+                'id': str(uuid4()), 'batch_id': batch_id, 'session_id': session_id,
+                'group_id': session['group_id'], 'participant_id': session['participant_id'],
+                'lab_id': session['lab_id'], 'lab_version': session['lab_version'],
+                'target_path': target_path, 'released_by': released_by, 'status': status,
+                'files': files, 'error': (str(error)[:1000] if error else None), 'created_at': now(),
+            }
+            encoded = canonical_json(files)
+            if len(encoded.encode('utf-8')) > 256 * 1024:
+                raise ValidationError('Correction release manifest exceeds 256 KiB')
+            db.execute("""INSERT INTO learning_correction_releases
+                       (id,batch_id,session_id,group_id,participant_id,lab_id,lab_version,target_path,
+                        released_by,status,files_json,error,created_at)
+                       VALUES (:id,:batch_id,:session_id,:group_id,:participant_id,:lab_id,:lab_version,
+                               :target_path,:released_by,:status,:files_json,:error,:created_at)""",
+                       {**record, 'files_json': encoded})
+            return record
+
+    def complete_correction_release(self, release_id, status, files, error=None):
+        if status not in ('published', 'partial', 'failed'):
+            raise ValidationError('Invalid completed correction release status')
+        encoded = canonical_json(files)
+        if len(encoded.encode('utf-8')) > 256 * 1024:
+            raise ValidationError('Correction release manifest exceeds 256 KiB')
+        with self.connect() as db, db:
+            db.execute('BEGIN IMMEDIATE')
+            changed = db.execute('''UPDATE learning_correction_releases
+                                    SET status=?,files_json=?,error=?
+                                    WHERE id=? AND status='pending' ''',
+                                 (status, encoded, str(error)[:1000] if error else None, release_id)).rowcount
+            if not changed:
+                raise ValidationError('Correction release is missing or is no longer pending')
+            row = db.execute('SELECT * FROM learning_correction_releases WHERE id=?', (release_id,)).fetchone()
+            item = dict(row)
+            item['files'] = json.loads(item.pop('files_json'))
+            return item
+
+    def list_correction_releases(self, *, session_id=None, group_id=None, lab_id=None, limit=500):
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 5000:
+            raise ValidationError('Correction release history limit must be between 1 and 5000')
+        clauses, params = [], []
+        for field, value in (('session_id', session_id), ('group_id', group_id), ('lab_id', lab_id)):
+            if value is not None:
+                clauses.append(field + '=?')
+                params.append(value)
+        sql = 'SELECT * FROM learning_correction_releases'
+        if clauses:
+            sql += ' WHERE ' + ' AND '.join(clauses)
+        sql += ' ORDER BY created_at DESC,id DESC LIMIT ?'
+        params.append(limit)
+        with self.connect() as db:
+            rows = db.execute(sql, params).fetchall()
+        result = []
+        for row in rows:
+            item = dict(row)
+            item['files'] = json.loads(item.pop('files_json'))
+            result.append(item)
+        return result
 
     def get_artifact(self, artifact_id):
         with self.connect() as db:
