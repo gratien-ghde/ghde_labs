@@ -4,7 +4,7 @@ RUN apt-get update \
  && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
       bash curl wget jq ca-certificates \
       dnsutils iputils-ping netcat-openbsd nmap \
-      python3 python3-pip git openssl ttyd \
+      python3 python3-pip git openssl ttyd vim nano tree \
  && rm -rf /var/lib/apt/lists/*
 
 RUN useradd -m -s /bin/bash student \
@@ -22,6 +22,9 @@ RUN useradd -m -s /bin/bash student \
  && printf '\n# GHDE participant banner\nif [[ $- == *i* ]] && [[ -n "${GHDE_PARTICIPANT_NAME:-}" ]]; then\n  echo ""\n  echo "============================================================"\n  echo " GHDE Cyber Lab - ${GHDE_PARTICIPANT_NAME}"\n  echo "============================================================"\nfi\n' >> /home/student/.bashrc \
  && chown student:student /home/student/.bashrc
 
+COPY editor/ /opt/ghde/editor/
+RUN chown -R root:root /opt/ghde/editor && chmod -R a-w /opt/ghde/editor
+
 COPY entrypoint.sh /usr/local/bin/ghde-entrypoint
 RUN chmod 0555 /usr/local/bin/ghde-entrypoint
 
@@ -34,7 +37,7 @@ ENV GHDE_HOME=/opt/ghde \
     GHDE_EXCHANGE=/home/student/workspace/exchange \
     GHDE_LIVRABLE=/home/student/workspace/livrable
 
-EXPOSE 7681
+EXPOSE 7681 7682
 USER student
 WORKDIR /home/student
 CMD ["/usr/local/bin/ghde-entrypoint"]

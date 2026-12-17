@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GHDE Labs — Éditeur de code</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/editor.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">GH</span><div><strong>GHDE Labs</strong><span>Éditeur de code</span></div></div>
+    <div class="top-actions">
+      <button id="reload" type="button" disabled>Recharger</button>
+      <button id="save" class="primary" type="button" disabled>Enregistrer <kbd>Ctrl S</kbd></button>
+    </div>
+  </header>
+  <main>
+    <aside aria-label="Explorateur du workspace">
+      <div class="side-head"><h1>Workspace</h1><button id="refresh" class="compact" type="button" title="Actualiser l’explorateur">↻</button></div>
+      <div class="folder-actions">
+        <button id="new-file" type="button">+ Fichier</button>
+        <button id="new-folder" type="button">+ Dossier</button>
+      </div>
+      <div class="breadcrumb"><button id="up" type="button" title="Dossier parent" disabled>↑</button><span id="folder-path" title="workspace">workspace</span></div>
+      <div id="files" class="file-list" aria-live="polite"></div>
+      <p id="file-notice" class="side-note"></p>
+    </aside>
+    <section class="workbench" aria-label="Zone d’édition">
+      <div id="tabs" class="tabs" aria-label="Fichiers ouverts"></div>
+      <div id="welcome" class="welcome">
+        <div class="welcome-symbol" aria-hidden="true">&lt;/&gt;</div>
+        <h2>Ouvrez un fichier pour commencer</h2>
+        <p>Les modifications enregistrées sont immédiatement disponibles dans le terminal du laboratoire.</p>
+        <button id="welcome-create" class="primary" type="button">Créer un fichier</button>
+      </div>
+      <div id="document" class="document" hidden>
+        <div class="document-bar"><span id="file-path"></span><span id="language"></span></div>
+        <div id="editor-shell" class="editor-shell">
+          <div class="editor-surface">
+            <pre id="highlight" aria-hidden="true"></pre>
+            <textarea id="editor" aria-label="Contenu du fichier" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+          </div>
+        </div>
+        <div class="document-foot"><span id="position">Lg 1, Col 1</span><span id="encoding">UTF-8</span><span id="file-state"></span></div>
+      </div>
+    </section>
+  </main>
+  <footer><span id="status" role="status" aria-live="polite">Chargement du workspace…</span></footer>
+  <dialog id="create-dialog">
+    <form id="create-form">
+      <h2 id="create-title">Créer un fichier</h2>
+      <p id="create-location"></p>
+      <label for="create-name">Nom</label>
+      <input id="create-name" required maxlength="255" autocomplete="off">
+      <p id="create-error" role="alert"></p>
+      <div class="dialog-actions"><button id="cancel-create" type="button">Annuler</button><button class="primary" type="submit">Créer</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

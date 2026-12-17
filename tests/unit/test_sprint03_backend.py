@@ -30,7 +30,7 @@ class FakeDocker:
         self.shared = False
         self.image_missing = False
         self.build_calls = []
-        self.images = {'ghde-terminal:0.1.0-dev', 'another-image'}
+        self.images = {'ghde-terminal:0.2.0-dev', 'another-image'}
         self.wrong_container_owner = False
 
     def __call__(self, args, cwd):
@@ -114,11 +114,11 @@ class FakeDocker:
             if cmd[0] == 'config':
                 spec = {
                     'services': {'workstation': {
-                        'image': 'ghde-terminal:0.1.0-dev',
+                        'image': 'ghde-terminal:0.2.0-dev',
                         'build': {'context': '../../images/terminal'},
-                        'ports': [{'target': 7681,
+                        'ports': [{'target': port,
                                    'host_ip': '0.0.0.0' if self.bad_port else '127.0.0.1',
-                                   'protocol': 'tcp'}]}},
+                                   'protocol': 'tcp'} for port in (7681,7682)]}},
                     'networks': {'default': {'name': project+'_default', 'external': self.shared}}
                 }
                 if self.changed:
@@ -126,7 +126,7 @@ class FakeDocker:
                 return json.dumps(spec)
             if cmd[0] == 'build':
                 self.build_calls.append(args)
-                self.images.add('ghde-terminal:0.1.0-dev')
+                self.images.add('ghde-terminal:0.2.0-dev')
                 return ''
             if cmd[0] == 'up':
                 if self.fail_up:
@@ -139,7 +139,7 @@ class FakeDocker:
                 self.projects[project].update(state='running', containers=True, network=True)
                 return ''
             if cmd[0] == 'port':
-                return '127.0.0.1:' + str(self.projects[project]['port'])
+                return '127.0.0.1:' + str(self.projects[project]['port']+(1000 if cmd[-1]=='7682' else 0))
             if cmd[0] == 'stop':
                 if project in self.projects:
                     self.projects[project]['state'] = 'exited'
@@ -202,13 +202,13 @@ class BackendTests(unittest.TestCase):
         result = backend.build()
         self.assertEqual(result['lab_id'], 'GHDE-OT-001')
         self.assertEqual(result['built_services'], ['workstation'])
-        self.assertEqual(result['images'], ['ghde-terminal:0.1.0-dev'])
+        self.assertEqual(result['images'], ['ghde-terminal:0.2.0-dev'])
         self.assertEqual(len(self.docker.build_calls), 1)
         self.assertIn('workstation', self.docker.build_calls[0])
 
     def test_cli_lab_build_dispatches_to_backend(self):
         expected = {'lab_id': 'GHDE-OT-001', 'built_services': ['workstation'],
-                    'images': ['ghde-terminal:0.1.0-dev']}
+                    'images': ['ghde-terminal:0.2.0-dev']}
         with patch('ghde_labs.cli.DockerBackend') as backend_type:
             backend_type.return_value.build.return_value = expected
             code = main(['--root', str(self.root), 'lab', 'build', 'GHDE-OT-001'])

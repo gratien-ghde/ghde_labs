@@ -23,7 +23,7 @@ APP = '/api/v1/labs/GHDE-APPSEC-001'
 LAB = 'GHDE-APPSEC-001'
 JUICE = 'bkimminich/juice-shop:latest'
 GOAT = 'webgoat/webgoat:latest'
-TERM = 'ghde-terminal:0.1.0-dev'
+TERM = 'ghde-terminal:0.2.0-dev'
 
 
 def headers(action):

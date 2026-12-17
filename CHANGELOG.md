@@ -1,5 +1,11 @@
 # Changelog
 
+## Sprint 05.2.7 — Participant workstation and web editor
+- Add Vim, Nano and tree; version the workstation image as ghde-terminal:0.2.0-dev.
+- Run a lightweight non-root workspace text editor alongside ttyd, exposing a second dynamic loopback endpoint through session-scoped gateway access.
+- Folder explorer, create file/folder, multi-tab UTF-8 editing, basic syntax highlighting, revision-aware atomic saves and workspace-scoped file operations.
+- Update both lab manifests and Compose files, dual health checks and regression tests. Backup and reprovision are required. See INSTALL-SPRINT-05.2.7.md.
+
 ## Sprint 05.2.6 — Workspace capture visibility and direct exchange
 - Read-only session inspection no longer competes with the exclusive lifecycle/collection lock; suppress access on a concurrent persisted deployment change.
 - Show latest verified snapshot file count, preview, source container and explicit empty/failed states; focus a single collection target automatically and persist collection lock failures.

@@ -38,7 +38,7 @@ class AppSecTests(TestCase):
         self.assertEqual(set(self.cfg['services']), {'workstation','juice-shop','webgoat'})
         _, services = DockerBackend(self.lab,self.runner).validate(self.session)
         self.assertEqual(services, set(self.cfg['services']))
-        self.assertEqual(len(self.lab.access),4)
+        self.assertEqual(len(self.lab.access),5)
         self.assertTrue(all(s['pull_policy']=='never' for s in self.cfg['services'].values()))
         self.assertEqual(sum('build' in s for s in self.cfg['services'].values()),1)
 

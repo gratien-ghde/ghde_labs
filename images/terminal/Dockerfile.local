@@ -1,0 +1,21 @@
+FROM ghde-terminal:0.1.0-dev
+
+USER root
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends vim nano tree \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY editor/ /opt/ghde/editor/
+RUN chown -R root:root /opt/ghde/editor \
+    && chmod -R a-w /opt/ghde/editor
+
+COPY entrypoint.sh /usr/local/bin/ghde-entrypoint
+RUN chmod 0555 /usr/local/bin/ghde-entrypoint
+
+EXPOSE 7681 7682
+
+USER student
+WORKDIR /home/student
+
+CMD ["/usr/local/bin/ghde-entrypoint"]

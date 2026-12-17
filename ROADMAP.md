@@ -57,6 +57,7 @@ Les sprints sont réalisés progressivement, sans date de livraison imposée. Le
 - [x] 05.2.4 — Collecte et export directs du workspace avec ressources, historique séparé des exercices, confirmation technique des livraisons. Recette Windows/Docker à effectuer.
 - [x] 05.2.5 — Correction de l’isolation des onglets du portail : URL, cookie et lancement liés à la session. Recette Windows/Docker à effectuer.
 - [x] 05.2.6 — Collecte pendant les inspections du portail, aperçu de la dernière capture et livraison de documents directement dans exchange. Recette Windows/Docker à effectuer.
+- [x] 05.2.7 — Workstation commune avec Vim, Nano, tree et éditeur de code web par participant, connecté au même workspace. Construction de l’image et recette Windows/Docker à effectuer.
 - [ ] 05.3 — Évaluation automatique et manuelle.
 - [ ] 05.4 — Dashboard des résultats, scores et suivi pédagogique (gestion des artefacts livrée en 05.2.2).
 - [ ] 05.5 — Service de soumission autonome, compatible avec un futur adaptateur LMS.

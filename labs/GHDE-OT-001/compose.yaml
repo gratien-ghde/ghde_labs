@@ -1,7 +1,7 @@
 # Sprint 01 - local development only. No public access.
 services:
   workstation:
-    image: ghde-terminal:0.1.0-dev
+    image: ghde-terminal:0.2.0-dev
     build:
       context: ../../images/terminal
     volumes:
@@ -11,6 +11,9 @@ services:
         read_only: true
     ports:
       - target: 7681
+        host_ip: 127.0.0.1
+        protocol: tcp
+      - target: 7682
         host_ip: 127.0.0.1
         protocol: tcp
     environment:
@@ -23,7 +26,7 @@ services:
     cpus: 0.5
     pids_limit: 128
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:7681/"]
+      test: [CMD-SHELL, 'curl -fsS http://127.0.0.1:7681/ > /dev/null && curl -fsS http://127.0.0.1:7682/healthz > /dev/null']
       interval: 10s
       timeout: 3s
       retries: 5

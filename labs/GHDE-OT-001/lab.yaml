@@ -9,9 +9,8 @@ estimated_duration_minutes: 150
 runtime: docker-compose
 entrypoint: compose.yaml
 access:
-  type: web-terminal
-  service: workstation
-  port: 7681
+  - {service: workstation, port: 7681, type: terminal}
+  - {service: workstation, port: 7682, type: editor}
 resources_target:
   vcpu: 2
   ram_mib: 2048

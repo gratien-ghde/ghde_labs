@@ -302,8 +302,8 @@ class ResourceBindValidationTests(unittest.TestCase):
     def _backend(self, volume):
         project = project_name(self.session)
         cfg = {'services': {'workstation': {
-            'image': 'ghde-terminal:0.1.0-dev',
-            'ports': [{'target': 7681, 'host_ip': '127.0.0.1', 'protocol': 'tcp'}],
+            'image': 'ghde-terminal:0.2.0-dev',
+            'ports': [{'target': port, 'host_ip': '127.0.0.1', 'protocol': 'tcp'} for port in (7681,7682)],
             'volumes': [volume],
         }}, 'networks': {'default': {'name': project + '_default'}}}
         def runner(args, cwd, **kwargs):

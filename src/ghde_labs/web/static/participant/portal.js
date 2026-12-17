@@ -7,10 +7,10 @@
   function signedOut(){ $('session').hidden=true;$('logout').hidden=true;$('activation').hidden=false;$('apps').replaceChildren();$('title').textContent='Votre espace de formation';$('subtitle').textContent='Accès individuel'; }
   function card(a){
     const div=document.createElement('article');div.className='app';
-    const icon=document.createElement('span');icon.className='icon';icon.textContent=a.type==='terminal'?'TERMINAL':'APPLICATION WEB';
+    const icon=document.createElement('span');icon.className='icon';icon.textContent=a.type==='terminal'?'TERMINAL':a.type==='editor'?'ESPACE DE TRAVAIL':'APPLICATION WEB';
     const title=document.createElement('h2');const path=a.path||(a.url?new URL(a.url).pathname:'/');
-    title.textContent=path.split('/').filter(Boolean)[0]||a.service;
-    const description=document.createElement('span');description.className='muted';description.textContent=path==='/'?a.service:path;
+    title.textContent=a.type==='editor'?'Éditeur de code':a.type==='terminal'?'Terminal Linux':path.split('/').filter(Boolean)[0]||a.service;
+    const description=document.createElement('span');description.className='muted';description.textContent=a.type==='editor'?'Fichiers du workspace':path==='/'?a.service:path;
     let link;
     if(a.endpoint){
       link=document.createElement('button');link.type='button';link.className='open';link.textContent='Ouvrir ↗';
