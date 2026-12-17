@@ -5,12 +5,13 @@
   const enc = encodeURIComponent;
   const el = (tag, text, cls) => {const node=document.createElement(tag);if(text!==undefined)node.textContent=String(text);if(cls)node.className=cls;return node;};
   let groups=[], group=null, labs=[], scope=null, corrections=[], selected=new Set(), files=new Set();
+  let progress=null;
   let detailId=null, detail=null, busy=false, loading=false, activeOperation=null, pollTimer=null;
   const feedback = text => {$('learning-feedback').textContent=text||'';};
   const date = value => value ? new Date(value).toLocaleString() : '—';
   const bytes = n => !Number.isFinite(n) ? '—' : n < 1024 ? n+' B' : n < 1048576 ? (n/1024).toFixed(1)+' KiB' : (n/1048576).toFixed(1)+' MiB';
-  const statusClass = s => ['RUNNING','collected','published','delivered','SUCCEEDED'].includes(s)?'good':
-    ['failed','FAILED','ERROR'].includes(s)?'bad':['partial','pending','PENDING','STOPPED','empty'].includes(s)?'warn':'neutral';
+  const statusClass = s => ['RUNNING','collected','published','delivered','SUCCEEDED','solved'].includes(s)?'good':
+    ['failed','FAILED','ERROR'].includes(s)?'bad':['partial','pending','PENDING','STOPPED','empty','unknown','missing','definition_changed','disabled'].includes(s)?'warn':'neutral';
   function chip(s){return el('span',s||'—','diag-status '+statusClass(s));}
   function option(select,value,label){const o=el('option',label);o.value=value;select.append(o);}
   function button(text, fn, disabled=false){const b=el('button',text,'action-button');b.type='button';b.disabled=disabled;b.addEventListener('click',()=>run(fn));return b;}
@@ -44,6 +45,8 @@
     $('learning-export').disabled=locked||!selected.size||selected.size>100||!scope?.sessions.some(r=>selected.has(r.id)&&r.artifact_count>0);
     $('learning-release').disabled=locked||!selected.size||selected.size>100||!files.size;
     $('learning-ops-refresh').disabled=locked;
+    $('learning-progress-export').disabled=locked||!progress||!selected.size||selected.size>100;
+    document.querySelectorAll('#learning-progress-panel button:not(#learning-progress-export),#learning-progress-panel input').forEach(n=>{n.disabled=locked;});
     $('learning-documents').disabled=locked||!scope;
     $('learning-send-documents').disabled=locked||!selected.size||selected.size>100||!$('learning-documents').files.length;
     document.querySelectorAll('#learning-page input[type=checkbox],#learning-detail button,.learning-name').forEach(n=>{n.disabled=locked;});
@@ -80,6 +83,66 @@
     const preferred=scope?.exercises.find(e=>e.id===old)||scope?.exercises.find(e=>e.collectors.some(c=>c.id==='participant-workspace'));
     if(preferred)select.value=preferred.id;
     $('learning-definition-error').textContent=scope?.definition_error||'';
+  }
+  function progressSpec(){
+    return scope?.exercises.find(e=>e.id===$('learning-exercise').value)?.collectors.find(c=>c.type==='progress');
+  }
+  function clearProgress(){
+    progress=null;
+    $('learning-progress-panel').hidden=true;
+    $('learning-progress-detail').replaceChildren();
+    $('learning-progress-rows').replaceChildren();
+    $('learning-collect').textContent=progressSpec()?'Collect progress':'Collect exercise';
+  }
+  function renderChallengeDetail(root,d,name){
+    root.replaceChildren();
+    root.append(el('h3',name+' — '+date(d.observed_at),'learning-subhead'));
+    root.append(el('p','Stored observation · '+d.provider+(d.container_id?' · container '+d.container_id.slice(0,12):''),'panel-subtitle'));
+    const input=el('input');input.type='search';input.placeholder='Filter by objective, key, category or state';input.setAttribute('aria-label','Filter challenges');input.style.width='100%';
+    const wrap=el('div',undefined,'learning-table-wrap'),table=el('table',undefined,'learning-table'),head=el('thead'),header=el('tr'),body=el('tbody');
+    for(const label of [d.provider==='webgoat'?'Lesson / key':'Challenge / key','Category',d.provider==='webgoat'?'Assignments':'Difficulty','State'])header.append(el('th',label));
+    head.append(header);table.append(head,body);wrap.append(table);
+    const render=()=>{
+      const q=input.value.trim().toLowerCase();body.replaceChildren();
+      for(const c of d.challenges){
+        if(![c.name,c.key,c.category,c.state].some(v=>String(v||'').toLowerCase().includes(q)))continue;
+        const tr=el('tr'),id=el('td'),state=el('td');id.append(el('strong',c.name),el('div',c.key,'panel-subtitle'));state.append(chip(c.state));
+        tr.append(id,el('td',c.category??'—'),el('td',d.provider==='webgoat'?(c.total_assignments==null?'—':c.solved_assignments+' / '+c.total_assignments):(c.difficulty==null?'—':c.difficulty+' / 6')),state);body.append(tr);
+      }
+    };
+    input.addEventListener('input',render);root.append(input,wrap);render();
+  }
+  async function loadProgress(){
+    clearProgress();
+    const spec=progressSpec();if(!spec)return;
+    $('learning-progress-panel').hidden=false;
+    const root=$('learning-progress-rows');$('learning-progress-info').textContent='Loading stored observations…';
+    try{
+      progress=await api(scopedPath()+'/progress/'+enc($('learning-exercise').value));
+      if(progress.manifest_sha256!==scope.manifest_sha256)throw Error('Learning definition changed; refresh the dashboard.');
+      const webgoat=spec.provider==='webgoat';
+      $('learning-progress-heading').textContent=webgoat?'WebGoat lesson progress':'Challenge progress';
+      $('learning-progress-info').textContent=progress.exercise_title+' · '+(progress.selection_mode==='assigned'?'Individual assigned objectives':progress.selection_mode==='catalogue'?'All reported objectives':progress.challenge_keys.length+' configured objective(s)');
+      for(const row of progress.participants){
+        const tr=el('tr'),name=el('td'),status=el('td'),summary=row.summary;
+        name.append(el('strong',row.display_name),el('div',row.participant_id+' · '+row.session_state,'panel-subtitle'));
+        if(row.selection)name.append(el('div',row.selection.mode==='selected'?row.selection.keys.length+' assigned objectives':row.selection.mode==='all'?'All objectives':'Not assigned','panel-subtitle'));
+        if(row.webgoat_user)name.append(el('div','WebGoat: '+row.webgoat_user,'panel-subtitle'));
+        status.append(chip(row.status));if(row.error)status.append(el('div',row.error,'panel-subtitle'));
+        if(row.status==='definition_changed')status.append(el('div','Collect with the current definition.','panel-subtitle'));
+        const exceptions=summary?['missing','disabled','unknown'].filter(k=>summary[k]>0).map(k=>summary[k]+' '+k).join(' · ')||'None':'—';
+        const actions=el('td');
+        if(row.status==='collected')actions.append(button(webgoat?'View lessons':'View challenges',async()=>{
+          const d=await api(sessionPath(row.session_id)+'/attempts/'+enc(row.attempt_id)+'/progress');
+          renderChallengeDetail($('learning-progress-detail'),d,row.display_name);
+        }));
+        const score=el('td',summary?summary.solved+' / '+summary.available_count:'—');
+        if(webgoat&&summary)score.append(el('div',summary.solved_assignments+' / '+summary.total_assignments+' assignments','panel-subtitle'));
+        tr.append(name,status,score,el('td',exceptions),el('td',date(row.observed_at)),actions);
+        root.append(tr);
+      }
+    }catch(e){progress=null;root.replaceChildren();$('learning-progress-info').textContent=e.message;}
+    controls();
   }
   function renderCorrections(message){
     const root=$('learning-correction-files');root.replaceChildren();
@@ -150,6 +213,9 @@
         const events=d.events.filter(e=>e.event_type==='collection.result');
         if(!events.length)output.append(el('p','No automatic collection recorded.','panel-subtitle'));
         for(const e of events){const p=e.payload;const r=el('div',undefined,'learning-result-line');r.append(chip(p.status),document.createTextNode(' '+p.collector_id+' · '+date(e.created_at)+' · '+p.artifact_ids.length+' artifact(s)'+(p.error?' · '+p.error:'')));output.append(r);}
+        if(events.some(e=>e.payload.type==='progress'&&e.payload.status==='collected')){
+          const box=el('div'); output.append(button('View stored challenge progress',async()=>{const p=await api(sessionPath(sid)+'/attempts/'+enc(a.id)+'/progress');renderChallengeDetail(box,p,row.display_name);}),box);
+        }
       });
       line.append(summary,inspect,output);root.append(line);
     }
@@ -176,7 +242,7 @@
     const gid=$('learning-group').value,lid=$('learning-lab').value;
     if(!preserve){selected.clear();files.clear();detailId=null;detail=null;$('learning-documents').value='';renderDocuments();}
     const old=$('learning-exercise').value;
-    scope=null;corrections=[];metrics();renderSessions();renderExercises(old);renderCorrections();renderDetail();
+    scope=null;corrections=[];clearProgress();metrics();renderSessions();renderExercises(old);renderCorrections();renderDetail();
     if(!gid||!lid)return;
     scope=await api(base+'/groups/'+enc(gid)+'/labs/'+enc(lid));
     selected=new Set([...selected].filter(id=>scope.sessions.some(s=>s.id===id)));
@@ -187,6 +253,7 @@
       files=new Set([...files].filter(n=>corrections.some(f=>f.name===n)));renderCorrections();
     }catch(e){files.clear();renderCorrections(e.message);}
     await loadDetail();
+    await loadProgress();
   }
   async function loadLabs(preserve=false){
     const old=$('learning-lab').value,gid=$('learning-group').value;group=null;labs=[];
@@ -272,6 +339,8 @@
     }catch(e){activeOperation=null;feedback(e.message+' — Refresh operations to reconcile the result.');}
     finally{if(!activeOperation)busy=false;controls();}
   }
+  $('learning-exercise').addEventListener('change',()=>run(loadProgress));
+  $('learning-progress-export').addEventListener('click',()=>run(()=>saveDownload(base+'/progress/export','learning-progress-export',{...payload(),exercise_id:progress.exercise_id,manifest_sha256:progress.manifest_sha256},'ghde-progress.json')));
   $('learning-group').addEventListener('change',()=>run(()=>loadLabs()));
   $('learning-lab').addEventListener('change',()=>run(()=>loadScope()));
   $('learning-refresh').addEventListener('click',()=>run(async()=>{feedback('');await loadGroups();await refreshOperations();}));
@@ -283,10 +352,31 @@
     await submit('learning-workspace-collect',base+'/workspaces/collect',payload());
   }));
   $('learning-workspace-export').addEventListener('click',()=>run(()=>saveDownload(base+'/workspaces/export','learning-workspace-export',payload(),'ghde-workspaces.zip')));
+  function webgoatCredentials(){
+    const targets=scope.sessions.filter(s=>selected.has(s.id)&&s.state==='RUNNING'&&($('learning-exercise').value!=='APPSEC-WEBGOAT-ASSIGNED'||s.appsec?.profile.webgoat.mode!=='none'));
+    if(!targets.length)return Promise.resolve({});
+    const dialog=$('webgoat-credentials'),form=$('webgoat-credentials-form'),list=$('webgoat-password-list');list.replaceChildren();
+    for(const s of targets){
+      const label=el('label',s.display_name+' · '+(s.appsec?.webgoat_user||s.participant_id));
+      const input=el('input');input.type='password';input.autocomplete='off';input.required=true;input.maxLength=256;input.name=s.id;
+      label.append(input);list.append(label);
+    }
+    return new Promise(resolve=>{
+      let done=false;
+      const finish=value=>{if(done)return;done=true;form.reset();list.replaceChildren();if(dialog.open)dialog.close();resolve(value);};
+      form.onsubmit=e=>{e.preventDefault();finish(Object.fromEntries(new FormData(form)));};
+      $('webgoat-credential-cancel').onclick=()=>finish(null);
+      dialog.oncancel=e=>{e.preventDefault();finish(null);};
+      dialog.showModal();
+    });
+  }
   $('learning-collect').addEventListener('click',()=>run(async()=>{
     const exercise=$('learning-exercise').value;
     if(!confirm('Collect '+exercise+' for '+targetNames()+'? A new attempt will be created for each eligible session.'))return;
-    await submit('learning-collect',base+'/collect',{...payload(),exercise_id:exercise,manifest_sha256:scope.manifest_sha256});
+    let passwords;
+    if(progressSpec()?.provider==='webgoat'){passwords=await webgoatCredentials();if(passwords===null)return;}
+    await submit('learning-collect',base+'/collect',{...payload(),exercise_id:exercise,manifest_sha256:scope.manifest_sha256,...(passwords?{webgoat_passwords:passwords}:{})});
+    passwords=null;
   }));
   $('learning-export').addEventListener('click',()=>run(()=>saveDownload(base+'/export','learning-export',payload(),'ghde-learning-artifacts.zip')));
   $('learning-release').addEventListener('click',()=>run(async()=>{

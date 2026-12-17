@@ -302,3 +302,17 @@ td { color: #b7c3d5; border-top: 1px solid #202c40; padding: 13px 16px; font-siz
 .learning-document-drop{border:1px dashed #536782;border-radius:8px;padding:12px;margin:9px 0}
 .learning-document-drop.learning-dragover{background:#203149;border-color:#76b6ff}
 .learning-document-drop #learning-documents{margin-bottom:0}
+
+/* APPSEC scope configuration: one dialog, bounded searchable lists. */
+.appsec-dialog{color:inherit;background:#141e30;border:1px solid #33425a;border-radius:12px;width:min(760px,94vw);max-height:88vh;overflow:auto;padding:20px}
+.appsec-dialog::backdrop{background:#0009}
+.appsec-dialog h2{margin-top:0}
+.appsec-dialog [hidden],.appsec-inline[hidden]{display:none!important}
+.appsec-provider{margin:14px 0;padding:12px;border:1px solid #33425a;border-radius:8px;min-width:0}
+.appsec-provider legend{font-weight:600}
+.appsec-selection{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.appsec-choices{max-height:220px;overflow:auto;border:1px solid #33425a;border-radius:6px;padding:6px}
+.appsec-choice{display:flex;align-items:flex-start;gap:8px;padding:6px;border-bottom:1px solid #26354a;font-size:13px}
+.appsec-choice small{display:block;color:#9badc8;margin-top:3px;overflow-wrap:anywhere}
+.appsec-inline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0}
+.appsec-dialog input:not([type=checkbox]),.appsec-dialog select{background:#101a2b;color:inherit;border:1px solid #435471;padding:8px;border-radius:5px;max-width:100%;min-width:0}

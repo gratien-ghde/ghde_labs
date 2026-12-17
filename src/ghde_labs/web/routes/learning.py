@@ -65,6 +65,22 @@ def attempt(request: Request, session_id: str, attempt_id: str):
     return call(service(request).attempt, session_id, attempt_id)
 
 
+@router.get(BASE + '/groups/{group_id}/labs/{lab_id}/progress/{exercise_id}')
+def progress(request: Request, group_id: str, lab_id: str, exercise_id: str):
+    return call(service(request).progress, group_id, lab_id, exercise_id)
+
+
+@router.get(BASE + '/sessions/{session_id}/attempts/{attempt_id}/progress')
+def progress_detail(request: Request, session_id: str, attempt_id: str):
+    return call(service(request).progress_detail, session_id, attempt_id)
+
+
+@router.post(BASE + '/progress/export')
+async def export_progress(request: Request):
+    data = await body(request, 'learning-progress-export')
+    return download(await run_in_threadpool(call, service(request).progress_export, data))
+
+
 @router.get(BASE + '/sessions/{session_id}/artifacts/{artifact_id}/download')
 def artifact(request: Request, session_id: str, artifact_id: str):
     return download(call(service(request).individual_export, session_id, artifact_id))
@@ -81,8 +97,13 @@ async def collect(request: Request):
     data = await body(request, 'learning-collect')
     svc = service(request)
     await run_in_threadpool(call, svc.check_collection, data)
-    return call(operations(request).submit, 'LEARNING_COLLECT', data['group_id'],
-                lambda log: svc.collect(data, log))
+    def run(log):
+        try:return svc.collect(data,log)
+        finally:data.pop('webgoat_passwords',None)
+    try:return call(operations(request).submit, 'LEARNING_COLLECT', data['group_id'],run)
+    except BaseException:
+        data.pop('webgoat_passwords',None)
+        raise
 
 
 @router.post(BASE + '/workspaces/collect', status_code=202)

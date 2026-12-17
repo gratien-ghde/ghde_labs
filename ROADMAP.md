@@ -60,7 +60,11 @@ Les sprints sont réalisés progressivement, sans date de livraison imposée. Le
 - [x] 05.2.7 — Workstation commune avec Vim, Nano, tree et éditeur de code web par participant, connecté au même workspace. Construction de l’image et recette Windows/Docker à effectuer.
 - [x] 05.2.8 — Gestionnaire de fichiers, import PC, transfert inverse par téléchargement/ZIP ou drag-out Chromium, gestion récursive et rebuild hors ligne. Recette Windows/Docker à effectuer.
 - [x] 05.2.9 — Navigation directe et optimisation de la passerelle ; mesure sur Windows à effectuer.
-- [ ] 05.3 — Évaluation automatique et manuelle.
+- [ ] 05.3 — Vérifications et observations propres aux activités pédagogiques, sans dupliquer la notation officielle du LMS.
+  - [x] 05.3.1 — Collecteur de progression Juice Shop, catalogue, sélection de clés par TP, tableau individuel/groupe et export JSON non noté ; recette Windows/Docker à effectuer.
+  - [x] 05.3.2 — Collecteur WebGoat, catalogues observés, périmètres pédagogiques APPSEC configurables par groupe et participant ; recette Windows/Docker à effectuer.
+  - [ ] 05.3.3 — Vue consolidée APPSEC et visibilité globale sur le parcours.
+  - [ ] 05.3.4 — Adaptateurs et critères de vérification spécifiques aux futurs contenus (ex. segmentation OT).
 - [ ] 05.4 — Dashboard des résultats, scores et suivi pédagogique (gestion des artefacts livrée en 05.2.2).
 - [ ] 05.5 — Service de soumission autonome, compatible avec un futur adaptateur LMS.
 - [ ] 05.6 — Collecteurs de progression applicatifs.

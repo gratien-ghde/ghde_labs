@@ -125,4 +125,7 @@ class ParticipantAccess:
             raise AccessDenied('Participant session changed')
         if current['state'] != 'RUNNING':
             links, availability = [], 'NOT_RUNNING'
-        return {**current, 'access': links, 'availability': availability, 'scope': self.deployment.scope}
+        result={**current, 'access': links, 'availability': availability, 'scope': self.deployment.scope}
+        if current['lab_id']=='GHDE-APPSEC-001' and hasattr(self.adapter,'appsec_scope'):
+            result['appsec']=self.adapter.appsec_scope(current['session_id'],current['participant_id'])
+        return result

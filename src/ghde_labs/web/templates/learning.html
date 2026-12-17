@@ -52,6 +52,16 @@
     </section>
     </div>
   </div>
+  <section id="learning-progress-panel" class="panel learning-detail-panel" hidden>
+    <div class="panel-heading"><h2 id="learning-progress-heading">Challenge progress</h2><button id="learning-progress-export" class="action-button" disabled>Download progress JSON</button></div>
+    <p id="learning-progress-info" class="panel-subtitle"></p>
+    <p class="panel-subtitle">Stored runtime observations, not live results or grades. Select participants above and collect again to refresh. Missing, unknown or disabled objectives are not counted as failures.</p>
+    <div class="learning-table-wrap"><table class="learning-table">
+      <thead><tr><th>Participant</th><th>Collection</th><th>Solved / available</th><th>Exceptions</th><th>Observed at</th><th>Details</th></tr></thead>
+      <tbody id="learning-progress-rows"></tbody>
+    </table></div>
+    <div id="learning-progress-detail"></div>
+  </section>
   <section class="panel learning-detail-panel">
     <div class="panel-heading"><h2 id="learning-detail-title">Participant history</h2><span id="learning-detail-state" class="count-pill"></span></div>
     <div id="learning-detail"><p class="panel-subtitle">Select a participant name to see artifacts, attempts, document deliveries and correction release history.</p></div>
@@ -61,5 +71,13 @@
     <div id="learning-operations" class="learning-operations"></div>
   </section>
 </div>
-<script src="{{ url_for('static', path='/js/learning.js') }}?v=0526" defer></script>
+<dialog id="webgoat-credentials" class="panel appsec-dialog" aria-labelledby="webgoat-credential-title">
+  <h2 id="webgoat-credential-title">WebGoat account credentials</h2>
+  <p class="panel-subtitle">Enter the dedicated lab password for each participant account. Passwords are used only for this collection and are not saved. Accounts must already exist in their respective WebGoat instances.</p>
+  <form id="webgoat-credentials-form">
+    <div id="webgoat-password-list" class="group-form"></div>
+    <div class="detail-actions"><button type="button" class="action-button" id="webgoat-credential-cancel">Cancel</button><button type="submit" class="action-button primary">Collect</button></div>
+  </form>
+</dialog>
+<script src="{{ url_for('static', path='/js/learning.js') }}?v=0532" defer></script>
 {% endblock %}

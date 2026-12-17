@@ -1,5 +1,14 @@
 # Changelog
 
+## Sprint 05.3.2 — APPSEC curricula and WebGoat progress
+- Configure reusable group defaults and per-session Juice Shop/WebGoat objectives from the group dashboard; bulk-create unassigned APPSEC sessions without Docker changes. Persist observed catalogues and show assigned scope in participant portal.
+- Collect WebGoat lesson/assignment observations via normal authentication and fixed, verified local endpoints. Passwords are operation-local. Keep WebWolf as a helper, no independent scoring.
+- Store scoped observations and historical definitions; no Moodle integration, automatic grade, image or dependency change. See INSTALL-SPRINT-05.3.2.md.
+
+## Sprint 05.3.1 — Juice Shop progress observations
+- Add a dedicated, ungraded progress collector with fixed read-only Juice Shop endpoint, catalogue discovery and optional configured challenge keys. Normalize observations into immutable JSON evidence, preserving missing and disabled states.
+- Add group and participant progress views, history and scoped JSON export, with explicit freshness and failure states. No grades, Moodle, dependencies, Compose, images or SQLite schema changes. See INSTALL-SPRINT-05.3.1.md.
+
 ## Sprint 05.2.9 — Navigation and gateway performance
 - Open files/folders with a single click, keep management actions on right-click or modifier selection; cancel stale reads, prepare download tickets on demand only.
 - Verify all deployed endpoints in one targeted Docker inspect per session every two seconds at most, with read-only SQLite checks on every request and full validation on launch.

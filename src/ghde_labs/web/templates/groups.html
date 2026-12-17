@@ -22,6 +22,11 @@
       <div class="group-detail-heading"><div class="eyebrow">SELECTED GROUP</div><h2 id="selected-group"></h2><p id="selected-group-id" class="panel-subtitle"></p></div>
       <div class="group-metrics"><div><strong id="participant-total">0</strong><span>Participants</span></div><div><strong id="session-total">0</strong><span>Sessions</span></div></div>
       <details class="group-disclosure"><summary>Group settings</summary><form id="rename-group" class="group-form group-inline"><label>Group name<input name="name" required maxlength="160"></label><button class="action-button">Rename group</button></form><button id="delete-group" class="action-button group-delete">Delete empty group</button></details>
+      <details class="group-disclosure"><summary>APPSEC training scope</summary>
+        <p id="appsec-preset-summary" class="panel-subtitle"></p>
+        <div class="detail-actions"><button id="appsec-preset" class="action-button">Configure group defaults</button><button id="appsec-assign-group" class="action-button primary">Assign APPSEC to unassigned participants</button></div>
+        <p class="panel-subtitle">Defaults apply to new assignments only. Existing participant scopes remain unchanged.</p>
+      </details>
       <details class="group-disclosure"><summary>Add participant</summary><form id="add-participant" class="group-form"><div class="group-grid"><label>Participant ID<input name="id" required maxlength="64" pattern="[a-z0-9][a-z0-9_\-]{0,63}" placeholder="student01"></label><label>Display name<input name="display_name" required maxlength="160"></label></div><fieldset><legend>Assign labs (optional)</legend><div id="participant-labs" class="group-options"></div></fieldset><button class="action-button primary">Add participant</button></form></details>
       <div class="panel-heading group-participant-heading"><h2>Participants</h2><span id="participant-count" class="count-pill" aria-live="polite">0 participants</span></div>
       <label class="group-search-label">Search participants<input id="participant-search" type="search" placeholder="Name, ID or assigned lab" autocomplete="off"></label>
@@ -30,5 +35,13 @@
     </section>
   </div>
 </div>
-<script src="{{ url_for('static', path='/js/groups.js') }}" defer></script>
+<dialog id="appsec-dialog" aria-labelledby="appsec-title" class="panel appsec-dialog">
+  <h2 id="appsec-title">Configure APPSEC</h2>
+  <p class="panel-subtitle">Choose pedagogical objectives. The native Juice Shop and WebGoat menus remain available; WebWolf is a WebGoat helper. No grade or Moodle configuration is created.</p>
+  <label id="appsec-user-wrap" class="group-search-label">Dedicated WebGoat account (username)<input id="appsec-user" maxlength="128" autocomplete="off"></label>
+  <div id="appsec-providers"></div>
+  <div class="detail-actions"><button id="appsec-cancel" class="action-button">Cancel</button><button id="appsec-save" class="action-button primary">Save selection</button></div>
+  <p id="appsec-error" class="diag-error" role="status"></p>
+</dialog>
+<script src="{{ url_for('static', path='/js/groups.js') }}?v=0532" defer></script>
 {% endblock %}

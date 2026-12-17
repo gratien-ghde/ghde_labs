@@ -79,6 +79,19 @@ class SQLiteParticipantAccessAdapter:
             # Only participant-facing information, not admin metadata.
             return {k: row[k] for k in ('session_id','group_id','group_name','participant_id','display_name','lab_id','lab_version','state','expires_at')}
 
+    def appsec_scope(self,session_id,participant_id):
+        # Called by the authorised portal view only, not by gateway request authentication.
+        from ...learning.appsec import AppsecStore
+        with self.repo.connect() as db,db:
+            db.execute('BEGIN IMMEDIATE')
+            config=AppsecStore.session(db,session_id,participant_id)
+            labels={}
+            import json
+            for row in db.execute('SELECT provider,items FROM appsec_catalogues'):
+                requested=set(config['profile'][row['provider']]['keys'])
+                labels[row['provider']]={i['key']:i['name'] for i in json.loads(row['items']) if i['key'] in requested}
+            return {**config,'labels':labels}
+
     def logout(self, digest):
         with self.transaction() as db:
             db.execute('UPDATE participant_access_v1 SET browser_hash=NULL WHERE browser_hash=?', (digest,))

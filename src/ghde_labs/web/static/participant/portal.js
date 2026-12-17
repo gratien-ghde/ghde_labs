@@ -21,7 +21,17 @@
     }
     div.append(icon,title,description,link);return div;
   }
-  async function load(){try{const d=await api('session');if(d.session_id!==sessionId)throw Error('La session affichée ne correspond pas à cette invitation.');$('activation').hidden=true;$('session').hidden=false;$('logout').hidden=false;$('title').textContent=`Bienvenue, ${d.display_name}`;$('subtitle').textContent=d.group_name+' · Participant : '+d.participant_id;$('lab').textContent=`${d.lab_id} · ${d.lab_version}`;$('status').textContent=d.availability==='READY'?'Environnement disponible':`Environnement indisponible · ${d.state}`;$('status').classList.toggle('ready',d.availability==='READY');$('expiry').textContent='Accès valable jusqu’au '+new Date(d.expires_at*1000).toLocaleString();$('apps').replaceChildren(...d.access.map(card).filter(Boolean));$('feedback').textContent='';}catch(e){signedOut();$('feedback').textContent=e.status===401?'Une invitation valide est nécessaire.':e.message;}}
+  function assigned(config){
+    $('assigned-appsec').hidden=!config;$('assigned-objectives').replaceChildren();if(!config)return;
+    for(const [provider,label] of [['juice-shop','Juice Shop'],['webgoat','WebGoat']]){
+      const selection=config.profile[provider],title=document.createElement('h3');title.textContent=label;
+      const p=document.createElement('p');p.className='muted';p.textContent=selection.mode==='all'?'Tous les objectifs disponibles':selection.mode==='none'?'Non demandé dans ce parcours':selection.keys.length+' objectifs demandés';
+      $('assigned-objectives').append(title,p);
+      if(selection.mode==='selected'){const list=document.createElement('ul');for(const key of selection.keys){const item=document.createElement('li');const name=config.labels?.[provider]?.[key];item.textContent=name&&name!==key?name+' ('+key+')':key;list.append(item);}$('assigned-objectives').append(list);}
+      if(provider==='webgoat'&&selection.mode!=='none'){const account=document.createElement('p');account.className='muted';account.textContent='Compte WebGoat à utiliser : '+config.webgoat_user;$('assigned-objectives').append(account);}
+    }
+  }
+  async function load(){try{const d=await api('session');if(d.session_id!==sessionId)throw Error('La session affichée ne correspond pas à cette invitation.');$('activation').hidden=true;$('session').hidden=false;$('logout').hidden=false;$('title').textContent=`Bienvenue, ${d.display_name}`;$('subtitle').textContent=d.group_name+' · Participant : '+d.participant_id;$('lab').textContent=`${d.lab_id} · ${d.lab_version}`;$('status').textContent=d.availability==='READY'?'Environnement disponible':`Environnement indisponible · ${d.state}`;$('status').classList.toggle('ready',d.availability==='READY');$('expiry').textContent='Accès valable jusqu’au '+new Date(d.expires_at*1000).toLocaleString();assigned(d.appsec);$('apps').replaceChildren(...d.access.map(card).filter(Boolean));$('feedback').textContent='';}catch(e){signedOut();$('feedback').textContent=e.status===401?'Une invitation valide est nécessaire.':e.message;}}
   async function start(){const token=location.hash.slice(1);if(token){history.replaceState(null,'',location.pathname);try{const activated=await api('activate','participant-activate',{token});
     const expected='/participant/s/'+activated.session_id+'/';
     if(activated.path!==expected||!/^\/participant\/s\/[a-f0-9-]{36}\/$/.test(expected)||(sessionId&&activated.session_id!==sessionId))throw Error('Invitation invalide pour cette session.');

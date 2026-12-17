@@ -75,7 +75,8 @@
                     "command",
                     "test",
                     "event",
-                    "manual"
+                    "manual",
+                    "progress"
                   ]
                 },
                 "service": {
@@ -118,6 +119,22 @@
                   "type": "integer",
                   "minimum": 1,
                   "maximum": 60
+                },
+                "provider": {
+                  "enum": [
+                    "juice-shop",
+                    "webgoat"
+                  ]
+                },
+                "challenges": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 500,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$(?!\\n)"
+                  }
                 }
               },
               "allOf": [
@@ -172,6 +189,62 @@
                       "port",
                       "path"
                     ]
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "type": {
+                        "const": "progress"
+                      }
+                    }
+                  },
+                  "then": {
+                    "required": [
+                      "provider",
+                      "service",
+                      "port"
+                    ],
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "path"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "format"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "argv"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "user"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "else": {
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "provider"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "challenges"
+                          ]
+                        }
+                      ]
+                    }
                   }
                 }
               ]

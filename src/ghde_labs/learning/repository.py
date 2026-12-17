@@ -140,6 +140,25 @@ class SQLiteLearningStore:
             a['assessments'] = [dict(r) for r in db.execute('SELECT * FROM learning_assessments WHERE attempt_id=? ORDER BY created_at,id', (attempt_id,))]
             return a
 
+    def latest_progress(self, group_id, lab_id, exercise_id, collector_id):
+        """One scoped query; latest attempted capture, including failures."""
+        with self.connect() as db:
+            rows = db.execute("""
+                SELECT a.session_id, a.id AS attempt_id, a.number, a.created_at,
+                       a.manifest_sha256, a.exercise_definition, e.created_at AS observed_at, e.payload
+                FROM learning_attempts a JOIN sessions s ON s.id=a.session_id
+                LEFT JOIN learning_events e ON e.id=(
+                    SELECT id FROM learning_events
+                    WHERE attempt_id=a.id AND event_type='collection.result' AND source=?
+                    ORDER BY created_at DESC,id DESC LIMIT 1
+                )
+                WHERE s.group_id=? AND s.lab_id=? AND a.exercise_id=?
+                  AND a.number=(SELECT MAX(b.number) FROM learning_attempts b
+                                WHERE b.session_id=a.session_id AND b.exercise_id=a.exercise_id)
+            """, ('runtime_collector:'+collector_id, group_id, lab_id, exercise_id)).fetchall()
+        return {r['session_id']: {**(decode(r, 'payload') if r['payload'] is not None else dict(r)),
+                                 'exercise_definition':json.loads(r['exercise_definition'])} for r in rows}
+
     def record_assessment(self, attempt_id, score, feedback):
         with self.connect() as db, db:
             db.execute('BEGIN IMMEDIATE')

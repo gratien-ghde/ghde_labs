@@ -25,6 +25,9 @@ class LearningEngine:
         exercise = next((e for e in definition['exercises'] if e['id'] == exercise_id), None)
         if exercise is None:
             raise ValidationError(f'Unknown exercise: {exercise_id}')
+        if session.lab_id=='GHDE-APPSEC-001':
+            from .appsec import AppsecStore,effective_exercise
+            exercise=effective_exercise(exercise,AppsecStore(self.sessions).get(session.id,session.participant_id))
         return self.repository.create_attempt(session_id, definition, exercise)
 
     def start_workspace_snapshot(self, session_id):

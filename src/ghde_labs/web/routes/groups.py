@@ -87,6 +87,30 @@ async def import_group(request: Request):
     return await run_in_threadpool(call, service(request).import_group, data, False)
 
 
+@router.get('/api/v1/groups/appsec/catalogue')
+def appsec_catalogue(request: Request):
+    return call(service(request).appsec_catalogue)
+
+
+@router.post('/api/v1/groups/{group_id}/appsec/preset')
+async def appsec_preset(request: Request,group_id: str):
+    data=await body(request,'appsec-preset')
+    return await run_in_threadpool(call,service(request).save_appsec_group,group_id,data)
+
+
+@router.post('/api/v1/groups/{group_id}/appsec/assign')
+async def appsec_assign_group(request: Request,group_id: str):
+    data=await body(request,'appsec-assign-group')
+    if data != {'confirmed':True}:raise HTTPException(422,'Confirm group assignment')
+    return await run_in_threadpool(call,service(request).assign_appsec_group,group_id)
+
+
+@router.post('/api/v1/groups/{group_id}/participants/{participant_id}/appsec')
+async def appsec_session(request: Request,group_id: str,participant_id: str):
+    data=await body(request,'appsec-session')
+    return await run_in_threadpool(call,service(request).save_appsec_session,group_id,participant_id,data)
+
+
 @router.get('/api/v1/groups/{group_id}')
 def detail(request: Request, group_id: str):
     return call(service(request).detail, group_id)

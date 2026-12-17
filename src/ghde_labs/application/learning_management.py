@@ -62,6 +62,10 @@ class LearningManagement:
 
     def overview(self, group_id, lab_id):
         rows = self._scope(group_id, lab_id)
+        if lab_id=='GHDE-APPSEC-001':
+            from ..learning.appsec import AppsecStore
+            scopes=AppsecStore(self.learning.sessions).get_many(rows)
+            for row in rows:row['appsec']=scopes[row['id']]
         definition_error = None
         exercises, digest = [], None
         try:
@@ -69,7 +73,7 @@ class LearningManagement:
             digest = definition['manifest_sha256']
             exercises = [
                 {'id': e['id'], 'title': e['title'], 'collectors': [
-                    {'id': c['id'], 'type': c['type']} for c in e.get('collectors', []) if c['type'] in SUPPORTED
+                    {**{'id': c['id'], 'type': c['type']}, **({'provider': c['provider'], 'challenges': c.get('challenges')} if c['type'] == 'progress' else {})} for c in e.get('collectors', []) if c['type'] in SUPPORTED
                 ]} for e in definition['exercises']
             ]
             exercises = [e for e in exercises if e['collectors']]
@@ -77,6 +81,22 @@ class LearningManagement:
             definition_error = str(exc)
         return {'group_id': group_id, 'lab_id': lab_id, 'sessions': rows,
                 'exercises': exercises, 'manifest_sha256': digest, 'definition_error': definition_error}
+
+    def progress(self, group_id, lab_id, exercise_id):
+        from .progress_management import progress_view
+        return progress_view(self.learning, group_id, lab_id, exercise_id, self._scope(group_id, lab_id))
+
+    def progress_detail(self, session_id, attempt_id):
+        from .progress_management import progress_detail
+        return progress_detail(self.learning, session_id, attempt_id)
+
+    def progress_export(self, data):
+        from .progress_management import progress_view, export_progress
+        targets = self._targets(data)
+        view = progress_view(self.learning, data['group_id'], data['lab_id'], data.get('exercise_id'), targets)
+        if data.get('manifest_sha256') != view['manifest_sha256']:
+            raise ValidationError('Learning definition changed; refresh and confirm again')
+        return export_progress(self.learning, view)
 
     def session(self, session_id):
         self.learning.sessions.get_session(session_id)
@@ -103,6 +123,11 @@ class LearningManagement:
         exercise = next((e for e in definition['exercises'] if e['id'] == data.get('exercise_id')), None)
         if not exercise or not any(c['type'] in SUPPORTED for c in exercise.get('collectors', [])):
             raise ValidationError('Select an exercise with automatic collectors')
+        passwords=data.get('webgoat_passwords',{})
+        webgoat=any(c.get('provider')=='webgoat' for c in exercise.get('collectors',[]))
+        if (not isinstance(passwords,dict) or not set(passwords).issubset({r['id'] for r in targets}) or
+                any(not isinstance(v,str) or not 1<=len(v)<=256 for v in passwords.values()) or (passwords and not webgoat)):
+            raise ValidationError('Invalid WebGoat credential selection')
         return targets
 
     def collect(self, data, log):
@@ -114,6 +139,12 @@ class LearningManagement:
     def _collect(self, data, log, *, workspace):
         targets = self._targets(data) if workspace else self.check_collection(data)
         collection = self.collection_factory()
+        progress_spec = None
+        if not workspace:
+            definition = self.learning.definition(data['lab_id'])
+            exercise = next((e for e in definition['exercises'] if e['id'] == data['exercise_id']), None)
+            if exercise:
+                progress_spec = next((c for c in exercise.get('collectors', []) if c['type'] == 'progress'), None)
         results = []
         for target in targets:
             sid = target['id']
@@ -121,18 +152,29 @@ class LearningManagement:
             try:
                 # A fresh attempt pins each explicitly requested snapshot; no old attempt is modified.
                 session = self.learning.sessions.get_session(sid)
-                if session.state.value not in ('RUNNING', 'STOPPED'):
+                if not progress_spec and session.state.value not in ('RUNNING', 'STOPPED'):
                     raise ValidationError('Session must be provisioned and RUNNING or STOPPED')
                 attempt = (self.learning.start_workspace_snapshot(sid) if workspace else
                            self.learning.start_attempt(sid, data['exercise_id'],
                                expected_manifest_sha256=data['manifest_sha256']))
                 result['attempt_id'] = attempt['id']
-                result.update(collection.collect(attempt['id']))
+                if progress_spec and session.state.value not in ('RUNNING', 'STOPPED'):
+                    raise ValidationError('Progress collection requires a RUNNING session')
+                if progress_spec and progress_spec.get('provider')=='webgoat':
+                    result.update(collection.collect(attempt['id'],webgoat_password=data.get('webgoat_passwords',{}).get(sid)))
+                else:
+                    result.update(collection.collect(attempt['id']))
             except (ValueError, OSError) as exc:
                 result['error'] = str(exc)[:1000]
                 if workspace and result.get('attempt_id'):
                     self.learning.record_event(result['attempt_id'], 'collection.failure',
                                                {'error': result['error']}, source='trainer_dashboard')
+                elif progress_spec and result.get('attempt_id'):
+                    self.learning.record_event(result['attempt_id'], 'collection.result',
+                        {'collector_id': progress_spec['id'], 'type': 'progress',
+                         'status': 'failed', 'artifact_ids': [], 'artifact_summaries': [],
+                         'trust': 'unverified_runtime', 'error': result['error']},
+                        source='runtime_collector:'+progress_spec['id'])
             log(f"{target['participant_id']}: {result['status']}")
             results.append(result)
         statuses = [r['status'] for r in results]

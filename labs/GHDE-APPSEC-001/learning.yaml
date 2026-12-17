@@ -2,7 +2,7 @@
 schema_version: 1
 lab_id: GHDE-APPSEC-001
 lab_version: 0.1.0-draft
-learning_version: 0.3.0-draft
+learning_version: 0.3.2-draft
 exercises:
   - id: APPSEC-EVIDENCE
     title: Application security — evidence and observations
@@ -44,3 +44,56 @@ exercises:
         type: directory
         service: workstation
         path: /home/student/workspace
+
+
+  # Catalogue discovery and snapshot, not a mandatory list of exercises.
+  # Use challenge keys from the captured catalogue to configure a specific TP.
+  - id: APPSEC-JUICE-CATALOGUE
+    title: Juice Shop — catalogue and progress
+    description: Read the instance's complete reported challenge catalogue and resolution state. No grade.
+    collectors:
+      - id: juice-progress
+        type: progress
+        provider: juice-shop
+        service: juice-shop
+        port: 3000
+
+  # Example activity using a key in the official challenge catalogue.
+  - id: APPSEC-JUICE-INTRO
+    title: Juice Shop — privacy policy discovery (example)
+    description: Example selected challenge. Replace or extend the list for your training.
+    collectors:
+      - id: juice-progress
+        type: progress
+        provider: juice-shop
+        service: juice-shop
+        port: 3000
+        challenges:
+          - privacyPolicyChallenge
+
+  - id: APPSEC-JUICE-ASSIGNED
+    title: Juice Shop — assigned challenges
+    collectors:
+      - id: juice-progress
+        type: progress
+        provider: juice-shop
+        service: juice-shop
+        port: 3000
+  - id: APPSEC-WEBGOAT-CATALOGUE
+    title: WebGoat — catalogue and progress
+    collectors:
+      - id: webgoat-progress
+        type: progress
+        provider: webgoat
+        service: webgoat
+        port: 8080
+        timeout_seconds: 60
+  - id: APPSEC-WEBGOAT-ASSIGNED
+    title: WebGoat — assigned lessons
+    collectors:
+      - id: webgoat-progress
+        type: progress
+        provider: webgoat
+        service: webgoat
+        port: 8080
+        timeout_seconds: 60

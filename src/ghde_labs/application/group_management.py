@@ -1,6 +1,7 @@
 """Group administration use cases; no HTTP, Docker or SQLite dependencies."""
 from typing import Protocol
 import re
+from ..learning.appsec import LAB, profile, username
 
 
 class GroupConflict(ValueError):
@@ -20,7 +21,11 @@ class GroupPort(Protocol):
     def rename_participant(self, group_id: str, participant_id: str, name: str) -> None: ...
     def remove_participant(self, group_id: str, participant_id: str) -> None: ...
     def import_group(self, data: dict, dry_run: bool) -> dict: ...
-    def assign(self, group_id: str, participant_id: str, name: str | None, labs: list[str]) -> dict: ...
+    def assign(self, group_id: str, participant_id: str, name: str | None, labs: list[str], appsec=None) -> dict: ...
+    def appsec_catalogue(self) -> dict: ...
+    def save_appsec_group(self,group_id: str,value: dict) -> dict: ...
+    def save_appsec_session(self,group_id: str,participant_id: str,value: dict) -> dict: ...
+    def assign_appsec_group(self,group_id: str) -> dict: ...
 
 
 def identifier(value):
@@ -71,13 +76,39 @@ class GroupManagement:
         self._port.delete(identifier(group_id))
         return {'deleted': group_id}
 
+    @staticmethod
+    def _appsec(data,labs):
+        value=data.get('appsec')
+        if 'appsec' not in data:return None
+        if LAB not in labs:raise ValueError('Select APPSEC before configuring it')
+        fields(value,('profile','webgoat_user'))
+        return {'profile':profile(value['profile']),'webgoat_user':username(value['webgoat_user'])}
+
     def add_participant(self, group_id, data):
-        fields(data, ('id', 'display_name', 'labs'))
-        return self._port.assign(identifier(group_id), identifier(data['id']), display_name(data['display_name']), lab_ids(data['labs'], allow_empty=True))
+        fields(data, ('id', 'display_name', 'labs','appsec') if 'appsec' in data else ('id', 'display_name', 'labs'))
+        labs=lab_ids(data['labs'], allow_empty=True)
+        args=(identifier(group_id), identifier(data['id']), display_name(data['display_name']),labs)
+        value=self._appsec(data,labs)
+        return self._port.assign(*args,value) if value else self._port.assign(*args)
 
     def assign(self, group_id, participant_id, data):
-        fields(data, ('labs',))
-        return self._port.assign(identifier(group_id), identifier(participant_id), None, lab_ids(data['labs']))
+        fields(data, ('labs','appsec') if 'appsec' in data else ('labs',))
+        labs=lab_ids(data['labs'])
+        args=(identifier(group_id), identifier(participant_id), None, labs)
+        value=self._appsec(data,labs)
+        return self._port.assign(*args,value) if value else self._port.assign(*args)
+
+    def appsec_catalogue(self):return self._port.appsec_catalogue()
+
+    def save_appsec_group(self,gid,data):
+        fields(data,('profile',))
+        return self._port.save_appsec_group(identifier(gid),profile(data['profile']))
+
+    def save_appsec_session(self,gid,pid,data):
+        fields(data,('profile','webgoat_user'))
+        return self._port.save_appsec_session(identifier(gid),identifier(pid),{'profile':profile(data['profile']),'webgoat_user':username(data['webgoat_user'])})
+
+    def assign_appsec_group(self,gid):return self._port.assign_appsec_group(identifier(gid))
 
     def rename_participant(self, group_id, participant_id, data):
         fields(data, ('display_name',))
