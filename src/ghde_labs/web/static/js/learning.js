@@ -33,22 +33,23 @@
   }
   function controls(){
     const locked=loading||busy;
+    const archived=scope?.sessions.some(s=>selected.has(s.id)&&s.withdrawn);
     $('learning-refresh').disabled=locked;
     $('learning-group').disabled=locked||!groups.length;
     $('learning-lab').disabled=locked||!labs.length;
     $('learning-exercise').disabled=locked||!scope?.exercises.length;
     $('learning-all').disabled=locked||!scope?.sessions.length;
     $('learning-none').disabled=locked||!selected.size;
-    $('learning-workspace-collect').disabled=locked||!selected.size||selected.size>100;
+    $('learning-workspace-collect').disabled=locked||archived||!selected.size||selected.size>100;
     $('learning-workspace-export').disabled=locked||!selected.size||selected.size>100;
-    $('learning-collect').disabled=locked||!scope?.exercises.length||!selected.size||selected.size>100;
+    $('learning-collect').disabled=locked||archived||!scope?.exercises.length||!selected.size||selected.size>100;
     $('learning-export').disabled=locked||!selected.size||selected.size>100||!scope?.sessions.some(r=>selected.has(r.id)&&r.artifact_count>0);
-    $('learning-release').disabled=locked||!selected.size||selected.size>100||!files.size;
+    $('learning-release').disabled=locked||archived||!selected.size||selected.size>100||!files.size;
     $('learning-ops-refresh').disabled=locked;
     $('learning-progress-export').disabled=locked||!progress||!selected.size||selected.size>100;
     document.querySelectorAll('#learning-progress-panel button:not(#learning-progress-export),#learning-progress-panel input').forEach(n=>{n.disabled=locked;});
     $('learning-documents').disabled=locked||!scope;
-    $('learning-send-documents').disabled=locked||!selected.size||selected.size>100||!$('learning-documents').files.length;
+    $('learning-send-documents').disabled=locked||archived||!selected.size||selected.size>100||!$('learning-documents').files.length;
     document.querySelectorAll('#learning-page input[type=checkbox],#learning-detail button,.learning-name').forEach(n=>{n.disabled=locked;});
     $('learning-selection-count').textContent=selected.size+' selected';
   }
@@ -70,7 +71,7 @@
       check.addEventListener('change',()=>{if(check.checked)selected.add(s.id);else selected.delete(s.id);controls();});select.append(check);
       const identity=el('td'),name=button(s.display_name,()=>{detailId=s.id;return loadDetail();});name.className='learning-name';
       identity.append(name,el('div',s.participant_id,'panel-subtitle'));
-      const state=el('td');state.append(chip(s.state));
+      const state=el('td');state.append(chip(s.withdrawn?'WITHDRAWN':s.state));
       const count=el('td',s.artifact_count);if(s.last_collection_at)count.append(el('div',date(s.last_collection_at),'panel-subtitle'));
       tr.append(select,identity,state,count);root.append(tr);
     }
@@ -125,7 +126,8 @@
       $('learning-progress-info').textContent=progress.exercise_title+' · '+(progress.selection_mode==='assigned'?'Individual assigned objectives':progress.selection_mode==='catalogue'?'All reported objectives':progress.challenge_keys.length+' configured objective(s)');
       for(const row of progress.participants){
         const tr=el('tr'),name=el('td'),status=el('td'),summary=row.summary;
-        name.append(el('strong',row.display_name),el('div',row.participant_id+' · '+row.session_state,'panel-subtitle'));
+        name.append(el('strong',row.display_name),el('div',row.participant_id+' · '+(row.withdrawn?'WITHDRAWN':row.session_state),'panel-subtitle'));
+        if(row.assignment_context?.revision)name.append(el('div','Configuration revision '+row.assignment_context.revision+' · '+row.assignment_context.mode,'panel-subtitle'));
         if(row.selection)name.append(el('div',row.selection.mode==='selected'?row.selection.keys.length+' assigned objectives':row.selection.mode==='all'?'All objectives':'Not assigned','panel-subtitle'));
         if(row.webgoat_user)name.append(el('div','WebGoat: '+row.webgoat_user,'panel-subtitle'));
         status.append(chip(row.status));if(row.error)status.append(el('div',row.error,'panel-subtitle'));
@@ -259,8 +261,8 @@
     const old=$('learning-lab').value,gid=$('learning-group').value;group=null;labs=[];
     const select=$('learning-lab');select.replaceChildren();
     if(gid){
-      group=await api('/api/v1/groups/'+enc(gid));
-      labs=[...new Set(group.participants.flatMap(p=>p.sessions.map(s=>s.lab_id)))].sort();
+      group=await api('/api/v1/groups/'+enc(gid)+'?include_archived=true');
+      labs=[...new Set(group.participants.flatMap(p=>[...p.sessions,...(p.withdrawn_labs||[])].map(s=>s.lab_id)))].sort();
       for(const lab of labs)option(select,lab,lab);
       if(preserve&&labs.includes(old))select.value=old;
     }
@@ -268,8 +270,8 @@
     await loadScope(preserve&&old===select.value);
   }
   async function loadGroups(){
-    const old=$('learning-group').value,g=$('learning-group');groups=(await api('/api/v1/groups')).groups;
-    g.replaceChildren();for(const r of groups)option(g,r.id,r.name+' ('+r.id+')');
+    const old=$('learning-group').value,g=$('learning-group');groups=(await api('/api/v1/groups?include_archived=true')).groups;
+    g.replaceChildren();for(const r of groups)option(g,r.id,r.name+' ('+r.id+')'+(r.archived?' · Archived':''));
     if(!groups.length)option(g,'','No groups');
     if(groups.some(r=>r.id===old))g.value=old;
     else {const assigned=groups.find(r=>r.session_count>0);if(assigned)g.value=assigned.id;}
@@ -345,7 +347,7 @@
   $('learning-lab').addEventListener('change',()=>run(()=>loadScope()));
   $('learning-refresh').addEventListener('click',()=>run(async()=>{feedback('');await loadGroups();await refreshOperations();}));
   $('learning-ops-refresh').addEventListener('click',()=>run(refreshOperations));
-  $('learning-all').addEventListener('click',()=>{selected=new Set(scope.sessions.map(s=>s.id));renderSessions();});
+  $('learning-all').addEventListener('click',()=>{selected=new Set(scope.sessions.filter(s=>!s.withdrawn).map(s=>s.id));renderSessions();});
   $('learning-none').addEventListener('click',()=>{selected.clear();renderSessions();});
   $('learning-workspace-collect').addEventListener('click',()=>run(async()=>{
     if(!confirm('Collect the workspace and read-only resources for '+targetNames()+'?'))return;

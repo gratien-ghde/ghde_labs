@@ -42,13 +42,13 @@ class SQLiteParticipantAccessAdapter:
 
     def list(self, now):
         with self.transaction() as db:
-            return [public(r, now) for r in db.execute(SELECT + ' ORDER BY s.group_id,s.participant_id,s.lab_id')]
+            return [public(r, now) for r in db.execute(SELECT + ' WHERE NOT EXISTS (SELECT 1 FROM withdrawn_lab_assignments w WHERE w.session_id=s.id) ORDER BY s.group_id,s.participant_id,s.lab_id')]
 
     def issue(self, session_id, digest, now, expiry, invite_expiry, replace):
         with self.transaction() as db:
             row = db.execute(SELECT + ' WHERE s.id=?', (session_id,)).fetchone()
-            if row is None:
-                raise AccessNotFound('Unknown session')
+            if row is None or db.execute('SELECT 1 FROM withdrawn_lab_assignments WHERE session_id=?',(session_id,)).fetchone():
+                raise AccessNotFound('Unknown or withdrawn session')
             if public(row, now)['status'] in ('INVITED', 'ACTIVE') and not replace:
                 raise AccessConflict('Active access exists; explicit renewal required')
             db.execute('''INSERT INTO participant_access_v1(session_id,created_at,expires_at,invite_hash,invite_expires_at)

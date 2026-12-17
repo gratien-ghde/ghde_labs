@@ -167,6 +167,63 @@ class DockerCollectorRuntime:
             raise ValidationError('Incomplete Docker inspection')
         return rows[0]
 
+    def juice_image_catalogue(self):
+        """Read metadata from the local configured image, without ever starting it."""
+        import yaml
+        from uuid import uuid4
+        from ...learning.appsec import LAB
+        from ...learning.progress import normalize_juice_shop
+        lab=self.catalog.get(LAB)
+        if lab is None or not lab.compose_file.is_file():
+            raise ValidationError('APPSEC Compose definition unavailable')
+        try:
+            image=yaml.safe_load(lab.compose_file.read_text(encoding='utf-8'))['services']['juice-shop']['image']
+        except (KeyError,TypeError,yaml.YAMLError) as exc:
+            raise ValidationError('Juice Shop image not declared') from exc
+        if not isinstance(image,str) or not re.fullmatch(r'bkimminich/juice-shop(?::[A-Za-z0-9_.-]+|@sha256:[a-f0-9]{64})?',image):
+            raise ValidationError('Catalogue discovery requires the declared official Juice Shop image')
+        backend=self.backend_factory(lab);cwd=lab.compose_file.parent
+        self._local_daemon(backend,cwd)
+        try:
+            iid=backend.runner(['docker','image','inspect','--format','{{.Id}}',image],cwd,timeout=15)
+        except ValidationError as exc:
+            raise ValidationError('Configured Juice Shop image unavailable locally; import/pull it or run a reference lab') from exc
+        if not re.fullmatch(r'sha256:[a-f0-9]{64}',iid):
+            raise ValidationError('Invalid local image identity')
+        name='ghde-catalogue-'+uuid4().hex
+        created=False
+        try:
+            cid=backend.runner(['docker','create','--pull=never','--network=none','--name',name,'--entrypoint','/bin/false',iid],cwd,timeout=30)
+            created=True
+            if not re.fullmatch(r'[a-f0-9]{64}',cid):
+                raise ValidationError('Invalid catalogue container identity')
+            with tempfile.TemporaryDirectory(prefix='ghde-juice-catalogue-') as tmp:
+                stage=Path(tmp);archive=stage/'catalogue.tar'
+                code=self.command(['docker','cp',cid+':/juice-shop/data/static/challenges.yml','-'],cwd,archive,stage/'stderr',
+                                  limit=2*1024*1024,timeout=30)
+                if code:
+                    raise ValidationError('This image does not expose the expected challenge metadata file')
+                data=stage/'data';data.mkdir()
+                source=unpack_evidence(archive,data,'challenges.yml','file',max_bytes=1024*1024,max_entries=1)
+                try:
+                    rows=yaml.safe_load(source.read_text(encoding='utf-8'))
+                    if not isinstance(rows,list) or not all(isinstance(r,dict) for r in rows):
+                        raise ValidationError('Unexpected Juice Shop challenge metadata')
+                    # Only allowlisted metadata is persisted; solved is a placeholder for the normalizer.
+                    # Never record that placeholder as learner progress.
+                    doc=normalize_juice_shop({'status':'success','data':[
+                        {**{k:r.get(k) for k in ('key','name','category','difficulty','disabledEnv')},'solved':False}
+                        for r in rows]}, {'id':'catalogue','provider':'juice-shop','service':'juice-shop','port':3000})
+                except (ValueError,TypeError,yaml.YAMLError,RecursionError) as exc:
+                    raise ValidationError('Unsupported Juice Shop challenge metadata format') from exc
+                return doc,iid
+        finally:
+            # Remove the stopped helper (and any anonymous volumes) even on copy/parse failure.
+            # The random name also lets us clean up a create whose response was lost.
+            try:backend.runner(['docker','rm','-v',name],cwd,timeout=30)
+            except ValidationError:
+                if created:raise
+
     def capture(self, session, spec, staging, *, webgoat_password=None):
         if session.backend != 'docker':
             raise ValidationError('No collector adapter for this runtime')

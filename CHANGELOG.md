@@ -1,5 +1,17 @@
 # Changelog
 
+## Sprint 05.3.3.1 — Assignment checklist, catalogue discovery and removal
+- Show every lab in one checkbox list; existing active labs are checked, withdrawn labs can be reassigned with their original history.
+- Configure assigned APPSEC before provisioning: discover the actual local Juice Shop image catalogue without starting or pulling an image, or use a verified running instance as fallback; cache metadata only.
+- Remove participants/groups without live resources: preserve historical sessions/artifacts, revoke access, archive historical records and expose them in Learning. Empty records are deleted.
+- No Compose, image or dependency changes. See INSTALL-SPRINT-05.3.3.1.md.
+
+## Sprint 05.3.3 — Participant lab assignments
+- Replace group-level editing in the dashboard with per-assignment selection; new assignments use lab defaults (all APPSEC objectives) unless explicitly customized. No named profile manager.
+- Add reusable checklist UI for lab selection, individual and batch objective configuration, per-assignment revision history, and instructor-led versus autonomous execution policy. Autonomous scope requires explicit objectives and locks once the session leaves NEW.
+- Withdraw NEW/DESTROYED assignments without deleting educational history, revoke invitations, prevent lifecycle mutations, keep exports available, and restore the original assignment explicitly.
+- Preserve previous APPSEC scope and collectors, add assignment context to new assigned progress attempts. No image, Compose, manifest or dependency change. See INSTALL-SPRINT-05.3.3.md.
+
 ## Sprint 05.3.2 — APPSEC curricula and WebGoat progress
 - Configure reusable group defaults and per-session Juice Shop/WebGoat objectives from the group dashboard; bulk-create unassigned APPSEC sessions without Docker changes. Persist observed catalogues and show assigned scope in participant portal.
 - Collect WebGoat lesson/assignment observations via normal authentication and fixed, verified local endpoints. Passwords are operation-local. Keep WebWolf as a helper, no independent scoring.

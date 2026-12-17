@@ -5,6 +5,7 @@ from fastapi.responses import HTMLResponse
 from starlette.concurrency import run_in_threadpool
 from ...application.group_management import GroupConflict, GroupNotFound
 from .catalog_management import require_write
+from ...learning.assignments import AssignmentConflict
 
 router = APIRouter()
 MAX_BODY = 2 * 1024 * 1024
@@ -22,7 +23,7 @@ def call(fn, *args):
         return fn(*args)
     except GroupNotFound as exc:
         raise HTTPException(404, str(exc)) from exc
-    except GroupConflict as exc:
+    except (GroupConflict, AssignmentConflict) as exc:
         raise HTTPException(409, str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
@@ -65,8 +66,8 @@ def page(request: Request):
 
 
 @router.get('/api/v1/groups')
-def list_groups(request: Request):
-    return call(service(request).list)
+def list_groups(request: Request, include_archived: bool=False):
+    return call(service(request).list, include_archived)
 
 
 @router.post('/api/v1/groups', status_code=201)
@@ -112,8 +113,8 @@ async def appsec_session(request: Request,group_id: str,participant_id: str):
 
 
 @router.get('/api/v1/groups/{group_id}')
-def detail(request: Request, group_id: str):
-    return call(service(request).detail, group_id)
+def detail(request: Request, group_id: str, include_archived: bool=False):
+    return call(service(request).detail, group_id, include_archived)
 
 
 @router.patch('/api/v1/groups/{group_id}')
@@ -150,3 +151,37 @@ def remove_participant(request: Request, group_id: str, participant_id: str):
 async def assign(request: Request, group_id: str, participant_id: str):
     data = await body(request, 'participant-assign')
     return await run_in_threadpool(call, service(request).assign, group_id, participant_id, data)
+
+
+@router.get('/api/v1/labs/{lab_id}/learning-options')
+def learning_options(request: Request,lab_id:str):
+    return call(service(request).learning_options,lab_id)
+
+
+@router.get('/api/v1/groups/{group_id}/assignments/{session_id}/history')
+def assignment_history(request: Request,group_id:str,session_id:str):
+    return call(service(request).learning_history,group_id,session_id)
+
+
+@router.post('/api/v1/groups/{group_id}/learning-configurations')
+async def configure_learning(request: Request,group_id:str):
+    data=await body(request,'learning-configure')
+    return await run_in_threadpool(call,service(request).configure_learning,group_id,data)
+
+
+@router.post('/api/v1/groups/{group_id}/learning-assignments')
+async def assign_learning(request: Request,group_id:str):
+    data=await body(request,'learning-assign')
+    return await run_in_threadpool(call,service(request).assign_learning_batch,group_id,data)
+
+
+@router.post('/api/v1/groups/{group_id}/assignments/{session_id}/withdraw')
+async def withdraw(request: Request,group_id:str,session_id:str):
+    data=await body(request,'lab-withdraw')
+    return await run_in_threadpool(call,service(request).withdraw_lab,group_id,session_id,data)
+
+
+@router.post('/api/v1/groups/{group_id}/assignments/{session_id}/restore')
+async def restore(request: Request,group_id:str,session_id:str):
+    data=await body(request,'lab-restore')
+    return await run_in_threadpool(call,service(request).withdraw_lab,group_id,session_id,data,True)

@@ -29,6 +29,38 @@ class CollectionEngine:
     def __init__(self, learning, runtime: CollectorRuntime):
         self.learning, self.runtime = learning, runtime
 
+    def refresh_juice_catalogue(self):
+        """Discovery is independent of attempts and does not change learners' results."""
+        import json
+        from .appsec import AppsecStore, LAB
+        from .progress import normalize_capture, transport_spec
+        store=AppsecStore(self.learning.sessions)
+        with self.learning.sessions.operation_lock():
+            error=None
+            if hasattr(self.runtime,'juice_image_catalogue'):
+                try:
+                    document,image_id=self.runtime.juice_image_catalogue()
+                    store.remember_catalogue(document,source='local_image_catalogue',image_id=image_id)
+                    return store.catalogue()['juice-shop']
+                except (ValidationError,OSError) as exc:
+                    error=str(exc)
+            # Fallback to an existing verified running session; never start one automatically.
+            withdrawn=self.learning.sessions.withdrawn_ids()
+            definition=self.learning.definition(LAB)
+            exercise=next((e for e in definition['exercises'] if e['id']=='APPSEC-JUICE-CATALOGUE'),None)
+            spec=next((c for c in (exercise or {}).get('collectors',[]) if c.get('provider')=='juice-shop' and c.get('type')=='progress' and 'challenges' not in c),None)
+            if spec is not None:
+                sessions=[s for s in self.learning.sessions.list_sessions() if s.lab_id==LAB and s.state==SessionState.RUNNING and s.id not in withdrawn]
+                for session in sessions[:3]:
+                    try:
+                        with TemporaryDirectory(prefix='ghde-catalogue-') as temp:
+                            captured=self.runtime.capture(session,transport_spec(spec),Path(temp))
+                            captured=normalize_capture(captured,spec,temp)
+                            store.remember_catalogue(json.loads(captured.files[0].read_bytes()))
+                            return store.catalogue()['juice-shop']
+                    except (ValidationError,OSError) as exc:
+                        error=str(exc)
+            raise ValidationError('No Juice Shop catalogue retrieved. Check the local image or a RUNNING APPSEC reference session. '+(error or ''))
     def collect(self, attempt_id, collector_id=None, *, webgoat_password=None):
         # Shared cross-process lifecycle lock, not the learning DB transaction.
         with self.learning.sessions.operation_lock():

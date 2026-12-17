@@ -25,6 +25,18 @@ CREATE TABLE IF NOT EXISTS sessions (
 );
 """
 
+WITHDRAWN_SCHEMA = """CREATE TABLE IF NOT EXISTS withdrawn_lab_assignments (
+    session_id TEXT PRIMARY KEY REFERENCES sessions(id), withdrawn_at TEXT NOT NULL
+)"""
+
+ARCHIVE_SCHEMA = (
+    "CREATE TABLE IF NOT EXISTS archived_groups (group_id TEXT PRIMARY KEY REFERENCES groups(id), archived_at TEXT NOT NULL)",
+    """CREATE TABLE IF NOT EXISTS archived_memberships (
+        group_id TEXT NOT NULL, participant_id TEXT NOT NULL, archived_at TEXT NOT NULL,
+        PRIMARY KEY(group_id,participant_id),
+        FOREIGN KEY(group_id,participant_id) REFERENCES memberships(group_id,participant_id))""",
+)
+
 RESOURCE_SCHEMA = """
 CREATE TABLE IF NOT EXISTS session_resources (
     session_id TEXT PRIMARY KEY REFERENCES sessions(id),
@@ -56,6 +68,9 @@ class SessionRepository:
                 if version < 2:
                     db.execute(RESOURCE_SCHEMA)
                     db.execute("PRAGMA user_version = 2")
+                db.execute(WITHDRAWN_SCHEMA)
+                for statement in ARCHIVE_SCHEMA:
+                    db.execute(statement)
             yield db
         finally:
             db.close()
@@ -73,6 +88,9 @@ class SessionRepository:
                     raise ValidationError("Unsupported DB schema version")
                 db.execute("PRAGMA foreign_keys = ON")
                 db.executescript(SCHEMA)
+                db.execute(WITHDRAWN_SCHEMA)
+                for statement in ARCHIVE_SCHEMA:
+                    db.execute(statement)
                 return self._import(db, spec, catalog)
             finally:
                 db.close()
@@ -89,20 +107,26 @@ class SessionRepository:
     def _import_in_transaction(db, spec, catalog):
         created, existing = 0, 0
         group = spec.group
+        if db.execute("SELECT 1 FROM archived_groups WHERE group_id=?", (group.id,)).fetchone():
+            raise ValidationError("Group ID belongs to an archived group; use a new ID")
         db.execute("INSERT OR IGNORE INTO groups VALUES (?, ?)", (group.id, group.name))
         if db.execute("SELECT name FROM groups WHERE id=?", (group.id,)).fetchone()[0] != group.name:
             raise ValidationError(f"Conflicting group name for {group.id}")
         for a in spec.assignments:
             p = a.participant
+            if db.execute("SELECT 1 FROM archived_memberships WHERE group_id=? AND participant_id=?", (group.id,p.id)).fetchone():
+                raise ValidationError("Participant ID belongs to an archived membership; use a new ID in this group")
             db.execute("INSERT OR IGNORE INTO participants VALUES (?, ?)", (p.id, p.display_name))
             if db.execute("SELECT display_name FROM participants WHERE id=?", (p.id,)).fetchone()[0] != p.display_name:
                 raise ValidationError(f"Conflicting participant identity for {p.id}")
             db.execute("INSERT OR IGNORE INTO memberships VALUES (?, ?)", (group.id, p.id))
             for lab_id in a.lab_ids:
                 lab = catalog[lab_id]
-                old = db.execute("SELECT lab_version FROM sessions WHERE group_id=? AND participant_id=? AND lab_id=?",
+                old = db.execute("SELECT lab_version,id FROM sessions WHERE group_id=? AND participant_id=? AND lab_id=?",
                                  (group.id, p.id, lab_id)).fetchone()
                 if old:
+                    if db.execute("SELECT 1 FROM withdrawn_lab_assignments WHERE session_id=?", (old[1],)).fetchone():
+                        raise ValidationError(f"Lab {lab_id} was withdrawn; restore the archived assignment first")
                     if old[0] != lab.version:
                         raise ValidationError(f"Existing assignment pinned to {old[0]} for {lab_id}; explicit upgrade required")
                     existing += 1
@@ -112,6 +136,14 @@ class SessionRepository:
                             datetime.now(timezone.utc).isoformat()))
                 created += 1
         return {"created": created, "existing": existing}
+
+    def withdrawn_ids(self):
+        with self.connect() as db:
+            return {r[0] for r in db.execute("SELECT session_id FROM withdrawn_lab_assignments")}
+
+    def is_withdrawn(self, session_id):
+        with self.connect() as db:
+            return bool(db.execute("SELECT 1 FROM withdrawn_lab_assignments WHERE session_id=?", (session_id,)).fetchone())
 
     def list_sessions(self):
         with self.connect() as db:

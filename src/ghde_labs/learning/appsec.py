@@ -45,6 +45,11 @@ def ensure(db):
     db.execute('CREATE TABLE IF NOT EXISTS appsec_group_profiles (group_id TEXT PRIMARY KEY REFERENCES groups(id) ON DELETE CASCADE, profile TEXT NOT NULL)')
     db.execute('CREATE TABLE IF NOT EXISTS appsec_session_profiles (session_id TEXT PRIMARY KEY REFERENCES sessions(id), profile TEXT NOT NULL, webgoat_user TEXT NOT NULL)')
     db.execute('CREATE TABLE IF NOT EXISTS appsec_catalogues (provider TEXT PRIMARY KEY, observed_at TEXT NOT NULL, items TEXT NOT NULL)')
+    columns={r[1] for r in db.execute('PRAGMA table_info(appsec_catalogues)')}
+    if 'source' not in columns:
+        db.execute("ALTER TABLE appsec_catalogues ADD COLUMN source TEXT NOT NULL DEFAULT 'runtime_catalogue'")
+    if 'image_id' not in columns:
+        db.execute("ALTER TABLE appsec_catalogues ADD COLUMN image_id TEXT")
 
 
 class AppsecStore:
@@ -78,7 +83,11 @@ class AppsecStore:
     def get(self,sid,participant_id):
         with self.sessions.connect() as db,db:
             db.execute('BEGIN IMMEDIATE')
-            return self.session(db,sid,participant_id)
+            from .assignments import current
+            row=db.execute('SELECT * FROM sessions WHERE id=?',(sid,)).fetchone()
+            if row is None or row['participant_id']!=participant_id:
+                raise ValidationError('Unknown session or participant')
+            return self._with_context(current(db,row))
 
     @staticmethod
     def session_map(db,rows):
@@ -91,19 +100,25 @@ class AppsecStore:
                 result[r['session_id']]={'profile':json.loads(r['profile']),'webgoat_user':r['webgoat_user']}
         return result
 
+    @staticmethod
+    def _with_context(current):
+        return {'profile':current['configuration'],'webgoat_user':current['account']['webgoat_user'],
+                'assignment_context':{k:current[k] for k in ('revision','mode')}}
+
     def get_many(self,rows):
+        from .assignments import current_map
         with self.sessions.connect() as db,db:
             db.execute('BEGIN IMMEDIATE')
-            return self.session_map(db,rows)
+            return {sid:self._with_context(config) for sid,config in current_map(db,rows).items()}
 
     def catalogue(self):
         with self.sessions.connect() as db,db:
             db.execute('BEGIN IMMEDIATE');ensure(db)
             rows={r['provider']:r for r in db.execute('SELECT * FROM appsec_catalogues')}
-            return {p:({'source':'runtime_catalogue','observed_at':rows[p]['observed_at'],'items':json.loads(rows[p]['items'])}
+            return {p:({'source':rows[p]['source'],'observed_at':rows[p]['observed_at'],'image_id':rows[p]['image_id'],'items':json.loads(rows[p]['items'])}
                     if p in rows else {'source':'starter_examples','observed_at':None,'items':STARTER[p]}) for p in PROVIDERS}
 
-    def remember_catalogue(self,document):
+    def remember_catalogue(self,document,*,source="runtime_catalogue",image_id=None):
         p=document['provider']
         if p not in PROVIDERS or document['summary']['mode']!='catalogue':return
         items=[{**{k:r[k] for k in ('key','name','category','difficulty') if k in r},
@@ -111,8 +126,8 @@ class AppsecStore:
         if not items:return
         with self.sessions.connect() as db,db:
             db.execute('BEGIN IMMEDIATE');ensure(db)
-            db.execute('INSERT INTO appsec_catalogues VALUES (?,?,?) ON CONFLICT(provider) DO UPDATE SET observed_at=excluded.observed_at,items=excluded.items',
-                       (p,datetime.now(timezone.utc).isoformat(),canonical_json(items)))
+            db.execute('INSERT INTO appsec_catalogues (provider,observed_at,items,source,image_id) VALUES (?,?,?,?,?) ON CONFLICT(provider) DO UPDATE SET observed_at=excluded.observed_at,items=excluded.items,source=excluded.source,image_id=excluded.image_id',
+                       (p,datetime.now(timezone.utc).isoformat(),canonical_json(items),source,image_id))
 
 
 def effective_exercise(exercise,configuration):
@@ -126,6 +141,9 @@ def effective_exercise(exercise,configuration):
     if p:
         s=configuration['profile'][p]
         ex['assignment_selection']=s
+        context=configuration.get('assignment_context')
+        if context and context['revision']>0:
+            ex['assignment_context']=context
         c=next(c for c in ex['collectors'] if c.get('provider')==p)
         c.pop('challenges',None)
         if s['mode']=='selected':c['challenges']=s['keys']

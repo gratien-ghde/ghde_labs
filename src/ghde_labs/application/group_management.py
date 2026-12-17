@@ -2,6 +2,7 @@
 from typing import Protocol
 import re
 from ..learning.appsec import LAB, profile, username
+from ..learning import assignments as teaching
 
 
 class GroupConflict(ValueError):
@@ -13,19 +14,24 @@ class GroupNotFound(ValueError):
 
 
 class GroupPort(Protocol):
-    def list_groups(self) -> list[dict]: ...
-    def detail(self, group_id: str) -> dict: ...
+    def list_groups(self, include_archived=False) -> list[dict]: ...
+    def detail(self, group_id: str, include_archived=False) -> dict: ...
     def create(self, group_id: str, name: str) -> None: ...
     def rename(self, group_id: str, name: str) -> None: ...
     def delete(self, group_id: str) -> None: ...
     def rename_participant(self, group_id: str, participant_id: str, name: str) -> None: ...
     def remove_participant(self, group_id: str, participant_id: str) -> None: ...
     def import_group(self, data: dict, dry_run: bool) -> dict: ...
-    def assign(self, group_id: str, participant_id: str, name: str | None, labs: list[str], appsec=None) -> dict: ...
+    def assign(self, group_id: str, participant_id: str, name: str | None, labs: list[str], appsec=None, learning=None) -> dict: ...
     def appsec_catalogue(self) -> dict: ...
     def save_appsec_group(self,group_id: str,value: dict) -> dict: ...
     def save_appsec_session(self,group_id: str,participant_id: str,value: dict) -> dict: ...
     def assign_appsec_group(self,group_id: str) -> dict: ...
+    def learning_options(self,lab_id: str) -> dict: ...
+    def learning_history(self,gid: str,sid: str) -> dict: ...
+    def configure_learning(self,gid: str,lab_id: str,targets: list,value: dict) -> dict: ...
+    def assign_learning_batch(self,gid: str,lab_id: str,participants: list,value: dict) -> dict: ...
+    def withdraw_lab(self,gid: str,sid: str,restore=False) -> dict: ...
 
 
 def identifier(value):
@@ -55,11 +61,11 @@ class GroupManagement:
     def __init__(self, port: GroupPort):
         self._port = port
 
-    def list(self):
-        return {'groups': self._port.list_groups(), 'source': 'PERSISTED'}
+    def list(self, include_archived=False):
+        return {'groups': self._port.list_groups(include_archived), 'source': 'PERSISTED'}
 
-    def detail(self, group_id):
-        return self._port.detail(identifier(group_id))
+    def detail(self, group_id, include_archived=False):
+        return self._port.detail(identifier(group_id),include_archived)
 
     def create(self, data):
         fields(data, ('id', 'name'))
@@ -84,18 +90,33 @@ class GroupManagement:
         fields(value,('profile','webgoat_user'))
         return {'profile':profile(value['profile']),'webgoat_user':username(value['webgoat_user'])}
 
+    @staticmethod
+    def _learning(data,labs):
+        value=data.get('learning')
+        if not isinstance(value,dict) or not set(value)<=set(labs) or not set(value)<=set(teaching.SCHEMAS):
+            raise ValueError('Learning configurations must reference selected, configurable labs')
+        for config in value.values():
+            teaching.exact(config,('mode','configuration'),('account',))
+        return value
+
     def add_participant(self, group_id, data):
-        fields(data, ('id', 'display_name', 'labs','appsec') if 'appsec' in data else ('id', 'display_name', 'labs'))
+        teaching.exact(data, ('id','display_name','labs'), ('appsec','learning'))
         labs=lab_ids(data['labs'], allow_empty=True)
         args=(identifier(group_id), identifier(data['id']), display_name(data['display_name']),labs)
         value=self._appsec(data,labs)
+        if "learning" in data:
+            if value is not None:raise ValueError("Use one learning configuration format")
+            return self._port.assign(*args,learning=self._learning(data,labs))
         return self._port.assign(*args,value) if value else self._port.assign(*args)
 
     def assign(self, group_id, participant_id, data):
-        fields(data, ('labs','appsec') if 'appsec' in data else ('labs',))
+        teaching.exact(data, ('labs',), ('appsec','learning'))
         labs=lab_ids(data['labs'])
         args=(identifier(group_id), identifier(participant_id), None, labs)
         value=self._appsec(data,labs)
+        if "learning" in data:
+            if value is not None:raise ValueError("Use one learning configuration format")
+            return self._port.assign(*args,learning=self._learning(data,labs))
         return self._port.assign(*args,value) if value else self._port.assign(*args)
 
     def appsec_catalogue(self):return self._port.appsec_catalogue()
@@ -121,3 +142,39 @@ class GroupManagement:
 
     def import_group(self, data, dry_run):
         return {**self._port.import_group(data, dry_run), 'dry_run': dry_run, 'containers_created': 0}
+
+
+    def learning_options(self,lab_id):
+        return self._port.learning_options(lab_id)
+
+    def learning_history(self,gid,sid):
+        return self._port.learning_history(identifier(gid),teaching.uid(sid))
+
+    def configure_learning(self,gid,data):
+        fields(data,('lab_id','targets','learning'))
+        targets=data['targets']
+        if not isinstance(targets,list) or not 1<=len(targets)<=100:raise ValueError('Select 1–100 assignments')
+        ids=[]
+        for t in targets:
+            fields(t,('session_id','revision'))
+            ids.append(teaching.uid(t['session_id']));teaching.positive(t['revision'],0)
+        if len(set(ids))!=len(ids):raise ValueError('Duplicate session')
+        if not isinstance(data['lab_id'],str) or data['lab_id'] not in teaching.SCHEMAS:raise ValueError('No learning configuration schema for this lab')
+        required=('mode','configuration')
+        teaching.exact(data['learning'],required,('account',) if len(ids)==1 else ())
+        return self._port.configure_learning(identifier(gid),data['lab_id'],targets,data['learning'])
+
+    def assign_learning_batch(self,gid,data):
+        fields(data,('lab_id','participant_ids','learning'))
+        ids=data['participant_ids']
+        if not isinstance(ids,list) or not 1<=len(ids)<=100:raise ValueError('Select 1–100 participants')
+        ids=[identifier(p) for p in ids]
+        if len(set(ids))!=len(ids):raise ValueError('Duplicate participant')
+        if not isinstance(data['lab_id'],str) or data['lab_id'] not in teaching.SCHEMAS:raise ValueError('No learning configuration schema for this lab')
+        teaching.exact(data['learning'],('mode','configuration'))
+        return self._port.assign_learning_batch(identifier(gid),data['lab_id'],ids,data['learning'])
+
+    def withdraw_lab(self,gid,sid,data,restore=False):
+        fields(data,('confirm_session_id',))
+        if data['confirm_session_id']!=sid:raise ValueError('Confirm exact session')
+        return self._port.withdraw_lab(identifier(gid),teaching.uid(sid),restore)

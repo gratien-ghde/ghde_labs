@@ -105,8 +105,10 @@ class GroupsTests(unittest.TestCase):
         self.assertEqual(self.add([LAB,'GHDE-UNKNOWN-001']).status_code,422)
         self.assertEqual(self.repo.counts()['participants'],0)
 
-    def test_delete_blocked_for_any_session(self):
+    def test_delete_blocked_for_provisioned_session(self):
         self.create(); self.add()
+        from ghde_labs.models import SessionState
+        self.repo.update_session(self.repo.list_sessions()[0].id,SessionState.RUNNING,{'project':'test'})
         self.assertEqual(self.write('DELETE',BASE+'/g1','group-delete').status_code,409)
         self.assertEqual(self.write('DELETE',BASE+'/g1/participants/student01','participant-remove').status_code,409)
         self.assertEqual(self.repo.counts()['sessions'],1)

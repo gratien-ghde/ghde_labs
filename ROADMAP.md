@@ -63,51 +63,41 @@ Les sprints sont réalisés progressivement, sans date de livraison imposée. Le
 - [ ] 05.3 — Vérifications et observations propres aux activités pédagogiques, sans dupliquer la notation officielle du LMS.
   - [x] 05.3.1 — Collecteur de progression Juice Shop, catalogue, sélection de clés par TP, tableau individuel/groupe et export JSON non noté ; recette Windows/Docker à effectuer.
   - [x] 05.3.2 — Collecteur WebGoat, catalogues observés, périmètres pédagogiques APPSEC configurables par groupe et participant ; recette Windows/Docker à effectuer.
-  - [ ] 05.3.3 — Vue consolidée APPSEC et visibilité globale sur le parcours.
-  - [ ] 05.3.4 — Adaptateurs et critères de vérification spécifiques aux futurs contenus (ex. segmentation OT).
-- [ ] 05.4 — Dashboard des résultats, scores et suivi pédagogique (gestion des artefacts livrée en 05.2.2).
-- [ ] 05.5 — Service de soumission autonome, compatible avec un futur adaptateur LMS.
-- [ ] 05.6 — Collecteurs de progression applicatifs.
-- [ ] 05.7 — Exports et rapports.
-- [ ] 05.8 — Collecte avant opérations de cycle de vie.
+  - [x] 05.3.3 — Configuration pédagogique par affectation du lab, valeurs par défaut du catalogue, modifications individuelles/collectives, modes accompagné/autonome et historique, retrait/restauration de lab. Recette Windows/Docker à effectuer. Aucun gestionnaire de profils nommés à ce stade.
+  - [x] 05.3.3.1 — Liste d’affectation unique, découverte Juice Shop depuis l’image locale avant provisionnement, suppression avec archivage de participants/groupes ; recette Docker réelle à effectuer.
+  - [ ] 05.3.4 — Tableau de progression pédagogique individuel et collectif.
+  - [ ] 05.3.5 — Évaluateurs spécifiques aux activités, sans moteur de notation universel.
+- [ ] 05.4 — Bilans, exports des résultats et feedback formateur.
+- [ ] 05.5 — Soumission des travaux depuis le portail participant, avec futur adaptateur LMS.
+- [ ] Prévoir les comptes applicatifs automatisés, la collecte avant cycle de vie, les règles de reset pédagogique et les modèles réutilisables de configuration seulement si un besoin apparaît.
 
-- [ ] Créer les comptes applicatifs par participant.
-- [ ] Définir les adaptateurs de suivi de progression propres à chaque lab.
-- [ ] Collecter et exporter les résultats JSON/CSV.
-- [ ] Définir les règles de reset pédagogique sans effacer les résultats par erreur.
-
-## Sprint 06 — Dashboard formateur enrichi
-
-- [ ] Vue groupes, participants et affectations de labs.
-- [ ] Actions de groupe et gestion détaillée des sessions.
-- [ ] Accès aux terminaux et applications depuis le dashboard.
-- [ ] Historique des opérations et diagnostic.
-
-## Sprint 07 — Gateway et sécurisation des accès
-
-- [ ] Reverse proxy HTTPS et WebSocket.
-- [ ] Authentification et autorisation individuelles par session.
-- [ ] Révocation au stop/expire, quotas, expiration et contrôle des sorties réseau.
-- [ ] Tests d'accès croisé, de privilèges et de restauration.
-
-## Sprint 08 — Intégration Moodle
-
-- [ ] Étudier LTI 1.3 et l'API d'intégration.
-- [ ] Associer les identités Moodle aux groupes et sessions GHDE-Labs.
-- [ ] Tester le parcours complet d'inscription, lancement, suivi et fin de session.
-
-## Sprint 09 — Lab Segmentation IT/OT
+## Sprint 06 — Lab sécurité industrielle
 
 - [ ] Définir les réseaux IT/DMZ/OT et les routes explicites.
 - [ ] Ajouter firewall, service DMZ et PLC simulé.
-- [ ] Développer les scénarios, exercices, corrigés et validations.
-- [ ] Tester les contournements réseau et les communications interzones.
+- [ ] Développer scénarios, exercices, corrigés, critères et collecteurs spécifiques à l'OT.
+- [ ] Valider la segmentation et les communications interzones.
 
-## Sprint 10 — Industrialisation et commercialisation
+## Sprint 07 — Contenu pédagogique
 
-- [ ] Mesurer la capacité et dimensionner le serveur dédié.
-- [ ] Valider le backend Proxmox pour l'isolation des sessions publiques.
-- [ ] Configurer sauvegardes, supervision, TLS et procédures d'incident.
+- [ ] Supports, TP, corrigés et ressources.
+- [ ] Parcours initiation/avancé et guides formateur.
+- [ ] Critères et modalités d'évaluation spécifiques aux formations.
+
+## Sprint 08 — Intégration Moodle (optionnelle pour GHDE-Labs)
+
+- [ ] Étudier LTI 1.3 et AGS, association activité Moodle à un lab et à une configuration.
+- [ ] Associer les identités Moodle aux groupes et sessions GHDE-Labs.
+- [ ] Provisionnement et collecte automatisés, transmission des résultats lorsque pertinente.
+- [ ] Articuler la soumission des livrables et tester le parcours local et distant.
+- [ ] Maintenir le fonctionnement autonome du dashboard formateur sans Moodle.
+
+## Sprint 09 — Industrialisation et commercialisation
+
+- [ ] Mesurer la capacité et dimensionner le serveur dédié Linux.
+- [ ] Valider le backend d'isolation des sessions publiques.
+- [ ] Reverse proxy TLS, authentification/autorisation, révocation, quotas, expiration et contrôle des sorties réseau.
+- [ ] Configurer sauvegardes, supervision et procédures d'incident.
 - [ ] Vérifier licences, RGPD, conditions commerciales et rétention.
 - [ ] Réaliser les tests de charge et la recette de sécurité formelle.
 - [ ] Autoriser la commercialisation uniquement après validation de tous les critères bloquants.

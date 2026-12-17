@@ -13,10 +13,11 @@ class LocalSessionManagementAdapter:
 
     def list_sessions(self):
         resources = self.repo.list_session_resources()
+        withdrawn = self.repo.withdrawn_ids()
         return [{**asdict(s), 'state': s.state.value,
                  'project': resources.get(s.id, {}).get('project'),
                  'last_error': resources.get(s.id, {}).get('last_error')}
-                for s in self.repo.list_sessions()]
+                for s in self.repo.list_sessions() if s.id not in withdrawn]
 
     def inspect(self, session_id):
         return SessionManager(self.repo, self.catalog.list()).execute('inspect', session_id)

@@ -204,7 +204,8 @@ def main(argv=None):
         elif args.command == "session":
             repo = SessionRepository(root / "runtime/ghde-labs.sqlite3")
             if args.action == "list":
-                output = [asdict(s) for s in repo.list_sessions()]
+                withdrawn = repo.withdrawn_ids()
+                output = [{**asdict(s), **({"withdrawn": True} if s.id in withdrawn else {})} for s in repo.list_sessions()]
             else:
                 if args.action in ("reset", "destroy", "reprovision") and not args.yes:
                     raise ValidationError("This deletes session data; repeat with --yes to confirm")

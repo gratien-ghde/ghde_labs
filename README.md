@@ -130,6 +130,33 @@ GHDE-Labs stores independent learning attempts, observations, trainer-entered gr
 
 La page Learning permet de collecter le catalogue et les challenges résolus sur chaque instance Juice Shop, individuellement ou par groupe, de consulter les observations horodatées et de télécharger un rapport JSON. La sélection des challenges par TP est dans learning.yaml. Il ne s’agit pas de notes ni d’une validation officielle. Pas de Moodle obligatoire ni de reconstruction Docker. Voir [INSTALL-SPRINT-05.3.1.md](INSTALL-SPRINT-05.3.1.md).
 
-## APPSEC — Parcours configurables (05.3.2)
+## APPSEC — Configuration par affectation (05.3.3)
 
-Configurer les objectifs Juice Shop et WebGoat dans Groups & participants avant l’affectation des sessions, avec un profil par défaut de groupe et des dérogations individuelles. Les catalogues complets sont acquis à partir d’une session de référence, puis réutilisés. Learning collecte les objectifs assignés, WebGoat avec les identifiants dédiés fournis à chaque collecte. La sélection pédagogique ne bride pas les menus natifs. WebWolf reste un outil auxiliaire. Voir [INSTALL-SPRINT-05.3.2.md](INSTALL-SPRINT-05.3.2.md).
+Le catalogue du lab fournit les valeurs par défaut (tous les objectifs Juice Shop
+et WebGoat). Dans **Groups & participants**, cocher les labs dans la liste unique
+puis **Assign selected labs**, personnaliser chaque affectation APPSEC avec **Configure lab**, ou
+appliquer une configuration à plusieurs participants sélectionnés. Il n'y a pas
+de gestionnaire de profils nommés. Le mode accompagné reste modifiable à chaud ;
+le mode autonome est modifiable en NEW puis verrouillé à la sortie de cet état
+et exige des objectifs explicites. Les révisions pédagogiques et les observations
+antérieures restent conservées. Les réglages APPSEC 05.3.2 déjà appliqués aux
+participants sont préservés ; les anciens défauts de groupe ne sont plus hérités
+par les nouvelles affectations normales.
+
+**Remove lab** retire une affectation NEW ou DESTROYED sans supprimer ses
+résultats. Les invitations sont révoquées et une restauration explicite est
+possible. Pour un lab provisionné, collecter d'abord si nécessaire, puis détruire
+l'environnement dans Sessions avant de retirer l'affectation. Les artefacts
+collectés restent exportables.
+
+La sélection ne bride pas les menus natifs. WebWolf reste un outil auxiliaire ;
+la collecte WebGoat requiert toujours un compte existant et son mot de passe à
+chaque opération. Pas de notation ni d'automatisation Moodle dans cet incrément.
+Depuis 05.3.3.1, le catalogue Juice Shop est récupérable directement dans
+**Configure lab** : lecture de l'image locale configurée, sans démarrage ni
+téléchargement, ou récupération depuis une session RUNNING existante en secours.
+La liste est mise en cache dans SQLite. Les labs retirés peuvent être recochés
+dans la liste. La suppression de participants/groupes nécessite des sessions
+NEW ou DESTROYED sans ressources ; les historiques sont alors archivés et
+restent exportables dans Learning. Les identifiants archivés sont réservés.
+Voir [INSTALL-SPRINT-05.3.3.1.md](INSTALL-SPRINT-05.3.3.1.md).

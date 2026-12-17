@@ -316,3 +316,31 @@ td { color: #b7c3d5; border-top: 1px solid #202c40; padding: 13px 16px; font-siz
 .appsec-choice small{display:block;color:#9badc8;margin-top:3px;overflow-wrap:anywhere}
 .appsec-inline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0}
 .appsec-dialog input:not([type=checkbox]),.appsec-dialog select{background:#101a2b;color:inherit;border:1px solid #435471;padding:8px;border-radius:5px;max-width:100%;min-width:0}
+
+/* Sprint 05.3.3: compact lab selection and assignment cards */
+.lab-choice-list{max-height:300px;min-width:0;width:100%;box-sizing:border-box}
+.lab-choice{border-bottom:1px solid #26354a;padding:3px 4px}
+.lab-choice:last-child{border-bottom:0}
+.lab-choice .appsec-choice{border:0;cursor:pointer;margin:0}
+.lab-choice .appsec-choice:hover{background:#22334b}
+.lab-choice .appsec-choice input{width:auto;flex:none;margin-top:3px}
+.lab-config-inline{margin-left:24px;padding-bottom:8px}
+.lab-choice[hidden],.lab-config-inline[hidden]{display:none!important}
+.assigned-lab-card{border:1px solid #30425a;border-radius:8px;background:#141e30;padding:12px;margin:8px 0;overflow-wrap:anywhere}
+.assigned-lab-card p{margin:5px 0}
+.assigned-lab-card .detail-actions{margin-top:8px;flex-wrap:wrap}
+.objective-editor{margin:0;padding:0;border:0;min-width:0}
+.objective-editor:disabled{opacity:.8}
+#bulk-targets{margin:8px 0}
+#bulk-action,#assignment-mode{max-width:100%;background:#101a2b;color:inherit;border:1px solid #435471;padding:8px;border-radius:5px}
+
+.lab-choice-list .appsec-choice{align-items:flex-start;font-size:13px}
+.group-options > input[type=search]{box-sizing:border-box;width:100%;background:#0b1220;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:8px}
+
+/* 05.3.3.1 — one flat, scrollable list of all catalogue labs. */
+.lab-choice-list .appsec-choice{margin:0;padding:9px 7px;cursor:pointer}
+.lab-choice-list .appsec-choice:last-child{border-bottom:0}
+.lab-choice-list .appsec-choice:hover{background:#22334b}
+.lab-choice-list .appsec-choice input{width:auto;flex:none;margin-top:3px}
+.participant-body>.group-options{margin-top:10px}
+.participant-body>.action-button{margin:6px 0 12px}

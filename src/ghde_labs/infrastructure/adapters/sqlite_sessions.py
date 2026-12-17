@@ -10,10 +10,13 @@ class SQLiteSessionReadAdapter:
         self._repository = SessionRepository(database_path)
 
     def list_sessions(self):
-        return self._repository.list_sessions()
+        withdrawn=self._repository.withdrawn_ids()
+        return [s for s in self._repository.list_sessions() if s.id not in withdrawn]
 
     def counts(self):
-        return self._repository.counts()
+        counts=self._repository.counts()
+        counts["sessions"]-=len(self._repository.withdrawn_ids())
+        return counts
 
     def list_session_resources(self) -> Mapping[str, Mapping[str, object]]:
         return self._repository.list_session_resources()

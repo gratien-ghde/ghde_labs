@@ -45,6 +45,13 @@ def page(request: Request):
         context={'active_page': 'learning'})
 
 
+@router.post(BASE + '/juice-catalogue/refresh')
+async def refresh_juice_catalogue(request: Request):
+    data=await body(request,'learning-juice-catalogue')
+    if data:raise HTTPException(422,'No client-supplied catalogue target accepted')
+    return await run_in_threadpool(call,service(request).refresh_juice_catalogue)
+
+
 @router.get(BASE + '/groups/{group_id}/labs/{lab_id}')
 def overview(request: Request, group_id: str, lab_id: str):
     return call(service(request).overview, group_id, lab_id)
@@ -110,7 +117,7 @@ async def collect(request: Request):
 async def collect_workspaces(request: Request):
     data = await body(request, 'learning-workspace-collect')
     svc = service(request)
-    await run_in_threadpool(call, svc._targets, data)
+    await run_in_threadpool(call, svc._targets, data, True)
     return call(operations(request).submit, 'LEARNING_WORKSPACE_COLLECT', data['group_id'],
                 lambda log: svc.collect_workspaces(data, log))
 

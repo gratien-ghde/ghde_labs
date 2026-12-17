@@ -31,6 +31,8 @@ def progress_view(learning, group_id, lab_id, exercise_id, rows):
                   'status': 'not_collected', 'attempt_id': None, 'observed_at': None,
                   'summary': None}
         if selection:report['selection']=selection
+        if config:report['assignment_context']=config['assignment_context']
+        if row.get('withdrawn'):report['withdrawn']=True
         if spec['provider']=='webgoat' and config:report['webgoat_user']=config['webgoat_user']
         if selection and selection['mode']=='none':
             report['status']='not_assigned'

@@ -19,6 +19,8 @@ class SessionManager:
         observing = action in ('inspect', 'access')
         with (nullcontext() if observing else self.repo.operation_lock()):
             session = self.repo.get_session(session_id)
+            if not observing and self.repo.is_withdrawn(session_id):
+                raise ValidationError("Lab assignment withdrawn; restore it before lifecycle operations")
             if expected_states is not None and session.state.value not in expected_states:
                 raise ValidationError(f"Session state changed to {session.state.value}; refresh before retrying")
             details = self.repo.resources(session_id)

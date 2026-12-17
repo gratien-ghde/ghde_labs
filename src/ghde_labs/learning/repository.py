@@ -113,6 +113,8 @@ class SQLiteLearningStore:
         with self.connect() as db, db:
             db.execute('BEGIN IMMEDIATE')
             session = self._session(db, session_id)
+            if db.execute('SELECT 1 FROM withdrawn_lab_assignments WHERE session_id=?',(session_id,)).fetchone():
+                raise ValidationError('Lab assignment withdrawn')
             if (session['lab_id'], session['lab_version']) != (definition['lab_id'], definition['lab_version']):
                 raise ValidationError('Session is pinned to a different lab version')
             number = db.execute('SELECT COALESCE(MAX(number),0)+1 FROM learning_attempts WHERE session_id=? AND exercise_id=?',
@@ -310,6 +312,7 @@ class SQLiteLearningStore:
         """One scoped persisted summary; no Docker observation or implicit collection."""
         with self.connect() as db, db:
             rows = db.execute("""SELECT s.*,p.display_name,
+                EXISTS(SELECT 1 FROM withdrawn_lab_assignments w WHERE w.session_id=s.id) AS withdrawn,
                 (SELECT COUNT(*) FROM learning_attempts a WHERE a.session_id=s.id) AS attempt_count,
                 (SELECT COUNT(*) FROM learning_artifacts f JOIN learning_attempts a ON f.attempt_id=a.id
                     WHERE a.session_id=s.id) AS artifact_count,

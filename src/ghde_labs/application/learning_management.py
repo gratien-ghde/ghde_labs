@@ -44,13 +44,16 @@ class LearningManagement:
         self.repository = learning.repository
         self.delivery_factory = delivery_factory
 
+    def refresh_juice_catalogue(self):
+        return self.collection_factory().refresh_juice_catalogue()
+
     def _scope(self, group_id, lab_id):
         rows = self.repository.dashboard_sessions(group_id, lab_id)
         if not rows:
             raise ValidationError('No sessions for this group and lab')
         return rows
 
-    def _targets(self, data):
+    def _targets(self, data, active_only=False):
         group_id, lab_id = data.get('group_id'), data.get('lab_id')
         if not isinstance(group_id, str) or not isinstance(lab_id, str):
             raise ValidationError('Select a group and lab')
@@ -58,6 +61,8 @@ class LearningManagement:
         rows = {r['id']: r for r in self._scope(group_id, lab_id)}
         if not set(ids).issubset(rows):
             raise ValidationError('Selected sessions must belong to this group and lab')
+        if active_only and any(rows[sid].get("withdrawn") for sid in ids):
+            raise ValidationError("Withdrawn assignments are available for historical export only")
         return [rows[sid] for sid in ids]
 
     def overview(self, group_id, lab_id):
@@ -116,7 +121,7 @@ class LearningManagement:
         return detail
 
     def check_collection(self, data):
-        targets = self._targets(data)
+        targets = self._targets(data, active_only=True)
         definition = self.learning.definition(data['lab_id'])
         if data.get('manifest_sha256') != definition['manifest_sha256']:
             raise ValidationError('Learning definition changed; refresh and confirm again')
@@ -137,7 +142,7 @@ class LearningManagement:
         return self._collect(data, log, workspace=True)
 
     def _collect(self, data, log, *, workspace):
-        targets = self._targets(data) if workspace else self.check_collection(data)
+        targets = self._targets(data, active_only=True) if workspace else self.check_collection(data)
         collection = self.collection_factory()
         progress_spec = None
         if not workspace:
@@ -187,7 +192,7 @@ class LearningManagement:
         return self.correction_factory().list_corrections(lab_id)
 
     def check_corrections(self, data):
-        self._targets(data)
+        self._targets(data, active_only=True)
         if data.get('confirmed') is not True:
             raise ValidationError('Explicit correction disclosure confirmation required')
         files = data.get('files')
@@ -213,11 +218,11 @@ class LearningManagement:
         if self.delivery_factory is None:
             raise ValidationError('Document delivery is not configured')
         data, files = prepare_upload(wire, stage)
-        self._targets(data)
+        self._targets(data, active_only=True)
         return data, files
 
     def send_documents(self, data, files, log):
-        self._targets(data)
+        self._targets(data, active_only=True)
         return self.delivery_factory().send(data, files, log)
 
     def individual_export(self, session_id, artifact_id):
