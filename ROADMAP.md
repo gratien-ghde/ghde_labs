@@ -2,7 +2,7 @@
 
 **Version du Core :** `0.3.0.dev0`  
 **État :** prototype local  
-**Mise à jour :** 15 décembre 2026
+**Mise à jour :** 17 décembre 2026
 
 Les sprints sont réalisés progressivement, sans date de livraison imposée. Les critères de sécurité de `docs/security/SECURITY.md` restent obligatoires avant toute exposition à des utilisateurs non fiables ou toute commercialisation.
 
@@ -52,8 +52,13 @@ Les sprints sont réalisés progressivement, sans date de livraison imposée. Le
 - [x] 05.1 — Modèle pédagogique et stockage des artefacts autonome.
 - [x] 05.2 — Collecteurs génériques Docker, interface runtime indépendante, CLI et tests simulés; recette Docker réelle validée par l'utilisateur.
 - [x] 05.2.1 — Workspace standardisé, ressources en lecture seule, collecte récursive et publication/audit des corrigés.
+- [x] 05.2.2 — Dashboard Learning privé : collecte individuelle/groupée, historique, export ZIP vérifié et publication ciblée des corrigés. Recette Windows/Docker à effectuer.
+- [x] 05.2.3 — Échanges formateur vers participants : dépôt de documents depuis Learning, envoi individuel/groupé dans exchange, historique persistant et résultats par session. Recette Windows/Docker à effectuer.
+- [x] 05.2.4 — Collecte et export directs du workspace avec ressources, historique séparé des exercices, confirmation technique des livraisons. Recette Windows/Docker à effectuer.
+- [x] 05.2.5 — Correction de l’isolation des onglets du portail : URL, cookie et lancement liés à la session. Recette Windows/Docker à effectuer.
+- [x] 05.2.6 — Collecte pendant les inspections du portail, aperçu de la dernière capture et livraison de documents directement dans exchange. Recette Windows/Docker à effectuer.
 - [ ] 05.3 — Évaluation automatique et manuelle.
-- [ ] 05.4 — Dashboard pédagogique.
+- [ ] 05.4 — Dashboard des résultats, scores et suivi pédagogique (gestion des artefacts livrée en 05.2.2).
 - [ ] 05.5 — Service de soumission autonome, compatible avec un futur adaptateur LMS.
 - [ ] 05.6 — Collecteurs de progression applicatifs.
 - [ ] 05.7 — Exports et rapports.

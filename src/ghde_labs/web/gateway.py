@@ -19,7 +19,7 @@ SEC_HEADERS = {'Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Con
 
 def application_cookie(raw):
     # Strip the gateway credential (and any portal credential) before forwarding.
-    return '; '.join(p.strip() for p in raw.split(';') if '=' in p and p.split('=',1)[0].strip().lower() not in (COOKIE,'ghde_participant_v1'))
+    return '; '.join(p.strip() for p in raw.split(';') if '=' in p and p.split('=',1)[0].strip().lower() not in (COOKIE,'ghde_participant_v1','ghde_participant_v2'))
 
 
 def request_headers(headers):
@@ -41,7 +41,7 @@ def response_headers(headers, target, origin):
             # Prevent an upstream from setting domain-wide or reserved authentication cookies.
             parts = v.split(';')
             name = parts[0].split('=',1)[0].strip().lower()
-            if name in (COOKIE,'ghde_participant_v1') or name.startswith('__host-ghde'): continue
+            if name in (COOKIE,'ghde_participant_v1','ghde_participant_v2') or name.startswith('__host-ghde'): continue
             v = ';'.join(p for p in parts if not p.strip().lower().startswith('domain='))
         elif key == 'location':
             resolved = urlsplit(urljoin(target,v))

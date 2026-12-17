@@ -34,11 +34,13 @@ class GatewayAccess:
     def __init__(self, access, deployment):
         self.access, self.deployment = access, deployment
 
-    def launch(self, browser_token, endpoint):
+    def launch(self, browser_token, endpoint, expected_session_id):
         if not isinstance(endpoint, str) or not re.fullmatch(r'[a-f0-9]{12}', endpoint): raise AccessDenied('Unknown application')
         # Live runtime inspection before issuing a short-lived one-use ticket.
         hashed = digest(browser_token)
         row = self.access.adapter.authenticate(hashed, self.access.clock())
+        if row['session_id'] != expected_session_id:
+            raise AccessDenied('Participant session mismatch')
         if row['state'] != 'RUNNING': raise AccessDenied('Environment unavailable')
         live = self.access.sessions.inspect(row['session_id'])
         if not any(safe_endpoint(x) and endpoint_id(x) == endpoint for x in live.get('access', [])):

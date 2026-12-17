@@ -1,4 +1,4 @@
-"""Separate local participant transport; no admin router or runtime controls."""
+"""Participant transport with a distinct path-scoped credential for every session."""
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.responses import RedirectResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -7,18 +7,26 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.concurrency import run_in_threadpool
 from .app import STATIC_DIR, TEMPLATES_DIR
 from .routes.groups import body
-from ..application.participant_access import AccessDenied
+from ..application.participant_access import AccessDenied, session_scope
 
-COOKIE = 'ghde_participant_v1'
+LEGACY_COOKIE = 'ghde_participant_v1'
+COOKIE = 'ghde_participant_v2'
 PREFIX = '/participant'
+SCOPED = PREFIX + '/s/{session_id}'
+
+
+def checked_scope(session_id):
+    try:
+        return session_scope(session_id)
+    except AccessDenied as exc:
+        raise HTTPException(404, 'Unknown participant session') from exc
 
 
 def create_participant_app(access):
     deployment = access.deployment
-    app = FastAPI(title='GHDE-Labs Participant Portal (local demo)', docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(title='GHDE-Labs Participant Portal', docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=[deployment.hostname])
     templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
-    # Mount dedicated static files only, not admin scripts.
     app.mount(PREFIX + '/static', StaticFiles(directory=str(STATIC_DIR / 'participant')), name='participant_static')
 
     @app.middleware('http')
@@ -40,40 +48,78 @@ def create_participant_app(access):
     def page(request: Request):
         return templates.TemplateResponse(request=request, name='participant_portal.html', context={'gateway_enabled':deployment.gateway})
 
-    @app.post(PREFIX + '/api/activate')
-    async def activate(request: Request):
+    @app.get(SCOPED + '/')
+    def session_page(request: Request, session_id: str):
+        checked_scope(session_id)
+        return page(request)
+
+    async def activate_invitation(request, expected_session_id=None):
         data = await body(request, 'participant-activate')
-        try: token, ttl = await run_in_threadpool(access.activate, data.get('token'))
-        except AccessDenied as exc: raise HTTPException(401, 'Invalid or expired invitation') from exc
-        response = JSONResponse({'activated':True})
-        # HTTP loopback demo only; Secure cookie mandatory in the future HTTPS deployment.
-        response.set_cookie(COOKIE, token, max_age=ttl, httponly=True, samesite='strict', path=PREFIX, secure=deployment.secure)
+        try:
+            token, ttl, sid = await run_in_threadpool(access.activate_scoped, data.get('token'), expected_session_id)
+        except AccessDenied as exc:
+            raise HTTPException(401, 'Invalid or expired invitation') from exc
+        path = session_scope(sid) + '/'
+        response = JSONResponse({'activated':True,'session_id':sid,'path':path})
+        # Same host, different URL path and no unscoped fallback.
+        response.set_cookie(COOKIE, token, max_age=ttl, httponly=True, samesite='strict', path=path, secure=deployment.secure)
+        response.delete_cookie(LEGACY_COOKIE,path=PREFIX,httponly=True,samesite='strict',secure=deployment.secure)
         return response
 
+    @app.post(PREFIX + '/api/activate')
+    async def legacy_activate(request: Request):
+        # An unused invitation issued by an older version can still be activated;
+        # the resulting credential is only valid on the scoped portal.
+        return await activate_invitation(request)
+
+    @app.post(SCOPED + '/api/activate')
+    async def scoped_activate(request: Request, session_id: str):
+        checked_scope(session_id)
+        return await activate_invitation(request, session_id)
+
     @app.get(PREFIX + '/api/session')
-    def session(request: Request):
-        try: return access.portal(request.cookies.get(COOKIE))
-        except AccessDenied as exc: raise HTTPException(401, 'Invitation or valid access required') from exc
+    def legacy_session():
+        raise HTTPException(401, 'Open the individual invitation again; renew if already used')
+
+    @app.post(PREFIX + '/api/launch')
+    async def legacy_launch(request: Request):
+        await body(request,'gateway-launch')
+        raise HTTPException(410,'Legacy portal tab: reopen the individual invitation')
 
     @app.post(PREFIX + '/api/logout')
-    async def logout(request: Request):
+    async def legacy_logout(request: Request):
+        await body(request,'participant-logout')
+        raise HTTPException(410,'Legacy portal tab: close and reopen the individual invitation')
+
+    @app.get(SCOPED + '/api/session')
+    def session(request: Request, session_id: str):
+        checked_scope(session_id)
+        try:
+            return access.portal(request.cookies.get(COOKIE), session_id)
+        except AccessDenied as exc:
+            raise HTTPException(401, 'Invitation or valid access required for this session') from exc
+
+    @app.post(SCOPED + '/api/logout')
+    async def logout(request: Request, session_id: str):
+        path = checked_scope(session_id) + '/'
         await body(request, 'participant-logout')
-        await run_in_threadpool(access.logout, request.cookies.get(COOKIE))
+        await run_in_threadpool(access.logout, request.cookies.get(COOKIE), session_id)
         response = JSONResponse({'signed_out':True})
-        response.delete_cookie(COOKIE, path=PREFIX, httponly=True, samesite='strict')
+        response.delete_cookie(COOKIE, path=path, httponly=True, samesite='strict', secure=deployment.secure)
         return response
 
     if deployment.gateway:
         from .gateway import GatewayRouter
         router = GatewayRouter(app, access, deployment)
 
-        @app.post(PREFIX + '/api/launch')
-        async def launch(request: Request):
+        @app.post(SCOPED + '/api/launch')
+        async def launch(request: Request, session_id: str):
+            checked_scope(session_id)
             data = await body(request, 'gateway-launch')
             try:
-                url = await run_in_threadpool(router.gateway.launch, request.cookies.get(COOKIE), data.get('endpoint'))
+                url = await run_in_threadpool(router.gateway.launch, request.cookies.get(COOKIE), data.get('endpoint'), session_id)
             except (ValueError, OSError) as exc:
-                raise HTTPException(403, 'Application unavailable or access denied') from exc
+                raise HTTPException(403, 'Application unavailable or access denied for this session') from exc
             return {'url': url}
 
         return router

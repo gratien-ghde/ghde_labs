@@ -2,7 +2,7 @@
 
 **Version du package :** `0.3.0.dev0`  
 **État :** prototype local en développement  
-**Date de mise à jour :** 15 décembre 2026
+**Date de mise à jour :** 17 décembre 2026
 
 GHDE-Labs est le moteur de travaux pratiques de GHDE Formation pour les formations en cybersécurité. Le dépôt sépare le catalogue pédagogique, les images Docker, le cycle de vie des sessions et les futures intégrations Moodle.
 
@@ -101,6 +101,10 @@ Avant commercialisation, les contrôles de `docs/security/SECURITY.md` restent b
 
 See [INSTALL-SPRINT-04.1.md](INSTALL-SPRINT-04.1.md) for installation, local gateway validation and the gated private-LAN pilot. Existing local-demo mode is preserved when no `config/deployment.yaml` exists. The online profile is deliberately disabled until production hardening.
 
-## Learning foundation — Sprints 05.1 to 05.2.1
+## Participant portal isolation — Sprint 05.2.5
 
-GHDE-Labs stores independent learning attempts, observations, trainer-entered grades and immutable artifacts. Docker collectors can capture files, directories, command output and declared HTTP responses. The workstation uses a standard participant workspace (`/home/student/workspace/{exercises,projects,exchange,livrable}`); lab resources are read-only at `/opt/ressources`, while reference corrections remain host-side until the trainer explicitly publishes them into `/opt/correction`. Correction publication is available from the local CLI with an audit history; the Dashboard interface is planned for Sprint 05.4. No Moodle or Internet connection is required for the local trainer workflow. See [INSTALL-SPRINT-05.2.1.md](INSTALL-SPRINT-05.2.1.md), [Sprint 05.2.1 design](docs/development/SPRINT-05.2.1.md), [INSTALL-SPRINT-05.2.md](INSTALL-SPRINT-05.2.md) and [INSTALL-SPRINT-05.1.md](INSTALL-SPRINT-05.1.md).
+Participant invitations now open a session-specific portal path with a path-scoped credential and explicit server-side session checks for application launches. Renew previously activated invitations and close legacy portal tabs before retesting. No image rebuild or reprovisioning required. See [INSTALL-SPRINT-05.2.5.md](INSTALL-SPRINT-05.2.5.md).
+
+## Learning foundation — Sprints 05.1 to 05.2.6
+
+GHDE-Labs stores independent learning attempts, observations, trainer-entered grades and immutable artifacts. Docker collectors can capture files, directories, command output and declared HTTP responses. The workstation uses a standard participant workspace (`/home/student/workspace/{exercises,projects,exchange,livrable}`); lab resources are read-only at `/opt/ressources`, while reference corrections remain host-side until the trainer explicitly publishes them into `/opt/correction`. The private Dashboard Learning tab now supports scoped individual/group collection, attempt history, integrity-checked individual/group ZIP downloads, and explicit correction release with audit history. Dedicated **Collect workspace** and **Download workspace ZIP** actions capture and export both workspace and read-only resources, without requiring an exercise definition or nested artifact ZIPs. See [INSTALL-SPRINT-05.2.4.md](INSTALL-SPRINT-05.2.4.md). The trainer can also send local documents to individually selected running participant sessions or an entire selected group/lab; new uploads write directly under workspace/exchange without overwriting existing names, with persistent per-session delivery audit metadata. Latest workspace capture displays verified file counts and a file preview, and portal inspections no longer take the exclusive lifecycle/collection lock. See [INSTALL-SPRINT-05.2.6.md](INSTALL-SPRINT-05.2.6.md). See [INSTALL-SPRINT-05.2.3.md](INSTALL-SPRINT-05.2.3.md). CLI access remains available. See [INSTALL-SPRINT-05.2.2.md](INSTALL-SPRINT-05.2.2.md). Automatic grading and score dashboards remain future work. No Moodle or Internet connection is required for the local trainer workflow. See [INSTALL-SPRINT-05.2.1.md](INSTALL-SPRINT-05.2.1.md), [Sprint 05.2.1 design](docs/development/SPRINT-05.2.1.md), [INSTALL-SPRINT-05.2.md](INSTALL-SPRINT-05.2.md) and [INSTALL-SPRINT-05.1.md](INSTALL-SPRINT-05.1.md).

@@ -49,12 +49,17 @@ class LearningCatalog:
             raise ValidationError('Learning manifest must be inside its lab directory')
         if path.stat().st_size > 1024 * 1024:
             raise ValidationError('Learning manifest exceeds 1 MiB')
-        data = yaml.load(path.read_text(encoding='utf-8-sig'), Loader=UniqueYamlLoader)
+        try:
+            data = yaml.load(path.read_text(encoding='utf-8-sig'), Loader=UniqueYamlLoader)
+        except yaml.YAMLError as exc:
+            raise ValidationError('Invalid learning YAML: ' + str(exc)) from exc
         validate(data, self.root / 'schemas/learning.schema.json')
         if (data['lab_id'], data['lab_version']) != (lab.id, lab.version):
             raise ValidationError('Learning manifest lab ID/version must match lab.yaml')
         seen = set()
         for exercise in data['exercises']:
+            if exercise['id'] == 'GHDE-SYSTEM-WORKSPACE-SNAPSHOT':
+                raise ValidationError('Reserved system workspace snapshot ID')
             if exercise['id'] in seen:
                 raise ValidationError(f'Duplicate exercise: {exercise["id"]}')
             seen.add(exercise['id'])

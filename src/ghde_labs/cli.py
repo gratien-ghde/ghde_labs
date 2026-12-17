@@ -140,13 +140,13 @@ def main(argv=None):
                 raise ValidationError("Dashboard port must be between 1 and 65535")
             import uvicorn
             from .web.app import create_app
-            from .wiring import build_dashboard_queries, build_catalog_management, build_group_management, build_session_management, build_participant_access
+            from .wiring import build_dashboard_queries, build_catalog_management, build_group_management, build_session_management, build_participant_access, build_learning_management
             from .deployment import Deployment
             deployment = Deployment.load(root, args.deployment)
             if args.port == deployment.port:
                 raise ValidationError("Dashboard and participant listener ports must differ")
             management, operations = build_catalog_management(root)
-            app = create_app(build_dashboard_queries(root), management, operations, build_group_management(root), build_session_management(root), build_participant_access(root, deployment))
+            app = create_app(build_dashboard_queries(root), management, operations, build_group_management(root), build_session_management(root), build_participant_access(root, deployment), learning=build_learning_management(root))
             uvicorn.run(app, host="127.0.0.1", port=args.port, reload=False, access_log=False)
             return 0
         elif args.command == "participant-portal":

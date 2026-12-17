@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Learning · GHDE-Labs{% endblock %}
+{% block content %}
+<div id="learning-page">
+  <div class="page-heading">
+    <div><h1>Learning</h1><p class="page-subtitle">Collect and export participant work, send documents and release reference corrections.</p></div>
+    <button id="learning-refresh" class="action-button">Refresh</button>
+  </div>
+  <div id="learning-feedback" class="learning-feedback" role="status" aria-live="polite"></div>
+  <section class="panel learning-filters" aria-label="Training scope">
+    <label class="group-search-label">Training group<select id="learning-group" disabled></select></label>
+    <label class="group-search-label">Lab<select id="learning-lab" disabled></select></label>
+    <label class="group-search-label">Exercise / collector<select id="learning-exercise" disabled></select></label>
+  </section>
+  <div id="learning-metrics" class="learning-metrics" aria-live="polite"></div>
+  <div class="learning-grid">
+    <section class="panel">
+      <div class="panel-heading"><h2>Participants</h2><span id="learning-selection-count" class="count-pill">0 selected</span></div>
+      <div class="learning-actions">
+        <button id="learning-all" class="action-button" disabled>Select all</button>
+        <button id="learning-none" class="action-button" disabled>Clear</button>
+        <button id="learning-workspace-collect" class="action-button primary" disabled>Collect workspace</button>
+        <button id="learning-workspace-export" class="action-button" disabled>Download workspace ZIP</button>
+        <button id="learning-collect" class="action-button" disabled>Collect exercise</button>
+        <button id="learning-export" class="action-button" disabled>Download all artifacts</button>
+      </div>
+      <p class="panel-subtitle">Collect workspace takes a new capture of the standard workspace and lab resources. Check the file count and latest capture in Participant history before downloading. Download workspace ZIP exports the latest complete capture; historical exercise artifacts remain separate.</p>
+      <div class="learning-table-wrap"><table class="learning-table">
+        <thead><tr><th scope="col">Select</th><th scope="col">Participant</th><th scope="col">State</th><th scope="col">Artifacts</th></tr></thead>
+        <tbody id="learning-sessions"><tr><td colspan="4">Select a group and lab.</td></tr></tbody>
+      </table></div>
+      <p id="learning-definition-error" class="diag-error" role="status"></p>
+    </section>
+    <div class="learning-side">
+    <section class="panel" aria-labelledby="learning-correction-title">
+      <div class="panel-heading"><h2 id="learning-correction-title">Reference corrections</h2></div>
+      <p class="panel-subtitle">Reference files remain private until you publish selected files to the selected participants.</p>
+      <div id="learning-correction-files" class="learning-file-list"></div>
+      <button id="learning-release" class="action-button primary" disabled>Release selected corrections</button>
+    </section>
+    <section class="panel" aria-labelledby="learning-documents-title">
+      <div class="panel-heading"><h2 id="learning-documents-title">Send documents</h2></div>
+      <p class="panel-subtitle">Send feedback or files to the checked participants. Sessions must be running.</p>
+      <label class="group-search-label" for="learning-documents">Select documents</label>
+      <div id="learning-document-drop" class="learning-document-drop">
+        <p class="panel-subtitle">Drop files here or choose files.</p>
+        <input id="learning-documents" type="file" multiple disabled>
+      </div>
+      <div id="learning-document-list" class="learning-file-list" aria-live="polite"></div>
+      <p class="panel-subtitle">Destination: <code>~/workspace/exchange/</code><br>Files are placed directly in exchange. Existing names are not overwritten; rename a file before resending.<br>20 files · 50 MiB per file · 100 MiB per send</p>
+      <button id="learning-send-documents" class="action-button primary" disabled>Send selected documents</button>
+    </section>
+    </div>
+  </div>
+  <section class="panel learning-detail-panel">
+    <div class="panel-heading"><h2 id="learning-detail-title">Participant history</h2><span id="learning-detail-state" class="count-pill"></span></div>
+    <div id="learning-detail"><p class="panel-subtitle">Select a participant name to see artifacts, attempts, document deliveries and correction release history.</p></div>
+  </section>
+  <section class="panel learning-detail-panel">
+    <div class="panel-heading"><h2>Recent operations</h2><button id="learning-ops-refresh" class="action-button">Refresh operations</button></div>
+    <div id="learning-operations" class="learning-operations"></div>
+  </section>
+</div>
+<script src="{{ url_for('static', path='/js/learning.js') }}?v=0526" defer></script>
+{% endblock %}

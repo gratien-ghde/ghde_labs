@@ -230,6 +230,27 @@ class BackendTests(unittest.TestCase):
         self.assertEqual(self.repo.get_session(self.b).state, SessionState.RUNNING)
         self.assertEqual(self.run_action('start')['resources']['access'], a['resources']['access'])
 
+    def test_read_only_inspection_does_not_take_lifecycle_lock(self):
+        self.run_action('provision')
+        with self.repo.operation_lock():
+            result=self.run_action('inspect')
+            self.assertTrue(result['access'])
+            self.assertTrue(self.run_action('access')['access'])
+        self.assertEqual(self.repo.get_session(self.a).state,SessionState.RUNNING)
+
+    def test_inspection_denies_access_if_session_changes(self):
+        self.run_action('provision')
+        original=DockerBackend.access
+        def changing(backend,session):
+            result=original(backend,session)
+            self.repo.update_session(session.id,SessionState.STOPPED,{})
+            return result
+        with patch.object(DockerBackend,'access',changing):
+            result=self.run_action('inspect')
+        self.assertEqual(result['access'],[])
+        self.assertIsNone(result['observed'])
+        self.assertIn('changed during inspection',result['configuration_error'])
+
     def test_reset_only_target(self):
         self.run_action('provision'); b = self.run_action('provision', self.b)
         self.assertEqual(self.run_action('reset')['state'], 'RUNNING')

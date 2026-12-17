@@ -382,3 +382,162 @@ class DockerCollectorRuntime:
         errors = [item.get('error') for item in results if item.get('error')]
         return {'status': status, 'container_id': cid, 'service': service, 'target_path': target_path,
                 'files': results, 'error': '; '.join(errors)[:1000] if errors else None}
+
+    def deliver_documents(self, session, files, batch_id):
+        """Write a bounded, trainer-generated archive as the non-root student.
+
+        Unlike correction publishing, exchange is student-writable: never use
+        privileged docker cp against a participant-controlled directory.
+        """
+        from uuid import UUID
+        from ...learning.exchange import TARGET_PATH, MAX_FILES, MAX_TOTAL_BYTES
+        from ...learning.corrections import _hash_regular_file
+
+        if str(UUID(batch_id)) != batch_id or not 1 <= len(files) <= MAX_FILES:
+            raise ValidationError('Invalid document delivery batch')
+        if session.backend != 'docker' or session.state != SessionState.RUNNING:
+            raise ValidationError('Document delivery requires a RUNNING Docker session')
+        lab = self.catalog.get(session.lab_id)
+        if lab is None or lab.version != session.lab_version:
+            raise ValidationError('Assigned runtime lab version unavailable')
+        backend = self.backend_factory(lab)
+        details = self.sessions.resources(session.id)
+        digest, services = backend.validate(session)
+        project = project_name(session)
+        if details.get('project') != project or details.get('config_sha256') != digest:
+            raise ValidationError('Runtime configuration mismatch; inspect/reprovision before document delivery')
+        if 'workstation' not in services:
+            raise ValidationError('Lab has no workstation service for document delivery')
+        cwd = lab.compose_file.parent
+        raw = backend.runner(['docker','ps','-aq','--filter','label=com.docker.compose.project='+project,
+                              '--filter','label=com.docker.compose.service=workstation'],cwd,timeout=15)
+        ids = raw.split()
+        if len(ids) != 1 or not re.fullmatch('[a-f0-9]{12,64}',ids[0]):
+            raise ValidationError('Expected exactly one owned workstation container')
+        info = self._inspect(backend,ids[0],cwd)
+        cid = info.get('Id','')
+        labels = (info.get('Config') or {}).get('Labels') or {}
+        if (not re.fullmatch('[a-f0-9]{64}',cid) or not cid.startswith(ids[0]) or
+                labels.get('com.docker.compose.project') != project or
+                labels.get('com.docker.compose.service') != 'workstation' or
+                labels.get('com.docker.compose.oneoff','False').lower() == 'true' or
+                (info.get('State') or {}).get('Status') != 'running'):
+            raise ValidationError('Document container ownership/state mismatch')
+        for mount in info.get('Mounts') or []:
+            dest = str(mount.get('Destination') or '').rstrip('/') or '/'
+            if dest == '/' or dest == TARGET_PATH or TARGET_PATH.startswith(dest+'/') or dest.startswith(TARGET_PATH+'/'):
+                raise ValidationError('Exchange destination is covered by a container mount')
+        manifest, total = [], 0
+        with tempfile.TemporaryFile(mode='w+b') as archive:
+            with tarfile.open(fileobj=archive,mode='w',format=tarfile.PAX_FORMAT) as tar:
+                seen = set()
+                for item in files:
+                    name = _portable_name(item['name'])
+                    key = unicodedata.normalize('NFC',name).casefold()
+                    if key in seen:
+                        raise ValidationError('Duplicate document filename')
+                    seen.add(key)
+                    source = Path(item['path'])
+                    sha, size = _hash_regular_file(source)
+                    total += size
+                    if total > MAX_TOTAL_BYTES or sha != item['sha256'] or size != item['size_bytes']:
+                        raise ValidationError('Staged document bytes changed or exceed the batch limit')
+                    entry = tarfile.TarInfo(name)
+                    entry.size, entry.mode = size, 0o600
+                    with source.open('rb') as payload:
+                        tar.addfile(entry,payload)
+                    manifest.append({'name':name,'sha256':sha,'size_bytes':size})
+            archive.seek(0)
+            # Fixed receiver script; paths are walked with dirfds + O_NOFOLLOW.
+            # File data stays opaque, and no existing file is overwritten.
+            # Pass the small fixed program and metadata as independent ASCII arguments.
+            # Base64 avoids multiline/JSON quote handling differences in Windows Docker clients.
+            import base64
+            program = base64.b64encode(DOCUMENT_RECEIVER.encode('utf-8')).decode('ascii')
+            args = base64.b64encode(json.dumps(manifest,ensure_ascii=True).encode('ascii')).decode('ascii')
+            bootstrap = "import base64,sys;exec(compile(base64.b64decode(sys.argv.pop(1)), '<ghde-receiver>', 'exec'))"
+            raw_receipt = backend.runner(['docker','exec','-i','--user','student',cid,'/usr/bin/python3',
+                            '-I','-c',bootstrap,program,batch_id,args],cwd,timeout=120,stdin=archive)
+            try:
+                receipt = json.loads(raw_receipt)
+            except (ValueError,TypeError) as exc:
+                raise ValidationError('Document receiver returned no valid delivery receipt') from exc
+            expected = {'batch':batch_id,'target_path':TARGET_PATH,'files':manifest}
+            if receipt != expected:
+                raise ValidationError('Document receiver receipt did not match the delivered batch')
+            return receipt
+
+
+# Installed Python is already part of the workstation image. Files are created
+# directly in exchange, never overwritten, and only by the non-root student.
+DOCUMENT_RECEIVER = r"""
+import base64, hashlib, json, os, sys, tarfile, unicodedata
+from uuid import UUID
+if os.geteuid() == 0:
+    raise RuntimeError('Refusing root document delivery')
+batch, declared = sys.argv[1], json.loads(base64.b64decode(sys.argv[2]))
+if str(UUID(batch)) != batch:
+    raise RuntimeError('Invalid delivery batch')
+flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+parent = os.open('/', flags)
+try:
+    for component in ('home','student','workspace','exchange'):
+        try:
+            child = os.open(component, flags, dir_fd=parent)
+        except FileNotFoundError:
+            if component != 'exchange':
+                raise
+            os.mkdir(component, 0o700, dir_fd=parent)
+            child = os.open(component, flags, dir_fd=parent)
+        os.close(parent)
+        parent = child
+    # Reject all known filename collisions before copying any file. O_EXCL
+    # remains authoritative if the participant creates a file concurrently.
+    def key(name):
+        return unicodedata.normalize('NFC',name).casefold()
+    names = {key(n) for n in os.listdir(parent)}
+    for item in declared:
+        name = item['name']
+        if name in ('','.','..') or '/' in name or chr(92) in name:
+            raise RuntimeError('Invalid document member')
+        if key(name) in names:
+            raise FileExistsError('Exchange already contains '+name+'; rename the file before sending')
+        names.add(key(name))
+    index = 0
+    with tarfile.open(fileobj=sys.stdin.buffer, mode='r|') as archive:
+        for entry in archive:
+            if index >= len(declared):
+                raise RuntimeError('Unexpected document entry')
+            expected = declared[index]
+            name = entry.name
+            if (not entry.isreg() or name != expected['name'] or
+                entry.size != expected['size_bytes']):
+                raise RuntimeError('Invalid document member')
+            source = archive.extractfile(entry)
+            if source is None:
+                raise RuntimeError('Missing document content')
+            digest = hashlib.sha256()
+            # Stage in the same directory, then link into the final name
+            # only after content verification. link() refuses an existing name.
+            temporary = '.ghde-'+batch+'-'+str(index)+'.tmp'
+            fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+                         0o600, dir_fd=parent)
+            try:
+                count = 0
+                with os.fdopen(fd,'wb') as out:
+                    while chunk := source.read(1024*1024):
+                        count += len(chunk)
+                        digest.update(chunk)
+                        out.write(chunk)
+                if count != expected['size_bytes'] or digest.hexdigest() != expected['sha256']:
+                    raise RuntimeError('Document integrity verification failed')
+                os.link(temporary,name,src_dir_fd=parent,dst_dir_fd=parent,follow_symlinks=False)
+            finally:
+                os.unlink(temporary,dir_fd=parent)
+            index += 1
+    if index != len(declared):
+        raise RuntimeError('Incomplete document batch')
+    print(json.dumps({'batch':batch,'target_path':'/home/student/workspace/exchange','files':declared},ensure_ascii=True),flush=True)
+finally:
+    os.close(parent)
+"""

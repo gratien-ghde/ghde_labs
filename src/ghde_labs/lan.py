@@ -42,8 +42,8 @@ def local_bind(ip):
 
 
 def docker_output(args):
-    result = subprocess.run(['docker', *args], capture_output=True, text=True, timeout=15, check=True)
-    return result.stdout
+    result = subprocess.run(['docker', *args], capture_output=True, timeout=15, check=True)
+    return result.stdout.decode('utf-8')
 
 
 def check_docker(run=docker_output):

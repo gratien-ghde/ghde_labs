@@ -1,4 +1,5 @@
 """Local session lifecycle orchestration with persistent state and explicit recovery."""
+from contextlib import nullcontext
 from dataclasses import asdict
 from datetime import datetime, timezone
 
@@ -12,7 +13,11 @@ class SessionManager:
         self.repo, self.catalog, self.backend_factory = repo, catalog, backend_factory
 
     def execute(self, action, session_id, *, expected_states=None):
-        with self.repo.operation_lock():
+        # Observations never change Docker or the database. Holding the exclusive
+        # lifecycle lock here makes gateway checks contend with evidence collection
+        # every few seconds. Keep all mutations and collections serialized.
+        observing = action in ('inspect', 'access')
+        with (nullcontext() if observing else self.repo.operation_lock()):
             session = self.repo.get_session(session_id)
             if expected_states is not None and session.state.value not in expected_states:
                 raise ValidationError(f"Session state changed to {session.state.value}; refresh before retrying")
@@ -49,10 +54,19 @@ class SessionManager:
                             config_error = 'Compose configuration changed; reprovision the session to deploy the current configuration'
                         else:
                             config_matches = True
-                            if self.running(observed, services):
+                            if session.state == S.RUNNING and self.running(observed, services):
                                 access = backend.access(session)['access']
                     except ValidationError as exc:
                         config_error = str(exc)
+                # An observation is not a transaction with Docker. Fail closed if
+                # a lifecycle mutation changed the persisted state or deployment
+                # during the live read. The gateway also rechecks its grant/target.
+                current = self.repo.get_session(session_id)
+                current_details = self.repo.resources(session_id)
+                if current != session or current_details != details:
+                    return {'session': asdict(current), 'resources': current_details, 'observed': None,
+                            'access': [], 'configuration_matches': None,
+                            'configuration_error': 'Session changed during inspection; refresh'}
                 return {'session': asdict(session), 'resources': details, 'observed': observed,
                         'access': access, 'configuration_matches': config_matches,
                         'configuration_error': config_error}

@@ -107,11 +107,18 @@ class CorrectionReleaseEngine:
         return {'lab_id': lab_id, 'source': f'labs/{lab_id}/correction', 'target': TARGET_PATH,
                 'files': files, 'file_count': len(files), 'total_bytes': total}
 
-    def release(self, *, session_id=None, group_id=None, lab_id=None, files=None, released_by='trainer_local'):
+    def release(self, *, session_id=None, group_id=None, lab_id=None, files=None, released_by='trainer_local',
+                target_session_ids=None, expected_hashes=None):
         if (session_id is None) == (group_id is None):
             raise ValidationError('Select exactly one target: --session-id or --group-id')
         if group_id is not None and not lab_id:
             raise ValidationError('Group correction release requires --lab-id')
+        if target_session_ids is not None:
+            if (group_id is None or not isinstance(target_session_ids, (list, tuple))
+                    or not target_session_ids or len(target_session_ids) > 100
+                    or any(not isinstance(sid, str) for sid in target_session_ids)
+                    or len(set(target_session_ids)) != len(target_session_ids)):
+                raise ValidationError('Invalid explicit correction target set')
         if not isinstance(released_by, str) or not released_by.strip() or len(released_by.strip()) > 160:
             raise ValidationError('released_by must contain 1–160 characters')
         released_by = released_by.strip()
@@ -141,6 +148,10 @@ class CorrectionReleaseEngine:
             unknown = [name for name in selected_names if name not in by_name]
             if unknown:
                 raise ValidationError(f'Unknown correction file(s): {", ".join(map(str, unknown))}')
+        if expected_hashes is not None:
+            if (not isinstance(expected_hashes, dict)
+                    or expected_hashes != {name: by_name[name]['sha256'] for name in selected_names}):
+                raise ValidationError('Correction files changed; refresh and confirm again')
         if not selected_names:
             raise ValidationError(f'No correction files are available for {lab_id}')
         selected = []
@@ -162,6 +173,11 @@ class CorrectionReleaseEngine:
                            if s.group_id == group_id and s.lab_id == lab_id]
                 if not targets:
                     raise ValidationError(f'No sessions found for group {group_id} and lab {lab_id}')
+            if target_session_ids is not None:
+                by_id = {session.id: session for session in targets}
+                if not set(target_session_ids).issubset(by_id):
+                    raise ValidationError('Correction targets changed or belong to another group/lab')
+                targets = [by_id[sid] for sid in target_session_ids]
             for session in targets:
                 planned = [
                     {'name': item['name'], 'size_bytes': item['size_bytes'],

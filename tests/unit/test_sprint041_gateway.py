@@ -38,6 +38,8 @@ class GatewayTests(unittest.TestCase):
             r.set_cookie('app_cookie','ok',domain='localhost')
             r.set_cookie(COOKIE,'forged')
             return r
+        @app.get('/echo-p2')
+        def echo_p2(): return JSONResponse({'participant':'p2'})
         @app.get('/redirect')
         def redirect(): return RedirectResponse(f'http://127.0.0.1:{cls.port}/echo?x=1')
         @app.websocket('/ws')
@@ -68,15 +70,16 @@ class GatewayTests(unittest.TestCase):
         self.svc=ParticipantAccess(SQLiteParticipantAccessAdapter(self.repo.path),FakeSessions(self.repo),deployment=self.d)
         self.app=create_participant_app(self.svc);self.portal=TestClient(self.app,base_url=PORTAL);self.addCleanup(self.portal.close)
         self.origin=self.d.app_origin(label_for(self.a,self.endpoint));self.client=TestClient(self.app,base_url=self.origin);self.addCleanup(self.client.close)
+        self.p=f'/participant/s/{self.a}/api/'
         token=self.svc.issue(self.a,1)['invitation_url'].split('#')[1]
-        self.assertEqual(self.portal.post('/participant/api/activate',json={'token':token},headers={'Origin':PORTAL,'X-GHDE-Action':'participant-activate'}).status_code,200)
+        self.assertEqual(self.portal.post(self.p+'activate',json={'token':token},headers={'Origin':PORTAL,'X-GHDE-Action':'participant-activate'}).status_code,200)
     def launch(self):
-        r=self.portal.post('/participant/api/launch',json={'endpoint':self.endpoint},headers={'Origin':PORTAL,'X-GHDE-Action':'gateway-launch'})
+        r=self.portal.post(self.p+'launch',json={'endpoint':self.endpoint},headers={'Origin':PORTAL,'X-GHDE-Action':'gateway-launch'})
         self.assertEqual(r.status_code,200,r.text);return r.json()['url']
     def activate(self,url=None,client=None,origin=None):
         return (client or self.client).post('/_ghde/activate',json={'token':(url or self.launch()).split('#')[1]},headers={'Origin':origin or self.origin,'X-GHDE-Action':'gateway-activate'})
     def test_gateway_links_and_http(self):
-        data=self.portal.get('/participant/api/session').json();self.assertNotIn('127.0.0.1',str(data));self.assertEqual(data['access'][0]['endpoint'],self.endpoint)
+        data=self.portal.get(self.p+'session').json();self.assertNotIn('127.0.0.1',str(data));self.assertEqual(data['access'][0]['endpoint'],self.endpoint)
         self.assertEqual(self.client.get('/echo').status_code,401)
         self.assertEqual(self.activate().status_code,200)
         r=self.client.get('/echo?q=a%20b');self.assertEqual(r.status_code,200,r.text);self.assertEqual(r.json()['query'],'q=a%20b');self.assertNotIn(COOKIE,r.json()['cookies'])
@@ -110,6 +113,31 @@ class GatewayTests(unittest.TestCase):
         first=self.launch().split('#')[0];self.item['url']='http://127.0.0.1:54321/echo'
         self.repo.update_session(self.a,SessionState.RUNNING,{'access':[self.item]})
         self.assertEqual(self.launch().split('#')[0],first)
+
+    def test_two_participants_in_same_browser_launch_own_origin(self):
+        item_b={**self.item,'url':f'http://127.0.0.1:{self.port}/echo-p2'}
+        self.repo.update_session(self.b,SessionState.RUNNING,{'access':[item_b]})
+        pb=f'/participant/s/{self.b}/api/'
+        token=self.svc.issue(self.b,1)['invitation_url'].split('#')[1]
+        self.assertEqual(self.portal.post(pb+'activate',json={'token':token},headers={'Origin':PORTAL,'X-GHDE-Action':'participant-activate'}).status_code,200)
+        self.assertEqual(self.portal.get(self.p+'session').json()['participant_id'],'p1')
+        self.assertEqual(self.portal.get(pb+'session').json()['participant_id'],'p2')
+        url_a=self.launch()
+        url_b=self.portal.post(pb+'launch',json={'endpoint':self.endpoint},headers={'Origin':PORTAL,'X-GHDE-Action':'gateway-launch'}).json()['url']
+        origin_b=self.d.app_origin(label_for(self.b,self.endpoint))
+        self.assertTrue(url_a.startswith(self.origin+'/_ghde/activate#'))
+        self.assertTrue(url_b.startswith(origin_b+'/_ghde/activate#'))
+        # A stale tab, or a request carrying another participant's cookie, must fail closed.
+        from ghde_labs.web.participant_app import COOKIE as PORTAL_COOKIE
+        cookie_b=self.portal.cookies.get(PORTAL_COOKIE,path=f'/participant/s/{self.b}/')
+        headers={'Origin':PORTAL,'X-GHDE-Action':'gateway-launch','Cookie':f'{PORTAL_COOKIE}={cookie_b}'}
+        self.assertEqual(self.portal.post(self.p+'launch',json={'endpoint':self.endpoint},headers=headers).status_code,403)
+        self.assertEqual(self.portal.post('/participant/api/launch',json={'endpoint':self.endpoint},headers=headers).status_code,410)
+        self.assertEqual(self.activate(url_a).status_code,200)
+        with TestClient(self.app,base_url=origin_b) as b:
+            self.assertEqual(self.activate(url_b,b,origin_b).status_code,200)
+            self.assertEqual(b.get('/echo-p2').json(),{'participant':'p2'})
+        self.assertEqual(self.client.get('/echo').status_code,200)
 
 class DeploymentTests(unittest.TestCase):
     def test_profiles(self):

@@ -3,6 +3,7 @@
 All observations are untrusted evidence, never verified grades. Explicit trainer action only.
 """
 from dataclasses import dataclass, field
+import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Protocol
@@ -48,14 +49,25 @@ class CollectionEngine:
             for spec in specs:
                 source = 'runtime_collector:' + spec['id']
                 result = {'collector_id': spec['id'], 'type': spec['type'], 'collection_id': batch,
-                          'artifact_ids': [], 'status': 'collected', 'trust': 'unverified_runtime'}
+                          'artifact_ids': [], 'artifact_summaries': [], 'status': 'collected', 'trust': 'unverified_runtime'}
                 try:
                     with TemporaryDirectory(prefix='ghde-collect-') as temp:
                         captured = self.runtime.capture(session, spec, Path(temp))
                         result['metadata'] = captured.metadata
+                        if not captured.files:
+                            raise ValidationError('Collector returned no evidence paths')
                         for path in captured.files:
                             artifact = self.learning.add_artifact(attempt_id, path, spec['id'], provenance=source)
                             result['artifact_ids'].append(artifact['id'])
+                            # Stage is private, not the live participant directory.
+                            # Record counts without exposing arbitrary file content.
+                            count = (sum(len(names) for _, _, names in os.walk(path))
+                                     if artifact['kind'] == 'directory' else 1)
+                            result['artifact_summaries'].append({
+                                'id': artifact['id'], 'name': artifact['name'],
+                                'file_count': count, 'entry_count': artifact['entry_count'],
+                                'source_bytes': artifact['source_bytes'],
+                            })
                 except (ValidationError, OSError) as exc:
                     result['status'] = 'failed'
                     result['error'] = str(exc)[:1000]

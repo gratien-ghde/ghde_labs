@@ -62,21 +62,22 @@ class SQLiteParticipantAccessAdapter:
             changed = db.execute('UPDATE participant_access_v1 SET revoked_at=?,browser_hash=NULL WHERE session_id=?', (now, session_id)).rowcount
             if not changed: raise AccessNotFound('No access to revoke')
 
-    def activate(self, digest, browser_digest, now):
+    def activate(self, digest, browser_digest, now, expected_session_id=None):
         with self.transaction() as db:
             row = db.execute('''SELECT session_id,expires_at FROM participant_access_v1
                 WHERE invite_hash=? AND used_at IS NULL AND revoked_at IS NULL
                 AND invite_expires_at>? AND expires_at>?''', (digest, now, now)).fetchone()
-            if row is None: raise AccessDenied('Invalid or expired invitation')
+            if row is None or (expected_session_id is not None and row['session_id'] != expected_session_id):
+                raise AccessDenied('Invalid or expired invitation')
             db.execute('UPDATE participant_access_v1 SET used_at=?,browser_hash=? WHERE session_id=?', (now,browser_digest,row['session_id']))
-            return row['expires_at']
+            return row['expires_at'], row['session_id']
 
     def authenticate(self, digest, now):
         with self.transaction() as db:
             row = db.execute(SELECT + ' WHERE a.browser_hash=? AND a.revoked_at IS NULL AND a.expires_at>? AND a.used_at IS NOT NULL', (digest, now)).fetchone()
             if row is None: raise AccessDenied('Invalid or expired access')
             # Only participant-facing information, not admin metadata.
-            return {k: row[k] for k in ('session_id','group_name','display_name','lab_id','lab_version','state','expires_at')}
+            return {k: row[k] for k in ('session_id','group_id','group_name','participant_id','display_name','lab_id','lab_version','state','expires_at')}
 
     def logout(self, digest):
         with self.transaction() as db:

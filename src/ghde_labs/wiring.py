@@ -83,3 +83,15 @@ def build_correction_engine(root: Path):
     repository = SQLiteLearningStore(sessions)
     runtime = DockerCollectorRuntime(sessions, catalog)
     return CorrectionReleaseEngine(root, sessions, catalog, repository, runtime)
+
+
+def build_learning_management(root: Path):
+    from .application.learning_management import LearningManagement
+    learning = build_learning_engine(root)
+    from .learning.exchange import DocumentDeliveryEngine
+    from .infrastructure.adapters.learning_runtime import DockerCollectorRuntime
+    from .validation import CatalogManager
+    return LearningManagement(learning, lambda: build_collection_engine(root, learning),
+                              lambda: build_correction_engine(root),
+                              lambda: DocumentDeliveryEngine(learning.sessions, learning.repository,
+                                  DockerCollectorRuntime(learning.sessions, CatalogManager(Path(root)).list())))

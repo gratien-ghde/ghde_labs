@@ -54,7 +54,7 @@ class LearningTests(unittest.TestCase):
         self.assertEqual(self.repo.resources(self.a.id), {'project': 'original'})
         with self.repo.connect() as db:
             self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0], 2)
-            self.assertEqual(db.execute('SELECT version FROM learning_schema').fetchone()[0], 2)
+            self.assertEqual(db.execute('SELECT version FROM learning_schema').fetchone()[0], 3)
         self.assertEqual(len(self.repo.list_sessions()), 2)
 
     def test_attempts_independent_and_numbered(self):

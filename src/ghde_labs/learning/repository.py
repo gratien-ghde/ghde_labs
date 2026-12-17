@@ -47,6 +47,16 @@ SCHEMA = (
         files_json TEXT NOT NULL, error TEXT, created_at TEXT NOT NULL)''',
     'CREATE INDEX IF NOT EXISTS learning_correction_releases_session ON learning_correction_releases(session_id,created_at)',
     'CREATE INDEX IF NOT EXISTS learning_correction_releases_batch ON learning_correction_releases(batch_id)',
+    '''CREATE TABLE IF NOT EXISTS learning_document_deliveries (
+        id TEXT PRIMARY KEY, batch_id TEXT NOT NULL,
+        session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE RESTRICT,
+        group_id TEXT NOT NULL, participant_id TEXT NOT NULL, lab_id TEXT NOT NULL, lab_version TEXT NOT NULL,
+        target_path TEXT NOT NULL, released_by TEXT NOT NULL,
+        status TEXT NOT NULL CHECK(status IN ('pending','delivered','failed')),
+        files_json TEXT NOT NULL, error TEXT, created_at TEXT NOT NULL, completed_at TEXT,
+        UNIQUE(batch_id,session_id))''',
+    'CREATE INDEX IF NOT EXISTS learning_document_deliveries_session ON learning_document_deliveries(session_id,created_at)',
+
 )
 
 
@@ -73,14 +83,14 @@ class SQLiteLearningStore:
                 db.execute(SCHEMA[0])
                 version = db.execute('SELECT version FROM learning_schema WHERE singleton=1').fetchone()
                 current = version[0] if version is not None else 0
-                if current not in (0, 1, 2):
+                if current not in (0, 1, 2, 3):
                     raise ValidationError(f'Unsupported learning DB schema version: {current}')
                 for sql in SCHEMA[1:]:
                     db.execute(sql)
                 if current == 0:
-                    db.execute('INSERT INTO learning_schema VALUES (1,2)')
-                elif current == 1:
-                    db.execute('UPDATE learning_schema SET version=2 WHERE singleton=1')
+                    db.execute('INSERT INTO learning_schema VALUES (1,3)')
+                elif current < 3:
+                    db.execute('UPDATE learning_schema SET version=3 WHERE singleton=1')
             yield db
 
     @staticmethod
@@ -228,6 +238,82 @@ class SQLiteLearningStore:
             item['files'] = json.loads(item.pop('files_json'))
             result.append(item)
         return result
+
+    def record_document_delivery(self, session_id, batch_id, target_path, released_by, files):
+        encoded = canonical_json(files)
+        if len(encoded.encode('utf-8')) > 64 * 1024:
+            raise ValidationError('Document delivery manifest exceeds 64 KiB')
+        with self.connect() as db, db:
+            db.execute('BEGIN IMMEDIATE')
+            session = self._session(db, session_id)
+            record = {'id':str(uuid4()), 'batch_id':batch_id, 'session_id':session_id,
+                      'group_id':session['group_id'], 'participant_id':session['participant_id'],
+                      'lab_id':session['lab_id'], 'lab_version':session['lab_version'],
+                      'target_path':target_path, 'released_by':released_by,
+                      'status':'pending', 'files_json':encoded, 'error':None,
+                      'created_at':now(), 'completed_at':None}
+            db.execute("""INSERT INTO learning_document_deliveries
+                VALUES (:id,:batch_id,:session_id,:group_id,:participant_id,:lab_id,:lab_version,
+                :target_path,:released_by,:status,:files_json,:error,:created_at,:completed_at)""", record)
+            record['files'] = json.loads(record.pop('files_json'))
+            return record
+
+    def complete_document_delivery(self, delivery_id, status, error=None):
+        if status not in ('delivered','failed'):
+            raise ValidationError('Invalid document delivery status')
+        with self.connect() as db, db:
+            db.execute('BEGIN IMMEDIATE')
+            updated = db.execute("""UPDATE learning_document_deliveries
+                SET status=?,error=?,completed_at=? WHERE id=? AND status='pending'""",
+                (status, str(error)[:1000] if error else None, now(), delivery_id)).rowcount
+            if not updated:
+                raise ValidationError('Document delivery is missing or no longer pending')
+            item = dict(db.execute('SELECT * FROM learning_document_deliveries WHERE id=?',
+                                   (delivery_id,)).fetchone())
+            item['files'] = json.loads(item.pop('files_json'))
+            return item
+
+    def list_document_deliveries(self, *, session_id, limit=500):
+        if type(limit) is not int or not 1 <= limit <= 5000:
+            raise ValidationError('Invalid document delivery history limit')
+        with self.connect() as db:
+            self._session(db, session_id)
+            rows = db.execute("""SELECT * FROM learning_document_deliveries WHERE session_id=?
+                ORDER BY created_at DESC,id DESC LIMIT ?""",(session_id,limit)).fetchall()
+            result = []
+            for row in rows:
+                item = dict(row)
+                item['files'] = json.loads(item.pop('files_json'))
+                result.append(item)
+            return result
+
+    def dashboard_sessions(self, group_id, lab_id):
+        """One scoped persisted summary; no Docker observation or implicit collection."""
+        with self.connect() as db, db:
+            rows = db.execute("""SELECT s.*,p.display_name,
+                (SELECT COUNT(*) FROM learning_attempts a WHERE a.session_id=s.id) AS attempt_count,
+                (SELECT COUNT(*) FROM learning_artifacts f JOIN learning_attempts a ON f.attempt_id=a.id
+                    WHERE a.session_id=s.id) AS artifact_count,
+                (SELECT e.created_at FROM learning_events e JOIN learning_attempts a ON a.id=e.attempt_id
+                    WHERE a.session_id=s.id AND e.event_type='collection.result'
+                    ORDER BY e.created_at DESC,e.id DESC LIMIT 1) AS last_collection_at,
+                (SELECT c.status FROM learning_correction_releases c WHERE c.session_id=s.id
+                    ORDER BY c.created_at DESC,c.id DESC LIMIT 1) AS last_correction_status
+                FROM sessions s JOIN participants p ON p.id=s.participant_id
+                WHERE s.group_id=? AND s.lab_id=? ORDER BY s.participant_id,s.id""", (group_id, lab_id)).fetchall()
+            return [dict(row) for row in rows]
+
+    def session_artifacts(self, session_id):
+        """Metadata only; all immutable snapshots, including previous runtimes."""
+        with self.connect() as db, db:
+            self._session(db, session_id)
+            rows = db.execute("""SELECT f.*,a.session_id,a.exercise_id,a.number AS attempt_number,
+                    a.lab_id,a.lab_version,a.learning_version,a.manifest_sha256,
+                    s.group_id,s.participant_id
+                FROM learning_artifacts f JOIN learning_attempts a ON a.id=f.attempt_id
+                    JOIN sessions s ON s.id=a.session_id WHERE a.session_id=?
+                ORDER BY a.exercise_id,a.number,f.created_at,f.id""", (session_id,)).fetchall()
+            return [dict(row) for row in rows]
 
     def get_artifact(self, artifact_id):
         with self.connect() as db:

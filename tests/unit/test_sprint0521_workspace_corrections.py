@@ -261,14 +261,14 @@ class CorrectionReleaseTests(unittest.TestCase):
             status = main(['--root', str(self.root), 'learning', 'correction-release', '--session-id', self.p1.id])
         self.assertEqual(status, 1)
 
-    def test_learning_schema_v1_migrates_to_v2(self):
+    def test_learning_schema_v1_migrates_to_v3(self):
         db_path = self.root / 'runtime/ghde-labs.sqlite3'
         with self.sessions.connect() as db:
             db.execute('CREATE TABLE IF NOT EXISTS learning_schema (singleton INTEGER PRIMARY KEY CHECK(singleton=1), version INTEGER NOT NULL)')
             db.execute('INSERT OR REPLACE INTO learning_schema VALUES (1,1)')
         self.repository.list_correction_releases()
         with self.sessions.connect() as db:
-            self.assertEqual(db.execute('SELECT version FROM learning_schema WHERE singleton=1').fetchone()[0], 2)
+            self.assertEqual(db.execute('SELECT version FROM learning_schema WHERE singleton=1').fetchone()[0], 3)
             self.assertIsNotNone(db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='learning_correction_releases'").fetchone())
 
 

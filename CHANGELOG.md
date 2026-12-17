@@ -1,5 +1,34 @@
 # Changelog
 
+## Sprint 05.2.6 — Workspace capture visibility and direct exchange
+- Read-only session inspection no longer competes with the exclusive lifecycle/collection lock; suppress access on a concurrent persisted deployment change.
+- Show latest verified snapshot file count, preview, source container and explicit empty/failed states; focus a single collection target automatically and persist collection lock failures.
+- Deliver trainer documents directly to workspace/exchange with verified content and no overwrite. Old delivery folders remain unchanged.
+- Add regression tests for lock contention, workspace TAR-to-ZIP, empty captures and direct delivery. See INSTALL-SPRINT-05.2.6.md.
+
+## Sprint 05.2.5 — Participant portal session isolation
+- Bind the participant portal URL, browser credential, session API and gateway launch to the same explicit session ID. Multiple participant tabs in one browser no longer share one portal credential.
+- Display participant ID, reject unscoped legacy launches, migrate unused legacy invitations and require renewal of previous activated access.
+- Add multi-session regression tests. No Docker or database schema changes. See INSTALL-SPRINT-05.2.5.md.
+
+## Sprint 05.2.4 — Direct workspace export and delivery confirmation
+- Add workspace capture independent of lab learning manifests, with separate immutable captures of the standard workspace and the read-only lab resources in one ungraded system attempt.
+- Export the latest complete capture directly into workspace/ and ressources/ folders (per participant for group exports), with no nested exercise/attempt ZIPs; keep historical artifact export separately. Never silently substitute older resources for a failed latest capture.
+- Harden document delivery with an ASCII-safe receiver argument envelope, a required receipt verifying the delivered file list and hashes, and the exact destination shown in Recent operations. No image, Compose, manifest or database schema change.
+- Add tests and installation instructions. See INSTALL-SPRINT-05.2.4.md.
+
+## Sprint 05.2.3 — Trainer document exchange
+- Send multiple arbitrary documents from the private Learning dashboard to selected sessions within a group/lab. Files are staged temporarily and copied to a new delivery-specific directory in the participant exchange workspace; the non-root runtime receiver verifies content and never overwrites existing files.
+- Preserve per-session delivery audit metadata (file names, sizes, SHA-256, timestamps, status, destination) with an additive SQLite learning schema v3 migration. A failed or stopped session does not block delivery to other selected running sessions.
+- No new Python dependencies, image build or Compose changes. Existing correction/collection/export workflows remain unchanged. See INSTALL-SPRINT-05.2.3.md.
+
+## Sprint 05.2.2 — Learning dashboard
+- Add trainer-only Learning tab and versioned API over the existing learning engine: scoped group/lab/session selection, fresh attempts, operation polling, persisted artifact/collection/release history.
+- Export verified individual artifacts or a selected-session bundle including a manifest, with bounded size and no client-controlled disk paths.
+- Publish selected, hash-confirmed correction files to explicitly selected sessions; new assignments cannot expand the release scope.
+- Fix Windows Docker diagnostic output decoding (UTF-8 binary stdout); preserve existing deployment profiles and runtime data.
+- Add application/HTTP tests; no automatic evaluation, public endpoint or database schema change. See INSTALL-SPRINT-05.2.2.md.
+
 ## Sprint 05.2.1 — Windows hotfix
 - Publish corrections using a binary TAR stream with explicit POSIX mode 0644 and root ownership, independent of host filesystem permissions. Supports stopped containers.
 - Verify TAR permissions/ownership and binary subprocess input in unit tests.

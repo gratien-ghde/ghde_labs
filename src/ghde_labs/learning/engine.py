@@ -17,13 +17,22 @@ class LearningEngine:
     def definition(self, lab_id):
         return self.catalog.get(lab_id)
 
-    def start_attempt(self, session_id, exercise_id):
+    def start_attempt(self, session_id, exercise_id, *, expected_manifest_sha256=None):
         session = self.sessions.get_session(session_id)
         definition = self.definition(session.lab_id)
+        if expected_manifest_sha256 is not None and definition['manifest_sha256'] != expected_manifest_sha256:
+            raise ValidationError('Learning definition changed; refresh and confirm again')
         exercise = next((e for e in definition['exercises'] if e['id'] == exercise_id), None)
         if exercise is None:
             raise ValidationError(f'Unknown exercise: {exercise_id}')
         return self.repository.create_attempt(session_id, definition, exercise)
+
+    def start_workspace_snapshot(self, session_id):
+        """Create a pinned ungraded system snapshot, not an exercise from learning.yaml."""
+        from .workspace import definition
+        session = self.sessions.get_session(session_id)
+        manifest = definition(session)
+        return self.repository.create_attempt(session_id, manifest, manifest['exercises'][0])
 
     def list_attempts(self, session_id):
         return self.repository.list_attempts(session_id)

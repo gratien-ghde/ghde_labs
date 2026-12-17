@@ -165,6 +165,44 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(len(self.engine.detail(self.attempt)['artifacts']),2)
         self.assertEqual(len(self.engine.detail(b)['artifacts']),1)
 
+    def test_workspace_zip_from_docker_tar_preserves_target_files(self):
+        from ghde_labs.application.workspace_export import export_workspaces, workspace_preview
+        def copy(args,cwd,stdout,stderr,**kwargs):
+            self.assertEqual(args[:2],['docker','cp'])
+            cid,path=args[2].split(':',1)
+            stderr.write_bytes(b'')
+            root=Path(path).name
+            with tarfile.open(stdout,'w') as tar:
+                tar_entry(tar,root)
+                if root=='workspace':
+                    for child in ('livrable','projects','exchange','exercises'):
+                        tar_entry(tar,root+'/'+child)
+                    tar_entry(tar,root+'/livrable/rapport.txt',cid.encode())
+                    tar_entry(tar,root+'/projects/source.c',b'int main(void) { return 0; }')
+                    tar_entry(tar,root+'/exchange/notes.txt',b'trainer feedback')
+                else:
+                    self.assertEqual(root,'ressources')
+                    tar_entry(tar,root+'/guide.txt',b'guide')
+            return 0
+        self.runtime.command=copy
+        for session in (self.a,self.b):
+            attempt=self.engine.start_workspace_snapshot(session.id)
+            result=self.collector.collect(attempt['id'])
+            self.assertEqual(result['status'],'collected')
+            preview=workspace_preview(self.engine,session.id)
+            self.assertEqual(preview['roots']['workspace']['file_count'],3)
+            self.assertEqual(preview['roots']['workspace']['container_id'],
+                             self.docker.sessions[(project_name(session),'workstation')])
+        targets=[{'id':s.id,'participant_id':s.participant_id} for s in (self.a,self.b)]
+        tmp,path,_=export_workspaces(self.engine,targets,'g',self.a.lab_id)
+        try:
+            with zipfile.ZipFile(path) as z:
+                for s in (self.a,self.b):
+                    self.assertEqual(z.read('participant-'+s.participant_id+'/workspace/livrable/rapport.txt'),
+                                     self.docker.sessions[(project_name(s),'workstation')].encode())
+        finally:
+            tmp.cleanup()
+
     def test_owner_mismatch_no_copy(self):
         self.docker.wrong_owner = True
         result = self.collector.collect(self.attempt,'result-file')

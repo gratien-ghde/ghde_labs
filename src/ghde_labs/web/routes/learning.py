@@ -1,0 +1,144 @@
+"""Private dashboard learning API; no participant routes or client-controlled disk paths."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import FileResponse, HTMLResponse
+from starlette.background import BackgroundTask
+from starlette.concurrency import run_in_threadpool
+
+from ...application.operations import OperationBusy
+from .catalog_management import operations, require_write
+from ...learning.exchange import MAX_WIRE_BYTES, MEDIA_TYPE
+from .groups import body
+
+router = APIRouter()
+BASE = '/api/v1/learning'
+
+
+def service(request):
+    svc = request.app.state.learning_management
+    if svc is None:
+        raise HTTPException(503, 'Learning management not configured')
+    return svc
+
+
+def call(fn, *args):
+    try:
+        return fn(*args)
+    except OperationBusy as exc:
+        raise HTTPException(409, str(exc)) from exc
+    except (ValueError, OSError) as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+def download(result):
+    temp, path, filename = result
+    # Always attachment/octet-stream; collected bytes are untrusted, not renderable web pages.
+    return FileResponse(path, filename=filename, media_type='application/octet-stream',
+                        background=BackgroundTask(temp.cleanup),
+                        headers={'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store'})
+
+
+@router.get('/learning', response_class=HTMLResponse)
+def page(request: Request):
+    return request.app.state.templates.TemplateResponse(request=request, name='learning.html',
+        context={'active_page': 'learning'})
+
+
+@router.get(BASE + '/groups/{group_id}/labs/{lab_id}')
+def overview(request: Request, group_id: str, lab_id: str):
+    return call(service(request).overview, group_id, lab_id)
+
+
+@router.get(BASE + '/groups/{group_id}/labs/{lab_id}/corrections')
+def corrections(request: Request, group_id: str, lab_id: str):
+    return call(service(request).correction_files, group_id, lab_id)
+
+
+@router.get(BASE + '/sessions/{session_id}')
+def session(request: Request, session_id: str):
+    return call(service(request).session, session_id)
+
+
+@router.get(BASE + '/sessions/{session_id}/attempts/{attempt_id}')
+def attempt(request: Request, session_id: str, attempt_id: str):
+    return call(service(request).attempt, session_id, attempt_id)
+
+
+@router.get(BASE + '/sessions/{session_id}/artifacts/{artifact_id}/download')
+def artifact(request: Request, session_id: str, artifact_id: str):
+    return download(call(service(request).individual_export, session_id, artifact_id))
+
+
+@router.post(BASE + '/export')
+async def export(request: Request):
+    data = await body(request, 'learning-export')
+    return download(await run_in_threadpool(call, service(request).bundle_export, data))
+
+
+@router.post(BASE + '/collect', status_code=202)
+async def collect(request: Request):
+    data = await body(request, 'learning-collect')
+    svc = service(request)
+    await run_in_threadpool(call, svc.check_collection, data)
+    return call(operations(request).submit, 'LEARNING_COLLECT', data['group_id'],
+                lambda log: svc.collect(data, log))
+
+
+@router.post(BASE + '/workspaces/collect', status_code=202)
+async def collect_workspaces(request: Request):
+    data = await body(request, 'learning-workspace-collect')
+    svc = service(request)
+    await run_in_threadpool(call, svc._targets, data)
+    return call(operations(request).submit, 'LEARNING_WORKSPACE_COLLECT', data['group_id'],
+                lambda log: svc.collect_workspaces(data, log))
+
+
+@router.post(BASE + '/workspaces/export')
+async def export_workspaces(request: Request):
+    data = await body(request, 'learning-workspace-export')
+    return download(await run_in_threadpool(call, service(request).workspace_export, data))
+
+
+@router.post(BASE + '/corrections/release', status_code=202)
+async def release(request: Request):
+    data = await body(request, 'learning-release')
+    svc = service(request)
+    await run_in_threadpool(call, svc.check_corrections, data)
+    return call(operations(request).submit, 'LEARNING_RELEASE', data['group_id'],
+                lambda log: svc.publish(data, log))
+
+
+@router.post(BASE + '/documents/send', status_code=202)
+async def send_documents(request: Request):
+    require_write(request, 'learning-send-documents')
+    if request.headers.get('content-type','').split(';')[0].strip().lower() != MEDIA_TYPE:
+        raise HTTPException(415, 'GHDE document upload required')
+    svc = service(request)
+    temp = TemporaryDirectory(prefix='ghde-document-upload-')
+    owned_by_job = False
+    try:
+        stage = Path(temp.name)
+        wire = stage / 'upload'
+        size = 0
+        with wire.open('xb') as out:
+            async for chunk in request.stream():
+                size += len(chunk)
+                if size > MAX_WIRE_BYTES:
+                    raise HTTPException(413, 'Document upload exceeds 100 MiB plus metadata')
+                await run_in_threadpool(out.write, chunk)
+        data, files = await run_in_threadpool(call, svc.prepare_documents, wire, stage)
+        wire.unlink()
+
+        def run(log):
+            try:
+                return svc.send_documents(data, files, log)
+            finally:
+                temp.cleanup()
+
+        op = call(operations(request).submit, 'LEARNING_SEND_DOCUMENTS', data['group_id'], run)
+        owned_by_job = True
+        return op
+    finally:
+        if not owned_by_job:
+            temp.cleanup()
