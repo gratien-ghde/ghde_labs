@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GHDE Labs — Éditeur de code</title>
+  <title>GHDE Labs — Éditeur et fichiers</title>
   <link rel="stylesheet" href="/style.css">
   <script src="/editor.js" defer></script>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand"><span class="brand-mark">GH</span><div><strong>GHDE Labs</strong><span>Éditeur de code</span></div></div>
+    <div class="brand"><span class="brand-mark">GH</span><div><strong>GHDE Labs</strong><span>Éditeur et fichiers</span></div></div>
     <div class="top-actions">
       <button id="reload" type="button" disabled>Recharger</button>
       <button id="save" class="primary" type="button" disabled>Enregistrer <kbd>Ctrl S</kbd></button>
@@ -22,8 +22,31 @@
         <button id="new-file" type="button">+ Fichier</button>
         <button id="new-folder" type="button">+ Dossier</button>
       </div>
-      <div class="breadcrumb"><button id="up" type="button" title="Dossier parent" disabled>↑</button><span id="folder-path" title="workspace">workspace</span></div>
+      <div class="transfer-actions">
+        <button id="upload-files" type="button" title="Importer des fichiers depuis votre PC">↑ Fichiers</button>
+        <button id="upload-folder" type="button" title="Importer un dossier depuis votre PC">↑ Dossier</button>
+        <input id="file-picker" type="file" multiple hidden>
+        <input id="folder-picker" type="file" webkitdirectory multiple hidden>
+      </div>
+      <div class="breadcrumb" id="breadcrumb"><button id="up" type="button" title="Dossier parent" disabled>↑</button><span id="folder-path" title="workspace">workspace</span></div>
       <div id="files" class="file-list" aria-live="polite"></div>
+      <div id="drop-zone" class="drop-zone" tabindex="0">Déposez des fichiers ou dossiers ici depuis votre PC</div>
+      <div class="selection-panel">
+        <div id="selection-label" class="selection-label">Aucun élément sélectionné</div>
+        <div class="manager-actions" aria-label="Actions sur la sélection">
+          <button id="open-selected" type="button" disabled>Ouvrir</button>
+          <button id="rename-selected" type="button" disabled>Renommer</button>
+          <button id="copy-selected" type="button" disabled>Copier</button>
+          <button id="cut-selected" type="button" disabled>Couper</button>
+          <button id="paste-selected" type="button" disabled>Coller ici</button>
+          <button id="delete-selected" type="button" class="danger" disabled>Supprimer</button>
+          <button id="download-selected" type="button" disabled>↓ Télécharger</button>
+          <button id="download-zip" type="button">↓ ZIP</button>
+        </div>
+        <div id="clipboard-label" class="side-note clipboard-label"></div>
+        <button id="drag-download" type="button" draggable="false" disabled title="Glisser vers l’Explorateur Windows (selon navigateur)">⇄ Glisser vers le PC</button>
+        <p class="side-note transfer-hint">Clic pour ouvrir · clic droit (ou Maj+clic) pour sélectionner et gérer.</p>
+      </div>
       <p id="file-notice" class="side-note"></p>
     </aside>
     <section class="workbench" aria-label="Zone d’édition">
@@ -46,6 +69,16 @@
       </div>
     </section>
   </main>
+  <div id="file-context" class="file-context" role="group" aria-label="Actions sur le fichier" hidden>
+    <button type="button" data-action="open-selected">Ouvrir</button>
+    <button type="button" data-action="copy-selected">Copier</button>
+    <button type="button" data-action="cut-selected">Couper</button>
+    <button type="button" data-action="paste-selected">Coller ici</button>
+    <button type="button" data-action="rename-selected">Renommer</button>
+    <button type="button" data-action="download-selected">Télécharger</button>
+    <button type="button" data-action="download-zip">Télécharger ZIP</button>
+    <button type="button" class="danger" data-action="delete-selected">Supprimer</button>
+  </div>
   <footer><span id="status" role="status" aria-live="polite">Chargement du workspace…</span></footer>
   <dialog id="create-dialog">
     <form id="create-form">

@@ -369,6 +369,57 @@ class DockerBackend:
                          'type': a.type, 'url': 'http://' + raw + a.path})
         return {'access': urls}
 
+    def verify_gateway_access(self, session, details):
+        """One targeted Docker read for the already validated deployed project.
+
+        The full Compose/manifest validation remains part of launching and
+        lifecycle operations. Do not rediscover networks, volumes or Compose
+        configuration for every HTTP asset request.
+        """
+        from urllib.parse import urlsplit
+        from .application.gateway import safe_endpoint
+        containers = (details.get('observed') or {}).get('containers') or []
+        access = details.get('access') or []
+        names = [c.get('name') for c in containers]
+        services = [c.get('service') for c in containers]
+        if (not names or not access or any(not isinstance(n, str) or not n or n.startswith('-') for n in names)
+                or len(set(names)) != len(names) or len(set(services)) != len(services)):
+            raise ValidationError('Incomplete persisted deployment')
+        expected = {}
+        for item in access:
+            if not safe_endpoint(item) or item.get('service') not in services:
+                raise ValidationError('Invalid persisted endpoint')
+            key = (item['service'], str(item['container_port']) + '/tcp')
+            if key in expected:
+                raise ValidationError('Duplicate persisted endpoint')
+            expected[key] = str(urlsplit(item['url']).port)
+        rows = json_records(self.runner(
+            ['docker', 'container', 'inspect', '--', *names], self.lab.compose_file.parent, timeout=10))
+        if len(rows) != len(names):
+            raise ValidationError('Incomplete live inspection')
+        seen = set()
+        published = {}
+        for row in rows:
+            name = str(row.get('Name') or '').lstrip('/')
+            labels = (row.get('Config') or {}).get('Labels') or {}
+            service = labels.get('com.docker.compose.service')
+            state = row.get('State') or {}
+            health = (state.get('Health') or {}).get('Status')
+            if (name not in names or name in seen or containers[names.index(name)].get('service') != service
+                    or labels.get('com.docker.compose.project') != project_name(session)
+                    or state.get('Status') != 'running' or health not in (None, 'healthy')):
+                raise ValidationError('Container ownership or readiness changed')
+            seen.add(name)
+            for port, bindings in ((row.get('NetworkSettings') or {}).get('Ports') or {}).items():
+                if not bindings:
+                    continue
+                if len(bindings) != 1 or bindings[0].get('HostIp') != '127.0.0.1':
+                    raise ValidationError('Unexpected live port binding')
+                published[(service, port)] = bindings[0].get('HostPort')
+        if published != expected:
+            raise ValidationError('Live port bindings changed')
+        return access
+
     def diagnostics(self, session, service):
         """Bounded read-only diagnostic snapshot for a single owned service."""
         if service not in self._compose_config(session).get('services', {}):

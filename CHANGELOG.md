@@ -1,5 +1,15 @@
 # Changelog
 
+## Sprint 05.2.9 — Navigation and gateway performance
+- Open files/folders with a single click, keep management actions on right-click or modifier selection; cancel stale reads, prepare download tickets on demand only.
+- Verify all deployed endpoints in one targeted Docker inspect per session every two seconds at most, with read-only SQLite checks on every request and full validation on launch.
+- Workstation image ghde-terminal:0.2.2-dev; offline rebuild from 05.2.8. See INSTALL-SPRINT-05.2.9.md.
+
+## Sprint 05.2.8 — Participant file manager and PC transfers
+- Add binary upload, folder import and external/internal drag-and-drop, copy/cut/paste, rename, delete, individual and ZIP download; browser-dependent native drag-out with explicit download fallback.
+- Use bounded chunked uploads, portable path validation, no-clobber publication, protected educational roots, session-scoped download tickets and existing gateway isolation.
+- Share the same workspace and artifact collector. Bump workstation image to ghde-terminal:0.2.1-dev; include an offline rebuild Dockerfile using the already installed 05.2.7 image. See INSTALL-SPRINT-05.2.8.md.
+
 ## Sprint 05.2.7 — Participant workstation and web editor
 - Add Vim, Nano and tree; version the workstation image as ghde-terminal:0.2.0-dev.
 - Run a lightweight non-root workspace text editor alongside ttyd, exposing a second dynamic loopback endpoint through session-scoped gateway access.

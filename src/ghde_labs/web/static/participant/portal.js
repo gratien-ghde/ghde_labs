@@ -9,8 +9,8 @@
     const div=document.createElement('article');div.className='app';
     const icon=document.createElement('span');icon.className='icon';icon.textContent=a.type==='terminal'?'TERMINAL':a.type==='editor'?'ESPACE DE TRAVAIL':'APPLICATION WEB';
     const title=document.createElement('h2');const path=a.path||(a.url?new URL(a.url).pathname:'/');
-    title.textContent=a.type==='editor'?'Éditeur de code':a.type==='terminal'?'Terminal Linux':path.split('/').filter(Boolean)[0]||a.service;
-    const description=document.createElement('span');description.className='muted';description.textContent=a.type==='editor'?'Fichiers du workspace':path==='/'?a.service:path;
+    title.textContent=a.type==='editor'?'Éditeur et fichiers':a.type==='terminal'?'Terminal Linux':path.split('/').filter(Boolean)[0]||a.service;
+    const description=document.createElement('span');description.className='muted';description.textContent=a.type==='editor'?'Éditer, importer et télécharger les fichiers du workspace':path==='/'?a.service:path;
     let link;
     if(a.endpoint){
       link=document.createElement('button');link.type='button';link.className='open';link.textContent='Ouvrir ↗';

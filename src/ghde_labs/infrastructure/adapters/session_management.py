@@ -21,6 +21,30 @@ class LocalSessionManagementAdapter:
     def inspect(self, session_id):
         return SessionManager(self.repo, self.catalog.list()).execute('inspect', session_id)
 
+    def gateway_access(self, session_id):
+        from ...models import SessionState
+        import sqlite3
+        try:
+            session, details = self.repo.read_deployment(session_id)
+        except sqlite3.Error as exc:
+            raise ValidationError('Environment unavailable') from exc
+        if (session.state != SessionState.RUNNING or session.backend != 'docker'
+                or details.get('project') != project_name(session) or not details.get('config_sha256')):
+            raise ValidationError('Environment unavailable')
+        # No catalogue revalidation on the hot path: only read the deployed
+        # project. Launch still performs full validation against Compose.
+        lab = self.catalog.list().get(session.lab_id)
+        if not lab or lab.version != session.lab_version:
+            raise ValidationError('Assigned lab version unavailable')
+        access = DockerBackend(lab).verify_gateway_access(session, details)
+        try:
+            unchanged = self.repo.read_deployment(session_id) == (session, details)
+        except sqlite3.Error as exc:
+            raise ValidationError('Environment unavailable') from exc
+        if not unchanged:
+            raise ValidationError('Environment changed')
+        return access
+
     def execute(self, action, session_id, expected_states):
         return SessionManager(self.repo, self.catalog.list()).execute(action, session_id, expected_states=expected_states)
 

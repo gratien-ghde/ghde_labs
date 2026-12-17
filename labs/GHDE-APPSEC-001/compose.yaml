@@ -2,7 +2,7 @@
 # Build the shared terminal explicitly; pull the two upstream images before provisioning.
 services:
   workstation:
-    image: ghde-terminal:0.2.0-dev
+    image: ghde-terminal:0.2.2-dev
     build:
       context: ../../images/terminal
     pull_policy: never

@@ -105,9 +105,22 @@ See [INSTALL-SPRINT-04.1.md](INSTALL-SPRINT-04.1.md) for installation, local gat
 
 Participant invitations now open a session-specific portal path with a path-scoped credential and explicit server-side session checks for application launches. Renew previously activated invitations and close legacy portal tabs before retesting. No image rebuild or reprovisioning required. See [INSTALL-SPRINT-05.2.5.md](INSTALL-SPRINT-05.2.5.md).
 
-## Workstation and native web editor — Sprint 05.2.7
+## Workstation et gestionnaire de fichiers — Sprint 05.2.9
 
-The shared workstation image `ghde-terminal:0.2.0-dev` includes Vim, Nano, tree and a lightweight browser editor running as the same non-root student user. It exposes a distinct session-scoped gateway endpoint for the standard workspace, with file navigation, creation, editable UTF-8 tabs, basic syntax highlighting and conflict-aware saves. Both labs publish editor port 7682 through a dynamic loopback binding alongside terminal port 7681. Back up work before installing; rebuild the image and reprovision test sessions. See [INSTALL-SPRINT-05.2.7.md](INSTALL-SPRINT-05.2.7.md).
+L'image commune ghde-terminal:0.2.2-dev inclut Vim, Nano, tree et l'éditeur web.
+La carte **Éditeur et fichiers** permet les transferts PC ↔ workspace : import
+de fichiers/dossiers, navigation, édition UTF-8, glisser-déposer interne,
+copier/couper/coller, renommage, suppression confirmée, téléchargement individuel
+et ZIP. Le glisser-déposer sortant est proposé sur Chromium selon les capacités
+du navigateur ; le téléchargement est disponible en complément. Le terminal,
+le gestionnaire et la collecte Learning utilisent le même workspace isolé par
+participant. Les ports 7681 et 7682 restent dynamiques et loopback.
+
+Pour la mise à jour, sauvegarder les workspaces avant reprovisionnement.
+Le Dockerfile.offline reconstruit l'image à partir de la base locale du sprint
+05.2.8 sans téléchargement de paquets ; voir
+[INSTALL-SPRINT-05.2.9.md](INSTALL-SPRINT-05.2.9.md).
+
 
 ## Learning foundation — Sprints 05.1 to 05.2.6
 

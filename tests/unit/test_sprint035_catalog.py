@@ -39,7 +39,7 @@ class FakeRunner:
             if self.missing: raise ValidationError('No such image')
             return json.dumps([{'Id': 'sha256:' + 'a'*64, 'Size': 12345}])
         if args[4:5] == ['config']:
-            return json.dumps({'services': {'workstation': {'image': 'ghde-terminal:0.2.0-dev', 'build': {'context': '../../images/terminal'}}}})
+            return json.dumps({'services': {'workstation': {'image': 'ghde-terminal:0.2.2-dev', 'build': {'context': '../../images/terminal'}}}})
         if args[4:5] == ['build']:
             self.entered.set()
             if not self.release.wait(5): raise RuntimeError('Test timed out')

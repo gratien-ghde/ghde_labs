@@ -1,21 +1,17 @@
-FROM ghde-terminal:0.1.0-dev
-
+# Rebuild from the already installed Sprint 05.2.8 workstation image.
+# No apt, pip, npm, CDN or external build context.
+ARG BASE_IMAGE=ghde-terminal:0.2.1-dev
+FROM ${BASE_IMAGE}
 USER root
-
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends vim nano tree \
-    && rm -rf /var/lib/apt/lists/*
-
+RUN command -v python3 && command -v ttyd && command -v vim && command -v nano && command -v tree \
+    && rm -rf /opt/ghde/editor
 COPY editor/ /opt/ghde/editor/
-RUN chown -R root:root /opt/ghde/editor \
-    && chmod -R a-w /opt/ghde/editor
-
+RUN chown -R root:root /opt/ghde/editor && chmod -R a-w /opt/ghde/editor
 COPY entrypoint.sh /usr/local/bin/ghde-entrypoint
-RUN chmod 0555 /usr/local/bin/ghde-entrypoint
-
+RUN sed -i 's/\r$//' /usr/local/bin/ghde-entrypoint \
+    && chmod 0555 /usr/local/bin/ghde-entrypoint
 EXPOSE 7681 7682
-
 USER student
 WORKDIR /home/student
-
+ENTRYPOINT []
 CMD ["/usr/local/bin/ghde-entrypoint"]

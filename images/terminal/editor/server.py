@@ -3,23 +3,34 @@
 Run behind the GHDE session-scoped gateway. The container's published port is
 host-loopback only. Direct loopback access is for the local administrator.
 """
+import ctypes
 import errno
 import hashlib
 import json
 import os
 import re
 import stat
+import shutil
+import tempfile
+import time
+import zipfile
 import threading
 import unicodedata
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, quote, urlsplit
 from uuid import uuid4
 
 MAX_TEXT = 1024 * 1024
 MAX_BODY = 6 * MAX_TEXT + 8192
 MAX_ENTRIES = 2000
+MAX_UPLOAD = 12 * 1024 * 1024  # below the existing gateway's 16 MiB request cap
+MAX_TRANSFER = 100 * 1024 * 1024
+MAX_TREE = 10000
+CHUNK = 64 * 1024
+STANDARD_DIRS = {'exercises', 'projects', 'exchange', 'livrable'}
+
 ROOT = Path('/home/student/workspace')
 STATIC = Path(__file__).parent / 'static'
 DIR_FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
@@ -57,6 +68,8 @@ class Workspace:
     def __init__(self, root=ROOT):
         self.root = Path(root).absolute()
         self.lock = threading.RLock()
+        self.tickets = {}
+        self.uploads = {}
 
     @contextmanager
     def directory(self, components):
@@ -176,6 +189,348 @@ class Workspace:
         return {'path':path,'revision':hashlib.sha256(data).hexdigest(),'size':len(data)}
 
 
+    def absent(self, fd, name, ignore=None):
+        with os.scandir(fd) as entries:
+            for index, entry in enumerate(entries):
+                if index >= MAX_ENTRIES:
+                    raise EditorError(413, 'Trop de fichiers dans ce dossier.')
+                if entry.name != ignore and self.key(entry.name) == self.key(name):
+                    raise EditorError(409, 'Ce nom existe déjà. Aucun élément remplacé.')
+
+    @staticmethod
+    def movable(p):
+        if len(p) == 1 and p[0] in STANDARD_DIRS:
+            raise EditorError(403, 'Les dossiers pédagogiques standards ne peuvent pas être déplacés, renommés ou supprimés.')
+
+    @staticmethod
+    def checked(fd, name):
+        info = os.stat(name, dir_fd=fd, follow_symlinks=False)
+        if not (stat.S_ISDIR(info.st_mode) or
+                (stat.S_ISREG(info.st_mode) and info.st_nlink == 1)):
+            raise EditorError(403, 'Liens et fichiers spéciaux interdits.')
+        return info
+
+    @staticmethod
+    @contextmanager
+    def opened(fd, name, info):
+        flags = DIR_FLAGS if stat.S_ISDIR(info.st_mode) else FILE_FLAGS
+        child = os.open(name, flags, dir_fd=fd)
+        try:
+            actual = os.fstat(child)
+            if ((actual.st_dev, actual.st_ino, stat.S_IFMT(actual.st_mode)) !=
+                    (info.st_dev, info.st_ino, stat.S_IFMT(info.st_mode)) or
+                    (stat.S_ISREG(actual.st_mode) and actual.st_nlink != 1)):
+                raise EditorError(409, 'Élément modifié pendant le transfert.')
+            yield child
+        finally:
+            os.close(child)
+
+    @staticmethod
+    def rename_noreplace(src_fd, src, dst_fd, dst):
+        # Linux/glibc: no ordinary rename fallback, since that could overwrite.
+        libc = ctypes.CDLL(None, use_errno=True)
+        rename = getattr(libc, 'renameat2', None)
+        if rename is None:
+            raise EditorError(503, 'Renommage sécurisé non disponible sur ce système.')
+        rename.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint]
+        rename.restype = ctypes.c_int
+        if rename(src_fd, os.fsencode(src), dst_fd, os.fsencode(dst), 1):
+            code = ctypes.get_errno()
+            raise OSError(code, os.strerror(code))
+
+    def tree(self, fd, name, relative, budget, directory, file, *, depth=0):
+        """Descriptor-relative, bounded traversal; visitors never receive an arbitrary host path."""
+        if depth > 64:
+            raise EditorError(413, 'Dossier trop profond.')
+        budget[0] += 1
+        if budget[0] > MAX_TREE:
+            raise EditorError(413, 'Trop d’éléments (limite : 10 000).')
+        info = self.checked(fd, name)
+        with self.opened(fd, name, info) as child:
+            if stat.S_ISDIR(info.st_mode):
+                directory(relative, info)
+                seen = set()
+                with os.scandir(child) as entries:
+                    for entry in entries:
+                        name_ok(entry.name)
+                        key = self.key(entry.name)
+                        if key in seen:
+                            raise EditorError(409, 'Noms incompatibles avec Windows dans ce dossier.')
+                        seen.add(key)
+                        self.tree(child, entry.name, relative + (entry.name,), budget, directory, file, depth=depth+1)
+            else:
+                budget[1] += info.st_size
+                if budget[1] > MAX_TRANSFER:
+                    raise EditorError(413, 'Sélection supérieure à 100 Mio.')
+                file(relative, info, child)
+
+    @staticmethod
+    def copy_bytes(fd, output, size):
+        # Copy exactly the observed length, checking growth and truncation.
+        remaining = size
+        while remaining:
+            data = os.read(fd, min(CHUNK, remaining))
+            if not data:
+                raise EditorError(409, 'Fichier modifié pendant le transfert.')
+            output.write(data)
+            remaining -= len(data)
+        if os.read(fd, 1):
+            raise EditorError(409, 'Fichier modifié pendant le transfert.')
+        if os.fstat(fd).st_nlink != 1:
+            raise EditorError(409, 'Fichier modifié pendant le transfert.')
+
+    def validate_tree(self, fd, name, prefix=()):
+        def validate(rel, *_):
+            parts('/'.join((*prefix,*rel)))
+        self.tree(fd, name, (name,), [0,0], validate, validate)
+
+    def transfer(self, source, destination, operation):
+        src, dst = parts(source), parts(destination)
+        if operation not in ('move', 'copy'):
+            raise EditorError(400, 'Opération non autorisée.')
+        if operation == 'move':
+            self.movable(src)
+        if src == dst or dst[:len(src)] == src:
+            raise EditorError(409, 'Destination identique ou située dans le dossier source.')
+        with self.lock, self.directory(src[:-1]) as sfd, self.directory(dst[:-1]) as dfd:
+            same_parent = os.path.samestat(os.fstat(sfd), os.fstat(dfd))
+            ignore = src[-1] if same_parent and operation == 'move' else None
+            self.absent(dfd, dst[-1], ignore)
+            if operation == 'move':
+                # Validate destination spelling and length, including descendants.
+                def check_destination(rel, *_):
+                    parts('/'.join((*src,*rel[1:])))
+                    parts('/'.join((*dst,*rel[1:])))
+                self.tree(sfd, src[-1], (src[-1],), [0,0], check_destination, check_destination)
+                self.rename_noreplace(sfd, src[-1], dfd, dst[-1])
+            else:
+                # Stage outside workspace (not visible to artifact collection).
+                with tempfile.TemporaryDirectory(prefix='.ghde-editor-', dir=self.root.parent) as temp:
+                    staging = Path(temp)
+                    def mkdir(rel, info):
+                        parts('/'.join((*dst,*rel[1:])))
+                        (staging.joinpath(*rel)).mkdir(mode=0o755)
+                    def copy(rel, info, fd):
+                        parts('/'.join((*dst,*rel[1:])))
+                        with staging.joinpath(*rel).open('xb') as out:
+                            self.copy_bytes(fd, out, info.st_size)
+                            os.fchmod(out.fileno(), 0o644 | (info.st_mode & 0o111))
+                    self.tree(sfd, src[-1], ('payload',), [0,0], mkdir, copy)
+                    tfd = os.open(temp, DIR_FLAGS)
+                    try:
+                        self.absent(dfd, dst[-1])
+                        self.rename_noreplace(tfd, 'payload', dfd, dst[-1])
+                    finally:
+                        os.close(tfd)
+        return {'source':source, 'path':destination, 'operation':operation}
+
+    def delete(self, path):
+        p = parts(path)
+        self.movable(p)
+        with self.lock, self.directory(p[:-1]) as fd:
+            info = self.checked(fd, p[-1])
+            self.validate_tree(fd, p[-1], p[:-1])
+            if stat.S_ISDIR(info.st_mode):
+                # Linux fd-based rmtree does not follow directory symlinks.
+                if not shutil.rmtree.avoids_symlink_attacks:
+                    raise EditorError(503, 'Suppression sécurisée indisponible.')
+                shutil.rmtree(p[-1], dir_fd=fd)
+            else:
+                os.unlink(p[-1], dir_fd=fd)
+        return {'path':path}
+
+    def upload(self, path, stream, size):
+        p = parts(path)
+        if size > MAX_UPLOAD:
+            raise EditorError(413, 'Fichier supérieur à 12 Mio.')
+        with self.lock, self.directory(p[:-1]) as fd:
+            self.absent(fd, p[-1])
+            # Stage outside the collected workspace; publish atomically.
+            with tempfile.TemporaryDirectory(prefix='.ghde-editor-', dir=self.root.parent) as temp:
+                with (Path(temp)/'payload').open('xb') as output:
+                    remaining = size
+                    while remaining:
+                        data = stream.read(min(CHUNK, remaining))
+                        if not data:
+                            raise EditorError(400, 'Transfert incomplet.')
+                        output.write(data)
+                        remaining -= len(data)
+                tfd = os.open(temp, DIR_FLAGS)
+                try:
+                    self.absent(fd, p[-1])
+                    self.rename_noreplace(tfd, 'payload', fd, p[-1])
+                finally:
+                    os.close(tfd)
+        return {'path':path,'size':size}
+
+
+    def prune_uploads(self):
+        expired = [token for token, state in self.uploads.items() if state['expiry'] <= time.monotonic()]
+        for token in expired:
+            temp = self.uploads.pop(token)['temp']
+            try:
+                temp.cleanup()
+            except OSError:
+                # A participant may have altered their own staging directory
+                # from the terminal. Do not stop the workstation accept loop.
+                pass
+
+    def upload_begin(self, path, size):
+        p = parts(path)
+        if type(size) is not int or not 0 <= size <= MAX_TRANSFER:
+            raise EditorError(413, 'Fichier supérieur à 100 Mio ou taille invalide.')
+        with self.lock, self.directory(p[:-1]) as fd:
+            self.prune_uploads()
+            self.absent(fd,p[-1])
+            if len(self.uploads)>=4 or sum(s['size'] for s in self.uploads.values())+size>2*MAX_TRANSFER:
+                raise EditorError(429, 'Trop de transferts en cours.')
+            temp = tempfile.TemporaryDirectory(prefix='.ghde-editor-',dir=self.root.parent)
+            try:
+                (Path(temp.name)/'payload').touch(exist_ok=False)
+                token = uuid4().hex+uuid4().hex
+                self.uploads[token] = {'temp':temp,'path':path,'size':size,'offset':0,'expiry':time.monotonic()+300}
+            except BaseException:
+                temp.cleanup()
+                raise
+            return {'ticket':token}
+
+    def upload_state(self, ticket):
+        self.prune_uploads()
+        if not isinstance(ticket,str) or ticket not in self.uploads:
+            raise EditorError(404, 'Transfert expiré ou inexistant.')
+        return self.uploads[ticket]
+
+    def upload_chunk(self, ticket, offset, stream, size):
+        with self.lock:
+            state = self.upload_state(ticket)
+            if offset != state['offset'] or not 0 < size <= MAX_UPLOAD or offset+size>state['size']:
+                raise EditorError(409, 'Bloc hors séquence ou taille incorrecte.')
+            tfd=os.open(state['temp'].name,DIR_FLAGS)
+            try:
+                payload_fd=os.open('payload',os.O_RDWR|os.O_NOFOLLOW|os.O_NONBLOCK,dir_fd=tfd)
+            finally:
+                os.close(tfd)
+            with os.fdopen(payload_fd,'r+b') as out:
+                info=os.fstat(out.fileno())
+                if not stat.S_ISREG(info.st_mode) or info.st_nlink!=1 or info.st_size!=offset:
+                    raise EditorError(409,'Fichier temporaire modifié.')
+                out.seek(offset)
+                remaining=size
+                try:
+                    while remaining:
+                        data=stream.read(min(CHUNK,remaining))
+                        if not data:
+                            raise EditorError(400,'Transfert incomplet.')
+                        out.write(data)
+                        remaining-=len(data)
+                except BaseException:
+                    out.truncate(offset)
+                    raise
+            state['offset']+=size
+            state['expiry']=time.monotonic()+300
+            return {'offset':state['offset']}
+
+    def upload_finish(self, ticket):
+        with self.lock:
+            state=self.upload_state(ticket)
+            if state['offset']!=state['size']:
+                raise EditorError(409,'Transfert incomplet.')
+            p=parts(state['path'])
+            try:
+                with self.directory(p[:-1]) as fd:
+                    self.absent(fd,p[-1])
+                    tfd=os.open(state['temp'].name,DIR_FLAGS)
+                    try:
+                        info=self.checked(tfd,'payload')
+                        if not stat.S_ISREG(info.st_mode) or info.st_size!=state['size']:
+                            raise EditorError(409,'Fichier temporaire modifié.')
+                        self.rename_noreplace(tfd,'payload',fd,p[-1])
+                    finally:
+                        os.close(tfd)
+                return {'path':state['path'],'size':state['size']}
+            finally:
+                self.uploads.pop(ticket)['temp'].cleanup()
+
+    def upload_abort(self, ticket):
+        with self.lock:
+            self.upload_state(ticket)
+            self.uploads.pop(ticket)['temp'].cleanup()
+        return {'aborted':True}
+
+    def download_ticket(self, path, archive):
+        if not isinstance(archive, bool):
+            raise EditorError(400, 'Format de téléchargement invalide.')
+        p = parts(path, allow_root=archive)
+        with self.lock:
+            if p:
+                with self.directory(p[:-1]) as fd:
+                    info = self.checked(fd, p[-1])
+                    archive = archive or stat.S_ISDIR(info.st_mode)
+            filename = (p[-1] if p else 'workspace') + ('.zip' if archive else '')
+            now = time.monotonic()
+            self.tickets = {k:v for k,v in self.tickets.items() if v[0] > now}
+            if len(self.tickets) >= 128:
+                self.tickets.pop(next(iter(self.tickets)))
+            token = uuid4().hex + uuid4().hex
+            self.tickets[token] = (now+300, path, archive, filename)
+        return {'url':'/api/download?ticket='+token, 'filename':filename,
+                'media':'application/zip' if archive else 'application/octet-stream'}
+
+    @contextmanager
+    def download(self, ticket):
+        with self.lock:
+            entry = self.tickets.get(ticket)
+            if not entry or entry[0] <= time.monotonic():
+                raise EditorError(404, 'Lien de téléchargement expiré. Sélectionnez de nouveau le fichier.')
+            _, path, archive, filename = entry
+            p = parts(path, allow_root=archive)
+            # Stage a bounded snapshot before sending headers. It is not stored
+            # in the participant workspace and never includes external resources.
+            tmp = tempfile.TemporaryFile(dir=self.root.parent)
+            try:
+                if archive:
+                    def directory(rel, info):
+                        z.writestr('/'.join(rel)+'/', b'')
+                    def file(rel, info, fd):
+                        with z.open('/'.join(rel), 'w') as out:
+                            self.copy_bytes(fd, out, info.st_size)
+                    budget = [0,0]
+                    with zipfile.ZipFile(tmp, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=1) as z:
+                        if p:
+                            with self.directory(p[:-1]) as fd:
+                                self.tree(fd,p[-1],(p[-1],),budget,directory,file)
+                        else:
+                            # Include workspace/ as a single portable archive root.
+                            z.writestr('workspace/', b'')
+                            with self.directory([]) as fd, os.scandir(fd) as entries:
+                                seen = set()
+                                for e in entries:
+                                    name_ok(e.name)
+                                    key = self.key(e.name)
+                                    if key in seen:
+                                        raise EditorError(409, 'Noms incompatibles avec Windows.')
+                                    seen.add(key)
+                                    self.tree(fd,e.name,('workspace',e.name),budget,directory,file)
+                else:
+                    with self.directory(p[:-1]) as fd:
+                        info = self.checked(fd,p[-1])
+                        if not stat.S_ISREG(info.st_mode):
+                            raise EditorError(400,'Sélectionnez un fichier.')
+                        if info.st_size > MAX_TRANSFER:
+                            raise EditorError(413,'Fichier supérieur à 100 Mio.')
+                        with self.opened(fd,p[-1],info) as child:
+                            self.copy_bytes(child,tmp,info.st_size)
+                size = tmp.tell()
+                tmp.seek(0)
+            except BaseException:
+                tmp.close()
+                raise
+        try:
+            yield tmp, size, filename, 'application/zip' if archive else 'application/octet-stream'
+        finally:
+            tmp.close()
+
+
 class EditorServer(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = True
@@ -185,6 +540,22 @@ class EditorServer(ThreadingHTTPServer):
         self.workspace = workspace
         self.slots = threading.BoundedSemaphore(12)
         super().__init__(address, Handler)
+
+    def service_actions(self):
+        # serve_forever polls periodically; do not block the accept loop while
+        # a file is being uploaded or a ZIP is being prepared.
+        if self.workspace.lock.acquire(blocking=False):
+            try:
+                self.workspace.prune_uploads()
+            finally:
+                self.workspace.lock.release()
+
+    def server_close(self):
+        super().server_close()
+        with self.workspace.lock:
+            for state in self.workspace.uploads.values():
+                state['temp'].cleanup()
+            self.workspace.uploads.clear()
 
     def get_request(self):
         sock, addr = super().get_request()
@@ -219,9 +590,17 @@ class Handler(BaseHTTPRequestHandler):
     def reply(self,status,data,media='application/json; charset=utf-8'):
         if isinstance(data,dict):
             data = json.dumps(data,ensure_ascii=True,separators=(',',':')).encode('utf-8')
+        self.response_start(status, len(data), media)
+        if self.command != 'HEAD':
+            self.wfile.write(data)
+
+    def response_start(self, status, size, media, filename=None):
         self.send_response(status)
         self.send_header('Content-Type',media)
-        self.send_header('Content-Length',str(len(data)))
+        self.send_header('Content-Length',str(size))
+        if filename is not None:
+            fallback = 'workspace.zip' if media == 'application/zip' else 'download'
+            self.send_header('Content-Disposition', "attachment; filename="+fallback+"; filename*=UTF-8''"+quote(filename, safe=''))
         self.send_header('Cache-Control','no-store')
         self.send_header('X-Content-Type-Options','nosniff')
         self.send_header('X-Frame-Options','DENY')
@@ -229,8 +608,6 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
         self.send_header('Connection','close')
         self.end_headers()
-        if self.command != 'HEAD':
-            self.wfile.write(data)
 
     def api_guard(self):
         # Browser same-origin enforced by gateway. No CORS, no simple form
@@ -253,6 +630,19 @@ class Handler(BaseHTTPRequestHandler):
             if u.path == '/healthz':
                 with self.server.workspace.directory([]): pass
                 return self.reply(200,{'status':'ok'})
+            if u.path == '/api/download':
+                # A short-lived unguessable ticket is issued only via guarded
+                # same-origin POST. Native browser drag-out cannot set headers.
+                if self.headers.get('Sec-Fetch-Site','') in ('cross-site','same-site'):
+                    raise EditorError(403,'Requête non autorisée.')
+                q = parse_qs(u.query,keep_blank_values=True,max_num_fields=1)
+                if set(q) != {'ticket'} or len(q['ticket']) != 1:
+                    raise EditorError(400,'Lien de téléchargement invalide.')
+                with self.server.workspace.download(q['ticket'][0]) as (stream,size,filename,media):
+                    self.response_start(200,size,media,filename)
+                    if self.command != 'HEAD':
+                        shutil.copyfileobj(stream,self.wfile,CHUNK)
+                return
             if u.path in ('/api/list','/api/read'):
                 self.api_guard()
                 q = parse_qs(u.query,keep_blank_values=True,max_num_fields=1)
@@ -260,26 +650,52 @@ class Handler(BaseHTTPRequestHandler):
                     raise EditorError(400,'Chemin manquant ou invalide.')
                 method = self.server.workspace.entries if u.path == '/api/list' else self.server.workspace.read
                 return self.reply(200,method(q['path'][0]))
-        if self.command == 'POST' and u.path in ('/api/create','/api/save'):
+        if self.command == 'POST' and u.path in ('/api/upload','/api/upload-chunk'):
+            self.api_guard()
+            if self.headers.get('Content-Type','').split(';',1)[0].strip().lower() != 'application/octet-stream':
+                raise EditorError(415,'Flux binaire requis.')
+            q = parse_qs(u.query,keep_blank_values=True,max_num_fields=2)
+            size = self.body_size(MAX_UPLOAD)
+            if u.path == '/api/upload-chunk':
+                if set(q) != {'ticket','offset'} or any(len(v)!=1 for v in q.values()) or not q['offset'][0].isdigit():
+                    raise EditorError(400,'Paramètres du bloc invalides.')
+                return self.reply(200,self.server.workspace.upload_chunk(q['ticket'][0],int(q['offset'][0]),self.rfile,size))
+            if set(q) != {'path'} or len(q['path']) != 1:
+                raise EditorError(400,'Chemin manquant ou invalide.')
+            return self.reply(201,self.server.workspace.upload(q['path'][0],self.rfile,size))
+        methods = {
+            '/api/create':('create',{'path','kind'}),
+            '/api/save':('save',{'path','content','revision'}),
+            '/api/transfer':('transfer',{'source','destination','operation'}),
+            '/api/delete':('delete',{'path'}),
+            '/api/download-ticket':('download_ticket',{'path','archive'}),
+            '/api/upload-begin':('upload_begin',{'path','size'}),
+            '/api/upload-finish':('upload_finish',{'ticket'}),
+            '/api/upload-abort':('upload_abort',{'ticket'}),
+        }
+        if self.command == 'POST' and u.path in methods:
             self.api_guard()
             if self.headers.get('Content-Type','').split(';',1)[0].strip().lower() != 'application/json':
                 raise EditorError(415,'Requête JSON requise.')
-            sizes = self.headers.get_all('Content-Length',[])
-            if len(sizes) != 1 or not sizes[0].isdigit() or self.headers.get('Transfer-Encoding'):
-                raise EditorError(400,'Taille de requête invalide.')
-            size = int(sizes[0])
-            if size > MAX_BODY:
-                raise EditorError(413,'Requête trop volumineuse.')
+            size = self.body_size(MAX_BODY)
             raw = self.rfile.read(size)
             if len(raw) != size:
                 raise EditorError(400,'Requête incomplète.')
             obj = json.loads(raw)
-            fields = {'path','kind'} if u.path == '/api/create' else {'path','content','revision'}
+            method, fields = methods[u.path]
             if not isinstance(obj,dict) or set(obj) != fields:
                 raise EditorError(400,'Paramètres invalides.')
-            method = self.server.workspace.create if u.path == '/api/create' else self.server.workspace.save
-            return self.reply(201 if u.path == '/api/create' else 200,method(**obj))
+            return self.reply(201 if u.path == '/api/create' else 200,getattr(self.server.workspace,method)(**obj))
         raise EditorError(404,'Page introuvable.')
+
+    def body_size(self, maximum):
+        sizes = self.headers.get_all('Content-Length',[])
+        if len(sizes) != 1 or not sizes[0].isdigit() or self.headers.get('Transfer-Encoding'):
+            raise EditorError(400,'Taille de requête invalide.')
+        size = int(sizes[0])
+        if size > maximum:
+            raise EditorError(413,'Requête trop volumineuse.')
+        return size
 
     def handle_request(self):
         try:

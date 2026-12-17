@@ -1,32 +1,17 @@
-FROM ghde-terminal:legacy
-
+# Rebuild from the already installed Sprint 05.2.8 workstation image.
+# No apt, pip, npm, CDN or external build context.
+ARG BASE_IMAGE=ghde-terminal:0.2.1-dev
+FROM ${BASE_IMAGE}
 USER root
-
-RUN mkdir -p /home/student/workspace/exercises \
-    /home/student/workspace/projects \
-    /home/student/workspace/exchange \
-    /home/student/workspace/livrable \
-    /opt/ghde /opt/ressources /opt/correction \
-    && chown -R student:student /home/student/workspace \
-    && chown root:root /opt/ghde /opt/ressources /opt/correction \
-    && chmod 0755 /opt/ghde /opt/ressources /opt/correction
-
+RUN command -v python3 && command -v ttyd && command -v vim && command -v nano && command -v tree \
+    && rm -rf /opt/ghde/editor
+COPY editor/ /opt/ghde/editor/
+RUN chown -R root:root /opt/ghde/editor && chmod -R a-w /opt/ghde/editor
 COPY entrypoint.sh /usr/local/bin/ghde-entrypoint
-
 RUN sed -i 's/\r$//' /usr/local/bin/ghde-entrypoint \
     && chmod 0555 /usr/local/bin/ghde-entrypoint
-
-ENV GHDE_HOME=/opt/ghde \
-    GHDE_WORKSPACE=/home/student/workspace \
-    GHDE_RESOURCES=/opt/ressources \
-    GHDE_CORRECTION=/opt/correction \
-    GHDE_EXERCISES=/home/student/workspace/exercises \
-    GHDE_PROJECTS=/home/student/workspace/projects \
-    GHDE_EXCHANGE=/home/student/workspace/exchange \
-    GHDE_LIVRABLE=/home/student/workspace/livrable
-
+EXPOSE 7681 7682
 USER student
 WORKDIR /home/student
-
 ENTRYPOINT []
 CMD ["/usr/local/bin/ghde-entrypoint"]

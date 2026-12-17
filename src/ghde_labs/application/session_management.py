@@ -48,6 +48,9 @@ class SessionManagement:
         self.detail(session_id)
         return self.adapter.inspect(session_id)
 
+    def gateway_access(self, session_id):
+        return self.adapter.gateway_access(session_id)
+
     def diagnostics(self, session_id, service):
         self.detail(session_id)
         return self.adapter.diagnostics(session_id, service)

@@ -85,6 +85,25 @@ class GatewayTests(unittest.TestCase):
         r=self.client.get('/echo?q=a%20b');self.assertEqual(r.status_code,200,r.text);self.assertEqual(r.json()['query'],'q=a%20b');self.assertNotIn(COOKIE,r.json()['cookies'])
         self.assertEqual(len(r.headers.get_list('set-cookie')),1);self.assertNotIn('Domain=',r.headers['set-cookie'])
         self.assertEqual(self.client.get('/redirect',follow_redirects=False).headers['location'],self.origin+'/echo?x=1')
+    def test_hot_path_shares_live_probe_between_endpoints_and_revokes_immediately(self):
+        from unittest.mock import Mock
+        second={**self.item,'container_port':7682,'type':'editor'}
+        self.repo.update_session(self.a,SessionState.RUNNING,{'access':[self.item,second]})
+        self.assertEqual(self.activate().status_code,200)
+        ep2=endpoint_id(second)
+        url2=self.portal.post(self.p+'launch',json={'endpoint':ep2},headers={'Origin':PORTAL,'X-GHDE-Action':'gateway-launch'}).json()['url']
+        origin2=self.d.app_origin(label_for(self.a,ep2))
+        sessions=self.svc.sessions
+        sessions.gateway_access=Mock(return_value=[self.item,second])
+        with TestClient(self.app,base_url=origin2) as editor:
+            self.assertEqual(self.activate(url2,editor,origin2).status_code,200)
+            self.assertEqual(self.client.get('/echo').status_code,200)
+            self.assertEqual(editor.get('/echo').status_code,200)
+            self.assertEqual(sessions.gateway_access.call_count,1)
+            self.svc.revoke(self.a)
+            self.assertEqual(editor.get('/echo').status_code,401)
+            self.assertEqual(self.client.get('/echo').status_code,401)
+
     def test_ticket_one_use_bound_to_session(self):
         url=self.launch();other_origin=self.d.app_origin(label_for(self.b,self.endpoint))
         with TestClient(self.app,base_url=other_origin) as other:

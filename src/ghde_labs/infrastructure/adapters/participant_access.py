@@ -130,12 +130,17 @@ class SQLiteParticipantAccessAdapter:
             return row['expires_at']-now, urlsplit(target).path or '/'
 
     def gateway_target(self, sid, endpoint, cookie_hash, now):
-        with self.transaction() as db:
-            self._gateway_schema(db)
-            row = db.execute('''SELECT 1 FROM gateway_grants_v1 g JOIN participant_access_v1 a
-                ON a.session_id=g.session_id AND a.browser_hash=g.browser_hash
-                WHERE g.session_id=? AND g.endpoint=? AND g.cookie_hash=?
-                AND a.revoked_at IS NULL AND a.expires_at>? AND a.used_at IS NOT NULL''',
-                (sid,endpoint,cookie_hash,now)).fetchone()
-            if not row: raise AccessDenied('Invalid or expired access')
-            return self._gateway_endpoint(db,sid,endpoint)
+        import sqlite3
+        from contextlib import closing
+        try:
+            with closing(sqlite3.connect(self.repo.path.resolve().as_uri()+'?mode=ro', uri=True, timeout=5)) as db:
+                db.row_factory = sqlite3.Row
+                db.execute('BEGIN')
+                row = db.execute('''SELECT 1 FROM gateway_grants_v1 g JOIN participant_access_v1 a
+                    ON a.session_id=g.session_id AND a.browser_hash=g.browser_hash
+                    WHERE g.session_id=? AND g.endpoint=? AND g.cookie_hash=?
+                    AND a.revoked_at IS NULL AND a.expires_at>? AND a.used_at IS NOT NULL''', (sid,endpoint,cookie_hash,now)).fetchone()
+                if not row: raise AccessDenied('Invalid or expired access')
+                return self._gateway_endpoint(db,sid,endpoint)
+        except sqlite3.Error as exc:
+            raise AccessDenied('Environment unavailable') from exc

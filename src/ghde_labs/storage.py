@@ -131,6 +131,18 @@ class SessionRepository:
                 return session
         raise ValidationError(f"Unknown session: {session_id}")
 
+    def read_deployment(self, session_id):
+        """Read one deployed session and its resources atomically, without schema writes."""
+        with closing(sqlite3.connect(self.path.resolve().as_uri()+'?mode=ro', uri=True, timeout=5)) as db:
+            db.row_factory = sqlite3.Row
+            row = db.execute("""SELECT s.*, r.details FROM sessions s LEFT JOIN session_resources r
+                                ON s.id=r.session_id WHERE s.id=?""", (session_id,)).fetchone()
+        if row is None:
+            raise ValidationError(f"Unknown session: {session_id}")
+        session = Session(row["id"], row["group_id"], row["participant_id"], row["lab_id"],
+                          row["lab_version"], row["backend"], SessionState(row["state"]), row["created_at"])
+        return session, json.loads(row["details"] or "{}")
+
     def resources(self, session_id):
         with self.connect() as db:
             row = db.execute("SELECT details FROM session_resources WHERE session_id=?", (session_id,)).fetchone()

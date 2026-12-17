@@ -30,7 +30,7 @@ class EditorManifestTests(unittest.TestCase):
         for lab in CatalogManager(ROOT).list().values():
             cfg = yaml.safe_load(lab.compose_file.read_text())
             work = cfg['services']['workstation']
-            self.assertEqual(work['image'],'ghde-terminal:0.2.0-dev')
+            self.assertEqual(work['image'],'ghde-terminal:0.2.2-dev')
             self.assertEqual([(a.port,a.type) for a in lab.access if a.service=='workstation'],
                              [(7681,'terminal'),(7682,'editor')])
             self.assertEqual({(p['target'],p['host_ip']) for p in work['ports']},
@@ -171,8 +171,26 @@ class EditorGatewayTests(unittest.TestCase):
                         self.assertFalse((root/fixture.b/'new.txt').exists())
                         self.assertEqual(client.post('/api/create',json={'path':'cross.txt','kind':'file'},
                             headers={**HEADERS,'Origin':other_origin}).status_code,403)
+                        r=client.post('/api/upload?path=payload.bin',content=b'\x00\xff',headers={**HEADERS,'Origin':origin,'Content-Type':'application/octet-stream'})
+                        self.assertEqual(r.status_code,201,r.text)
+                        self.assertEqual((root/fixture.a/'payload.bin').read_bytes(),b'\x00\xff')
+                        self.assertFalse((root/fixture.b/'payload.bin').exists())
+                        ticket=client.post('/api/download-ticket',json={'path':'payload.bin','archive':False},headers={**HEADERS,'Origin':origin}).json()['url']
+                        self.assertEqual(client.get(ticket).content,b'\x00\xff')
+                        self.assertEqual(other.get(ticket,headers={'Cookie':COOKIE+'='+client.cookies.get(COOKIE)}).status_code,401)
+                        self.assertEqual(other.post('/api/delete',json={'path':'payload.bin'},headers={**HEADERS,'Origin':other_origin,'Cookie':COOKIE+'='+client.cookies.get(COOKIE)}).status_code,401)
+                        pb=f'/participant/s/{fixture.b}/api/'
+                        token_b=fixture.svc.issue(fixture.b,1)['invitation_url'].split('#')[1]
+                        self.assertEqual(fixture.portal.post(pb+'activate',json={'token':token_b},headers={'Origin':PORTAL,'X-GHDE-Action':'participant-activate'}).status_code,200)
+                        link_b=fixture.portal.post(pb+'launch',json={'endpoint':endpoint},headers={'Origin':PORTAL,'X-GHDE-Action':'gateway-launch'}).json()['url']
+                        self.assertEqual(other.post('/_ghde/activate',json={'token':urlsplit(link_b).fragment},headers={'Origin':other_origin,'X-GHDE-Action':'gateway-activate'}).status_code,200)
+                        self.assertEqual(other.get(ticket).status_code,404)
+                        self.assertEqual(other.get('/api/read?path=id.txt',headers=HEADERS).json()['content'],fixture.b)
+                        self.assertEqual(other.post('/api/delete',json={'path':'payload.bin'},headers={**HEADERS,'Origin':other_origin}).status_code,404)
+                        self.assertEqual(client.get(ticket).content,b'\x00\xff')
                         fixture.svc.revoke(fixture.a)
                         self.assertEqual(client.get('/api/list?path=',headers=HEADERS).status_code,401)
+                        self.assertEqual(client.get(ticket).status_code,401)
                 finally:
                     for server,thread in servers:
                         server.shutdown();thread.join(2);server.server_close()

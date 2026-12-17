@@ -81,7 +81,7 @@ class GatewayRouter:
         self.portal, self.deployment = portal, deployment
         self.gateway = GatewayAccess(access, deployment)
         self.cache = {}  # short live verification cache; every request still checks persistent grant/state
-        self.lock = asyncio.Lock()
+        self.locks = [asyncio.Lock() for _ in range(64)]
         self.app = self.make_app()
 
     async def __call__(self, scope, receive, send):
@@ -105,19 +105,30 @@ class GatewayRouter:
         sid, endpoint, origin = public_origin(request.scope,self.deployment)
         cookie = request.cookies.get(COOKIE)
         target = await run_in_threadpool(self.gateway.target,sid,endpoint,cookie)
-        # Verify live runtime periodically, without serialising every static asset on Compose.
+        # Verify the whole deployed endpoint set once per session, rather than
+        # serializing unrelated sessions and issuing many Docker CLI processes.
+        # Persistent grants/state are still checked on every request.
         key = (sid,endpoint,target)
         if self.cache.get(key,0) <= time.monotonic():
-            async with self.lock:
+            async with self.locks[hash(sid) % len(self.locks)]:
                 if self.cache.get(key,0) <= time.monotonic():
-                    live = await run_in_threadpool(self.gateway.access.sessions.inspect,sid)
-                    if not any(safe_endpoint(a) and endpoint_id(a)==endpoint and a['url']==target for a in live.get('access',[])):
+                    sessions = self.gateway.access.sessions
+                    if hasattr(sessions, 'gateway_access'):
+                        live = await run_in_threadpool(sessions.gateway_access,sid)
+                    else:
+                        live = (await run_in_threadpool(sessions.inspect,sid)).get('access',[])
+                    verified = {(sid,endpoint_id(a),a['url']) for a in live if safe_endpoint(a)}
+                    if key not in verified:
                         raise AccessDenied('Environment unavailable')
                     if len(self.cache)>2048: self.cache.clear()
-                    self.cache[key] = time.monotonic()+2
-        # Check again after potentially slow runtime inspection.
-        if await run_in_threadpool(self.gateway.target,sid,endpoint,cookie) != target:
-            raise AccessDenied('Environment changed')
+                    # Evict other targets for this session after a live observation.
+                    self.cache = {k:v for k,v in self.cache.items() if k[0]!=sid}
+                    until = time.monotonic()+2
+                    self.cache.update({k:until for k in verified})
+            # Re-check after waiting for live inspection even if another
+            # request populated the cache while we waited.
+            if await run_in_threadpool(self.gateway.target,sid,endpoint,cookie) != target:
+                raise AccessDenied('Environment changed')
         return target,origin
 
     @staticmethod

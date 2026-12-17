@@ -1,7 +1,7 @@
 # Sprint 01 - local development only. No public access.
 services:
   workstation:
-    image: ghde-terminal:0.2.0-dev
+    image: ghde-terminal:0.2.2-dev
     build:
       context: ../../images/terminal
     volumes:

@@ -90,3 +90,28 @@ dialog input{background:#101a28;color:var(--fg);padding:10px;border:1px solid #4
   #editor,#highlight{padding:13px 10px;font-size:13px}.document-bar,.document-foot{padding:6px 7px;font-size:11px}.document-foot{gap:6px}.welcome{padding:15px}
 }
 @media(forced-colors:active){#editor{color:CanvasText}#highlight{visibility:hidden}}
+/* Sprint 05.2.8: transfers are deliberately kept within the explorer. */
+main{grid-template-columns:minmax(255px,310px) minmax(0,1fr)}
+.transfer-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:0 15px 10px}
+.transfer-actions button{font-size:12px;padding:7px;color:var(--accent)}
+.file-list{min-height:75px}
+.file-row.selected{outline:1px solid #599c9a;background:#223c48}
+.file-row.cut{opacity:.55}
+.drop-zone{border:1px dashed #527f85;border-radius:6px;margin:6px 12px;padding:10px 8px;text-align:center;font-size:12px;color:var(--accent);line-height:1.35}
+.drop-target{outline:2px solid var(--accent)!important;background:var(--accent-bg)!important}
+.selection-panel{border-top:1px solid var(--line);padding:10px 12px 0;flex-shrink:0}
+.selection-label{font-size:12px;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:8px;font-weight:600}
+.manager-actions{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.manager-actions button,#drag-download{font-size:12px;padding:6px 4px;white-space:normal}
+.manager-actions .danger{color:var(--danger)}
+#drag-download{width:100%;margin-top:5px;cursor:grab;color:var(--accent)}
+#drag-download:disabled{cursor:default}
+.clipboard-label{padding:5px 0;overflow-wrap:anywhere}
+.transfer-hint{padding:5px 0 0;font-size:11px}
+#file-notice{padding:5px 12px 8px}
+@media(max-height:700px){.transfer-hint{display:none}.side-head{padding-block:8px}.folder-actions{padding-bottom:7px}.drop-zone{padding:5px}}
+@media(max-width:680px){main{grid-template-columns:minmax(145px,44%) minmax(0,1fr)}.transfer-actions{padding:0 7px 7px;gap:4px}.transfer-actions button,.manager-actions button,#drag-download{font-size:11px;padding:5px 2px}.selection-panel{padding:7px 5px 0}.drop-zone{margin:4px 5px;font-size:11px}.transfer-hint{display:none}}
+
+.file-context{position:fixed;z-index:20;min-width:170px;padding:5px;background:#1a293a;border:1px solid #42576e;border-radius:7px;box-shadow:0 6px 20px #0007}
+.file-context button{display:block;width:100%;text-align:left;background:transparent;border:0;padding:7px 10px;border-radius:4px;font-size:13px}
+.file-context .danger{color:var(--danger)}
