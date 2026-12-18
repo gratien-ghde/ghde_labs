@@ -37,20 +37,9 @@
     </section>
   </div>
 </div>
-<dialog id="appsec-dialog" aria-labelledby="appsec-title" class="panel appsec-dialog">
-  <h2 id="appsec-title">Configure APPSEC</h2>
-  <p class="panel-subtitle">Choose pedagogical objectives. The native Juice Shop and WebGoat menus remain available; WebWolf is a WebGoat helper. No grade or Moodle configuration is created.</p>
-  <div id="assignment-metadata" class="group-form">
-    <label>Execution mode<select id="assignment-mode"></select></label>
-    <p id="assignment-policy-note" class="panel-subtitle"></p>
-    <button id="assignment-defaults" type="button" class="action-button">Use lab defaults</button>
-  </div>
-  <label id="appsec-user-wrap" class="group-search-label">Dedicated WebGoat account (username)<input id="appsec-user" maxlength="128" autocomplete="off"></label>
-  <fieldset id="appsec-providers" class="objective-editor"></fieldset>
-  <div class="detail-actions"><button id="appsec-cancel" class="action-button">Cancel</button><button id="appsec-save" class="action-button primary">Save selection</button></div>
-  <p id="appsec-error" class="diag-error" role="status"></p>
-</dialog>
+{% include 'assignment_dialog.html' %}
 <dialog id="history-dialog" class="panel appsec-dialog"><div class="detail-actions"><h2>Assignment history</h2><button id="history-close" class="action-button" type="button">Close</button></div><div id="assignment-history"></div></dialog>
-<script src="{{ url_for('static', path='/js/appsec_objectives.js') }}?v=05331" defer></script>
-<script src="{{ url_for('static', path='/js/groups.js') }}?v=05331" defer></script>
+<script src="{{ url_for('static', path='/js/appsec_objectives.js') }}?v=05342" defer></script>
+<script src="{{ url_for('static', path='/js/assignment_dialog.js') }}?v=05342" defer></script>
+<script src="{{ url_for('static', path='/js/groups.js') }}?v=05342" defer></script>
 {% endblock %}

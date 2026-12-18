@@ -1,5 +1,28 @@
 # Changelog
 
+## Sprint 05.3.4.4 — One Show/Hide progress control
+- Replace separate progress view and hide buttons with a single toggle in group and individual challenge cards and historical attempt details. Reset the previously selected group row when showing another observation. No backend changes.
+
+## Sprint 05.3.4.3 — Collapsible correction and document histories
+- Collapse Correction release history and Document delivery history by default; show record counts and retain independent per-session expansion state while navigating Learning. Existing records, errors and delivery paths remain visible on expansion.
+- Collapse workspace file previews by default; add Hide challenges (Hide lessons for historical WebGoat data) to all stored progress detail views. UI-only change.
+
+## Sprint 05.3.4.2 — Juice Shop progress only, collapsible attempts
+- Retire WebGoat progress from the active learning catalogue, pedagogical dashboard and collection API/CLI (including legacy attempts); preserve WebGoat/WebWolf practice access, pinned definitions, observations and artifact downloads.
+- Keep the source manifest digest and assignment schemas unchanged to preserve existing Juice Shop progress.
+- Collapse Attempt history by default, with count and per-session expansion state, alongside Artifacts. No Docker rebuild, reprovision or data migration.
+
+## Sprint 05.3.4.1 — Server-side WebGoat progress and collapsible artifacts
+- Defer WebGoat lesson selection; portal users create their own account, trainer does not enter credentials. Remove authenticated catalogue and collection routes. Juice Shop scope, locking and live collection retained.
+- Replace active WebGoat collection with an offline read-only HSQLDB clean checkpoint tracker adapter. Observed lessons/accounts only, no full catalogue denominator. Historical observations retained; no implicit lifecycle action. The actual 2025.3 container/schema requires validation.
+- Collapse Artifacts history by default; count always visible, expansion remembered per session while navigating Learning. No Compose, image, manifest, Python dependency or SQLite schema change.
+
+## Sprint 05.3.4 — Instructor-led pedagogical dashboard
+- Shared assignment dialogue in Groups and Learning, including hot edits with optimistic revision checks and autonomous lock.
+- Show assigned Juice Shop and WebGoat progress side by side for the group and individual, with separate totals, current-revision freshness, direct selected/individual provider collection and history. No combined score.
+- Discover WebGoat lessons directly from an authenticated existing RUNNING reference session (menu only, no attempt, password not persisted); cache for future configuration before provisioning. No unverified offline JAR extraction.
+- No Docker images, Compose, manifest, dependency or storage schema changes. See INSTALL-SPRINT-05.3.4.md.
+
 ## Sprint 05.3.3.1 — Assignment checklist, catalogue discovery and removal
 - Show every lab in one checkbox list; existing active labs are checked, withdrawn labs can be reassigned with their original history.
 - Configure assigned APPSEC before provisioning: discover the actual local Juice Shop image catalogue without starting or pulling an image, or use a verified running instance as fallback; cache metadata only.

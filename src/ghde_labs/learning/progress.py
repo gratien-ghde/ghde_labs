@@ -32,8 +32,8 @@ def transport_spec(spec):
     if spec['provider']=='webgoat':
         if (spec['service'],spec['port'])!=('webgoat',8080):
             raise ValidationError('WebGoat progress requires the declared WebGoat endpoint')
-        return {'id':spec['id'],'type':'webgoat','service':'webgoat','port':8080,'path':'/WebGoat/service/lessonmenu.mvc','format':'json',
-                'timeout_seconds':spec.get('timeout_seconds',90),**{k:spec[k] for k in ('challenges','webgoat_user') if k in spec}}
+        return {'id':spec['id'],'type':'webgoat-snapshot','service':'webgoat','port':8080,'format':'json',
+                'timeout_seconds':spec.get('timeout_seconds',90)}
     return {'id': spec['id'], 'type': 'api', 'service': spec['service'],
             'port': spec['port'], 'path': '/api/Challenges', 'format': 'json',
             'timeout_seconds': spec.get('timeout_seconds', 30)}
@@ -108,7 +108,7 @@ def normalize_juice_shop(document, spec):
 def normalize_capture(captured, spec, staging):
     from .collectors import Capture
     if len(captured.files) != 1:
-        raise ValidationError('Progress provider requires one HTTP JSON response')
+        raise ValidationError('Progress provider requires one JSON response')
     source = captured.files[0]
     if not source.is_file() or source.stat().st_size > MAX_BYTES:
         raise ValidationError('Invalid progress response size')
@@ -122,7 +122,7 @@ def normalize_capture(captured, spec, staging):
             normalized = normalize_juice_shop(doc, spec)
         encoded = canonical_json(normalized).encode('utf-8')
     except (ValueError, UnicodeError, RecursionError) as exc:
-        raise ValidationError('Invalid Juice Shop progress response: ' + str(exc)[:300]) from exc
+        raise ValidationError('Invalid progress response: ' + str(exc)[:300]) from exc
     if len(encoded) > MAX_BYTES:
         raise ValidationError('Normalized challenge catalogue exceeds 1 MiB')
     dest = Path(staging) / (spec['provider']+'-progress.json')

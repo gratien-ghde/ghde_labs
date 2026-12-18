@@ -52,6 +52,11 @@ async def refresh_juice_catalogue(request: Request):
     return await run_in_threadpool(call,service(request).refresh_juice_catalogue)
 
 
+@router.get(BASE + '/groups/{group_id}/labs/{lab_id}/pedagogical-progress')
+def pedagogical_progress(request: Request,group_id:str,lab_id:str):
+    return call(service(request).pedagogical_progress,group_id,lab_id)
+
+
 @router.get(BASE + '/groups/{group_id}/labs/{lab_id}')
 def overview(request: Request, group_id: str, lab_id: str):
     return call(service(request).overview, group_id, lab_id)
@@ -104,13 +109,7 @@ async def collect(request: Request):
     data = await body(request, 'learning-collect')
     svc = service(request)
     await run_in_threadpool(call, svc.check_collection, data)
-    def run(log):
-        try:return svc.collect(data,log)
-        finally:data.pop('webgoat_passwords',None)
-    try:return call(operations(request).submit, 'LEARNING_COLLECT', data['group_id'],run)
-    except BaseException:
-        data.pop('webgoat_passwords',None)
-        raise
+    return call(operations(request).submit, 'LEARNING_COLLECT', data['group_id'],lambda log: svc.collect(data,log))
 
 
 @router.post(BASE + '/workspaces/collect', status_code=202)

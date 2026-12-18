@@ -148,6 +148,10 @@ def collect_webgoat(client,base,spec,password):
         menu=get_json('/service/lessonmenu.mvc')
         rows=menu_catalogue(menu)
         overviews={}
+        # Catalogue discovery is a separate trainer action: only authenticate and
+        # read the menu; never request progress or manufacture an observation.
+        if spec.get('catalogue_only') is True:
+            return normalize_webgoat(menu,{},spec)
         for k in spec.get('challenges',sorted(rows)):
             if k not in rows:continue
             # Fixed API path; menu keys parsed from known lesson links only.

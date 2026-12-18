@@ -224,7 +224,9 @@ class DockerCollectorRuntime:
             except ValidationError:
                 if created:raise
 
-    def capture(self, session, spec, staging, *, webgoat_password=None):
+    def capture(self, session, spec, staging):
+        if spec.get('type') == 'webgoat-snapshot':
+            raise ValidationError('WebGoat progress collection is disabled')
         if session.backend != 'docker':
             raise ValidationError('No collector adapter for this runtime')
         lab = self.catalog.get(session.lab_id)
@@ -280,7 +282,7 @@ class DockerCollectorRuntime:
                                 limit=MAX_OUTPUT, timeout=timeout)
             # Nonzero exit is evidence, not an assessment (may also be Docker client failure).
             return Capture([out, err], {**metadata, 'exit_code': code})
-        if kind in ('api','webgoat'):
+        if kind == 'api':
             self._local_daemon(backend, cwd)
             if not any(a.service == service and a.port == spec['port'] for a in lab.access):
                 raise ValidationError('API collector endpoint is not declared')
@@ -296,17 +298,6 @@ class DockerCollectorRuntime:
                 raise ValidationError('Invalid runtime port')
             url = f'http://127.0.0.1:{port}{path}'
             file = data / ('response.json' if spec.get('format') == 'json' else 'response.bin')
-            if kind=='webgoat':
-                from ...learning.webgoat import collect_webgoat
-                from ...learning.manifest import canonical_json
-                with self.client_factory(trust_env=False,follow_redirects=False,timeout=10) as client:
-                    observation=collect_webgoat(client,f'http://127.0.0.1:{port}',spec,webgoat_password)
-                live=self._inspect(backend,cid,cwd)
-                if (live.get('Id')!=cid or (live.get('State') or {}).get('Status')!='running' or
-                        ((live.get('NetworkSettings') or {}).get('Ports') or {}).get(f"{spec['port']}/tcp")!=ports):
-                    raise ValidationError('Runtime endpoint changed during WebGoat collection')
-                file.write_text(canonical_json(observation),encoding='utf-8')
-                return Capture([file],{**metadata,'webgoat_user':spec['webgoat_user']})
             deadline = time.monotonic() + timeout
             try:
                 with self.client_factory(trust_env=False, follow_redirects=False, timeout=timeout) as client:

@@ -5,7 +5,10 @@
   const enc = encodeURIComponent;
   const el = (tag, text, cls) => {const node=document.createElement(tag);if(text!==undefined)node.textContent=String(text);if(cls)node.className=cls;return node;};
   let groups=[], group=null, labs=[], scope=null, corrections=[], selected=new Set(), files=new Set();
-  let progress=null;
+  let progress=null,pedagogy=null;
+  const artifactExpanded=new Map(),attemptExpanded=new Map(),correctionExpanded=new Map(),deliveryExpanded=new Map();
+  const challengeDetails=new WeakMap();
+  const PROVIDERS={'juice-shop':{label:'Juice Shop',unit:'challenges',exercise:'APPSEC-JUICE-ASSIGNED'}};
   let detailId=null, detail=null, busy=false, loading=false, activeOperation=null, pollTimer=null;
   const feedback = text => {$('learning-feedback').textContent=text||'';};
   const date = value => value ? new Date(value).toLocaleString() : '—';
@@ -50,7 +53,13 @@
     document.querySelectorAll('#learning-progress-panel button:not(#learning-progress-export),#learning-progress-panel input').forEach(n=>{n.disabled=locked;});
     $('learning-documents').disabled=locked||!scope;
     $('learning-send-documents').disabled=locked||archived||!selected.size||selected.size>100||!$('learning-documents').files.length;
-    document.querySelectorAll('#learning-page input[type=checkbox],#learning-detail button,.learning-name').forEach(n=>{n.disabled=locked;});
+    document.querySelectorAll('#learning-page input[type=checkbox],#learning-detail button,.learning-name,#learning-pedagogical-panel button').forEach(n=>{
+      n.disabled=locked||n.dataset.unavailable==='true';
+    });
+    document.querySelectorAll('[data-collect-provider]').forEach(n=>{
+      const ids=n.dataset.session?[n.dataset.session]:[...selected];
+      n.disabled=locked||!eligible(n.dataset.collectProvider,ids).length||ids.length>100;
+    });
     $('learning-selection-count').textContent=selected.size+' selected';
   }
   function metrics(){
@@ -69,7 +78,7 @@
       const tr=el('tr',undefined,s.id===detailId?'learning-current':'');
       const select=el('td'),check=el('input');check.type='checkbox';check.checked=selected.has(s.id);check.setAttribute('aria-label','Select '+s.display_name+' ('+s.participant_id+')');
       check.addEventListener('change',()=>{if(check.checked)selected.add(s.id);else selected.delete(s.id);controls();});select.append(check);
-      const identity=el('td'),name=button(s.display_name,()=>{detailId=s.id;return loadDetail();});name.className='learning-name';
+      const identity=el('td'),name=button(s.display_name,()=>openParticipant(s.id));name.className='learning-name';
       identity.append(name,el('div',s.participant_id,'panel-subtitle'));
       const state=el('td');state.append(chip(s.withdrawn?'WITHDRAWN':s.state));
       const count=el('td',s.artifact_count);if(s.last_collection_at)count.append(el('div',date(s.last_collection_at),'panel-subtitle'));
@@ -91,12 +100,40 @@
   function clearProgress(){
     progress=null;
     $('learning-progress-panel').hidden=true;
-    $('learning-progress-detail').replaceChildren();
+    closeChallengeDetail($('learning-progress-detail'));
     $('learning-progress-rows').replaceChildren();
     $('learning-collect').textContent=progressSpec()?'Collect progress':'Collect exercise';
   }
-  function renderChallengeDetail(root,d,name){
+  function closeChallengeDetail(root){
+    const active=challengeDetails.get(root);
+    if(active){
+      active.button.textContent=active.showLabel;
+      active.button.setAttribute('aria-expanded','false');
+      challengeDetails.delete(root);
+    }
     root.replaceChildren();
+  }
+  function challengeToggle(showLabel,hideLabel,target,load,name){
+    const toggle=button(showLabel,async()=>{
+      const root=target();
+      if(!root)return;
+      if(challengeDetails.get(root)?.button===toggle){
+        closeChallengeDetail(root);
+        return;
+      }
+      const observation=await load();
+      // A shared group detail can be replaced by another participant.
+      // Reset the previous owner only after successfully reading the new one.
+      closeChallengeDetail(root);
+      renderChallengeDetail(root,observation,name);
+      challengeDetails.set(root,{button:toggle,showLabel});
+      toggle.textContent=hideLabel;
+      toggle.setAttribute('aria-expanded','true');
+    });
+    toggle.setAttribute('aria-expanded','false');
+    return toggle;
+  }
+  function renderChallengeDetail(root,d,name){
     root.append(el('h3',name+' — '+date(d.observed_at),'learning-subhead'));
     root.append(el('p','Stored observation · '+d.provider+(d.container_id?' · container '+d.container_id.slice(0,12):''),'panel-subtitle'));
     const input=el('input');input.type='search';input.placeholder='Filter by objective, key, category or state';input.setAttribute('aria-label','Filter challenges');input.style.width='100%';
@@ -106,8 +143,8 @@
     const render=()=>{
       const q=input.value.trim().toLowerCase();body.replaceChildren();
       for(const c of d.challenges){
-        if(![c.name,c.key,c.category,c.state].some(v=>String(v||'').toLowerCase().includes(q)))continue;
-        const tr=el('tr'),id=el('td'),state=el('td');id.append(el('strong',c.name),el('div',c.key,'panel-subtitle'));state.append(chip(c.state));
+        if(![c.name,c.key,c.category,c.state,c.account].some(v=>String(v||'').toLowerCase().includes(q)))continue;
+        const tr=el('tr'),id=el('td'),state=el('td');id.append(el('strong',c.name),el('div',c.key,'panel-subtitle'));if(c.account)id.append(el('small','Account: '+c.account,'panel-subtitle'));state.append(chip(c.state));if(c.attempts!==undefined)state.append(el('small',c.attempts+' attempts','panel-subtitle'));
         tr.append(id,el('td',c.category??'—'),el('td',d.provider==='webgoat'?(c.total_assignments==null?'—':c.solved_assignments+' / '+c.total_assignments):(c.difficulty==null?'—':c.difficulty+' / 6')),state);body.append(tr);
       }
     };
@@ -121,30 +158,146 @@
     try{
       progress=await api(scopedPath()+'/progress/'+enc($('learning-exercise').value));
       if(progress.manifest_sha256!==scope.manifest_sha256)throw Error('Learning definition changed; refresh the dashboard.');
-      const webgoat=spec.provider==='webgoat';
-      $('learning-progress-heading').textContent=webgoat?'WebGoat lesson progress':'Challenge progress';
+      $('learning-progress-heading').textContent='Challenge progress';
       $('learning-progress-info').textContent=progress.exercise_title+' · '+(progress.selection_mode==='assigned'?'Individual assigned objectives':progress.selection_mode==='catalogue'?'All reported objectives':progress.challenge_keys.length+' configured objective(s)');
       for(const row of progress.participants){
         const tr=el('tr'),name=el('td'),status=el('td'),summary=row.summary;
         name.append(el('strong',row.display_name),el('div',row.participant_id+' · '+(row.withdrawn?'WITHDRAWN':row.session_state),'panel-subtitle'));
         if(row.assignment_context?.revision)name.append(el('div','Configuration revision '+row.assignment_context.revision+' · '+row.assignment_context.mode,'panel-subtitle'));
         if(row.selection)name.append(el('div',row.selection.mode==='selected'?row.selection.keys.length+' assigned objectives':row.selection.mode==='all'?'All objectives':'Not assigned','panel-subtitle'));
-        if(row.webgoat_user)name.append(el('div','WebGoat: '+row.webgoat_user,'panel-subtitle'));
+    
         status.append(chip(row.status));if(row.error)status.append(el('div',row.error,'panel-subtitle'));
         if(row.status==='definition_changed')status.append(el('div','Collect with the current definition.','panel-subtitle'));
         const exceptions=summary?['missing','disabled','unknown'].filter(k=>summary[k]>0).map(k=>summary[k]+' '+k).join(' · ')||'None':'—';
         const actions=el('td');
-        if(row.status==='collected')actions.append(button(webgoat?'View lessons':'View challenges',async()=>{
-          const d=await api(sessionPath(row.session_id)+'/attempts/'+enc(row.attempt_id)+'/progress');
-          renderChallengeDetail($('learning-progress-detail'),d,row.display_name);
-        }));
+        if(row.status==='collected')actions.append(challengeToggle('Show challenges','Hide challenges',
+          ()=>$('learning-progress-detail'),
+          ()=>api(sessionPath(row.session_id)+'/attempts/'+enc(row.attempt_id)+'/progress'),row.display_name));
         const score=el('td',summary?summary.solved+' / '+summary.available_count:'—');
-        if(webgoat&&summary)score.append(el('div',summary.solved_assignments+' / '+summary.total_assignments+' assignments','panel-subtitle'));
         tr.append(name,status,score,el('td',exceptions),el('td',date(row.observed_at)),actions);
         root.append(tr);
       }
     }catch(e){progress=null;root.replaceChildren();$('learning-progress-info').textContent=e.message;}
     controls();
+  }
+  function eligible(provider,ids){
+    const target=new Set(ids);
+    return (scope?.sessions||[]).filter(s=>target.has(s.id)&&!s.withdrawn&&s.state==='RUNNING'&&s.appsec?.profile[provider]?.mode!=='none');
+  }
+  async function collectAssigned(provider,ids){
+    const spec=PROVIDERS[provider],targets=eligible(provider,ids);
+    if(!spec||!targets.length||targets.length>100)throw Error('Select 1–100 eligible RUNNING sessions.');
+    const skipped=ids.length-targets.length;
+    if(!confirm('Collect '+spec.label+' progress for '+targets.map(t=>t.display_name+' ('+t.participant_id+')').join(', ')+'?'+(skipped?' '+skipped+' ineligible selection(s) will be skipped.':'')+' A new observation will be recorded.'))return;
+    await submit('learning-collect',base+'/collect',{group_id:scope.group_id,lab_id:scope.lab_id,session_ids:targets.map(t=>t.id),exercise_id:spec.exercise,manifest_sha256:scope.manifest_sha256});
+  }
+  function collectButton(provider,sid=null){
+    const b=button('Collect '+PROVIDERS[provider].label+(sid?'':' (selected)'),()=>collectAssigned(provider,sid?[sid]:[...selected]));
+    b.dataset.collectProvider=provider;if(sid)b.dataset.session=sid;
+    return b;
+  }
+  function progressBar(solved,total){
+    const p=el('progress');p.max=total||1;p.value=solved||0;p.className='learning-progress-meter';p.setAttribute('aria-label','Observed completion');
+    return p;
+  }
+  function progression(row,provider,compact=false){
+    const box=el('div',undefined,'learning-progress-cell');
+    if(!row){box.append(el('span','Unavailable','panel-subtitle'));return box;}
+    const summary=row.summary;
+    const mode=row.selection?.mode;
+    box.append(el('small',mode==='all'?'All objectives':mode==='selected'?row.selection.keys.length+' selected':mode==='none'?'Not assigned':'—','panel-subtitle'));
+    if(row.status==='collected'&&summary){
+      box.append(el('strong',summary.solved+' / '+summary.available_count+' '+PROVIDERS[provider].unit));
+      if(summary.available_count)box.append(progressBar(summary.solved,summary.available_count));
+      const exceptions=['missing','disabled','unknown'].filter(k=>summary[k]>0).map(k=>summary[k]+' '+k);
+      if(exceptions.length)box.append(el('small',exceptions.join(' · '),'panel-subtitle'));
+    }else{
+      box.append(chip(row.status));
+      if(row.status==='definition_changed')box.append(el('small','Configuration changed — collect again.','panel-subtitle'));
+      if(row.status==='failed'&&row.error)box.append(el('small',row.error,'diag-error'));
+    }
+    if(row.observed_at)box.append(el('small',date(row.observed_at),'panel-subtitle'));
+    if(!compact&&row.status==='collected')box.append(challengeToggle('Show '+PROVIDERS[provider].unit,'Hide '+PROVIDERS[provider].unit,
+      ()=>$('learning-participant-progress-detail'),
+      ()=>api(sessionPath(row.session_id)+'/attempts/'+enc(row.attempt_id)+'/progress'),row.display_name));
+    return box;
+  }
+  function renderPedagogy(){
+    const panel=$('learning-pedagogical-panel'),cards=$('learning-pedagogical-summary'),rows=$('learning-pedagogical-rows'),actions=$('learning-pedagogical-actions');
+    panel.hidden=scope?.lab_id!=='GHDE-APPSEC-001';
+    cards.replaceChildren();rows.replaceChildren();actions.replaceChildren();
+    if(panel.hidden||!pedagogy)return;
+    for(const [provider,desc] of Object.entries(PROVIDERS)){
+      const view=pedagogy.providers[provider],a=view.aggregate;
+      const card=el('div',undefined,'learning-provider-card');card.append(el('h3',desc.label,'learning-subhead'));
+      card.append(el('strong',a.observed_participants?a.solved+' / '+a.available_count+' '+desc.unit:'No current observation','learning-provider-value'));
+      if(a.available_count)card.append(progressBar(a.solved,a.available_count));
+      card.append(el('p',a.observed_participants+' / '+a.assigned_participants+' assigned participants observed','panel-subtitle'));
+      const pending=Object.entries(a.status_counts).filter(([k,n])=>n&&k!=='collected').map(([k,n])=>n+' '+k.replaceAll('_',' '));
+      const exceptions=['missing','disabled','unknown'].filter(k=>a[k]>0).map(k=>a[k]+' '+k);
+      if(pending.length)card.append(el('small',pending.join(' · '),'panel-subtitle'));
+      if(exceptions.length)card.append(el('small',exceptions.join(' · '),'panel-subtitle'));
+      cards.append(card);actions.append(collectButton(provider));
+    }
+    const maps=Object.fromEntries(Object.entries(pedagogy.providers).map(([p,v])=>[p,new Map(v.participants.map(r=>[r.session_id,r]))]));
+    for(const s of scope.sessions){
+      const tr=el('tr',undefined,s.id===detailId?'learning-current':''),name=el('td');
+      const link=button(s.display_name,()=>openParticipant(s.id));link.className='learning-name';
+      name.append(link,el('small',s.participant_id+(s.withdrawn?' · WITHDRAWN':'')+' · revision '+(s.learning?.revision??0),'panel-subtitle'));
+      tr.append(name);
+      for(const provider of Object.keys(PROVIDERS)){const cell=el('td');cell.append(progression(maps[provider].get(s.id),provider,true));tr.append(cell);}
+      rows.append(tr);
+    }
+    controls();
+  }
+  async function loadPedagogy(){
+    pedagogy=null;$('learning-pedagogical-error').textContent='';renderPedagogy();
+    if(scope?.lab_id!=='GHDE-APPSEC-001')return;
+    try{
+      pedagogy=await api(scopedPath()+'/pedagogical-progress');
+      if(pedagogy.manifest_sha256!==scope.manifest_sha256)throw Error('Learning definition changed; refresh the dashboard.');
+      const revisions=new Map(scope.sessions.map(r=>[r.id,r.learning?.revision]));
+      if(Object.values(pedagogy.providers).some(v=>v.participants.some(r=>!revisions.has(r.session_id)||revisions.get(r.session_id)!==r.assignment_context?.revision)||v.participants.length!==scope.sessions.length))
+        throw Error('Assignments changed while loading. Refresh the dashboard.');
+      renderPedagogy();
+    }catch(e){pedagogy=null;renderPedagogy();$('learning-pedagogical-error').textContent=e.message;}
+  }
+  async function openParticipant(sid){
+    detailId=sid;await loadDetail();renderPedagogy();
+    $('learning-detail-title').scrollIntoView({block:'start',behavior:'smooth'});
+  }
+  function renderParticipantConfiguration(root,row){
+    const cfg=row.learning;
+    if(!cfg)return;
+    const area=el('div',undefined,'learning-participant-config'),header=el('div',undefined,'panel-heading');
+    const title=el('div');
+    title.append(el('h3','Learning configuration','learning-subhead'));
+    title.append(el('p',(cfg.mode==='autonomous'?'Autonomous':'Instructor-led')+' · revision '+cfg.revision+(row.withdrawn?' · Withdrawn':cfg.locked?' · Locked':''),'panel-subtitle'));
+    const configure=button('Configure lab',async()=>{
+      const gid=scope.group_id,lid=scope.lab_id,sid=row.id;
+      // Use exactly the same endpoint, revision and dialogue as Groups.
+      await window.GHDEAssignmentDialog.open(cfg,'APPSEC — '+row.display_name,{user:true,allowAutonomous:row.state==='NEW'},async v=>{
+        await api('/api/v1/groups/'+enc(gid)+'/learning-configurations','learning-configure',{lab_id:lid,targets:[{session_id:sid,revision:cfg.revision}],learning:v});
+        try{await loadScope(true);feedback('Learning configuration updated. No Docker changes. Collect again for the current revision.');}
+        catch(e){feedback('Configuration saved; refresh the dashboard. '+e.message);}
+      });
+    },!cfg.editable||!!row.withdrawn);
+    configure.dataset.unavailable=String(!cfg.editable||!!row.withdrawn);
+    header.append(title,configure);area.append(header);
+    if(!cfg.editable||row.withdrawn)area.append(el('p',row.withdrawn?'Historical assignment is read-only.':cfg.locked?'Autonomous configuration is locked after provisioning.':'Configuration not editable in this state.','panel-subtitle'));
+
+    const grid=el('div',undefined,'learning-provider-grid');
+    for(const [provider,desc] of Object.entries(PROVIDERS)){
+      const card=el('div',undefined,'learning-provider-card');
+      card.append(el('h4',desc.label,'learning-subhead'));
+      const r=pedagogy?.providers[provider]?.participants.find(p=>p.session_id===row.id);
+      if(r)card.append(progression(r,provider));
+      else {const v=cfg.configuration[provider];card.append(el('p',v.mode==='selected'?v.keys.length+' selected':v.mode==='all'?'All objectives':'Not assigned','panel-subtitle'),el('p','Observation unavailable','panel-subtitle'));}
+      if(!row.withdrawn)card.append(collectButton(provider,row.id));
+      grid.append(card);
+    }
+    const details=el('div');details.id='learning-participant-progress-detail';
+    area.append(grid,details);root.append(area);
   }
   function renderCorrections(message){
     const root=$('learning-correction-files');root.replaceChildren();
@@ -171,6 +324,7 @@
     $('learning-detail-state').textContent=row?row.state:'';
     if(!detail||!row){root.append(el('p','Select a participant name to see stored work.','panel-subtitle'));return;}
     const sid=detailId;
+    renderParticipantConfiguration(root,row);
     const snapshot=detail.workspace;
     root.append(el('h3','Latest workspace capture','learning-subhead'));
     if(!snapshot||snapshot.status==='not_collected'){
@@ -186,7 +340,7 @@
         if(info.container_id)latest.append(el('div','Container '+info.container_id.slice(0,12)+' · '+info.path,'panel-subtitle'));
         if(info.files.length){
           const listing=el('details',undefined,'learning-operation');
-          listing.open=name==='workspace';
+          listing.open=false;
           listing.append(el('summary',info.file_count>info.files.length?'Files (first '+info.files.length+' of '+info.file_count+')':'Files ('+info.file_count+')'));
           for(const filename of info.files)listing.append(el('div',filename,'learning-result-line'));
           latest.append(listing);
@@ -196,17 +350,26 @@
       if(['ready','empty'].includes(snapshot.status))root.append(button('Download latest workspace ZIP',()=>saveDownload(base+'/workspaces/export','learning-workspace-export',
         {group_id:scope.group_id,lab_id:scope.lab_id,session_ids:[sid]},'workspace-'+row.participant_id+'.zip')));
     }
-    root.append(el('h3','Artifacts ('+detail.artifacts.length+') · history','learning-subhead'));
-    if(!detail.artifacts.length)root.append(el('p','No stored artifacts yet.','panel-subtitle'));
+    const artifactSection=el('details',undefined,'learning-artifacts-collapse');
+    const artifactSid=detailId;
+    artifactSection.open=artifactExpanded.get(artifactSid)===true;
+    artifactSection.append(el('summary','Artifacts ('+detail.artifacts.length+') · history','learning-subhead'));
+    artifactSection.addEventListener('toggle',()=>artifactExpanded.set(artifactSid,artifactSection.open));
+    root.append(artifactSection);
+    if(!detail.artifacts.length)artifactSection.append(el('p','No stored artifacts yet.','panel-subtitle'));
     for(const a of [...detail.artifacts].sort((a,b)=>b.created_at.localeCompare(a.created_at)||b.attempt_number-a.attempt_number)){
       const line=el('div',undefined,'learning-artifact-row'),name=el('div');
       name.append(el('strong',a.name+(a.kind==='directory'?'.zip':'')),el('small',a.exercise_id+' · attempt '+a.attempt_number+' · '+(a.label||a.source)));
       const meta=el('div');meta.append(el('small',bytes(a.size_bytes)),el('small',date(a.created_at)));
       const sid=detailId;
-      line.append(name,meta,button('Download',()=>saveDownload(sessionPath(sid)+'/artifacts/'+enc(a.id)+'/download',null,null,a.name+(a.kind==='directory'?'.zip':''))));root.append(line);
+      line.append(name,meta,button('Download',()=>saveDownload(sessionPath(sid)+'/artifacts/'+enc(a.id)+'/download',null,null,a.name+(a.kind==='directory'?'.zip':''))));artifactSection.append(line);
     }
-    root.append(el('h3','Attempt history ('+detail.attempts.length+')','learning-subhead'));
-    if(!detail.attempts.length)root.append(el('p','No attempts yet.','panel-subtitle'));
+    const attemptSection=el('details',undefined,'learning-artifacts-collapse learning-attempts-collapse');
+    attemptSection.open=attemptExpanded.get(sid)===true;
+    attemptSection.append(el('summary','Attempt history ('+detail.attempts.length+')','learning-subhead'));
+    attemptSection.addEventListener('toggle',()=>attemptExpanded.set(sid,attemptSection.open));
+    root.append(attemptSection);
+    if(!detail.attempts.length)attemptSection.append(el('p','No attempts yet.','panel-subtitle'));
     for(const a of [...detail.attempts].sort((a,b)=>b.created_at.localeCompare(a.created_at)||b.number-a.number)){
       const line=el('div',undefined,'learning-operation'),summary=el('div',a.exercise_id+' · #'+a.number+' · '+date(a.created_at));
       const output=el('div'),sid=detailId;
@@ -216,23 +379,34 @@
         if(!events.length)output.append(el('p','No automatic collection recorded.','panel-subtitle'));
         for(const e of events){const p=e.payload;const r=el('div',undefined,'learning-result-line');r.append(chip(p.status),document.createTextNode(' '+p.collector_id+' · '+date(e.created_at)+' · '+p.artifact_ids.length+' artifact(s)'+(p.error?' · '+p.error:'')));output.append(r);}
         if(events.some(e=>e.payload.type==='progress'&&e.payload.status==='collected')){
-          const box=el('div'); output.append(button('View stored challenge progress',async()=>{const p=await api(sessionPath(sid)+'/attempts/'+enc(a.id)+'/progress');renderChallengeDetail(box,p,row.display_name);}),box);
+          const box=el('div');
+          output.append(challengeToggle('Show stored progress','Hide stored progress',()=>box,
+            ()=>api(sessionPath(sid)+'/attempts/'+enc(a.id)+'/progress'),row.display_name),box);
         }
       });
-      line.append(summary,inspect,output);root.append(line);
+      line.append(summary,inspect,output);attemptSection.append(line);
     }
-    root.append(el('h3','Correction release history','learning-subhead'));
-    if(!detail.corrections.length)root.append(el('p','No releases recorded.','panel-subtitle'));
+    const correctionSection=el('details',undefined,'learning-artifacts-collapse learning-corrections-collapse');
+    correctionSection.open=correctionExpanded.get(sid)===true;
+    correctionSection.append(el('summary','Correction release history ('+detail.corrections.length+')','learning-subhead'));
+    correctionSection.addEventListener('toggle',()=>correctionExpanded.set(sid,correctionSection.open));
+    root.append(correctionSection);
+    if(!detail.corrections.length)correctionSection.append(el('p','No releases recorded.','panel-subtitle'));
     for(const c of detail.corrections){
       const line=el('div',undefined,'learning-result-line');
-      line.append(chip(c.status),document.createTextNode(' '+date(c.created_at)+' · '+c.released_by+' · '+c.files.map(f=>f.name+' ('+f.status+')').join(', ')+(c.error?' · '+c.error:'')));root.append(line);
+      line.append(chip(c.status),document.createTextNode(' '+date(c.created_at)+' · '+c.released_by+' · '+c.files.map(f=>f.name+' ('+f.status+')').join(', ')+(c.error?' · '+c.error:'')));correctionSection.append(line);
     }
-    root.append(el('h3','Document delivery history','learning-subhead'));
-    if(!detail.deliveries?.length)root.append(el('p','No document deliveries recorded.','panel-subtitle'));
-    for(const d of detail.deliveries||[]){
+    const deliveries=detail.deliveries||[];
+    const deliverySection=el('details',undefined,'learning-artifacts-collapse learning-deliveries-collapse');
+    deliverySection.open=deliveryExpanded.get(sid)===true;
+    deliverySection.append(el('summary','Document delivery history ('+deliveries.length+')','learning-subhead'));
+    deliverySection.addEventListener('toggle',()=>deliveryExpanded.set(sid,deliverySection.open));
+    root.append(deliverySection);
+    if(!deliveries.length)deliverySection.append(el('p','No document deliveries recorded.','panel-subtitle'));
+    for(const d of deliveries){
       const line=el('div',undefined,'learning-result-line');
       line.append(chip(d.status),document.createTextNode(' '+date(d.created_at)+' · '+d.files.map(f=>f.name+' ('+bytes(f.size_bytes)+')').join(', ')+(d.error?' · '+d.error:'')));
-      line.append(el('div',d.target_path,'panel-subtitle'));root.append(line);
+      line.append(el('div',d.target_path,'panel-subtitle'));deliverySection.append(line);
     }
     controls();
   }
@@ -244,7 +418,7 @@
     const gid=$('learning-group').value,lid=$('learning-lab').value;
     if(!preserve){selected.clear();files.clear();detailId=null;detail=null;$('learning-documents').value='';renderDocuments();}
     const old=$('learning-exercise').value;
-    scope=null;corrections=[];clearProgress();metrics();renderSessions();renderExercises(old);renderCorrections();renderDetail();
+    scope=null;corrections=[];pedagogy=null;renderPedagogy();clearProgress();metrics();renderSessions();renderExercises(old);renderCorrections();renderDetail();
     if(!gid||!lid)return;
     scope=await api(base+'/groups/'+enc(gid)+'/labs/'+enc(lid));
     selected=new Set([...selected].filter(id=>scope.sessions.some(s=>s.id===id)));
@@ -254,6 +428,7 @@
       const data=await api(scopedPath()+'/corrections');corrections=data.files;
       files=new Set([...files].filter(n=>corrections.some(f=>f.name===n)));renderCorrections();
     }catch(e){files.clear();renderCorrections(e.message);}
+    await loadPedagogy();
     await loadDetail();
     await loadProgress();
   }
@@ -354,31 +529,10 @@
     await submit('learning-workspace-collect',base+'/workspaces/collect',payload());
   }));
   $('learning-workspace-export').addEventListener('click',()=>run(()=>saveDownload(base+'/workspaces/export','learning-workspace-export',payload(),'ghde-workspaces.zip')));
-  function webgoatCredentials(){
-    const targets=scope.sessions.filter(s=>selected.has(s.id)&&s.state==='RUNNING'&&($('learning-exercise').value!=='APPSEC-WEBGOAT-ASSIGNED'||s.appsec?.profile.webgoat.mode!=='none'));
-    if(!targets.length)return Promise.resolve({});
-    const dialog=$('webgoat-credentials'),form=$('webgoat-credentials-form'),list=$('webgoat-password-list');list.replaceChildren();
-    for(const s of targets){
-      const label=el('label',s.display_name+' · '+(s.appsec?.webgoat_user||s.participant_id));
-      const input=el('input');input.type='password';input.autocomplete='off';input.required=true;input.maxLength=256;input.name=s.id;
-      label.append(input);list.append(label);
-    }
-    return new Promise(resolve=>{
-      let done=false;
-      const finish=value=>{if(done)return;done=true;form.reset();list.replaceChildren();if(dialog.open)dialog.close();resolve(value);};
-      form.onsubmit=e=>{e.preventDefault();finish(Object.fromEntries(new FormData(form)));};
-      $('webgoat-credential-cancel').onclick=()=>finish(null);
-      dialog.oncancel=e=>{e.preventDefault();finish(null);};
-      dialog.showModal();
-    });
-  }
   $('learning-collect').addEventListener('click',()=>run(async()=>{
     const exercise=$('learning-exercise').value;
     if(!confirm('Collect '+exercise+' for '+targetNames()+'? A new attempt will be created for each eligible session.'))return;
-    let passwords;
-    if(progressSpec()?.provider==='webgoat'){passwords=await webgoatCredentials();if(passwords===null)return;}
-    await submit('learning-collect',base+'/collect',{...payload(),exercise_id:exercise,manifest_sha256:scope.manifest_sha256,...(passwords?{webgoat_passwords:passwords}:{})});
-    passwords=null;
+    await submit('learning-collect',base+'/collect',{...payload(),exercise_id:exercise,manifest_sha256:scope.manifest_sha256});
   }));
   $('learning-export').addEventListener('click',()=>run(()=>saveDownload(base+'/export','learning-export',payload(),'ghde-learning-artifacts.zip')));
   $('learning-release').addEventListener('click',()=>run(async()=>{

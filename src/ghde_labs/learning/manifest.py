@@ -34,6 +34,11 @@ def canonical_json(data):
         raise ValidationError('Data must be finite JSON-compatible values') from exc
 
 
+def retired_collector(spec):
+    """Retain WebGoat manifests and pinned attempts, but prohibit new progress capture."""
+    return spec.get('type') == 'progress' and spec.get('provider') == 'webgoat'
+
+
 class LearningCatalog:
     def __init__(self, root: Path):
         self.root = Path(root).resolve()
@@ -64,10 +69,17 @@ class LearningCatalog:
                 raise ValidationError(f'Duplicate exercise: {exercise["id"]}')
             seen.add(exercise['id'])
             collector_ids = set()
+            if sum(c['type']=='progress' for c in exercise.get('collectors', [])) > 1:
+                raise ValidationError('Only one progress provider per exercise in this sprint')
             for collector in exercise.get('collectors', []):
                 if collector['id'] in collector_ids:
                     raise ValidationError(f'Duplicate collector: {collector["id"]}')
                 collector_ids.add(collector['id'])
+                if collector['type'] == 'progress':
+                    from .progress import transport_spec
+                    transport_spec(collector)
+                    if not any(a.service == collector['service'] and a.port == collector['port'] for a in lab.access):
+                        raise ValidationError('Progress collector must use a declared lab endpoint')
                 if collector['type'] == 'api':
                     # No host, URL scheme, query, redirects or user-controlled target.
                     if not re.fullmatch(r'/[A-Za-z0-9_./~-]*', collector['path']) or collector['path'].startswith('//') or any(x in ('.','..') for x in collector['path'].split('/')):
@@ -84,4 +96,15 @@ class LearningCatalog:
                             or '..' in p.parts or '\\' in value or any(ord(c) < 32 for c in value)):
                         raise ValidationError('Collector path must be a non-root absolute POSIX path without traversal')
         encoded = canonical_json(data).encode('utf-8')
-        return {**data, 'manifest_sha256': hashlib.sha256(encoded).hexdigest()}
+        # Keep the canonical source digest unchanged for existing Juice Shop results.
+        # Only expose currently supported collectors to new attempts and dashboard.
+        exercises = []
+        for exercise in data['exercises']:
+            collectors = exercise.get('collectors', [])
+            if any(retired_collector(c) for c in collectors):
+                active = [c for c in collectors if not retired_collector(c)]
+                if not active:
+                    continue
+                exercise = {**exercise, 'collectors': active}
+            exercises.append(exercise)
+        return {**data, 'exercises': exercises, 'manifest_sha256': hashlib.sha256(encoded).hexdigest()}

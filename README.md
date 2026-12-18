@@ -2,7 +2,7 @@
 
 **Version du package :** `0.3.0.dev0`  
 **État :** prototype local en développement  
-**Date de mise à jour :** 17 décembre 2026
+**Date de mise à jour :** 18 décembre 2026
 
 GHDE-Labs est le moteur de travaux pratiques de GHDE Formation pour les formations en cybersécurité. Le dépôt sépare le catalogue pédagogique, les images Docker, le cycle de vie des sessions et les futures intégrations Moodle.
 
@@ -132,8 +132,7 @@ La page Learning permet de collecter le catalogue et les challenges résolus sur
 
 ## APPSEC — Configuration par affectation (05.3.3)
 
-Le catalogue du lab fournit les valeurs par défaut (tous les objectifs Juice Shop
-et WebGoat). Dans **Groups & participants**, cocher les labs dans la liste unique
+Le catalogue du lab fournit les valeurs par défaut (tous les objectifs Juice Shop ; WebGoat et WebWolf disponibles sans collecte automatique depuis 05.3.4.2). Dans **Groups & participants**, cocher les labs dans la liste unique
 puis **Assign selected labs**, personnaliser chaque affectation APPSEC avec **Configure lab**, ou
 appliquer une configuration à plusieurs participants sélectionnés. Il n'y a pas
 de gestionnaire de profils nommés. Le mode accompagné reste modifiable à chaud ;
@@ -150,8 +149,7 @@ l'environnement dans Sessions avant de retirer l'affectation. Les artefacts
 collectés restent exportables.
 
 La sélection ne bride pas les menus natifs. WebWolf reste un outil auxiliaire ;
-la collecte WebGoat requiert toujours un compte existant et son mot de passe à
-chaque opération. Pas de notation ni d'automatisation Moodle dans cet incrément.
+la collecte WebGoat est désactivée depuis 05.3.4.2. Pas de notation ni d'automatisation Moodle dans cet incrément.
 Depuis 05.3.3.1, le catalogue Juice Shop est récupérable directement dans
 **Configure lab** : lecture de l'image locale configurée, sans démarrage ni
 téléchargement, ou récupération depuis une session RUNNING existante en secours.
@@ -160,3 +158,30 @@ dans la liste. La suppression de participants/groupes nécessite des sessions
 NEW ou DESTROYED sans ressources ; les historiques sont alors archivés et
 restent exportables dans Learning. Les identifiants archivés sont réservés.
 Voir [INSTALL-SPRINT-05.3.3.1.md](INSTALL-SPRINT-05.3.3.1.md).
+
+
+## APPSEC — Pilotage pédagogique (05.3.4)
+
+Dans Learning, la section **Pedagogical progress** affiche les
+observations Juice Shop de chaque affectation, sans note globale. Les seuls résultats agrégés sont les
+observations compatibles avec la définition actuelle, et les affectations archivées sont
+exclues des totaux du groupe. Sélectionner des participants pour collecter
+directement un fournisseur, ou cliquer sur un participant pour consulter la
+progression, les travaux et **Configure lab**. Ce dialogue est partagé avec
+Groups : aucune configuration dupliquée, aucun redémarrage Docker.
+
+## APPSEC — Collecte Juice Shop et historiques repliables (05.3.4.2)
+
+WebGoat et WebWolf restent disponibles dans le portail participant pour les TP,
+sans collecte automatique de leur progression. Learning affiche uniquement le
+suivi des challenges Juice Shop ; les exercices WebGoat sont retirés des
+nouvelles collectes (dashboard, API et CLI). Les anciennes tentatives,
+observations et artefacts restent consultables et exportables.
+
+**Artifacts**, **Attempt history**, **Correction release history** et **Document delivery history** sont repliés par défaut (05.3.4.3). Le compteur est
+toujours visible et l'état d'ouverture est mémorisé par session durant la
+navigation dans Learning. Les aperçus Files sont également fermés par défaut et le détail des challenges s’ouvre et se ferme avec un seul bouton Show challenges / Hide challenges (05.3.4.4). Le manifeste pédagogique reste inchangé pour
+préserver la validité des observations Juice Shop existantes.
+
+Voir [INSTALL-SPRINT-05.3.4.2.md](INSTALL-SPRINT-05.3.4.2.md).
+

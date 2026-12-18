@@ -1,6 +1,7 @@
 """APPSEC curriculum assignment and authenticated WebGoat progress."""
 import json
 import unittest
+from ghde_labs.models import SessionState
 from unittest.mock import patch
 import httpx
 import test_sprint0522_learning_dashboard as fixture
@@ -103,11 +104,13 @@ class AppsecScopeTests(unittest.TestCase):
 
     def capture(self,session,spec,staging,**kw):
         file=staging/'response.json'
-        if spec['type']=='webgoat':
-            self.assertEqual(kw['webgoat_password'],'lab-only-secret')
-            self.assertEqual(spec['webgoat_user'],session.participant_id)
-            file.write_text(json.dumps(normalize_webgoat(MENU,OVERVIEWS,spec)),encoding='utf-8')
-            return Capture([file],{'container_id':session.id,'webgoat_user':spec['webgoat_user']})
+        if spec['type']=='webgoat-snapshot':
+            from test_sprint05341_webgoat_snapshot import sample
+            self.assertNotIn('webgoat_user',spec)
+            self.assertFalse(kw)
+            self.assertEqual(session.state,SessionState.STOPPED)
+            file.write_text(json.dumps(sample()),encoding='utf-8')
+            return Capture([file],{'container_id':session.id})
         file.write_text(json.dumps({'status':'success','data':[{'key':k,'name':k,'category':'Example','difficulty':1,'solved':i==0} for i,k in enumerate(['first','second'])]}),encoding='utf-8')
         return Capture([file],{'container_id':session.id})
 
@@ -139,55 +142,19 @@ class AppsecScopeTests(unittest.TestCase):
         self.assertEqual(result['p1']['summary']['solved'],1)
         self.assertEqual(result['p2']['summary']['solved'],0)
         self.assertEqual(result['p1']['selection'],a['juice-shop'])
-        passwords={self.s[p]:'lab-only-secret' for p in ('p1','p2')}
-        self.collect(CAT,'p1',passwords={self.s['p1']:'lab-only-secret'})
-        self.collect(GOAT,'p1','p2',passwords=passwords)
-        rows=self.view(GOAT);self.assertEqual(rows['p1']['summary']['solved_assignments'],1)
-        self.assertEqual(rows['p2']['summary']['unknown'],1)
-        attempt=rows['p1']['attempt_id']
-        detail=self.client.get(f'{fixture.BASE}/sessions/{self.s["p1"]}/attempts/{attempt}/progress')
-        self.assertEqual(detail.status_code,200,detail.text);self.assertEqual(detail.json()['provider'],'webgoat')
-        self.assertNotIn('lab-only-secret',str(self.learning.detail(attempt)))
-        self.assertEqual(self.client.get('/api/v1/groups/appsec/catalogue').json()['webgoat']['source'],'runtime_catalogue')
-        a['webgoat']=selected('CIA');self.set_profile('p1',a)
-        self.assertEqual(self.view(GOAT)['p1']['status'],'definition_changed')
-        self.assertEqual(self.client.get(f'{fixture.BASE}/sessions/{self.s["p1"]}/attempts/{attempt}/progress').status_code,200)
+        # Both WebGoat exercises are retired while Juice Shop's snapshots remain valid.
+        for exercise in (CAT,GOAT):
+            self.assertEqual(self.client.get(self.scope_path+'/progress/'+exercise).status_code,422)
+            data={**self.selection('p1'),'exercise_id':exercise,'manifest_sha256':self.digest}
+            self.assertEqual(self.post('/collect','learning-collect',data).status_code,422)
+        self.assertEqual(self.view(JUICE)['p1']['status'],'collected')
+        self.assertEqual(self.client.get('/api/v1/groups/appsec/catalogue').json()['webgoat']['source'],'starter_examples')
 
     def test_wrong_credential_scope_and_none(self):
         a=default_profile();a['webgoat']={'mode':'none','keys':[]};self.set_profile('p1',a)
-        self.assertEqual(self.view(GOAT)['p1']['status'],'not_assigned')
+        self.assertEqual(self.client.get(self.scope_path+'/progress/'+GOAT).status_code,422)
         data={**self.selection('p1'),'exercise_id':GOAT,'manifest_sha256':self.digest,'webgoat_passwords':{self.s['p2']:'secret'}}
         self.assertEqual(self.post('/collect','learning-collect',data).status_code,422)
         self.assertEqual(self.post('/collect','learning-collect',{**data,'exercise_id':JUICE,'webgoat_passwords':{self.s['p1']:'secret'}}).status_code,422)
 
-class RuntimeWebGoatTests(unittest.TestCase):
-    def setUp(self):
-        import test_sprint052_collectors as previous
-        previous.CollectorTests.setUp(self)
-        from ghde_labs.docker_backend import project_name
-        cid=self.a.id.replace('-','')+'c'*32
-        self.docker.sessions[(project_name(self.a),'webgoat')]=cid
-        original=self.docker.runner
-        def runner(args,cwd,**kw):
-            out=original(args,cwd,**kw)
-            if args[:3]==['docker','container','inspect']:
-                info=json.loads(out)
-                if info[0]['Config']['Labels']['com.docker.compose.service']=='webgoat':
-                    info[0]['NetworkSettings']['Ports']['8080/tcp']=[{'HostIp':self.docker.bind,'HostPort':'45679'}]
-                return json.dumps(info)
-            return out
-        self.docker.runner=runner
-
-    def test_only_owned_loopback_instance_can_receive_credentials(self):
-        a=self.engine.start_attempt(self.a.id,CAT)['id']
-        with patch('ghde_labs.learning.webgoat.collect_webgoat',return_value=normalize_webgoat(MENU,OVERVIEWS,WG)) as client:
-            self.docker.wrong_owner=True
-            self.assertEqual(self.collector.collect(a,webgoat_password='lab-only-secret')['status'],'failed')
-            self.docker.wrong_owner=False;self.docker.bind='0.0.0.0'
-            self.assertEqual(self.collector.collect(a,webgoat_password='lab-only-secret')['status'],'failed')
-            client.assert_not_called()
-            self.docker.bind='127.0.0.1'
-            result=self.collector.collect(a,webgoat_password='lab-only-secret')
-            self.assertEqual(result['status'],'collected')
-            self.assertEqual(client.call_args.args[1],'http://127.0.0.1:45679')
-            self.assertNotIn('lab-only-secret',json.dumps(result))
+# Runtime ownership and no-login checks moved to test_sprint05341_webgoat_snapshot.

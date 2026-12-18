@@ -9,7 +9,7 @@ from .manifest import canonical_json
 LAB = 'GHDE-APPSEC-001'
 PROVIDERS = ('juice-shop', 'webgoat')
 KEY = re.compile(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,127}')
-ASSIGNED = {'APPSEC-JUICE-ASSIGNED':'juice-shop', 'APPSEC-WEBGOAT-ASSIGNED':'webgoat'}
+ASSIGNED = {'APPSEC-JUICE-ASSIGNED':'juice-shop'}
 # These are examples rather than a claimed inventory of the installed images.
 STARTER = {'juice-shop':[{'key':'privacyPolicyChallenge','name':'Privacy policy','category':'Example'}],
            'webgoat':[{'key':k,'name':k,'category':'Example'} for k in ('HttpBasics','HttpProxies','CIA','ChromeDevTools','AuthBypass')]}
@@ -131,12 +131,9 @@ class AppsecStore:
 
 
 def effective_exercise(exercise,configuration):
-    """Pin only the selected objective set and WebGoat account, never credentials."""
+    """Pin the active objective set; historical provider settings remain stored."""
     from copy import deepcopy
     ex=deepcopy(exercise)
-    for c in ex.get('collectors',[]):
-        if c.get('provider')=='webgoat':
-            c['webgoat_user']=configuration['webgoat_user']
     p=ASSIGNED.get(ex['id'])
     if p:
         s=configuration['profile'][p]

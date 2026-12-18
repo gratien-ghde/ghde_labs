@@ -11,6 +11,7 @@ from uuid import uuid4
 
 from ..validation import ValidationError
 from ..models import SessionState
+from .manifest import retired_collector
 
 SUPPORTED = frozenset(('file', 'directory', 'command', 'test', 'api', 'progress'))
 
@@ -61,7 +62,7 @@ class CollectionEngine:
                     except (ValidationError,OSError) as exc:
                         error=str(exc)
             raise ValidationError('No Juice Shop catalogue retrieved. Check the local image or a RUNNING APPSEC reference session. '+(error or ''))
-    def collect(self, attempt_id, collector_id=None, *, webgoat_password=None):
+    def collect(self, attempt_id, collector_id=None):
         # Shared cross-process lifecycle lock, not the learning DB transaction.
         with self.learning.sessions.operation_lock():
             attempt = self.learning.detail(attempt_id)
@@ -73,6 +74,8 @@ class CollectionEngine:
                 specs = [s for s in specs if s['id'] == collector_id]
                 if not specs:
                     raise ValidationError('Unknown collector for this attempt')
+            if any(retired_collector(s) for s in specs):
+                raise ValidationError('WebGoat progress collection is disabled; historical observations remain available')
             specs = [s for s in specs if s['type'] in SUPPORTED]
             if not specs:
                 raise ValidationError('No automatic collectors in this attempt; manual/event inputs remain separate')
@@ -88,10 +91,7 @@ class CollectionEngine:
                             from .progress import normalize_capture, transport_spec
                             if spec.get('not_assigned'):raise ValidationError('No objectives assigned for this provider')
                             transport=transport_spec(spec)
-                            if spec['provider']=='webgoat':
-                                captured=self.runtime.capture(session,transport,Path(temp),webgoat_password=webgoat_password)
-                            else:
-                                captured=self.runtime.capture(session,transport,Path(temp))
+                            captured=self.runtime.capture(session,transport,Path(temp))
                             captured = normalize_capture(captured, spec, temp)
                         else:
                             captured = self.runtime.capture(session, spec, Path(temp))

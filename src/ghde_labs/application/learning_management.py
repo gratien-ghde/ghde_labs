@@ -47,6 +47,10 @@ class LearningManagement:
     def refresh_juice_catalogue(self):
         return self.collection_factory().refresh_juice_catalogue()
 
+    def pedagogical_progress(self, group_id, lab_id):
+        from .progress_management import pedagogical_view
+        return pedagogical_view(self.learning,group_id,lab_id,self._scope(group_id,lab_id))
+
     def _scope(self, group_id, lab_id):
         rows = self.repository.dashboard_sessions(group_id, lab_id)
         if not rows:
@@ -69,8 +73,14 @@ class LearningManagement:
         rows = self._scope(group_id, lab_id)
         if lab_id=='GHDE-APPSEC-001':
             from ..learning.appsec import AppsecStore
-            scopes=AppsecStore(self.learning.sessions).get_many(rows)
-            for row in rows:row['appsec']=scopes[row['id']]
+            from ..learning.assignments import current_map
+            with self.learning.sessions.connect() as db,db:
+                db.execute('BEGIN IMMEDIATE')
+                configs=current_map(db,rows)
+            for row in rows:
+                config=configs[row['id']]
+                row['learning']={**config,'editable':config['editable'] and not bool(row.get('withdrawn'))}
+                row['appsec']=AppsecStore._with_context(config)
         definition_error = None
         exercises, digest = [], None
         try:
@@ -128,11 +138,8 @@ class LearningManagement:
         exercise = next((e for e in definition['exercises'] if e['id'] == data.get('exercise_id')), None)
         if not exercise or not any(c['type'] in SUPPORTED for c in exercise.get('collectors', [])):
             raise ValidationError('Select an exercise with automatic collectors')
-        passwords=data.get('webgoat_passwords',{})
-        webgoat=any(c.get('provider')=='webgoat' for c in exercise.get('collectors',[]))
-        if (not isinstance(passwords,dict) or not set(passwords).issubset({r['id'] for r in targets}) or
-                any(not isinstance(v,str) or not 1<=len(v)<=256 for v in passwords.values()) or (passwords and not webgoat)):
-            raise ValidationError('Invalid WebGoat credential selection')
+        if 'webgoat_passwords' in data:
+            raise ValidationError('WebGoat passwords are no longer accepted; refresh the dashboard')
         return targets
 
     def collect(self, data, log):
@@ -165,10 +172,7 @@ class LearningManagement:
                 result['attempt_id'] = attempt['id']
                 if progress_spec and session.state.value not in ('RUNNING', 'STOPPED'):
                     raise ValidationError('Progress collection requires a RUNNING session')
-                if progress_spec and progress_spec.get('provider')=='webgoat':
-                    result.update(collection.collect(attempt['id'],webgoat_password=data.get('webgoat_passwords',{}).get(sid)))
-                else:
-                    result.update(collection.collect(attempt['id']))
+                result.update(collection.collect(attempt['id']))
             except (ValueError, OSError) as exc:
                 result['error'] = str(exc)[:1000]
                 if workspace and result.get('attempt_id'):

@@ -35,8 +35,8 @@ class AppsecAssignmentSchema:
 
     @staticmethod
     def autonomous(configuration):
-        if any(s['mode']=='all' for s in configuration.values()) or not any(s['mode']=='selected' for s in configuration.values()):
-            raise ValidationError('Autonomous assignments require explicit selected objectives (not All/empty)')
+        if configuration['juice-shop']['mode']!='selected':
+            raise ValidationError('Autonomous assignments require explicit selected Juice Shop challenges (not All/empty)')
 
     @staticmethod
     def project(db,row,snapshot):

@@ -4,7 +4,6 @@
   const base = '/api/v1/groups';
   let selected = null, labs = [], busy = false, previewed = null, currentGroup=null;
   const APPSEC='GHDE-APPSEC-001', objectives=window.GHDEObjectives;
-  const optionsUrl='/api/v1/labs/'+APPSEC+'/learning-options';
   const el = (tag, value, cls) => {const e = document.createElement(tag); e.textContent = value ?? ''; if(cls) e.className = cls; return e;};
   const path = id => base + '/' + encodeURIComponent(id);
   function feedback(value, error=false) {const e=$('group-feedback'); e.textContent=value; e.className=error?'detail-error':'state-good';}
@@ -39,42 +38,7 @@
   const selectedLabs=container=>[...container.querySelectorAll('input[name=labs]:checked')].filter(e=>!e.disabled).map(e=>e.value);
   const assignmentData=container=>({labs:selectedLabs(container)});
 
-  let modalSave=null;
-  async function openAssignment(config,title,opts,onSave){
-    const data=await api(optionsUrl);
-    $('appsec-title').textContent=title;$('appsec-error').textContent='';
-    $('assignment-metadata').hidden=false;
-    $('appsec-user-wrap').hidden=!opts.user;$('appsec-user').value=config.account?.webgoat_user||'';
-    const mode=$('assignment-mode'),root=$('appsec-providers');
-    mode.replaceChildren();
-    const guided=el('option','Instructor-led — editable');guided.value='instructor_led';mode.append(guided);
-    if(opts.allowAutonomous){const locked=el('option','Autonomous — locks on provisioning');locked.value='autonomous';mode.append(locked);}
-    mode.value=config.mode||'instructor_led';
-    let catalogueRequest=null;
-    const refreshJuice=()=>{
-      if(!catalogueRequest)catalogueRequest=api('/api/v1/learning/juice-catalogue/refresh','POST','learning-juice-catalogue',{})
-        .then(result=>{data.objective_catalogue['juice-shop']=result;return result;})
-        .finally(()=>{catalogueRequest=null;});
-      return catalogueRequest;
-    };
-    let read;
-    const render=v=>{read=objectives.editor(root,data.objective_catalogue,v,e=>$('appsec-error').textContent=e,{refreshJuice});};
-    render(opts.fresh?data.defaults:config.configuration);
-    $('assignment-defaults').onclick=()=>{render(data.defaults);$('appsec-error').textContent='';};
-    const note=()=>{
-      $('assignment-policy-note').textContent=mode.value==='autonomous'?'Select explicit objectives (or Not assigned). Editing is allowed until first provisioning, then locked.':'Instructor-led: objectives can be adapted without restarting Docker.';
-    };
-    mode.onchange=note;note();
-    modalSave=async()=>{
-      const v={mode:mode.value,configuration:read()};
-      if(opts.user){v.account={webgoat_user:$('appsec-user').value.trim()};if(!v.account.webgoat_user)throw Error('Enter the dedicated WebGoat username.');}
-      if(mode.value==='autonomous'&&(Object.values(v.configuration).some(s=>s.mode==='all')||!Object.values(v.configuration).some(s=>s.mode==='selected')))throw Error('Autonomous mode requires explicitly selected objectives, not All or empty.');
-      await onSave(v);$('appsec-dialog').close();
-    };
-    $('appsec-dialog').showModal();
-  }
-  $('appsec-cancel').onclick=()=>$('appsec-dialog').close();
-  $('appsec-save').onclick=async()=>{if(!modalSave||$('appsec-save').disabled)return;$('appsec-save').disabled=true;try{await modalSave();}catch(e){$('appsec-error').textContent=e.message;}finally{$('appsec-save').disabled=false;}};
+  const openAssignment=window.GHDEAssignmentDialog.open;
 
   function renderBulk(g){
     const create=$('bulk-action').value==='assign',list=$('bulk-targets');list.replaceChildren();
@@ -160,7 +124,7 @@
         assigned.append(el('strong',s.lab_id+' · '+s.lab_version),el('p',s.state+' · '+s.id,'group-row-id'));
         const actions=el('div','','detail-actions');
         if(s.learning){
-          assigned.append(el('p',describeAssignment(s.learning)+' · WebGoat: '+s.appsec.webgoat_user,'panel-subtitle'));
+          assigned.append(el('p',describeAssignment(s.learning),'panel-subtitle'));
           actions.append(button(s.learning.locked?'Autonomous — locked':'Configure lab',()=>openAssignment(s.learning,'APPSEC — '+p.display_name,
             {user:true,allowAutonomous:s.state==='NEW',labVersion:s.lab_version},async v=>{
               await api(path(g.id)+'/learning-configurations','POST','learning-configure',{lab_id:s.lab_id,targets:[{session_id:s.id,revision:s.learning.revision}],learning:v});

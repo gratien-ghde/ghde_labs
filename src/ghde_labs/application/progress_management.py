@@ -10,8 +10,8 @@ from ..validation import ValidationError
 MAX_REPORT_BYTES = 32 * 1024 * 1024
 
 
-def progress_view(learning, group_id, lab_id, exercise_id, rows):
-    definition = learning.definition(lab_id)
+def progress_view(learning, group_id, lab_id, exercise_id, rows, *, definition=None, configs=None):
+    definition = definition if definition is not None else learning.definition(lab_id)
     exercise = next((e for e in definition['exercises'] if e['id'] == exercise_id), None)
     if not exercise:
         raise ValidationError('Unknown exercise')
@@ -20,7 +20,7 @@ def progress_view(learning, group_id, lab_id, exercise_id, rows):
         raise ValidationError('Selected exercise has no progress provider')
     latest = learning.repository.latest_progress(group_id, lab_id, exercise_id, spec['id'])
     snapshots = []
-    configs=AppsecStore(learning.sessions).get_many(rows) if lab_id=='GHDE-APPSEC-001' else {}
+    if configs is None:configs=AppsecStore(learning.sessions).get_many(rows) if lab_id=='GHDE-APPSEC-001' else {}
     for row in rows:
         rec = latest.get(row['id'])
         config=configs.get(row['id'])
@@ -33,7 +33,6 @@ def progress_view(learning, group_id, lab_id, exercise_id, rows):
         if selection:report['selection']=selection
         if config:report['assignment_context']=config['assignment_context']
         if row.get('withdrawn'):report['withdrawn']=True
-        if spec['provider']=='webgoat' and config:report['webgoat_user']=config['webgoat_user']
         if selection and selection['mode']=='none':
             report['status']='not_assigned'
         elif rec:
@@ -61,6 +60,34 @@ def progress_view(learning, group_id, lab_id, exercise_id, rows):
             'selection_mode': 'assigned' if exercise_id in ASSIGNED else 'selected' if 'challenges' in spec else 'catalogue',
             'challenge_keys': spec.get('challenges'), 'trust': 'unverified_runtime', 'participants': snapshots}
 
+
+
+def pedagogical_view(learning, group_id, lab_id, rows):
+    """Combine the assigned exercises, never combine different providers into a grade.
+
+    Reports use the same assignment snapshot. Archived rows are retained for
+    individual history but excluded from the current group aggregate.
+    """
+    from ..learning.appsec import LAB
+    if lab_id!=LAB:raise ValidationError('No pedagogical progress adapter for this lab')
+    definition=learning.definition(lab_id)
+    configs=AppsecStore(learning.sessions).get_many(rows)
+    providers={}
+    for exercise_id,provider in ASSIGNED.items():
+        view=progress_view(learning,group_id,lab_id,exercise_id,rows,definition=definition,configs=configs)
+        if view['provider']!=provider:raise ValidationError('Assigned progress provider mismatch')
+        active=[r for r in view['participants'] if not r.get('withdrawn')]
+        statuses={}
+        for row in active:statuses[row['status']]=statuses.get(row['status'],0)+1
+        collected=[r['summary'] for r in active if r['status']=='collected']
+        fields=['solved','available_count','requested_count','missing','disabled','unknown']
+        aggregate={key:sum(s.get(key,0) for s in collected) for key in fields}
+        view['aggregate']={**aggregate,'active_participants':len(active),
+                           'assigned_participants':len(active)-statuses.get('not_assigned',0),
+                           'observed_participants':len(collected),'status_counts':statuses}
+        providers[provider]=view
+    return {'group_id':group_id,'lab_id':lab_id,'manifest_sha256':definition['manifest_sha256'],
+            'trust':'unverified_runtime','providers':providers}
 
 def progress_detail(learning, session_id, attempt_id):
     attempt = learning.detail(attempt_id)

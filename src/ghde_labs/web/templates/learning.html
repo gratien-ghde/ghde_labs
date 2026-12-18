@@ -52,6 +52,17 @@
     </section>
     </div>
   </div>
+  <section id="learning-pedagogical-panel" class="panel learning-detail-panel" hidden>
+    <div class="panel-heading"><h2>Pedagogical progress</h2></div>
+    <p class="panel-subtitle">Juice Shop requires a running session. Archived sessions are excluded from group totals.</p>
+    <div id="learning-pedagogical-summary" class="learning-provider-grid"></div>
+    <div class="detail-actions" id="learning-pedagogical-actions"></div>
+    <p id="learning-pedagogical-error" class="diag-error" role="status"></p>
+    <div class="learning-table-wrap"><table class="learning-table">
+      <thead><tr><th>Participant</th><th>Juice Shop challenges</th></tr></thead>
+      <tbody id="learning-pedagogical-rows"></tbody>
+    </table></div>
+  </section>
   <section id="learning-progress-panel" class="panel learning-detail-panel" hidden>
     <div class="panel-heading"><h2 id="learning-progress-heading">Challenge progress</h2><button id="learning-progress-export" class="action-button" disabled>Download progress JSON</button></div>
     <p id="learning-progress-info" class="panel-subtitle"></p>
@@ -71,13 +82,8 @@
     <div id="learning-operations" class="learning-operations"></div>
   </section>
 </div>
-<dialog id="webgoat-credentials" class="panel appsec-dialog" aria-labelledby="webgoat-credential-title">
-  <h2 id="webgoat-credential-title">WebGoat account credentials</h2>
-  <p class="panel-subtitle">Enter the dedicated lab password for each participant account. Passwords are used only for this collection and are not saved. Accounts must already exist in their respective WebGoat instances.</p>
-  <form id="webgoat-credentials-form">
-    <div id="webgoat-password-list" class="group-form"></div>
-    <div class="detail-actions"><button type="button" class="action-button" id="webgoat-credential-cancel">Cancel</button><button type="submit" class="action-button primary">Collect</button></div>
-  </form>
-</dialog>
-<script src="{{ url_for('static', path='/js/learning.js') }}?v=05331" defer></script>
+{% include 'assignment_dialog.html' %}
+<script src="{{ url_for('static', path='/js/appsec_objectives.js') }}?v=05342" defer></script>
+<script src="{{ url_for('static', path='/js/assignment_dialog.js') }}?v=05342" defer></script>
+<script src="{{ url_for('static', path='/js/learning.js') }}?v=05344" defer></script>
 {% endblock %}

@@ -2,7 +2,7 @@
 
 **Version du Core :** `0.3.0.dev0`  
 **État :** prototype local  
-**Mise à jour :** 17 décembre 2026
+**Mise à jour :** 18 décembre 2026
 
 Les sprints sont réalisés progressivement, sans date de livraison imposée. Les critères de sécurité de `docs/security/SECURITY.md` restent obligatoires avant toute exposition à des utilisateurs non fiables ou toute commercialisation.
 
@@ -65,7 +65,12 @@ Les sprints sont réalisés progressivement, sans date de livraison imposée. Le
   - [x] 05.3.2 — Collecteur WebGoat, catalogues observés, périmètres pédagogiques APPSEC configurables par groupe et participant ; recette Windows/Docker à effectuer.
   - [x] 05.3.3 — Configuration pédagogique par affectation du lab, valeurs par défaut du catalogue, modifications individuelles/collectives, modes accompagné/autonome et historique, retrait/restauration de lab. Recette Windows/Docker à effectuer. Aucun gestionnaire de profils nommés à ce stade.
   - [x] 05.3.3.1 — Liste d’affectation unique, découverte Juice Shop depuis l’image locale avant provisionnement, suppression avec archivage de participants/groupes ; recette Docker réelle à effectuer.
-  - [ ] 05.3.4 — Tableau de progression pédagogique individuel et collectif.
+  - [x] 05.3.4 — Tableau de progression pédagogique individuel/collectif APPSEC, configuration à chaud dans Learning, collecte par fournisseur, découverte directe du menu WebGoat de référence et réutilisation du cache. Recette Windows/Docker à effectuer ; extraction JAR hors ligne non validée.
+  - [x] 05.3.4.1 — Retirer la sélection WebGoat et les identifiants ; collecteur serveur sur checkpoint HSQLDB fermé, artefacts repliables. Tests simulés ; validation du schéma réel 2025.3 et recette Docker à effectuer.
+  - [x] 05.3.4.2 — Suspendre la collecte WebGoat (application de pratique conservée) ; préserver Juice Shop et les historiques ; rendre Attempt history repliable.
+  - [x] 05.3.4.3 — Rendre les historiques de correction et de remise de documents repliables avec compteurs et état par session ; replier les aperçus Files par défaut, ajouter Hide challenges.
+  - [x] 05.3.4.4 — Un seul bouton Show/Hide pour les détails de progression.
+  - [ ] Option reportée : réévaluer la collecte WebGoat uniquement sur besoin pédagogique explicite et interface interne validée.
   - [ ] 05.3.5 — Évaluateurs spécifiques aux activités, sans moteur de notation universel.
 - [ ] 05.4 — Bilans, exports des résultats et feedback formateur.
 - [ ] 05.5 — Soumission des travaux depuis le portail participant, avec futur adaptateur LMS.
