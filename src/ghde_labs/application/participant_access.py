@@ -49,8 +49,9 @@ def utc_now():
 
 
 class ParticipantAccess:
-    def __init__(self, adapter: AccessPort, sessions, clock=utc_now, deployment=None):
+    def __init__(self, adapter: AccessPort, sessions, clock=utc_now, deployment=None, progress_reader=None):
         self.adapter, self.sessions, self.clock = adapter, sessions, clock
+        self.progress_reader = progress_reader
         from ..deployment import Deployment
         self.deployment = deployment or Deployment()
 
@@ -128,4 +129,22 @@ class ParticipantAccess:
         result={**current, 'access': links, 'availability': availability, 'scope': self.deployment.scope}
         if current['lab_id']=='GHDE-APPSEC-001' and hasattr(self.adapter,'appsec_scope'):
             result['appsec']=self.adapter.appsec_scope(current['session_id'],current['participant_id'])
+        return result
+
+
+    def progress(self, token, expected_session_id):
+        """Read only the authorised session; never expose trainer reporting endpoints."""
+        session_scope(expected_session_id)
+        hashed = digest(token)
+        row = self.adapter.authenticate(hashed, self.clock())
+        if row['session_id'] != expected_session_id:
+            raise AccessDenied('Participant session mismatch')
+        if self.progress_reader is None:
+            result = {'session_id': expected_session_id, 'supported': False}
+        else:
+            result = self.progress_reader(row)
+        # Recheck access after reading the snapshot (revocation, expiry or renewal).
+        current = self.adapter.authenticate(hashed, self.clock())
+        if current['session_id'] != expected_session_id:
+            raise AccessDenied('Participant session changed')
         return result

@@ -1,5 +1,13 @@
 # Changelog
 
+## Sprint 05.3.4.6 — Participant portal layout
+- Place the environment above a responsive two-column layout: practical pathway then progress on the left, live application links on the right. Stack the columns on smaller screens.
+- Improve personal progress cards and collapsible objectives and challenges. Preserve session-scoped access, latest-observation semantics and explicit unavailable states. No backend, Docker, dependency or data changes.
+
+## Sprint 05.3.4.5 — Participant progress dashboard and Windows launchers
+- Add read-only personal Juice Shop progress with latest stored observation, valid objective scope, solved/remaining counts, exceptions, and collapsible challenge list. Session-scoped cookie enforced before and after the read; no Docker calls, raw errors, credentials, other participants or teacher routes. No grade or Moodle yet.
+- Add independent PowerShell launchers for the dashboard and participant portal. Defaults use the same local gateway profile, configurable by parameter; detect .venv and keep dashboard system-proxy support.
+
 ## Sprint 05.3.4.4 — One Show/Hide progress control
 - Replace separate progress view and hide buttons with a single toggle in group and individual challenge cards and historical attempt details. Reset the previously selected group row when showing another observation. No backend changes.
 

@@ -4,41 +4,137 @@
   const scope=location.pathname.match(/^\/participant\/s\/([a-f0-9-]{36})\/$/);
   const sessionId=scope?scope[1]:null, base=sessionId?location.pathname+'api/':'/participant/api/';
   async function api(path,action,data){const options={cache:'no-store',credentials:'same-origin'};if(action)Object.assign(options,{method:'POST',headers:{'Content-Type':'application/json','X-GHDE-Action':action},body:JSON.stringify(data)});const r=await fetch(base+path,options),v=await r.json();if(!r.ok){const e=Error(v.detail||`HTTP ${r.status}`);e.status=r.status;throw e;}return v;}
-  function signedOut(){ $('session').hidden=true;$('logout').hidden=true;$('activation').hidden=false;$('apps').replaceChildren();$('title').textContent='Votre espace de formation';$('subtitle').textContent='Accès individuel'; }
+  let progressRequest=0;
+  function signedOut(){progressRequest++;$('participant-progress').hidden=true;$('progress-results').replaceChildren(); $('session').hidden=true;$('logout').hidden=true;$('activation').hidden=false;$('apps').replaceChildren();$('apps-empty').hidden=true;$('assigned-objectives').replaceChildren();$('title').textContent='Votre espace de formation';$('subtitle').textContent='Accès individuel'; }
+  const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);if(cls)n.className=cls;return n;};
   function card(a){
-    const div=document.createElement('article');div.className='app';
-    const icon=document.createElement('span');icon.className='icon';icon.textContent=a.type==='terminal'?'TERMINAL':a.type==='editor'?'ESPACE DE TRAVAIL':'APPLICATION WEB';
-    const title=document.createElement('h2');const path=a.path||(a.url?new URL(a.url).pathname:'/');
-    title.textContent=a.type==='editor'?'Éditeur et fichiers':a.type==='terminal'?'Terminal Linux':path.split('/').filter(Boolean)[0]||a.service;
-    const description=document.createElement('span');description.className='muted';description.textContent=a.type==='editor'?'Éditer, importer et télécharger les fichiers du workspace':path==='/'?a.service:path;
+    const div=node('article',undefined,'app');
+    const path=a.path||(a.url?new URL(a.url).pathname:'/'), segment=path.split('/').filter(Boolean)[0];
+    const label=a.type==='editor'?'Éditeur et fichiers':a.type==='terminal'?'Terminal Linux':
+      a.service==='juice-shop'?'Juice Shop':
+      segment==='WebGoat'?'WebGoat':segment==='WebWolf'?'WebWolf':segment||a.service;
+    const description=a.type==='editor'?'Espace de travail':a.type==='terminal'?'Ligne de commande':
+      a.service==='juice-shop'?'Challenges OWASP':
+      segment==='WebGoat'?'Leçons pratiques':segment==='WebWolf'?'Application complémentaire':path;
+    const info=node('div',undefined,'app-info');
+    info.append(node('h3',label),node('span',description,'muted'));
     let link;
     if(a.endpoint){
-      link=document.createElement('button');link.type='button';link.className='open';link.textContent='Ouvrir ↗';
+      link=node('button','Ouvrir ↗','open');link.type='button';
       link.onclick=async()=>{const tab=window.open('about:blank','_blank');if(tab)tab.opener=null;try{const v=await api('launch','gateway-launch',{endpoint:a.endpoint});if(tab)tab.location.replace(v.url);else location.assign(v.url);}catch(e){if(tab)tab.close();$('feedback').textContent=e.message;}};
     }else{
       const u=new URL(a.url);if(u.protocol!=='http:'||u.hostname!=='127.0.0.1')return null;
-      link=document.createElement('a');link.href=u.href;link.className='open';link.textContent='Ouvrir ↗';link.target='_blank';link.rel='noopener noreferrer';
+      link=node('a','Ouvrir ↗','open');link.href=u.href;link.target='_blank';link.rel='noopener noreferrer';
     }
-    div.append(icon,title,description,link);return div;
+    link.setAttribute('aria-label','Ouvrir '+label+' (nouvel onglet)');
+    div.append(info,link);return div;
+  }
+  function showApplications(access){
+    // Keep the workspace tools together, then retain the lab's own application order.
+    const rank=a=>a.type==='terminal'?0:a.type==='editor'?1:2;
+    const cards=[...access].sort((a,b)=>rank(a)-rank(b)).map(card).filter(Boolean);
+    $('apps').replaceChildren(...cards);
+    $('apps-empty').hidden=cards.length>0;
   }
   function assigned(config){
-    $('assigned-appsec').hidden=!config;$('assigned-objectives').replaceChildren();if(!config)return;
-    for(const [provider,label] of [['juice-shop','Juice Shop']]){
-      const selection=config.profile[provider],title=document.createElement('h3');title.textContent=label;
-      const p=document.createElement('p');p.className='muted';p.textContent=selection.mode==='all'?'Tous les objectifs disponibles':selection.mode==='none'?'Non demandé dans ce parcours':selection.keys.length+' objectifs demandés';
-      $('assigned-objectives').append(title,p);
-      if(selection.mode==='selected'){const list=document.createElement('ul');for(const key of selection.keys){const item=document.createElement('li');const name=config.labels?.[provider]?.[key];item.textContent=name&&name!==key?name+' ('+key+')':key;list.append(item);}$('assigned-objectives').append(list);}
+    const root=$('assigned-objectives');
+    root.replaceChildren();
+    if(!config){
+      root.append(node('p','Suivez les consignes de votre formateur pour les activités de ce laboratoire.','muted'));
+      return;
     }
-    const webgoatTitle=document.createElement('h3'),webgoatNote=document.createElement('p');
-    webgoatTitle.textContent='WebGoat';webgoatNote.className='muted';
-    webgoatNote.textContent='Créez votre propre compte dans WebGoat. Aucun mot de passe à transmettre au formateur.';
-    $('assigned-objectives').append(webgoatTitle,webgoatNote);
+    const selection=config.profile['juice-shop'];
+    const juice=node('div',undefined,'pathway-item');
+    juice.append(node('h3','Juice Shop'));
+    juice.append(node('p',selection.mode==='all'?'Tous les challenges disponibles':selection.mode==='none'?'Non demandé dans ce parcours':selection.keys.length+' challenges demandés','muted'));
+    if(selection.mode==='selected'&&selection.keys.length){
+      const details=node('details',undefined,'pathway-details'),list=node('ul');
+      details.append(node('summary','Objectifs attribués ('+selection.keys.length+')'));
+      for(const key of selection.keys){
+        const name=config.labels?.['juice-shop']?.[key];
+        list.append(node('li',name&&name!==key?name+' ('+key+')':key));
+      }
+      details.append(list);juice.append(details);
+    }
+    const goat=node('div',undefined,'pathway-item');
+    goat.append(node('h3','WebGoat'),node('p','Leçons pratiques de sécurité applicative. Créez votre propre compte dans WebGoat ; aucun mot de passe à transmettre au formateur.','muted'));
+    root.append(juice,goat);
   }
-  async function load(){try{const d=await api('session');if(d.session_id!==sessionId)throw Error('La session affichée ne correspond pas à cette invitation.');$('activation').hidden=true;$('session').hidden=false;$('logout').hidden=false;$('title').textContent=`Bienvenue, ${d.display_name}`;$('subtitle').textContent=d.group_name+' · Participant : '+d.participant_id;$('lab').textContent=`${d.lab_id} · ${d.lab_version}`;$('status').textContent=d.availability==='READY'?'Environnement disponible':`Environnement indisponible · ${d.state}`;$('status').classList.toggle('ready',d.availability==='READY');$('expiry').textContent='Accès valable jusqu’au '+new Date(d.expires_at*1000).toLocaleString();assigned(d.appsec);$('apps').replaceChildren(...d.access.map(card).filter(Boolean));$('feedback').textContent='';}catch(e){signedOut();$('feedback').textContent=e.status===401?'Une invitation valide est nécessaire.':e.message;}}
+  const progressMessages={
+    not_collected:'Aucun relevé disponible. Votre progression apparaîtra après la collecte du formateur.',
+    not_recorded:'La dernière collecte n’a pas encore de résultat.',
+    not_assigned:'Aucun challenge Juice Shop n’est demandé dans ce parcours.',
+    definition_changed:'Vos objectifs ont changé. Une nouvelle collecte du formateur est nécessaire.',
+    failed:'La dernière collecte n’a pas abouti. Une nouvelle collecte est nécessaire.',
+    unavailable:'La progression est momentanément indisponible.'
+  };
+  const challengeStates={solved:'Résolu',unsolved:'À réaliser',disabled:'Désactivé',missing:'Introuvable',unknown:'Non vérifié'};
+  function renderProgress(data){
+    if(data.session_id!==sessionId)throw Error('La progression ne correspond pas à cette invitation.');
+    const root=$('progress-results');root.replaceChildren();root.hidden=true;
+    $('progress-provider').textContent=data.supported?'Juice Shop · dernière collecte du formateur':'';
+    if(!data.supported){$('progress-status').textContent='Aucun suivi automatique de progression disponible pour ce laboratoire.';return;}
+    if(data.status!=='collected'||!data.summary){
+      $('progress-status').textContent=progressMessages[data.status]||progressMessages.unavailable;
+      return;
+    }
+    const s=data.summary;
+    $('progress-status').textContent='Dernière collecte : '+new Date(data.observed_at).toLocaleString()+' · Observation, pas une note.';
+    const metrics=node('div',undefined,'progress-metrics');
+    const hasAvailable=s.available_count>0;
+    const value=hasAvailable?Math.round(100*s.solved/s.available_count):null;
+    const stats=[
+      ['Challenges résolus',hasAvailable?s.solved+' / '+s.available_count:'—','is-solved'],
+      ['Progression',hasAvailable?value+' %':'—','']
+    ];
+    for(const [label,stat,cls] of stats){
+      const metric=node('div',undefined,'progress-stat'+(cls?' '+cls:''));
+      metric.append(node('span',label,'muted'),node('strong',stat));metrics.append(metric);
+    }
+    root.append(metrics);
+    if(hasAvailable){
+      const bar=node('progress');bar.max=s.available_count;bar.value=s.solved;bar.setAttribute('aria-label','Challenges résolus sur les challenges disponibles');
+      root.append(bar);
+    }else root.append(node('p','Aucun objectif disponible dans le dernier relevé.','muted'));
+    root.append(node('p',s.requested_count+' objectifs demandés · '+s.unsolved+' à réaliser','progress-count'));
+    const issues=[['désactivés',s.disabled],['introuvables',s.missing],['non vérifiés',s.unknown]].filter(([,n])=>n>0);
+    if(issues.length)root.append(node('p','Hors du calcul de progression : '+issues.map(([label,n])=>n+' '+label).join(' · '),'muted'));
+    const details=node('details',undefined,'progress-details');
+    const summary=node('summary','Afficher les challenges ('+data.challenges.length+')');
+    details.addEventListener('toggle',()=>{summary.textContent=(details.open?'Masquer les challenges':'Afficher les challenges')+' ('+data.challenges.length+')';});
+    details.append(summary);
+    const list=node('ul',undefined,'challenge-list');
+    for(const c of data.challenges){
+      const item=node('li',undefined,'challenge-row');const identity=node('div');
+      identity.append(node('strong',c.name||c.key));
+      if(c.category||c.difficulty)identity.append(node('small',[c.category,c.difficulty?'Difficulté '+c.difficulty+'/6':null].filter(Boolean).join(' · '),'muted'));
+      item.append(identity,node('span',challengeStates[c.state]||'Non vérifié','challenge-state state-'+(Object.hasOwn(challengeStates,c.state)?c.state:'unknown')));list.append(item);
+    }
+    details.append(list);root.append(details);root.hidden=false;
+  }
+  async function loadProgress(){
+    const generation=++progressRequest;
+    const panel=$('participant-progress'),refresh=$('progress-refresh');
+    panel.hidden=false;refresh.disabled=true;
+    $('progress-results').replaceChildren();$('progress-results').hidden=true;
+    $('progress-status').textContent='Chargement de votre progression…';
+    try{
+      const data=await api('progress');
+      if(generation!==progressRequest)return;
+      renderProgress(data);
+    }catch(error){
+      if(generation!==progressRequest)return;
+      if(error.status===401){signedOut();$('feedback').textContent='Une invitation valide est nécessaire.';}
+      else $('progress-status').textContent=progressMessages.unavailable;
+    }finally{
+      if(generation===progressRequest)refresh.disabled=false;
+    }
+  }
+  async function load(){try{const d=await api('session');if(d.session_id!==sessionId)throw Error('La session affichée ne correspond pas à cette invitation.');$('activation').hidden=true;$('session').hidden=false;$('logout').hidden=false;$('title').textContent=`Bienvenue, ${d.display_name}`;$('subtitle').textContent=d.group_name+' · Participant : '+d.participant_id;$('lab').textContent=`${d.lab_id} · ${d.lab_version}`;$('status').textContent=d.availability==='READY'?'Environnement disponible':`Environnement indisponible · ${d.state}`;$('status').classList.toggle('ready',d.availability==='READY');$('session-state').textContent=d.state;$('session-state').classList.toggle('ready',d.availability==='READY');$('expiry').textContent='Accès valable jusqu’au '+new Date(d.expires_at*1000).toLocaleString();assigned(d.appsec);showApplications(d.access);$('feedback').textContent='';void loadProgress();}catch(e){signedOut();$('feedback').textContent=e.status===401?'Une invitation valide est nécessaire.':e.message;}}
   async function start(){const token=location.hash.slice(1);if(token){history.replaceState(null,'',location.pathname);try{const activated=await api('activate','participant-activate',{token});
     const expected='/participant/s/'+activated.session_id+'/';
     if(activated.path!==expected||!/^\/participant\/s\/[a-f0-9-]{36}\/$/.test(expected)||(sessionId&&activated.session_id!==sessionId))throw Error('Invitation invalide pour cette session.');
     if(!sessionId){location.replace(expected);return;}
     }catch(e){signedOut();$('feedback').textContent=e.message;return;}}await load();}
-  $('refresh').onclick=load;$('logout').onclick=async()=>{try{await api('logout','participant-logout',{});signedOut();$('feedback').textContent='Vous êtes déconnecté. Demandez une nouvelle invitation pour vous reconnecter.';}catch(e){$('feedback').textContent=e.message;}};start();
+  $('progress-refresh').onclick=loadProgress;$('refresh').onclick=load;$('logout').onclick=async()=>{try{await api('logout','participant-logout',{});signedOut();$('feedback').textContent='Vous êtes déconnecté. Demandez une nouvelle invitation pour vous reconnecter.';}catch(e){$('feedback').textContent=e.message;}};start();
 })();

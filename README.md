@@ -185,3 +185,33 @@ préserver la validité des observations Juice Shop existantes.
 
 Voir [INSTALL-SPRINT-05.3.4.2.md](INSTALL-SPRINT-05.3.4.2.md).
 
+
+
+## Portail participant — Ma progression (05.3.4.5)
+
+Le portail personnel affiche les indicateurs de progression Juice Shop, la date
+de la dernière collecte du formateur et le détail des challenges (replié). Le
+participant ne déclenche pas de nouvelle collecte et ne reçoit ni les données
+des autres participants ni les détails techniques du collecteur. Une
+observation manquante, périmée ou indisponible n'est pas assimilée à un zéro.
+
+Les scripts PowerShell à la racine du projet démarrent les deux serveurs dans
+des consoles distinctes, sans activation préalable du venv :
+
+```powershell
+.\start-dashboard.ps1
+.\start-participant-portal.ps1
+```
+
+Utiliser le même paramètre `-Deployment` dans les deux consoles pour un autre
+profil validé (le profil local est le défaut). Voir INSTALL-SPRINT-05.3.4.5.md.
+
+
+### Disposition du portail participant (05.3.4.6)
+
+Le bloc Environnement occupe toute la largeur. Dans la colonne principale,
+Votre parcours pratique précède Ma progression. Mes applications regroupe à droite
+les liens disponibles de la session individuelle. Sur les petits écrans,
+les applications se placent sous le suivi pédagogique. Les listes d'objectifs
+et de challenges détaillés sont repliées par défaut. La collecte et les contrôles
+d'accès restent inchangés. Voir INSTALL-SPRINT-05.3.4.6.md.

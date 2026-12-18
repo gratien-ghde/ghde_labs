@@ -70,6 +70,8 @@ Les sprints sont réalisés progressivement, sans date de livraison imposée. Le
   - [x] 05.3.4.2 — Suspendre la collecte WebGoat (application de pratique conservée) ; préserver Juice Shop et les historiques ; rendre Attempt history repliable.
   - [x] 05.3.4.3 — Rendre les historiques de correction et de remise de documents repliables avec compteurs et état par session ; replier les aperçus Files par défaut, ajouter Hide challenges.
   - [x] 05.3.4.4 — Un seul bouton Show/Hide pour les détails de progression.
+  - [x] 05.3.4.5 — Tableau personnel de progression Juice Shop dans le portail participant (dernière collecte formateur) et lanceurs PowerShell indépendants.
+  - [x] 05.3.4.6 — Portail participant : environnement, parcours pratique et progression à gauche, applications à droite ; disposition adaptative.
   - [ ] Option reportée : réévaluer la collecte WebGoat uniquement sur besoin pédagogique explicite et interface interne validée.
   - [ ] 05.3.5 — Évaluateurs spécifiques aux activités, sans moteur de notation universel.
 - [ ] 05.4 — Bilans, exports des résultats et feedback formateur.

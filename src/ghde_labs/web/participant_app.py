@@ -99,6 +99,14 @@ def create_participant_app(access):
         except AccessDenied as exc:
             raise HTTPException(401, 'Invitation or valid access required for this session') from exc
 
+    @app.get(SCOPED + '/api/progress')
+    def progress(request: Request, session_id: str):
+        checked_scope(session_id)
+        try:
+            return access.progress(request.cookies.get(COOKIE), session_id)
+        except AccessDenied as exc:
+            raise HTTPException(401, 'Invitation or valid access required for this session') from exc
+
     @app.post(SCOPED + '/api/logout')
     async def logout(request: Request, session_id: str):
         path = checked_scope(session_id) + '/'

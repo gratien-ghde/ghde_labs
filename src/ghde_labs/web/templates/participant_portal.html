@@ -1,6 +1,63 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>GHDE-Labs · Espace participant</title><link rel="stylesheet" href="/participant/static/portal.css"><script src="/participant/static/portal.js?v=05.3.4.1" defer></script></head>
-<body><header><div class="brand"><span class="mark">GH</span><div><strong>GHDE-LABS</strong><small>ESPACE PARTICIPANT</small></div></div><button id="logout" hidden>Se déconnecter</button></header>
-<main><p class="eyebrow">GHDE FORMATION / LABS</p><h1 id="title">Votre espace de formation</h1><p class="muted" id="subtitle">Accès individuel</p><p class="notice">{% if gateway_enabled %}Accès individuel aux applications du laboratoire. Utilisez uniquement le réseau de formation indiqué par votre formateur.{% else %}Démonstration locale uniquement — ne pas partager ces liens avec des stagiaires distants. Les accès Docker directs ne sont pas protégés par ce portail.{% endif %}</p>
-<p id="feedback" role="status" aria-live="polite"></p>
-<section id="activation" class="panel"><h2>Activer votre invitation</h2><p>Ouvrez le lien individuel transmis par le formateur. Chaque session possède son propre accès. Si votre invitation a été utilisée, a expiré ou provient de l’ancien portail, demandez son renouvellement.</p></section>
-<section id="session" hidden><div class="summary panel"><div><p class="eyebrow">ENVIRONNEMENT</p><h2 id="lab"></h2><p id="status" class="muted"></p></div><button id="refresh">Actualiser</button></div><section id="assigned-appsec" class="panel" hidden><h2>Votre parcours pratique</h2><div id="assigned-objectives"></div></section><div id="apps" class="apps"></div><p class="muted" id="expiry"></p></section></main><footer>GHDE Formation · Espace de formation</footer></body></html>
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GHDE-Labs · Espace participant</title>
+  <link rel="stylesheet" href="/participant/static/portal.css?v=05.3.4.6">
+  <script src="/participant/static/portal.js?v=05.3.4.6" defer></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="mark">GH</span><div><strong>GHDE-LABS</strong><small>ESPACE PARTICIPANT</small></div></div>
+    <button id="logout" type="button" hidden>Se déconnecter</button>
+  </header>
+  <main>
+    <p class="eyebrow">GHDE FORMATION / LABS</p>
+    <h1 id="title">Votre espace de formation</h1>
+    <p class="muted" id="subtitle">Accès individuel</p>
+    <p class="notice">{% if gateway_enabled %}Accès individuel aux applications du laboratoire. Utilisez uniquement le réseau de formation indiqué par votre formateur.{% else %}Démonstration locale uniquement — ne pas partager ces liens avec des stagiaires distants. Les accès Docker directs ne sont pas protégés par ce portail.{% endif %}</p>
+    <p id="feedback" role="status" aria-live="polite"></p>
+    <section id="activation" class="panel">
+      <h2>Activer votre invitation</h2>
+      <p>Ouvrez le lien individuel transmis par le formateur. Chaque session possède son propre accès. Si votre invitation a été utilisée, a expiré ou provient de l’ancien portail, demandez son renouvellement.</p>
+    </section>
+    <section id="session" hidden>
+      <section class="summary panel" aria-labelledby="environment-heading">
+        <div class="environment-content">
+          <h2 class="eyebrow" id="environment-heading">ENVIRONNEMENT</h2>
+          <div class="environment-title">
+            <h3 id="lab"></h3>
+            <span id="session-state" class="session-state"></span>
+          </div>
+          <p id="status" class="muted" role="status"></p>
+        </div>
+        <button id="refresh" type="button">Actualiser</button>
+      </section>
+      <div class="participant-layout">
+        <div class="learning-column">
+          <section id="assigned-appsec" class="panel pathway-panel" aria-labelledby="pathway-heading">
+            <h2 id="pathway-heading">Votre parcours pratique</h2>
+            <div id="assigned-objectives"></div>
+          </section>
+          <section id="participant-progress" class="panel progress-panel" aria-labelledby="progress-heading" hidden>
+            <div class="progress-heading">
+              <div><h2 id="progress-heading">Ma progression</h2><p class="muted" id="progress-provider"></p></div>
+              <button id="progress-refresh" type="button">Actualiser la progression</button>
+            </div>
+            <p id="progress-status" role="status" aria-live="polite"></p>
+            <div id="progress-results" hidden></div>
+          </section>
+        </div>
+        <aside class="applications-column" aria-labelledby="applications-heading">
+          <h2 id="applications-heading">Mes applications</h2>
+          <div id="apps" class="apps"></div>
+          <p id="apps-empty" class="panel muted" hidden>Aucune application disponible pour le moment.</p>
+        </aside>
+      </div>
+      <p class="muted" id="expiry"></p>
+    </section>
+  </main>
+  <footer>GHDE Formation · Espace de formation</footer>
+</body>
+</html>

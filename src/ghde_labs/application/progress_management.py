@@ -1,4 +1,4 @@
-"""Trainer-only reporting over immutable progress snapshots. No Docker on reads."""
+"""Reporting over immutable progress snapshots. No Docker on reads."""
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -10,7 +10,7 @@ from ..validation import ValidationError
 MAX_REPORT_BYTES = 32 * 1024 * 1024
 
 
-def progress_view(learning, group_id, lab_id, exercise_id, rows, *, definition=None, configs=None):
+def progress_view(learning, group_id, lab_id, exercise_id, rows, *, definition=None, configs=None, session_id=None):
     definition = definition if definition is not None else learning.definition(lab_id)
     exercise = next((e for e in definition['exercises'] if e['id'] == exercise_id), None)
     if not exercise:
@@ -18,7 +18,7 @@ def progress_view(learning, group_id, lab_id, exercise_id, rows, *, definition=N
     spec = next((c for c in exercise.get('collectors', []) if c['type'] == 'progress'), None)
     if not spec:
         raise ValidationError('Selected exercise has no progress provider')
-    latest = learning.repository.latest_progress(group_id, lab_id, exercise_id, spec['id'])
+    latest = learning.repository.latest_progress(group_id, lab_id, exercise_id, spec['id'], session_id=session_id)
     snapshots = []
     if configs is None:configs=AppsecStore(learning.sessions).get_many(rows) if lab_id=='GHDE-APPSEC-001' else {}
     for row in rows:
