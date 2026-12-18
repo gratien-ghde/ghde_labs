@@ -215,3 +215,17 @@ les liens disponibles de la session individuelle. Sur les petits écrans,
 les applications se placent sous le suivi pédagogique. Les listes d'objectifs
 et de challenges détaillés sont repliées par défaut. La collecte et les contrôles
 d'accès restent inchangés. Voir INSTALL-SPRINT-05.3.4.6.md.
+
+
+### Messagerie pédagogique (05.3.4.7)
+
+Onglet Messages dans le dashboard formateur, bouton Chat dans le portail
+participant et paramètres dans Groups & participants. Les conversations privées
+sont limitées au formateur et au participant concerné ; les discussions de
+groupe sont communes aux membres actifs. Les messages et les non-lus sont
+persistés indépendamment des sessions Docker ; une invitation valide à une
+affectation du groupe reste nécessaire. Les deux canaux sont activés par défaut
+et désactivables par groupe. Les messages texte sont actualisés environ toutes
+les cinq secondes. Les anciennes pages sont accessibles via Messages précédents.
+Pas de pièce jointe, d'envoi Moodle, de chiffrement applicatif des messages ou
+de purge automatique. Voir INSTALL-SPRINT-05.3.4.7.md.

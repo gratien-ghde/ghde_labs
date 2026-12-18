@@ -4,6 +4,7 @@ from ...storage import SessionRepository
 from ...validation import CatalogManager, ParticipantManager
 from ...learning.appsec import AppsecStore, LAB
 from ...learning import assignments as teaching
+from .messaging import has_history
 from datetime import datetime, timezone
 import json
 
@@ -102,7 +103,7 @@ class SQLiteGroupAdapter:
             rows=self._removal_rows(db,group_id)
             if not all(self._removable(r) for r in rows):
                 raise GroupConflict('Destroy all provisioned environments in this group before deleting it')
-            if rows:
+            if rows or has_history(db,group_id):
                 for r in rows:self._revoke_and_withdraw(db,r['id'])
                 db.execute('INSERT INTO archived_groups VALUES (?,?)',(group_id,teaching.now()))
             else:
@@ -127,7 +128,7 @@ class SQLiteGroupAdapter:
             rows=self._removal_rows(db,group_id,participant_id)
             if not all(self._removable(r) for r in rows):
                 raise GroupConflict('Destroy this participant’s provisioned environments before removal')
-            if rows:
+            if rows or has_history(db,group_id,participant_id):
                 for r in rows:self._revoke_and_withdraw(db,r['id'])
                 db.execute('INSERT INTO archived_memberships VALUES (?,?,?)',(group_id,participant_id,teaching.now()))
             else:

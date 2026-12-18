@@ -1,0 +1,19 @@
+<div class="chat-workspace" data-chat-workspace>
+  <div class="chat-conversations">
+    <h3>Conversations</h3>
+    <div data-chat-list class="chat-list" aria-label="Conversations"></div>
+  </div>
+  <div class="chat-conversation">
+    <div class="chat-conversation-heading">
+      <strong data-chat-title>Sélectionner une conversation</strong>
+      <span data-chat-subtitle class="chat-muted"></span>
+    </div>
+    <button data-chat-older class="chat-button chat-older" type="button" hidden>Messages précédents</button>
+    <div data-chat-messages class="chat-messages" role="log" aria-live="polite" aria-label="Messages" tabindex="0"></div>
+    <p data-chat-feedback class="chat-feedback" role="status" aria-live="polite"></p>
+    <form data-chat-form class="chat-compose" hidden>
+      <label class="chat-label">Message<textarea data-chat-input maxlength="2000" rows="2" placeholder="Écrire un message…" required></textarea></label>
+      <button class="chat-button chat-primary" data-chat-send type="submit">Envoyer</button>
+    </form>
+  </div>
+</div>

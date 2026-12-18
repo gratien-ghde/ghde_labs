@@ -1,5 +1,13 @@
 # Changelog
 
+## Sprint 05.3.4.8 — Unread message badges
+- Red unread counters across trainer navigation, conversations and participant chat; buttons and notification behavior unchanged. Bump shared stylesheet cache key.
+
+## Sprint 05.3.4.7 — Pedagogical messaging
+- Add group discussions, trainer/participant private conversations, persisted unread cursors, bounded paginated history, trainer Messages navigation and participant floating chat. Plain text, refreshed every five seconds.
+- Per-group on/off and channel settings, enabled by default for local instructor-led use. SQLite tables are additive and keyed to group/membership, independent of Docker/learning/LMS. Archived identities cannot regain an old private conversation.
+- Verify exact scoped invitation, active membership and channel permissions in the same transaction as each participant chat operation; separate private trainer routes, same-origin writes, escaped text, 2,000-character messages and per-sender rate limit. No file uploads, audio, production hardening or Moodle integration.
+
 ## Sprint 05.3.4.6 — Participant portal layout
 - Place the environment above a responsive two-column layout: practical pathway then progress on the left, live application links on the right. Stack the columns on smaller screens.
 - Improve personal progress cards and collapsible objectives and challenges. Preserve session-scoped access, latest-observation semantics and explicit unavailable states. No backend, Docker, dependency or data changes.

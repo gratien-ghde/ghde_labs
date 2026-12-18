@@ -4,8 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GHDE-Labs · Espace participant</title>
-  <link rel="stylesheet" href="/participant/static/portal.css?v=05.3.4.6">
-  <script src="/participant/static/portal.js?v=05.3.4.6" defer></script>
+  <link rel="stylesheet" href="/participant/static/portal.css?v=05.3.4.7">
+  <link rel="stylesheet" href="/participant/static/chat.css?v=05.3.4.8">
+  <script src="/participant/static/chat.js?v=05.3.4.7" defer></script>
+  <script src="/participant/static/participant_chat.js?v=05.3.4.7" defer></script>
+  <script src="/participant/static/portal.js?v=05.3.4.7" defer></script>
 </head>
 <body>
   <header>
@@ -58,6 +61,13 @@
       <p class="muted" id="expiry"></p>
     </section>
   </main>
+  <div id="participant-chat" class="participant-chat" hidden>
+    <section id="participant-chat-window" class="chat-window" aria-labelledby="participant-chat-heading" hidden>
+      <div class="chat-window-heading"><h2 id="participant-chat-heading">Messagerie</h2><button id="participant-chat-close" type="button" class="chat-button" aria-label="Fermer la messagerie">Fermer</button></div>
+      {% include 'chat_panel.html' %}
+    </section>
+    <button id="participant-chat-toggle" class="chat-button chat-primary chat-toggle" type="button" aria-expanded="false" aria-controls="participant-chat-window">Chat <span id="participant-chat-unread" class="chat-badge" hidden></span></button>
+  </div>
   <footer>GHDE Formation · Espace de formation</footer>
 </body>
 </html>

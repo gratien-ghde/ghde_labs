@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Messages · GHDE-Labs{% endblock %}
+{% block content %}
+<div id="messages-page">
+  <div class="page-heading"><div><h1>Messages</h1><p class="page-subtitle">Conversations privées et discussions de groupe.</p></div><button id="messages-refresh" class="action-button" type="button">Actualiser</button></div>
+  <div class="panel chat-group-picker">
+    <label class="chat-label">Groupe<select id="messages-group" aria-label="Groupe de formation"></select></label>
+    <a class="action-button" href="/groups">Configuration des groupes</a>
+  </div>
+  <p id="messages-feedback" class="chat-feedback" role="status"></p>
+  <section id="trainer-chat" class="panel" aria-label="Messagerie formateur">
+    {% include 'chat_panel.html' %}
+  </section>
+</div>
+<script src="{{ url_for('static', path='/js/messages.js') }}?v=05347" defer></script>
+{% endblock %}

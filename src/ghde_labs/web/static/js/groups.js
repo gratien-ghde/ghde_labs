@@ -101,12 +101,45 @@
     $('group-detail').hidden=!selected;$('group-placeholder').hidden=!!selected;
     if(selected)await detail();else renderedGroup=null;
   }
+  let chatSettingsGroup=null,chatSettingsRequest=0;
+  const chatSettingsForm=$('chat-settings-form');
+  function chatSettingsInputs(config){
+    for(const k of ['enabled','private','group'])chatSettingsForm.elements[k].checked=config[k];
+    chatSettingsForm.elements.private.disabled=!config.enabled;
+    chatSettingsForm.elements.group.disabled=!config.enabled;
+  }
+  async function loadChatSettings(gid){
+    const generation=++chatSettingsRequest;
+    chatSettingsGroup=null;
+    $('chat-settings-save').disabled=true;
+    $('group-messages-link').href='/messages?group='+encodeURIComponent(gid);
+    $('chat-settings-status').textContent='Chargement…';
+    try{
+      const config=await api('/api/v1/messages/groups/'+encodeURIComponent(gid)+'/settings');
+      if(generation!==chatSettingsRequest||selected!==gid)return;
+      chatSettingsInputs(config);chatSettingsGroup=gid;
+      $('chat-settings-save').disabled=false;
+      $('chat-settings-status').textContent='';
+    }catch(e){if(generation===chatSettingsRequest)$('chat-settings-status').textContent=e.message;}
+  }
+  chatSettingsForm.elements.enabled.addEventListener('change',()=>{
+    for(const k of ['private','group'])chatSettingsForm.elements[k].disabled=!chatSettingsForm.elements.enabled.checked;
+  });
+  chatSettingsForm.addEventListener('submit',e=>{
+    e.preventDefault();
+    run(async()=>{
+      const gid=chatSettingsGroup;if(!gid||gid!==selected)return;
+      const config=Object.fromEntries(['enabled','private','group'].map(k=>[k,chatSettingsForm.elements[k].checked]));
+      await api('/api/v1/messages/groups/'+encodeURIComponent(gid)+'/settings','POST','chat-settings',config);
+      $('chat-settings-status').textContent='Configuration enregistrée.';
+    });
+  });
   async function detail(){
     const g=await api(path(selected)), same=renderedGroup===g.id, list=$('group-participants');
     const scroll=same?list.scrollTop:0;
     const expanded=new Set(same?[...list.querySelectorAll('details[open]')].map(e=>e.dataset.participant):[]);
     if(!same){$('participant-search').value='';$('add-participant').reset();}
-    renderedGroup=g.id;currentGroup=g;renderBulk(g);
+    renderedGroup=g.id;currentGroup=g;renderBulk(g);void loadChatSettings(g.id);
     if(!same)labOptions($('participant-labs'));
     $('selected-group').textContent=g.name;$('selected-group-id').textContent=g.id;
     $('participant-total').textContent=g.participant_count;$('session-total').textContent=g.session_count;

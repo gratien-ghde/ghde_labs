@@ -7,6 +7,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.concurrency import run_in_threadpool
 from .app import STATIC_DIR, TEMPLATES_DIR
 from .routes.groups import body
+from .routes.messaging import call as chat_call
 from ..application.participant_access import AccessDenied, session_scope
 
 LEGACY_COOKIE = 'ghde_participant_v1'
@@ -106,6 +107,30 @@ def create_participant_app(access):
             return access.progress(request.cookies.get(COOKIE), session_id)
         except AccessDenied as exc:
             raise HTTPException(401, 'Invitation or valid access required for this session') from exc
+
+    def chat(request, session_id, operation, **kwargs):
+        checked_scope(session_id)
+        if access.messaging is None:
+            raise HTTPException(503, 'Messaging not configured')
+        return chat_call(access.messaging.participant, request.cookies.get(COOKIE), session_id, operation, **kwargs)
+
+    @app.get(SCOPED + '/api/chat')
+    def chat_conversations(request: Request, session_id: str):
+        return chat(request, session_id, 'conversations')
+
+    @app.get(SCOPED + '/api/chat/history')
+    def chat_history(request: Request, session_id: str, channel: str, before: int|None=None):
+        return chat(request, session_id, 'history', channel=channel, before=before)
+
+    @app.post(SCOPED + '/api/chat/send', status_code=201)
+    async def chat_send(request: Request, session_id: str, channel: str):
+        data = await body(request,'chat-send')
+        return await run_in_threadpool(chat, request, session_id, 'send', channel=channel, value=data)
+
+    @app.post(SCOPED + '/api/chat/read')
+    async def chat_read(request: Request, session_id: str, channel: str):
+        data = await body(request,'chat-read')
+        return await run_in_threadpool(chat, request, session_id, 'read', channel=channel, value=data)
 
     @app.post(SCOPED + '/api/logout')
     async def logout(request: Request, session_id: str):

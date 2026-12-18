@@ -51,7 +51,8 @@ def build_participant_access(root: Path, deployment=None):
     learning = build_learning_engine(root)
     return ParticipantAccess(SQLiteParticipantAccessAdapter(root / 'runtime/ghde-labs.sqlite3'),
         build_session_management(root), deployment=deployment,
-        progress_reader=lambda row: participant_progress(learning, row))
+        progress_reader=lambda row: participant_progress(learning, row),
+        messaging=build_messaging(root))
 
 
 def build_learning_engine(root: Path):
@@ -99,3 +100,8 @@ def build_learning_management(root: Path):
                               lambda: build_correction_engine(root),
                               lambda: DocumentDeliveryEngine(learning.sessions, learning.repository,
                                   DockerCollectorRuntime(learning.sessions, CatalogManager(Path(root)).list())))
+
+def build_messaging(root: Path):
+    from .application.messaging import Messaging
+    from .infrastructure.adapters.messaging import SQLiteMessagingAdapter
+    return Messaging(SQLiteMessagingAdapter(Path(root).resolve() / 'runtime/ghde-labs.sqlite3'))

@@ -22,6 +22,15 @@
       <div class="group-detail-heading"><div class="eyebrow">SELECTED GROUP</div><h2 id="selected-group"></h2><p id="selected-group-id" class="panel-subtitle"></p></div>
       <div class="group-metrics"><div><strong id="participant-total">0</strong><span>Participants</span></div><div><strong id="session-total">0</strong><span>Sessions</span></div></div>
       <details class="group-disclosure"><summary>Group settings</summary><form id="rename-group" class="group-form group-inline"><label>Group name<input name="name" required maxlength="160"></label><button class="action-button">Rename group</button></form><button id="delete-group" class="action-button group-delete">Delete group</button><p id="delete-group-note" class="panel-subtitle" hidden>Destroy provisioned sessions before deleting this group.</p></details>
+      <details class="group-disclosure"><summary>Messagerie pédagogique</summary>
+        <form id="chat-settings-form" class="group-form">
+          <label class="chat-setting"><input type="checkbox" name="enabled"> Activer la messagerie pédagogique</label>
+          <label class="chat-setting"><input type="checkbox" name="private"> Autoriser les échanges privés avec le formateur</label>
+          <label class="chat-setting"><input type="checkbox" name="group"> Autoriser les discussions de groupe</label>
+          <div class="detail-actions"><button class="action-button primary" id="chat-settings-save" type="submit" disabled>Enregistrer</button><a class="action-button" id="group-messages-link" href="/messages">Ouvrir les messages</a></div>
+          <p id="chat-settings-status" class="panel-subtitle" role="status"></p>
+        </form>
+      </details>
       <details class="group-disclosure"><summary>Assign or update selected participants</summary>
         <p class="panel-subtitle">Choose participants and apply one configuration to their APPSEC assignments. Other labs and saved results are unchanged.</p>
         <label class="group-search-label">Action<select id="bulk-action"><option value="assign">Assign APPSEC to unassigned participants</option><option value="update">Update editable APPSEC assignments</option></select></label>
@@ -41,5 +50,5 @@
 <dialog id="history-dialog" class="panel appsec-dialog"><div class="detail-actions"><h2>Assignment history</h2><button id="history-close" class="action-button" type="button">Close</button></div><div id="assignment-history"></div></dialog>
 <script src="{{ url_for('static', path='/js/appsec_objectives.js') }}?v=05342" defer></script>
 <script src="{{ url_for('static', path='/js/assignment_dialog.js') }}?v=05342" defer></script>
-<script src="{{ url_for('static', path='/js/groups.js') }}?v=05342" defer></script>
+<script src="{{ url_for('static', path='/js/groups.js') }}?v=05347" defer></script>
 {% endblock %}

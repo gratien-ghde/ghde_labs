@@ -72,6 +72,7 @@ Les sprints sont réalisés progressivement, sans date de livraison imposée. Le
   - [x] 05.3.4.4 — Un seul bouton Show/Hide pour les détails de progression.
   - [x] 05.3.4.5 — Tableau personnel de progression Juice Shop dans le portail participant (dernière collecte formateur) et lanceurs PowerShell indépendants.
   - [x] 05.3.4.6 — Portail participant : environnement, parcours pratique et progression à gauche, applications à droite ; disposition adaptative.
+  - [x] 05.3.4.7 — Messagerie pédagogique : groupe, privé formateur/participant, historiques, non lus, configuration par groupe ; recette navigateur et réseau réel à effectuer.
   - [ ] Option reportée : réévaluer la collecte WebGoat uniquement sur besoin pédagogique explicite et interface interne validée.
   - [ ] 05.3.5 — Évaluateurs spécifiques aux activités, sans moteur de notation universel.
 - [ ] 05.4 — Bilans, exports des résultats et feedback formateur.
