@@ -1,0 +1,15 @@
+digraph G {
+ graph [rankdir=TB,bgcolor="#ffffff",pad=.25,nodesep=.25,ranksep=.55,fontname="Arial"];
+ node [shape=box,style="rounded,filled",fillcolor="#eef4fd",color="#64748b",fontname="Arial",fontsize=10];
+ edge [fontname="Arial",fontsize=9,color="#52677a"];
+ groups -> memberships [label="1:N"]; participants -> memberships [label="1:N"];
+ memberships -> sessions [label="1:N"]; groups -> chat [label="1:N"];
+ chat [label="chat_v1_messages\nsettings / reads",fillcolor="#ede9fe"];
+ sessions -> resources [label="0:1"]; resources [label="session_resources"]; sessions -> rights [label="0:1 / 1:N"]; rights [label="participant_access_v1\ngateway_grants_v1"];
+ sessions -> revisions [label="1:N"]; revisions [label="teaching_assignment_revisions"];
+ sessions -> attempts [label="1:N"]; attempts [label="learning_attempts",fillcolor="#dcfce7"];
+ sessions -> deliveries [label="1:N"]; deliveries [label="correction_releases\ndocument_deliveries"];
+ attempts -> events [label="1:N"]; attempts -> artifacts [label="1:N"]; attempts -> assessments [label="1:N"];
+ events [label="learning_events"]; artifacts [label="learning_artifacts"]; assessments [label="learning_assessments"];
+ artifacts -> blob [label="ID / hash",style=dashed]; blob [shape=cylinder,label="*.blob sur disque",fillcolor="#dcfce7"];
+}

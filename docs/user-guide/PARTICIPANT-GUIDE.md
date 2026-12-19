@@ -1,0 +1,80 @@
+# Manuel participant
+
+## 1. Accéder au lab
+
+Le formateur transmet un lien individuel. Rejoindre le réseau de formation indiqué, ouvrir le lien dans le navigateur et attendre l'activation. Ne pas partager le lien. Il n'est utilisable qu'une fois ; le navigateur conserve ensuite l'accès. Si expiré, utilisé dans un autre navigateur ou après déconnexion, demander un renouvellement. Ne pas installer Python, Docker ni terminal local.
+
+Le portail présente ENVIRONNEMENT et l'état du lab, Votre parcours pratique, Ma progression à gauche et Mes applications à droite. Sur un petit écran les sections s'empilent. Actualiser permet de relire l'environnement ; si NEW/STOPPED ou indisponible, prévenir le formateur. Les applis peuvent s'ouvrir dans d'autres onglets.
+
+## 2. Applications APPSEC
+
+| Application | Utilisation |
+|---|---|
+| Workstation / terminal | Shell Linux Bash dans votre conteneur |
+| Editor | Éditeur et gestionnaire de fichiers de votre workspace |
+| Juice Shop | Challenges de sécurité applicative définis par le formateur |
+| WebGoat | Leçons pratiques ; compte local à créer dans l'application si demandé |
+| WebWolf | Application d'accompagnement WebGoat |
+
+Respecter le périmètre et uniquement les cibles pédagogiques attribuées. Le compte WebGoat est propre à l'application de votre session : le mot de passe n'est pas requis pour la remontée Juice Shop et n'est pas à communiquer au formateur.
+
+## 3. Répertoires de travail
+
+```text
+/home/student/workspace/
+├── exercises/
+├── projects/
+├── exchange/
+└── livrable/
+/opt/ressources/
+/opt/correction/
+```
+
+| Emplacement | Usage |
+|---|---|
+| exercises | Exercices et brouillons |
+| projects | Projets, code et dossiers de travail |
+| exchange | Documents et retours du formateur |
+| livrable | Fichiers à remettre pour évaluation |
+| /opt/ressources | Ressources du lab (lecture seule au montage) |
+| /opt/correction | Corrigés de référence après publication |
+
+Vous pouvez créer vos propres répertoires sous workspace. Les corrigés et ressources ne font pas partie de la racine modifiable de l'éditeur ; les consulter via le terminal, copier les ressources nécessaires dans workspace si autorisé. Le dossier correction peut être vide tant que rien n'a été publié.
+
+## 4. Terminal Web
+
+Exemple autonome de vérification des dossiers et création d'un livrable :
+
+```bash
+whoami
+hostname
+pwd
+ls -la ~/workspace
+ls -la /opt/ressources
+ls -la /opt/correction
+cd ~/workspace/livrable
+printf 'Mon rapport de TP\n' > rapport.txt
+nano rapport.txt
+```
+
+L'utilisateur habituel est student. vim/vi et nano sont disponibles dans l'image actuelle. Dans nano : Ctrl+O pour enregistrer, Entrée puis Ctrl+X pour quitter. Ne pas travailler uniquement dans /tmp, ou ailleurs que workspace si le formateur doit collecter vos fichiers.
+
+## 5. Éditeur graphique et fichiers
+
+Ouvrir Editor depuis Mes applications. Il utilise le même workspace que le terminal. Dans l'arborescence, entrer dans un dossier, remonter avec la flèche et sélectionner un fichier texte. Créer un fichier/dossier, enregistrer le contenu, rafraîchir l'arborescence si le terminal a créé un fichier. Ne pas écraser une version modifiée simultanément : si conflit de révision, relire avant d'enregistrer.
+
+Dans le gestionnaire : sélectionner une entrée, utiliser les fonctions de copie/coupe/collage, déplacement, renommage et suppression ; les suppressions demandent de la prudence. Les uploads acceptent des fichiers et répertoires via les sélecteurs ou drag-and-drop depuis le PC. Les dossiers dépendent du support navigateur. Pour récupérer un fichier ou un dossier, utiliser Download / ZIP ou le glisser-déposer sortant lorsque le navigateur le prend en charge. La méthode fiable entre navigateurs reste le téléchargement explicite.
+
+Limites principales : texte éditable 1 Mio, 2 000 entrées par répertoire, transfert individuel jusqu'à 100 Mio selon le parcours de transfert, taille fragment direct 12 Mio ; pièces binaires téléchargeables mais pas éditables comme texte. Les limites de ZIP et du navigateur peuvent également s'appliquer. Les fichiers spéciaux et liens symboliques ne sont pas un mode de transfert pris en charge.
+
+## 6. Progression et chat
+
+Votre parcours pratique récapitule la sélection d'objectifs. Ma progression affiche l'observation Juice Shop la plus récente réalisée par le formateur (challenges résolus, restant, exceptions et date). Actualiser la progression ne collecte pas automatiquement les données du lab. Si aucun résultat ou résultat périmé, demander une collecte. Aucune note finale n'est publiée dans cette version.
+
+Pour contacter le formateur : cliquer sur Chat en bas à droite. Choisir la conversation privée ou la discussion de groupe si autorisée. Un badge rouge indique les messages non lus. Le message privé n'est pas visible des autres participants ; la discussion de groupe est visible des membres autorisés. Pas de transmission de fichiers via chat : utiliser les modalités de remise données par le formateur.
+
+## 7. Remettre son travail
+
+Enregistrer tout travail dans workspace et les documents finaux dans livrable (les projets et autres sous-dossiers peuvent aussi être collectés). Prévenir le formateur que le travail est prêt. Ce dernier collecte et exporte. Il n'existe pas encore de bouton de soumission officielle ni de synchronisation Moodle dans le portail.
+
+Avant Reset/Recreate/Destroy, télécharger vos travaux si demandé. Une session STOPPED préserve normalement l'environnement, mais une recréation/destruction efface les données non sauvegardées. Une copie collectée sur l'hôte est distincte de votre espace de travail. Ne pas présumer que toutes vos modifications ont déjà été collectées.

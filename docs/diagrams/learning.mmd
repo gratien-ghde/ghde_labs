@@ -1,0 +1,10 @@
+flowchart TD
+  M[learning.yaml] --> A[Tentative définition et hash épinglés]
+  R[Révision affectation] --> A
+  A --> C[CollectionEngine]
+  D[Runtime Docker] --> C
+  C --> E[Événements et artefacts]
+  E --> F[Learning formateur export]
+  E --> P[Portail progression stockée]
+  A --> S[Assessment manuel CLI]
+  E -. futur .-> V[Évaluateurs / publication / Moodle]

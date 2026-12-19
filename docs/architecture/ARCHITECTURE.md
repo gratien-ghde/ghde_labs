@@ -1,89 +1,79 @@
-# Architecture GHDE-Labs
+# Architecture GHDE-Labs — état de référence
 
-Version 0.3.0-dev — architecture du prototype local. Les composants de production restent à réaliser.
+Référence applicative : **Sprint 05.3.4.8**, package `0.3.0.dev0`. Document révisé au sprint 05.3.4.9, sans changement fonctionnel.
 
-## 1. Vue logique
+## 1. Objet et frontière du produit
 
-```mermaid
-flowchart TD
-  U[Participant navigateur] --> M[Moodle distant]
-  U --> P[Passerelle HTTPS et terminal Web]
-  M -->|Lancement LTI 1.3 futur| A[Lab Manager API]
-  P -->|Autorisation de session| A
-  A --> DB[(Etat sessions et droits)]
-  A --> B[Contrat backend]
-  B --> D[Docker local / privé]
-  B --> V[Proxmox production]
-  V --> VM[VM Linux individuelle + Docker]
-  D --> L1[Composition du lab]
-  VM --> L2[Même composition du lab]
-  P -->|WebSocket autorisé| L1
-  P -->|WebSocket autorisé| L2
-  F[Dashboard formateur] --> A
-```
+GHDE-Labs orchestre des environnements de TP individuels, leur accès par navigateur et la collecte de preuves pédagogiques. Le formateur gère des groupes, des affectations participant/lab et les opérations sur les environnements. La plateforme n'est ni un LMS généraliste ni un système de notation automatique à ce stade. Elle doit fonctionner sans Moodle en présentiel ; le futur connecteur LMS ne doit pas imposer une réécriture des labs.
 
-La flèche Moodle représente un lancement LTI effectué via le navigateur ; l'API d'administration Proxmox n'est jamais publique. Les flèches d'accès aux sessions sont logiques, pas des connexions réseau directes depuis Internet. La passerelle est distincte du réseau d'administration.
+![Architecture logique actuelle](../diagrams/architecture.png)
 
-## 2. Séparation des responsabilités
+Le diagramme montre les processus actuels. Sur un seul hôte, deux serveurs Python indépendants partagent le dépôt et la base locale. Le navigateur du participant n'accède pas au dashboard d'administration. En mode passerelle, les applications de sa propre session sont joignables via des origines distinctes ; leurs ports Docker restent publiés sur loopback.
 
-| Couche | Responsabilité | Ne doit pas |
-|---|---|---|
-| `models.py` / domaine | Modèles et règles métier | Importer FastAPI, SQLite ou Docker |
-| `application/` | Cas d'usage, services, ports et DTO | Connaître les commandes ou protocoles d'infrastructure |
-| `infrastructure/adapters/` | Adaptateurs YAML, SQLite, Docker, puis PostgreSQL/Proxmox | Contenir des règles de présentation ou d'autorisation commerciale |
-| `web/` | Dashboard HTML et API HTTP versionnée | Accéder directement à SQLite, Docker ou au système de fichiers métier |
-| `cli.py` | Interface opérateur en ligne de commande | Dupliquer les règles métier |
-| `labs/` | Manifeste, topologie, scénario, exercices, tests | Gérer les identités globales ou appeler Proxmox |
-| `images/` | Images réutilisables, versions, dépendances | Contenir des secrets ou données stagiaires |
-| `integrations/moodle/` | Identité LTI et droits issus de Moodle | Exposer Proxmox ou accepter un identifiant non vérifié |
-| `infra/` | Déploiement hôte, réseaux, sauvegardes | Définir les exercices |
+## 2. Briques réellement présentes
 
-Le câblage des adaptateurs est centralisé dans `wiring.py`. Le dashboard appelle les services applicatifs ; la CLI et les futures intégrations pourront appeler les mêmes services sans dépendre de l'interface Web. Voir [ADR-0004](ADR-0004.md).
+| Brique | Situation au sprint 05.3.4.8 |
+|---|---|
+| Core Python | Modèles immuables, catalogue validé, groupes, inscriptions, cycle de vie |
+| Stockage | SQLite local ; fichiers artefacts sur le disque de l'hôte |
+| Runtime | Docker Compose, un projet distinct par session |
+| Dashboard | FastAPI, Jinja2, CSS et JavaScript natif ; lecture et commandes |
+| Portail participant | Serveur séparé, invitations à usage unique et cookies par session |
+| Passerelle | HTTP/WebSocket vers les services autorisés, local et LAN sous conditions |
+| Poste de travail | Terminal ttyd et éditeur Web Python, gestionnaire de fichiers |
+| Pédagogie | Manifestes learning, tentatives, collecteurs, artefacts, documents, corrections |
+| APPSEC | Juice Shop, WebGoat et WebWolf ; progression Juice Shop uniquement |
+| OT | Terminal et espace de travail ; topologie industrielle non réalisée |
+| Messagerie | Privée formateur/participant et groupe, compteurs rouges, SQLite |
+| Évaluation | Saisie manuelle CLI sur exercice doté d'un barème ; pas de moteur générique ni note publiée |
+| Moodle | Contrats de références externes uniquement ; pas de LTI, client Moodle ni synchronisation |
 
-## 3. Modes de déploiement
+## 3. Séparation des responsabilités
 
-**DEV :** Docker Engine + Compose sous Linux natif ou Docker Desktop Windows. WSL2 est une option d'exécution, pas une dépendance du cœur. Un projet Compose par session. Le Core Python et la CLI fonctionnent indépendamment du dashboard. Le dashboard est un adaptateur HTTP FastAPI/Jinja2 qui consomme les services applicatifs ; il écoute sur `127.0.0.1` et reste en lecture seule dans son premier incrément. Les API de lecture sont versionnées sous `/api/v1`. Utiliser uniquement des comptes de test et un accès local. Pas d'exposition publique.
+Le package est dans `src/ghde_labs`. Les répertoires historiques `platform/`, `backends/`, `services/` et `infra/` ne constituent pas des processus de production séparés ; ne pas leur attribuer les fonctions du package actif.
 
-**PRIVATE :** Docker sur un hôte maîtrisé, usage encadré. Cette option exige une analyse des risques et des tests d'isolation même sur réseau privé. Le réseau privé seul n'est pas une garantie.
+| Couche | Rôle |
+|---|---|
+| `models.py`, `backend.py` | Objets métier et contrat runtime |
+| `application/` | Cas d'usage, validation opérationnelle et projections |
+| `infrastructure/adapters/` | Accès concret SQLite, catalogue YAML, Docker |
+| `storage.py`, `session_manager.py`, `docker_backend.py` | Persistance, orchestration, runtime effectif |
+| `learning/` | Définition, collecte, historique, affectations et publication documentaire |
+| `web/`, `cli.py` | Interfaces utilisateur et opérateur |
+| `wiring.py` | Assemblage des services et adaptateurs |
+| `labs/`, `images/`, `schemas/` | Définitions et ressources versionnées |
 
-**PUBLIC :** serveur dédié Proxmox bare metal ; une VM Linux par session, Docker à l'intérieur. Les VM sont clonées depuis une image de référence versionnée. La passerelle ne peut joindre que le service autorisé de chaque session. Le réseau de management et la politique de sortie sont imposés hors de la VM. L'authentification, les quotas et la recette sont obligatoires. Pas de lancement commercial avant validation.
+La séparation est effective mais progressive : certains modules applicatifs de learning utilisent des stores concrets, la CLI assemble aussi des dépendances et la gestion du runtime est locale. Ce n'est pas encore une architecture distribuée ni un remplacement PostgreSQL ou Proxmox prêt à brancher.
 
-### Adressage et portabilité
+## 4. Déroulement d'une formation
 
-Les réseaux Compose de plusieurs sessions sur un même daemon doivent utiliser des sous-réseaux non chevauchants ; un allocateur et un rendu du plan IP sont nécessaires. Le nom de projet Compose seul ne résout pas les collisions IP. En production, les adresses pédagogiques peuvent être répétées dans des VM séparées, mais leurs adresses d'accès restent uniques. Les consignes doivent être paramétrées ou utiliser des noms DNS internes lorsque pertinent.
+1. L'opérateur prépare des images disponibles localement et valide son catalogue.
+2. Il crée un groupe et des participants ; attribuer un lab crée une session NEW par triplet groupe/participant/lab.
+3. Il configure éventuellement les objectifs APPSEC, puis provisionne les sessions.
+4. Le manager vérifie le Compose, réutilise les images, crée un projet Docker et vérifie la santé.
+5. Le formateur émet une invitation individuelle ; le participant l'active dans son navigateur.
+6. La passerelle contrôle l'accès et résout les ports effectifs de la session ; un stop rend les applications indisponibles.
+7. Le participant travaille ; le formateur demande une collecte, envoie des documents ou publie des corrigés.
+8. Une collecte enregistre une tentative, des événements et des artefacts ; le portail lit la dernière progression persistée. Ce n'est pas une note.
+9. Avant destruction/recréation, collecter et exporter les travaux. L'historique déjà enregistré sur l'hôte reste indépendant du conteneur.
 
-Le réseau d'accès au terminal est distinct des zones IT/DMZ/OT. Les routes interzones passent par le pare-feu pédagogique. Une interface d'accès supplémentaire ne doit jamais servir de route de contournement. Tester également les passerelles Docker, le routage hôte et IPv6.
+## 5. Déploiements
 
-## 4. Arborescence cible
+- **local-demo** : mode de repli sans fichier de configuration ; liens directs Docker uniquement pour démonstration locale, non protégés par le portail.
+- **local** : profil explicite recommandé pour tester intégralement sur un seul PC, passerelle active, dashboard loopback 8765, portail loopback 8766.
+- **lan** : profil conditionnel sur IPv4 privée, DNS dédié, vérifications et attestation d'isolation. Le dashboard demeure local. Voir le [guide réseau](NETWORK-ARCHITECTURE.md).
+- **online** : mode réservé, explicitement refusé dans le code. Aucun service public ni accès commercial validé.
 
-```text
-GHDE-Labs/
-├── README.md
-├── ROADMAP.md
-├── CHANGELOG.md
-├── docs/                 # architecture, sécurité, migration, développement
-├── platform/             # API Python, domaine métier, CLI, stockage
-├── backends/             # adaptateurs Docker et Proxmox
-├── images/               # terminal, firewall, dmz, plc
-├── labs/                 # une définition autonome par produit
-│   ├── GHDE-OT-001/
-│   └── GHDE-APPSEC-001/
-├── services/             # gateway, dashboard, CTFd optionnel
-├── integrations/moodle/  # adaptateur LTI, tests d'intégration
-├── infra/                # dev, proxmox, production
-├── scripts/              # commandes opérateur et outils Windows facultatifs
-└── tests/                # tests transverses, sécurité, performance
-```
+Docker Compose est la seule exécution prise en charge. La cible historique évoque des VMs Proxmox et PostgreSQL ; leur choix final reste ouvert. Le principe à préserver est l'isolement des utilisateurs et le découplage du runtime, pas la promesse d'un hyperviseur déterminé.
 
-## 5. Technologies retenues / différées
+## 6. Capacité et dette technique
 
-Docker Compose et terminal ttyd : prototype. Bash : conservation temporaire des utilitaires utiles. Python : noyau et CLI implémentés ; FastAPI/Jinja2 retenus pour le dashboard privé local. Stockage durable des sessions : choix à formaliser au jalon M4 (SQLite possible en prototype mono-processus, PostgreSQL envisagé en production). Reverse proxy : choix après POC authentification WebSocket. CTFd facultatif pour challenges ; Moodle gère les contenus et évaluations de base. Aucune dépendance à Guacamole, Kubernetes ou une interface graphique pour OT-001.
+Les limites Compose APPSEC déclarent 256 Mio/0,5 CPU (workstation), 1 Gio/1 CPU (Juice Shop), 2 Gio/2 CPU (WebGoat), soit environ 3,25 Gio et 3,5 CPU de plafonds cumulés par session, hors système. Des plafonds ne sont pas une mesure de consommation réelle. Mesurer démarrage, RAM, CPU, disque, réseau et concurrence sur matériel cible. Les images externes sont taguées latest, donc la reproductibilité dépend des versions effectivement téléchargées.
 
-## 6. Capacité
+L'état SQLite fait foi pour les affectations ; l'observation Docker décrit l'instant. Aucun écart ne déclenche de réparation destructive automatique. Les tâches dashboard sont suivies en mémoire du processus, tandis que leurs effets métier sont persistés. Pas de queue distribuée, quotas commerciaux, réconciliation globale, reporting LMS ni évaluation complète.
 
-Objectif initial en production : 1 VM par session, 2 vCPU, 2 Gio de RAM, disque dynamique de 20 Gio. Hypothèses non mesurées. Mesurer mémoire, CPU, taille images, stockage des sessions, démarrage à froid/chaud et concurrence (1, 2, puis charge cible). Conserver une marge pour le système, le proxy et les services. Le passage à Proxmox ne doit pas nécessiter de réécrire les scénarios Docker.
+## 7. Références
 
+[Composants](COMPONENTS.md) · [Données](DATA-MODEL.md) · [Sessions](SESSION-CONTRACT.md) · [Réseau](NETWORK-ARCHITECTURE.md) · [Pédagogie](EXTENSIBILITY.md) · [Sécurité](../security/SECURITY.md).
 
-## 7. État d'implémentation au 14 décembre 2026
-
-Le Core Python, le stockage SQLite, la CLI et le backend Docker Compose local sont présents dans `src/ghde_labs/`. Le dashboard privé est un adaptateur HTTP séparé des services applicatifs ; il ne consulte plus directement SQLite ni Docker depuis ses routes. Les observations Docker sont fournies par un adaptateur d'infrastructure. Les pages de consultation et l'API `/api/v1` sont implémentées ; les commandes de gestion, l'authentification distante, le gateway, PostgreSQL et le backend Proxmox restent à réaliser. Voir [ADR-0003](ADR-0003.md) et [ADR-0004](ADR-0004.md).
+ADR historiques : [0001](ADR-0001.md), [0002](ADR-0002.md), [0003](ADR-0003.md), [0004](ADR-0004.md).

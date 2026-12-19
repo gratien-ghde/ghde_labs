@@ -1,0 +1,17 @@
+digraph G {
+ graph [rankdir=TB, bgcolor="#ffffff", pad=.25, nodesep=.35, ranksep=.5, fontname="Arial"];
+ node [shape=box, style="rounded,filled", fillcolor="#eef4fd", color="#64748b", fontname="Arial", fontsize=11, margin=".18,.11"];
+ edge [color="#52677a", fontname="Arial", fontsize=9];
+ trainer [label="Formateur\nNavigateur hôte"]; learner [label="Participant\nNavigateur"];
+ subgraph cluster_host { label="Hôte de formation"; color="#a4b8cd"; style="rounded";
+ admin [label="Dashboard / CLI\nAdministration locale",fillcolor="#dceafe"];
+ portal [label="Portail + passerelle\nAccès scoped HTTP / WS",fillcolor="#dceafe"];
+ app [label="Services applicatifs\nSessions · Learning · Chat"];
+ db [shape=cylinder,label="SQLite\nruntime/ghde-labs.sqlite3",fillcolor="#e8f5e9"];
+ files [label="Artefacts sur disque\nruntime/learning/artifacts",fillcolor="#e8f5e9"];
+ engine [label="Docker Engine / Compose"];
+ lab [label="Projet Docker par session\nWorkstation · Juice Shop · WebGoat",fillcolor="#fff3d6"];
+ admin -> app; portal -> app; app -> db; app -> files; app -> engine; engine -> lab;
+ portal -> lab [label="proxy loopback",constraint=false]; }
+ trainer -> admin; learner -> portal;
+}

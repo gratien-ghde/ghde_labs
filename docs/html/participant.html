@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Manuel participant GHDE-Labs · 05.3.4.9</title><style>
+:root{color-scheme:light;--ink:#172b42;--muted:#52677b;--line:#d8e2eb;--nav:#112337;--accent:#1c5fb0;--paper:#fff;--bg:#edf2f7}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:14px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,Segoe UI,sans-serif}
+aside{position:fixed;inset:0 auto 0 0;width:282px;overflow:auto;background:var(--nav);color:#e6f0fa;padding:24px 18px;z-index:2}
+.brand{font-size:21px;font-weight:750;color:#fff;line-height:1.2}.version{color:#aac5df;font-size:12px;margin:6px 0 22px}
+aside label{display:block;color:#cad9e8;font-size:12px}#query{width:100%;margin:5px 0 10px;padding:10px;border:1px solid #456078;border-radius:6px;background:#1f354c;color:white;font:inherit;font-size:14px}
+aside nav h2{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#9ebbd6;margin:20px 0 6px}
+aside a{display:block;color:#dbe9f5;text-decoration:none;padding:6px 9px;border-radius:5px;font-size:13px;line-height:1.4}
+aside a:hover,aside a:focus-visible{background:#294968;color:white;text-decoration:none}
+#results{border-bottom:1px solid #456078;padding-bottom:8px}#results a{background:#233e56;margin-bottom:4px}#results small{display:block;color:#aac5df}
+main{margin-left:282px;padding:36px 5vw 60px;max-width:1600px}.hero{max-width:1050px;margin:0 auto 26px;background:#1a3756;color:#fff;padding:30px 34px;border-radius:12px}
+.hero h1{font-size:30px;margin:0 0 8px;line-height:1.2;color:white}.hero p{margin:0;color:#d7e7f8}
+article{max-width:1050px;margin:0 auto 24px;padding:34px;background:var(--paper);border:1px solid var(--line);border-radius:11px;overflow-wrap:break-word}
+article h1{font-size:29px;line-height:1.25;color:#113c69;margin:0 0 20px}
+article h2{font-size:22px;line-height:1.35;color:#1b4f7d;margin:30px 0 12px;border-top:1px solid #e6edf3;padding-top:16px}
+article h3{font-size:18px;color:#24567a;margin:22px 0 8px}
+article p,article ul,article ol{margin:12px 0}article a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
+article img{max-width:100%;height:auto;display:block;margin:20px auto;background:#fff;border:1px solid #e2e8f0;border-radius:8px}
+figure{margin:16px 0}figcaption{text-align:center;color:var(--muted);font-size:13px}
+.table-scroll{overflow:auto;margin:18px 0}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;vertical-align:top;padding:10px 12px;border:1px solid var(--line)}th{background:#e6eff9;color:#123d66}tbody tr:nth-child(even){background:#f7fafc}
+code{font:0.88em ui-monospace,SFMono-Regular,Consolas,monospace;background:#edf3f9;padding:2px 4px;border-radius:3px}pre{position:relative;background:#152b40;color:#e3effb;border-radius:8px;padding:18px;overflow:auto;line-height:1.55;font-size:13px}pre code{background:none;color:inherit;padding:0;white-space:pre}
+.copy{display:block;margin-left:auto;border:1px solid #4f7390;color:white;background:#254662;padding:4px 10px;border-radius:5px;cursor:pointer;font:inherit;font-size:12px}
+.back{display:inline-block;margin-top:24px;font-size:13px}.label{font-size:12px;color:var(--muted);margin:0 0 12px}.historical{color:#775522;background:#fff2cf;padding:8px 12px;border-radius:5px}
+footer{max-width:1050px;color:var(--muted);margin:12px auto;font-size:13px}
+:focus-visible{outline:2px solid #5ea7f3;outline-offset:3px}
+@media(max-width:850px){aside{position:relative;width:auto;max-height:360px}main{margin-left:0;padding:16px}article{padding:22px}.hero{padding:24px}article h1{font-size:25px}table{min-width:560px}}
+@media print{aside,.copy,.back{display:none}main{margin:0;padding:0}.hero{background:white;color:black;border-bottom:1px solid #999}.hero h1,.hero p{color:black}article{border:0;padding:12px;break-before:page}pre{background:#eee;color:black;white-space:pre-wrap}a{color:black}}
+
+.subnav{padding-left:22px;font-size:12px}</style></head>
+<body><aside><div class="brand">GHDE-Labs</div><div class="version">Documentation · 05.3.4.9 révision 2<br>Baseline fonctionnelle 05.3.4.8</div>
+<label for="query">Rechercher dans ce manuel</label><input id="query" type="search" placeholder="Rechercher une rubrique"><div id="results" role="status" hidden></div><nav aria-label="Sommaire"><h2>Votre espace de formation</h2><a href="#doc-docs-user-guide-participant-guide">Guide participant</a><a class="subnav" href="#doc-docs-user-guide-participant-guide-1-accéder-au-lab">1.
+Accéder au lab</a><a class="subnav" href="#doc-docs-user-guide-participant-guide-2-applications-appsec">2.
+Applications APPSEC</a><a class="subnav" href="#doc-docs-user-guide-participant-guide-3-répertoires-de-travail">3.
+Répertoires de travail</a><a class="subnav" href="#doc-docs-user-guide-participant-guide-4-terminal-web">4.
+Terminal Web</a><a class="subnav" href="#doc-docs-user-guide-participant-guide-5-éditeur-graphique-et-fichiers">5.
+Éditeur graphique et fichiers</a><a class="subnav" href="#doc-docs-user-guide-participant-guide-6-progression-et-chat">6.
+Progression et chat</a><a class="subnav" href="#doc-docs-user-guide-participant-guide-7-remettre-son-travail">7.
+Remettre son travail</a></nav></aside>
+<main id="top"><header class="hero"><h1>Manuel participant GHDE-Labs</h1><p>Accéder à son lab, utiliser le terminal et l’éditeur, suivre sa progression et remettre ses travaux. Référence : 18 décembre 2026.</p></header>
+<article id="doc-docs-user-guide-participant-guide" data-label="Guide participant"><h1 id="doc-docs-user-guide-participant-guide-manuel-participant">Manuel
+participant</h1>
+<h2 id="doc-docs-user-guide-participant-guide-1-accéder-au-lab">1.
+Accéder au lab</h2>
+<p>Le formateur transmet un lien individuel. Rejoindre le réseau de
+formation indiqué, ouvrir le lien dans le navigateur et attendre
+l'activation. Ne pas partager le lien. Il n'est utilisable qu'une fois ;
+le navigateur conserve ensuite l'accès. Si expiré, utilisé dans un autre
+navigateur ou après déconnexion, demander un renouvellement. Ne pas
+installer Python, Docker ni terminal local.</p>
+<p>Le portail présente ENVIRONNEMENT et l'état du lab, Votre parcours
+pratique, Ma progression à gauche et Mes applications à droite. Sur un
+petit écran les sections s'empilent. Actualiser permet de relire
+l'environnement ; si NEW/STOPPED ou indisponible, prévenir le formateur.
+Les applis peuvent s'ouvrir dans d'autres onglets.</p>
+<h2 id="doc-docs-user-guide-participant-guide-2-applications-appsec">2.
+Applications APPSEC</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th>Application</th>
+<th>Utilisation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Workstation / terminal</td>
+<td>Shell Linux Bash dans votre conteneur</td>
+</tr>
+<tr class="even">
+<td>Editor</td>
+<td>Éditeur et gestionnaire de fichiers de votre workspace</td>
+</tr>
+<tr class="odd">
+<td>Juice Shop</td>
+<td>Challenges de sécurité applicative définis par le formateur</td>
+</tr>
+<tr class="even">
+<td>WebGoat</td>
+<td>Leçons pratiques ; compte local à créer dans l'application si
+demandé</td>
+</tr>
+<tr class="odd">
+<td>WebWolf</td>
+<td>Application d'accompagnement WebGoat</td>
+</tr>
+</tbody>
+</table></div>
+<p>Respecter le périmètre et uniquement les cibles pédagogiques
+attribuées. Le compte WebGoat est propre à l'application de votre
+session : le mot de passe n'est pas requis pour la remontée Juice Shop
+et n'est pas à communiquer au formateur.</p>
+<h2
+id="doc-docs-user-guide-participant-guide-3-répertoires-de-travail">3.
+Répertoires de travail</h2>
+<pre class="text"><code>/home/student/workspace/
+├── exercises/
+├── projects/
+├── exchange/
+└── livrable/
+/opt/ressources/
+/opt/correction/</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th>Emplacement</th>
+<th>Usage</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>exercises</td>
+<td>Exercices et brouillons</td>
+</tr>
+<tr class="even">
+<td>projects</td>
+<td>Projets, code et dossiers de travail</td>
+</tr>
+<tr class="odd">
+<td>exchange</td>
+<td>Documents et retours du formateur</td>
+</tr>
+<tr class="even">
+<td>livrable</td>
+<td>Fichiers à remettre pour évaluation</td>
+</tr>
+<tr class="odd">
+<td>/opt/ressources</td>
+<td>Ressources du lab (lecture seule au montage)</td>
+</tr>
+<tr class="even">
+<td>/opt/correction</td>
+<td>Corrigés de référence après publication</td>
+</tr>
+</tbody>
+</table></div>
+<p>Vous pouvez créer vos propres répertoires sous workspace. Les
+corrigés et ressources ne font pas partie de la racine modifiable de
+l'éditeur ; les consulter via le terminal, copier les ressources
+nécessaires dans workspace si autorisé. Le dossier correction peut être
+vide tant que rien n'a été publié.</p>
+<h2 id="doc-docs-user-guide-participant-guide-4-terminal-web">4.
+Terminal Web</h2>
+<p>Exemple autonome de vérification des dossiers et création d'un
+livrable :</p>
+<pre class="bash"><code>whoami
+hostname
+pwd
+ls -la ~/workspace
+ls -la /opt/ressources
+ls -la /opt/correction
+cd ~/workspace/livrable
+printf &#39;Mon rapport de TP\n&#39; &gt; rapport.txt
+nano rapport.txt</code></pre>
+<p>L'utilisateur habituel est student. vim/vi et nano sont disponibles
+dans l'image actuelle. Dans nano : Ctrl+O pour enregistrer, Entrée puis
+Ctrl+X pour quitter. Ne pas travailler uniquement dans /tmp, ou ailleurs
+que workspace si le formateur doit collecter vos fichiers.</p>
+<h2
+id="doc-docs-user-guide-participant-guide-5-éditeur-graphique-et-fichiers">5.
+Éditeur graphique et fichiers</h2>
+<p>Ouvrir Editor depuis Mes applications. Il utilise le même workspace
+que le terminal. Dans l'arborescence, entrer dans un dossier, remonter
+avec la flèche et sélectionner un fichier texte. Créer un
+fichier/dossier, enregistrer le contenu, rafraîchir l'arborescence si le
+terminal a créé un fichier. Ne pas écraser une version modifiée
+simultanément : si conflit de révision, relire avant d'enregistrer.</p>
+<p>Dans le gestionnaire : sélectionner une entrée, utiliser les
+fonctions de copie/coupe/collage, déplacement, renommage et suppression
+; les suppressions demandent de la prudence. Les uploads acceptent des
+fichiers et répertoires via les sélecteurs ou drag-and-drop depuis le
+PC. Les dossiers dépendent du support navigateur. Pour récupérer un
+fichier ou un dossier, utiliser Download / ZIP ou le glisser-déposer
+sortant lorsque le navigateur le prend en charge. La méthode fiable
+entre navigateurs reste le téléchargement explicite.</p>
+<p>Limites principales : texte éditable 1 Mio, 2 000 entrées par
+répertoire, transfert individuel jusqu'à 100 Mio selon le parcours de
+transfert, taille fragment direct 12 Mio ; pièces binaires
+téléchargeables mais pas éditables comme texte. Les limites de ZIP et du
+navigateur peuvent également s'appliquer. Les fichiers spéciaux et liens
+symboliques ne sont pas un mode de transfert pris en charge.</p>
+<h2 id="doc-docs-user-guide-participant-guide-6-progression-et-chat">6.
+Progression et chat</h2>
+<p>Votre parcours pratique récapitule la sélection d'objectifs. Ma
+progression affiche l'observation Juice Shop la plus récente réalisée
+par le formateur (challenges résolus, restant, exceptions et date).
+Actualiser la progression ne collecte pas automatiquement les données du
+lab. Si aucun résultat ou résultat périmé, demander une collecte. Aucune
+note finale n'est publiée dans cette version.</p>
+<p>Pour contacter le formateur : cliquer sur Chat en bas à droite.
+Choisir la conversation privée ou la discussion de groupe si autorisée.
+Un badge rouge indique les messages non lus. Le message privé n'est pas
+visible des autres participants ; la discussion de groupe est visible
+des membres autorisés. Pas de transmission de fichiers via chat :
+utiliser les modalités de remise données par le formateur.</p>
+<h2 id="doc-docs-user-guide-participant-guide-7-remettre-son-travail">7.
+Remettre son travail</h2>
+<p>Enregistrer tout travail dans workspace et les documents finaux dans
+livrable (les projets et autres sous-dossiers peuvent aussi être
+collectés). Prévenir le formateur que le travail est prêt. Ce dernier
+collecte et exporte. Il n'existe pas encore de bouton de soumission
+officielle ni de synchronisation Moodle dans le portail.</p>
+<p>Avant Reset/Recreate/Destroy, télécharger vos travaux si demandé. Une
+session STOPPED préserve normalement l'environnement, mais une
+recréation/destruction efface les données non sauvegardées. Une copie
+collectée sur l'hôte est distincte de votre espace de travail. Ne pas
+présumer que toutes vos modifications ont déjà été collectées.</p>
+<a class="back" href="#top">↑ Retour au début</a></article>
+<footer>GHDE Formation · Documentation locale · 05.3.4.9</footer></main>
+<script>
+const query=document.getElementById('query'),results=document.getElementById('results');
+const entries=[...document.querySelectorAll('article')].flatMap(a=>{
+ const headings=[...a.querySelectorAll('h1,h2,h3')];
+ return headings.map((h,i)=>{
+  let content=h.textContent, n=h.nextElementSibling;
+  while(n&&!/^H[123]$/.test(n.tagName)){content+=' '+n.textContent;n=n.nextElementSibling}
+  return {id:h.id||a.id,title:h.textContent,doc:a.dataset.label,text:content.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()};
+ });
+});
+query.addEventListener('input',()=>{
+ results.replaceChildren();
+ const q=query.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+ if(!q){results.hidden=true;return}
+ results.hidden=false;
+ const terms=q.split(/\s+/);
+ const matches=entries.filter(e=>terms.every(t=>e.text.includes(t)));
+ const count=document.createElement('small');count.textContent=matches.length+' section(s)';results.append(count);
+ for(const e of matches.slice(0,40)){const a=document.createElement('a');a.href='#'+e.id;a.textContent=e.title;const s=document.createElement('small');s.textContent=e.doc;a.append(s);results.append(a)}
+});
+for(const pre of document.querySelectorAll('pre')){
+ const code=pre.querySelector('code');if(!code)continue;
+ const b=document.createElement('button');b.type='button';b.className='copy';b.textContent='Copier';
+ b.addEventListener('click',async()=>{
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(code.textContent)}else{
+    const t=document.createElement('textarea');t.value=code.textContent;document.body.append(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok)throw Error('copy');
+  }b.textContent='Copié';setTimeout(()=>b.textContent='Copier',1200)}
+  catch(e){const r=document.createRange();r.selectNodeContents(code);getSelection().removeAllRanges();getSelection().addRange(r);b.textContent='Sélectionné — Ctrl+C'}
+ });pre.prepend(b);
+}
+</script></body></html>

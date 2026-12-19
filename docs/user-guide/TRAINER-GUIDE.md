@@ -1,0 +1,109 @@
+# Manuel formateur — exploitation quotidienne
+
+## 1. Vue d'ensemble
+
+Le dashboard à http://127.0.0.1:8765/ est réservé à l'opérateur sur l'hôte. Les libellés de l'interface actuelle sont principalement en anglais. Le participant ne reçoit jamais cette adresse d'administration.
+
+| Onglet | Utilisation |
+|---|---|
+| Overview | Vue de synthèse, état persisté et observation Docker |
+| Lab catalog | Définition des labs, statut des images, préparation/build/pull |
+| Groups & participants | Création/import, affectations, personnalisation, historique |
+| Sessions | Provision/start/stop/reset/recreate/destroy, inspection |
+| Participant access | Invitations, durée, renouvellement, révocation |
+| Learning | Progression Juice Shop, collecte et export, partage, correction |
+| Messages | Discussions groupe et privées |
+
+## 2. Préparer un lab et un groupe
+
+1. Dans Lab catalog, ouvrir GHDE-APPSEC-001 et vérifier les images. Préparer les images manquantes. Pour OT, noter son statut planned (seul poste de travail).
+2. Dans Groups & participants, développer Create group. Saisir un ID stable en minuscules/chiffres/tirets/underscore et le nom visible. Exemple groupe formation-appsec-test.
+3. Sélectionner le groupe. Développer Add participant, saisir p1 et le nom visible. Cocher éventuellement un lab lors de l'ajout. Créer p2 de la même façon.
+4. Développer le participant ; utiliser la liste des labs (recherche/checkbox) puis Assign selected labs.
+5. Les affectations sont NEW. Aucun conteneur n'a été lancé.
+6. Pour import massif : Import JSON → choisir fichier ou coller JSON → Preview import → Confirm import après validation. Exemple dans config/participants.example.json.
+
+Le nom visible du participant appartient à son identité globale ; un changement peut apparaître dans plusieurs groupes. Ne pas réutiliser artificiellement un ancien ID archivé.
+
+## 3. Personnaliser APPSEC
+
+La liste des labs et la configuration pédagogique sont séparées. Sans personnalisation : tous les objectifs Juice Shop/WebGoat. Dans le participant, choisir Configure lab pour APPSEC. Dans Learning, ouvrir également le participant puis Configure lab.
+
+- All : tous les objectifs disponibles ; Selected objectives : uniquement les clés cochées ; None : aucun objectif suivi.
+- Load challenge catalogue (ou Refresh challenge catalogue) : le catalogue peut provenir de l'image locale ou d'une session APPSEC RUNNING. Si seuls les exemples s'affichent, charger le catalogue réel. Rechercher par nom/catégorie/clé ; sélectionner les entrées, puis Save selection.
+- Les objectifs n'empêchent pas l'accès aux autres challenges dans Juice Shop.
+- Instructor-led : configuration adaptable pendant la formation. Une modification est historisée ; recollecter pour actualiser la progression.
+- Autonomous : sélection Juice Shop explicite obligatoire, verrouillée après NEW. Ne pas utiliser ce mode pour une formation où des changements sont nécessaires.
+- La sélection WebGoat éventuellement visible fait partie de la définition conservée ; aucune collecte WebGoat active, aucune demande de mot de passe à réaliser.
+
+Pour configuration commune : développer Assign or update selected participants, choisir assign ou update, cocher les participants, Configure selected assignments. Cela applique une même configuration à leurs affectations APPSEC, pas une règle universelle au groupe. Vérifier la révision/historique de l'affectation.
+
+## 4. Sessions
+
+1. Aller dans Sessions, filtrer le groupe et le lab, sélectionner la session p1.
+2. Provision (ou action de provision des nouvelles sessions du groupe) ; attendre le statut de l'opération.
+3. Vérifier RUNNING, puis Inspect / diagnostics pour confirmer les services sains. Les URLs locales peuvent changer.
+4. Stop pour une pause sans supprimer les données. Start pour reprendre. Si config modifiée, faire une collecte/export avant Recreate environment.
+5. Reset, Recreate environment et Destroy sont destructifs. Lire la confirmation. Le bouton Recreate environment conserve l'affectation et l'UUID mais supprime les travaux non collectés dans le conteneur.
+6. En fin de formation, collecter, télécharger, sauvegarder puis Destroy.
+
+Ne pas cliquer en parallèle sur plusieurs opérations longues ; le verrou est global. Attendre la fin dans Recent operations.
+
+## 5. Invitations
+
+Dans Participant access, sélectionner le groupe et la session, définir Access duration (1–720 h, défaut 168), Generate invitation, Copy invitation. Le secret n'est affiché qu'au moment de la génération. Transmettre le lien individuel par un canal privé. Une invitation doit être activée dans les 24 h maximum. Le navigateur conserve son accès jusqu'à la durée autorisée/déconnexion/révocation ; un autre navigateur doit obtenir un nouveau lien.
+
+Le portail participant doit tourner dans une deuxième fenêtre. Pour un participant sur un autre PC, le lien localhost est incorrect ; configurer auparavant le profil LAN maîtrisé. Une invitation peut être créée avant provision, mais les applications restent indisponibles tant que la session n'est pas RUNNING. Revoke retire l'accès ; une nouvelle invitation remplace l'accès précédent. Pour plusieurs labs d'une personne, émettre une invitation propre à chaque session.
+
+## 6. Récupérer le travail du participant
+
+Dans Learning, sélectionner Training group, Lab puis participants par checkbox. Ne pas confondre cliquer sur un nom (détail) et cocher la cible.
+
+| Action | Résultat |
+|---|---|
+| Collect workspace | Nouvelle capture standard workspace + ressources du lab |
+| Download workspace ZIP | Dernière capture complète ; structure workspace/ et ressources/ |
+| Collect exercise | Nouvelle tentative, uniquement collecteurs déclarés de l'exercice choisi |
+| Download all artifacts | Export des artefacts historiques par exercice/tentative |
+| Download progress JSON | Données d'observation de progression, pas le workspace |
+| Download individuel | Un artefact dans Participant history |
+
+Procédure de contrôle :
+
+1. Demander à p1 de créer workspace/livrable/rapport.txt et workspace/projects/TP01/main.txt dans sa session.
+2. Cocher uniquement p1. Collect workspace. Attendre collected dans Recent operations ; partial/failed indique un problème.
+3. Cliquer sur le nom p1. Vérifier la date, le nombre de fichiers et développer Files dans Participant history.
+4. Download workspace ZIP. Vérifier les fichiers et manifest.json. Pour plusieurs participants, le ZIP contient une racine participant-<id> par personne.
+5. Si un résultat paraît ancien, actualiser la collecte. Un ZIP ne déclenche pas une collecte live. Si la dernière capture n'est pas complète, corriger la cause et recollecter ; ne pas supposer que le ZIP comprend le travail le plus récent.
+6. Les sections Artifacts, Attempt history, Correction release history et Document delivery history sont repliables ; Files est replié par défaut. Les anciens artefacts restent disponibles.
+
+Collect workspace inclut les sous-dossiers exercises, projects, exchange, livrable et /opt/ressources, pas les corrections privées de l'hôte. Les dossiers vides peuvent légitimement apparaître. Le nombre de fichiers doit correspondre au conteneur cible. Collecte fichier/répertoire possible sur RUNNING/STOPPED ; ne pas destroy avant collecte. Collecte Juice Shop exige RUNNING.
+
+## 7. Envoi de documents
+
+Sélectionner les participants RUNNING dans Learning. Dans Send documents, choisir les fichiers ou les déposer dans la zone, puis Send selected documents. Le fichier est déposé directement dans /home/student/workspace/exchange, sans dossier delivery-* pour la version actuelle. Limites : 20 fichiers, 50 Mio chacun, 100 Mio par envoi. Un nom déjà présent n'est pas écrasé : renommer avant de renvoyer. Contrôler l'état par participant et Document delivery history. Le statut delivered ne signifie pas que le participant a lu le fichier.
+
+## 8. Publication de corrigés
+
+Placer le corrigé de référence dans labs/<ID>/correction sur l'hôte. Il n'est pas monté dans le conteneur avant publication. Dans Learning, choisir le lab, les participants et les fichiers dans Reference corrections → Release selected corrections → confirmer la diffusion. Contrôler Correction release history. Le participant trouve les fichiers publiés dans /opt/correction ; la diffusion est irréversible du point de vue pédagogique (il peut les copier). Ne jamais inclure les corrigés privés dans ressources, qui sont visibles dès le démarrage.
+
+## 9. Suivi Juice Shop
+
+1. Laisser les sessions APPSEC RUNNING. Dans Learning choisir groupe et lab.
+2. Pedagogical progress : cocher le(s) participant(s), Collect Juice Shop. Il est également possible de collecter l'exercice APPSEC-JUICE-ASSIGNED.
+3. Vérifier les états et le timestamp. View challenges / Hide challenges alterne avec un seul bouton.
+4. Lire solved/available, ainsi que missing, disabled et unknown. Ce sont des observations, pas un score sur 20.
+5. Si definition_changed, reconfigurer si nécessaire puis recollecter. Si catalogue incomplet, rafraîchir la référence et vérifier la version Docker.
+6. Download progress JSON si besoin hors ligne. Le participant voit seulement sa dernière observation valide après Actualiser la progression, sans déclencher de collecte.
+
+Aucun WebGoat Collect actif dans cette version ; les applications WebGoat/WebWolf restent disponibles. L'historique ancien n'est pas effacé. Pas de calcul automatique ni publication de note, prévue dans les prochains sprints.
+
+## 10. Messagerie pédagogique
+
+Dans Groups & participants → Messagerie pédagogique, activer/désactiver la messagerie et les canaux privé/groupe, puis Enregistrer. Par défaut les deux canaux sont permis. Dans Messages, choisir groupe et conversation : discussion commune ou privé avec un participant. Écrire, envoyer ; les non-lus affichent un badge rouge. Le participant dispose d'un Chat flottant.
+
+Messages texte jusqu'à 2 000 caractères, rafraîchissement périodique d'environ 5 s, historique paginé, limitation de débit. Le chat reste disponible indépendamment du conteneur si l'accès participant est valide. Pas de pièces jointes dans chat : utiliser Send documents. Les messages sont persistés sur l'hôte ; pas de chiffrement applicatif du texte ni de fonctions de modération/effacement avancées.
+
+## 11. Fin de formation et retrait
+
+Collecter et vérifier chaque participant, exporter workspace et progression, publier les feedbacks si prévu, révoquer les invitations, détruire les environnements. Remove lab est utilisable après destruction des ressources et permet un retrait restaurable. Remove participant / Delete group exigent que les sessions soient détruites ; les historiques existants peuvent être archivés. Ne pas confondre suppression logique et purge de données. Voir [maintenance](MAINTENANCE.md).

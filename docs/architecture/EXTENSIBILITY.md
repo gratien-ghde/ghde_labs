@@ -1,0 +1,52 @@
+# Architecture pédagogique et extensibilité
+
+## 1. Contrat de base
+
+Le catalogue runtime (lab.yaml et Compose) est indépendant du catalogue learning (learning.yaml). Le lab est versionné. Un exercice possède un ID, un titre, éventuellement description/max_score et des collecteurs. L'affectation individuelle choisit les objectifs APPSEC, et sa révision détermine la définition effective. Une variante pédagogique ne nécessite pas une reconstruction Docker.
+
+![Flux pédagogique](../diagrams/learning.png)
+
+## 2. Collecte et historique
+
+LearningEngine fige la définition et son empreinte canonique à la création d'une tentative. CollectionEngine demande les preuves à DockerCollectorRuntime puis enregistre des artefacts et événements collection.result. Les preuves sont des observations du runtime non vérifiées pédagogiquement ; elles ne certifient pas la réussite. Un artefact est sauvegardé séparément sur l'hôte, avec empreinte et métadonnées.
+
+| Collecteur | Usage | Limites |
+|---|---|---|
+| file, directory | Récupération du chemin POSIX défini | RUNNING ou STOPPED provisionné ; pas de chemin arbitraire depuis UI |
+| command, test | Sortie d'une commande prédéfinie dans le service | RUNNING, argv et utilisateur numérique non root ; pas un évaluateur sécurisé |
+| api | GET sur endpoint déclaré du lab | RUNNING, HTTP path limité, pas d'URL arbitraire |
+| manual, event | Preuves ou événement fournis par opérateur | Pas de collecte automatique |
+| progress | Observation normalisée Juice Shop | RUNNING, catalogue et sélection ; aucune note |
+
+Collecte en lot : une nouvelle tentative par participant sélectionné, résultat collected/partial/failed. Une erreur de collecte n'est pas une note nulle. L'export standard workspace utilise l'exercice réservé GHDE-SYSTEM-WORKSPACE-SNAPSHOT et captures workspace + ressources, indépendamment des exercices déclarés. La limite du store est de 100 Mio et 10 000 entrées par artefact ; les exports groupés ont leurs propres limites.
+
+## 3. Affectations APPSEC
+
+Le registre SCHEMAS de assignments.py comporte actuellement le seul adaptateur APPSEC. Par défaut : tous les objectifs Juice Shop/WebGoat ; modes all, selected, none. L'opérateur peut modifier la sélection en mode instructor_led, même après démarrage (hors états interdits), et le changement enregistre une révision. Mode autonomous : sélection Juice Shop explicite obligatoire, configuration verrouillée lorsque la session n'est plus NEW. Il ne s'agit pas d'une intégration commerciale automatique.
+
+Le catalogue Juice Shop est découvert à partir d'une image locale ou d'une session de référence RUNNING, enregistré par provider avec date et source. Sans catalogue réel, la liste initiale est un exemple, pas l'inventaire de l'image. Le choix des objectifs est pédagogique ; il ne supprime pas les challenges de l'application elle-même.
+
+APPSEC-JUICE-ASSIGNED applique la configuration effective. La dernière observation est filtrée par exercice et définition ; une configuration modifiée peut rendre le résultat definition_changed (collecter à nouveau). Solved/available et exceptions (missing, disabled, unknown) sont séparés. Les exceptions ne sont pas des échecs. Les données détaillées et JSON sont exportables. Le portail participant ne lit que les données publiques de sa propre session.
+
+WebGoat/WebWolf restent accessibles pour la pratique, mais la collecte WebGoat est retirée depuis 05.3.4.2 (manifeste et historique anciens conservés, exercices retirés de la vue active). Aucun mot de passe participant n'est requis pour Juice Shop. Il n'existe pas de progression WebWolf.
+
+## 4. Publication et résultat
+
+Le formateur envoie des documents à workspace/exchange, publie explicitement les corrections depuis le dossier hôte correction et consulte l'historique. Ces opérations ne sont pas la soumission officielle de travaux. L'éditeur permet au participant de manipuler ses fichiers ; aucune remise formelle horodatée à l'initiative du participant n'est livrée.
+
+Il existe une primitive d'assessment CLI : learning assessment-add enregistre score, max_score, feedback, source et date sur une tentative dont l'exercice a un max_score, sans moteur automatique. Le dashboard participant affiche de la progression, pas une note publiée. Aucun evaluation.yaml, registre d'évaluateurs ou état Draft/Validated/Published n'est encore opérationnel.
+
+## 5. Prochains travaux (prévision, pas implémenté)
+
+- 05.3.5.1 : contrat d'évaluateur, résultats et versions de règles ; registre.
+- 05.3.5.2 : évaluateur Juice Shop pondéré par difficulté et objectifs affectés.
+- 05.3.5.3 : notation manuelle à grille configurable, administration et import/export.
+- 05.3.5.4 : tests de code de référence exécutés avec isolation.
+- 05.3.5.5 : évaluateur composite.
+- 05.4/05.5 : validation/publication, exports, soumission des livrables.
+- 06 : scénario et vérifications IT/OT.
+- 08 : connecteur Moodle optionnel, synchronisation d'une note pratique publiée.
+
+Une évaluation doit rester distincte de la preuve et du calcul global LMS. Ne pas permettre la saisie de scripts arbitraires dans le dashboard. Les critères et barèmes doivent être versionnés avec chaque résultat ; le score absent doit rester distinct de zéro. Moodle pourra prendre en charge les QCM/H5P et consolider la note globale, sans devenir une dépendance du présentiel.
+
+Sources : `learning/manifest.py`, `learning/engine.py`, `learning/collectors.py`, `learning/assignments.py`, `learning/appsec.py`, `application/progress_management.py`, `application/participant_progress.py`, `integrations/contracts.py`.

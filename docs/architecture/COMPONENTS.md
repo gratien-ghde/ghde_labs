@@ -1,0 +1,61 @@
+# Composants et interfaces internes
+
+## 1. Vue du code actif
+
+| Module / chemin relatif à src/ghde_labs | Responsabilité | Interfaces ou éléments clés |
+|---|---|---|
+| `cli.py`, `__main__.py` | Parseur et commandes opérateur | `python -m ghde_labs`, root configurable |
+| `validation.py` | Catalogue et import | CatalogManager, JSON Schema, ValidationError |
+| `models.py` | Domaine | Lab, Group, Participant, Assignment, Session, Access, SessionState |
+| `storage.py` | DB des sessions | SessionRepository, connect, operation_lock, import_group |
+| `backend.py`, `docker_backend.py` | Contrat et exécution Docker | DockerBackend, project_name, validation, découverte et cleanup |
+| `session_manager.py` | Orchestration de cycle de vie | SessionManager.execute, running |
+| `deployment.py`, `lan.py` | Profil et diagnostic réseau | Deployment.load/validate, contrôle du bind, DNS, bindings |
+| `wiring.py` | Composition | build_dashboard_queries, build_session_management, build_learning_engine, build_messaging, etc. |
+| `application/dashboard_queries.py`, `ports.py` | Lecture et DTO | catalogue, sessions, observations |
+| `application/catalog_management.py` | Image et catalogue | préparation, build, pull |
+| `application/group_management.py` | Administration des groupes | import, affectation, retrait, restauration, archive |
+| `application/session_management.py` | Cas d'usage session | actions autorisées, inspection, diagnostic |
+| `application/operations.py` | Suivi des tâches locales | OperationService ; exécution asynchrone et logs bornés |
+| `application/participant_access.py`, `gateway.py` | Accès | invitation, autorisation, ticket et origine |
+| `application/learning_management.py` | Learning formateur | collecte, export, envoi, correction |
+| `application/progress_management.py`, `participant_progress.py` | Progression | synthèse groupe, observation individuelle filtrée |
+| `application/workspace_export.py` | Export standard | dernière capture complète vérifiée |
+| `application/messaging.py` | Chat | validation message, paramètres, contrôle des opérations |
+| `infrastructure/adapters/` | Adaptation locale | catalogue, groupes, sessions, Docker, learning, accès, chat |
+| `learning/manifest.py`, `models.py`, `engine.py` | Contrat pédagogique | LearningCatalog, LearningEngine, tentative, preuve, score manuel |
+| `learning/repository.py`, `artifacts.py` | Stockage pédagogique | SQLiteLearningStore, FilesystemArtifactStore |
+| `learning/collectors.py`, `progress.py` | Collecte | CollectionEngine, normalisation des challenges |
+| `learning/assignments.py`, `appsec.py` | Configuration affectée | registre de schémas, révisions et projection des objectifs |
+| `learning/workspace.py`, `exchange.py`, `corrections.py` | Flux documentaires | snapshot normalisé, remise de documents, diffusion de corrigés |
+| `learning/webgoat*.py` | Ancien collecteur | code conservé ; collecte active WebGoat retirée |
+| `integrations/contracts.py` | Contrats futurs | ExternalIdentityRef, ExternalActivityRef, LearningResultRef |
+| `web/app.py`, `web/participant_app.py`, `web/gateway.py` | Serveurs HTTP | dashboard, portail, proxy de services |
+| `web/routes/`, `web/templates/`, `web/static/` | Interface formateur | REST, HTML, JS, CSS |
+| `images/terminal/editor/` (hors package) | Éditeur dans conteneur | serveur Python stdlib, UI native, fichiers workspace |
+
+## 2. Communications
+
+Le navigateur formateur envoie des requêtes HTTP locales au dashboard. Les commandes longues retournent un identifiant d'opération et l'interface interroge le statut. Les services applicatifs délèguent aux adaptateurs ; le manager sérialise les mutations runtime avec un verrou local partagé avec la collecte. Les observations inspect/access évitent ce verrou et vérifient que l'état n'a pas changé durant le contrôle.
+
+Les deux processus utilisent le même répertoire racine. Le portail construit son propre service participant et messaging, lit SQLite, inspecte le runtime pour l'accès et expose seulement la projection autorisée. Il ne lance pas une collecte Juice Shop lorsque l'utilisateur actualise sa progression.
+
+## 3. Données de configuration
+
+| Objet | Référence | Portée |
+|---|---|---|
+| lab.yaml | labs/<ID>/lab.yaml | Identité, version, runtime, services, accès |
+| compose.yaml | labs/<ID>/compose.yaml | Services, ports, limites, volumes |
+| learning.yaml | labs/<ID>/learning.yaml | Exercices et collecteurs |
+| participants.example.json | config/ | Import de groupe (exemple, pas DB) |
+| deployment*.yaml | config/ | Adresse de publication et listener |
+| schemas/*.schema.json | schemas/ | Validation des manifestes |
+| Dockerfile | images/terminal/ | Construction image partagée |
+
+Le catalogue correspond aux fichiers effectivement chargés, non aux anciens exemples de README. Le dépôt ne contient pas de `evaluation.yaml` opérationnel à ce stade.
+
+## 4. Frontières d'évolution
+
+Les futurs évaluateurs devront consommer des observations persistées, pas du JavaScript du dashboard. L'intégration Moodle utilisera des références externes authentifiées ; le stockage des preuves doit rester indépendant du LMS. La configuration technique, pédagogique et commerciale ne doit pas être mélangée dans Compose.
+
+Voir [inventaire des interfaces](INTERFACES.md) pour les chemins API et la CLI.

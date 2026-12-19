@@ -1,0 +1,18 @@
+stateDiagram-v2
+  NEW --> PROVISIONING: provision
+  PROVISIONING --> RUNNING: santé OK
+  RUNNING --> PROVISIONING: stop
+  PROVISIONING --> STOPPED: stop OK
+  STOPPED --> PROVISIONING: start
+  RUNNING --> RESETTING: reset / recreate
+  STOPPED --> RESETTING: reset / recreate
+  RESETTING --> RUNNING: OK
+  RUNNING --> DESTROYING: destroy
+  STOPPED --> DESTROYING: destroy
+  DESTROYING --> DESTROYED: absence vérifiée
+  DESTROYED --> PROVISIONING: provision
+  PROVISIONING --> ERROR
+  RESETTING --> ERROR
+  DESTROYING --> ERROR
+  ERROR --> RESETTING: recreate
+  ERROR --> DESTROYING: destroy

@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Manuel administrateur et formateur GHDE-Labs · 05.3.4.9</title><style>
+:root{color-scheme:light;--ink:#172b42;--muted:#52677b;--line:#d8e2eb;--nav:#112337;--accent:#1c5fb0;--paper:#fff;--bg:#edf2f7}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:14px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,Segoe UI,sans-serif}
+aside{position:fixed;inset:0 auto 0 0;width:282px;overflow:auto;background:var(--nav);color:#e6f0fa;padding:24px 18px;z-index:2}
+.brand{font-size:21px;font-weight:750;color:#fff;line-height:1.2}.version{color:#aac5df;font-size:12px;margin:6px 0 22px}
+aside label{display:block;color:#cad9e8;font-size:12px}#query{width:100%;margin:5px 0 10px;padding:10px;border:1px solid #456078;border-radius:6px;background:#1f354c;color:white;font:inherit;font-size:14px}
+aside nav h2{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#9ebbd6;margin:20px 0 6px}
+aside a{display:block;color:#dbe9f5;text-decoration:none;padding:6px 9px;border-radius:5px;font-size:13px;line-height:1.4}
+aside a:hover,aside a:focus-visible{background:#294968;color:white;text-decoration:none}
+#results{border-bottom:1px solid #456078;padding-bottom:8px}#results a{background:#233e56;margin-bottom:4px}#results small{display:block;color:#aac5df}
+main{margin-left:282px;padding:36px 5vw 60px;max-width:1600px}.hero{max-width:1050px;margin:0 auto 26px;background:#1a3756;color:#fff;padding:30px 34px;border-radius:12px}
+.hero h1{font-size:30px;margin:0 0 8px;line-height:1.2;color:white}.hero p{margin:0;color:#d7e7f8}
+article{max-width:1050px;margin:0 auto 24px;padding:34px;background:var(--paper);border:1px solid var(--line);border-radius:11px;overflow-wrap:break-word}
+article h1{font-size:29px;line-height:1.25;color:#113c69;margin:0 0 20px}
+article h2{font-size:22px;line-height:1.35;color:#1b4f7d;margin:30px 0 12px;border-top:1px solid #e6edf3;padding-top:16px}
+article h3{font-size:18px;color:#24567a;margin:22px 0 8px}
+article p,article ul,article ol{margin:12px 0}article a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
+article img{max-width:100%;height:auto;display:block;margin:20px auto;background:#fff;border:1px solid #e2e8f0;border-radius:8px}
+figure{margin:16px 0}figcaption{text-align:center;color:var(--muted);font-size:13px}
+.table-scroll{overflow:auto;margin:18px 0}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;vertical-align:top;padding:10px 12px;border:1px solid var(--line)}th{background:#e6eff9;color:#123d66}tbody tr:nth-child(even){background:#f7fafc}
+code{font:0.88em ui-monospace,SFMono-Regular,Consolas,monospace;background:#edf3f9;padding:2px 4px;border-radius:3px}pre{position:relative;background:#152b40;color:#e3effb;border-radius:8px;padding:18px;overflow:auto;line-height:1.55;font-size:13px}pre code{background:none;color:inherit;padding:0;white-space:pre}
+.copy{display:block;margin-left:auto;border:1px solid #4f7390;color:white;background:#254662;padding:4px 10px;border-radius:5px;cursor:pointer;font:inherit;font-size:12px}
+.back{display:inline-block;margin-top:24px;font-size:13px}.label{font-size:12px;color:var(--muted);margin:0 0 12px}.historical{color:#775522;background:#fff2cf;padding:8px 12px;border-radius:5px}
+footer{max-width:1050px;color:var(--muted);margin:12px auto;font-size:13px}
+:focus-visible{outline:2px solid #5ea7f3;outline-offset:3px}
+@media(max-width:850px){aside{position:relative;width:auto;max-height:360px}main{margin-left:0;padding:16px}article{padding:22px}.hero{padding:24px}article h1{font-size:25px}table{min-width:560px}}
+@media print{aside,.copy,.back{display:none}main{margin:0;padding:0}.hero{background:white;color:black;border-bottom:1px solid #999}.hero h1,.hero p{color:black}article{border:0;padding:12px;break-before:page}pre{background:#eee;color:black;white-space:pre-wrap}a{color:black}}
+
+.subnav{padding-left:22px;font-size:12px}</style></head>
+<body><aside><div class="brand">GHDE-Labs</div><div class="version">Documentation · 05.3.4.9 révision 2<br>Baseline fonctionnelle 05.3.4.8</div>
+<a href="index.html">← Accueil de la documentation</a><label for="query">Rechercher dans ce manuel</label><input id="query" type="search" placeholder="Rechercher une rubrique"><div id="results" role="status" hidden></div><nav aria-label="Sommaire"><h2>Administration et exploitation</h2><a href="#doc-docs-user-guide-installation">Installation et démarrage</a><a href="#doc-docs-user-guide-trainer-guide">Manuel formateur</a><a href="#doc-docs-user-guide-maintenance">Maintenance et sauvegarde</a><a href="#doc-docs-user-guide-troubleshooting">Diagnostic et recette</a></nav></aside>
+<main id="top"><header class="hero"><h1>Manuel administrateur et formateur GHDE-Labs</h1><p>Installation, exploitation du dashboard, animation pédagogique, sauvegarde et diagnostic. Référence : 18 décembre 2026.</p></header>
+<article id="doc-docs-user-guide-installation" data-label="Installation et démarrage"><p class="label">docs/user-guide/INSTALLATION.md</p><h1
+id="doc-docs-user-guide-installation-installation-et-démarrage">Installation
+et démarrage</h1>
+<p>Ce guide concerne la version 05.3.4.8, documentation 05.3.4.9. Toutes
+les commandes Windows sont à lancer dans PowerShell depuis la racine du
+projet. Les commandes Docker supposent un moteur Linux disponible dans
+Docker Desktop. Aucun Moodle n'est nécessaire.</p>
+<h2 id="doc-docs-user-guide-installation-1-prérequis">1. Prérequis</h2>
+<ul>
+<li>Python &gt;= 3.10 (métadonnées pyproject.toml ; choisir un Python
+disponible et compatible avec les dépendances). Python 3.13 est un choix
+raisonnable pour ce prototype ; Python 3.15 n'est pas garanti par la
+recette.</li>
+<li>Docker Desktop Windows / Docker Engine et plugin Compose v2 sous
+Linux.</li>
+<li>Espace disque pour les images, couches et artefacts ; RAM suffisante
+pour les sessions.</li>
+<li>PowerShell 5.1+ pour les scripts fournis ; navigateur récent pour le
+portail et l'éditeur.</li>
+</ul>
+<h2
+id="doc-docs-user-guide-installation-2-créer-lenvironnement-python">2.
+Créer l'environnement Python</h2>
+<pre class="powershell"><code>cd C:\dev\ghde_labs
+Test-Path .\pyproject.toml
+py -0p
+py -m venv .venv
+$py = &#39;.\.venv\Scripts\python.exe&#39;
+&amp; $py --version
+&amp; $py -m pip install -e &quot;.[test]&quot;
+$env:PYTHONUTF8 = &#39;1&#39;
+&amp; $py -m ghde_labs catalog list
+&amp; $py -m ghde_labs status
+docker version
+docker compose version</code></pre>
+<p>Adapter le chemin au poste. Si plusieurs versions Python sont
+installées, utiliser explicitement <code>py -3.13 -m venv .venv</code>
+seulement si le lanceur la liste. Une .venv copiée depuis un autre PC
+n'est pas portable : la recréer avec un Python local après arrêt des
+processus. Ne pas supprimer runtime. L'activation est facultative
+puisque $py désigne directement l'interpréteur.</p>
+<p>Si l'accès PyPI nécessite un proxy autorisé, ajouter --proxy avec
+l'adresse administrée ; Docker Desktop a son propre paramétrage proxy
+pour les pulls/builds. Ne pas inscrire d'identifiants proxy dans
+Git.</p>
+<h2 id="doc-docs-user-guide-installation-3-préparer-les-images">3.
+Préparer les images</h2>
+<pre class="powershell"><code>&amp; $py -m ghde_labs lab prepare GHDE-APPSEC-001
+docker images</code></pre>
+<p>Prepare ne reconstruit pas les images disponibles ; les dépendances
+externes manquantes sont téléchargées. APPSEC nécessite :</p>
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th>Service</th>
+<th>Image</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>workstation</td>
+<td>ghde-terminal:0.2.2-dev</td>
+</tr>
+<tr class="even">
+<td>juice-shop</td>
+<td>bkimminich/juice-shop:latest</td>
+</tr>
+<tr class="odd">
+<td>webgoat</td>
+<td>webgoat/webgoat:latest</td>
+</tr>
+</tbody>
+</table></div>
+<p>Pour reconstruire explicitement l'image workstation (changements
+éditeur/Dockerfile) :</p>
+<pre class="powershell"><code>docker build -t ghde-terminal:0.2.2-dev .\images\terminal</code></pre>
+<p>Si le réseau interdit les téléchargements mais que la base locale
+0.2.1-dev existe (avec python3, ttyd, vim, nano, tree), les
+Dockerfile.offline et Dockerfile.local reprennent cette base, sans
+apt/npm :</p>
+<pre class="powershell"><code>docker image inspect ghde-terminal:0.2.1-dev
+docker build --pull=false --network=none --build-arg BASE_IMAGE=ghde-terminal:0.2.1-dev -f .\images\terminal\Dockerfile.offline -t ghde-terminal:0.2.2-dev .\images\terminal</code></pre>
+<p>Vérifier cette base avant toute construction hors ligne ; une
+ancienne image ne comprenant pas les outils requis échouera.
+Dockerfile.offline n'installe pas de nouveaux paquets. Une image
+rebuildée ne remplace pas automatiquement le conteneur déjà créé ;
+sauvegarder puis Recreate environment si besoin. Pas de rebuild pour la
+documentation.</p>
+<p>Sur le dashboard : Lab catalog → GHDE-APPSEC-001 → images →
+Prepare/Pull/Build selon les besoins. Une image READY signifie
+disponible localement, pas validée pédagogiquement.</p>
+<h2
+id="doc-docs-user-guide-installation-4-démarrer-les-deux-serveurs">4.
+Démarrer les deux serveurs</h2>
+<p>Ouvrir deux fenêtres PowerShell dans le projet :</p>
+<p>Fenêtre formateur :</p>
+<pre class="powershell"><code>.\start-dashboard.ps1</code></pre>
+<p>Fenêtre participant :</p>
+<pre class="powershell"><code>.\start-participant-portal.ps1</code></pre>
+<p>Par défaut les deux scripts utilisent
+config/deployment.local.example.yaml, donc le mode local avec
+passerelle. Formateur : <a
+href="http://127.0.0.1:8765/">http://127.0.0.1:8765/</a> ; portail :
+http://localhost:8766/participant/ (l'accès réel se fait avec une
+invitation).</p>
+<p>Sans script :</p>
+<pre class="powershell"><code>&amp; $py -m ghde_labs dashboard --deployment .\config\deployment.local.example.yaml</code></pre>
+<p>Dans la seconde fenêtre (redéfinir $py) :</p>
+<pre class="powershell"><code>$py = &#39;.\.venv\Scripts\python.exe&#39;
+&amp; $py -m ghde_labs participant-portal --deployment .\config\deployment.local.example.yaml</code></pre>
+<p>Si PowerShell bloque un script, utiliser
+<code>Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned</code>
+si la politique de l'organisation le permet, ou lancer directement
+Python. Ctrl+C arrête le serveur concerné ; pas les sessions Docker.</p>
+<h2
+id="doc-docs-user-guide-installation-5-premier-groupe-de-démonstration">5.
+Premier groupe de démonstration</h2>
+<p>Option interface : suivre <a href="#doc-docs-user-guide-trainer-guide">Manuel
+formateur</a>. Option CLI :</p>
+<pre class="powershell"><code>&amp; $py -m ghde_labs group import --file .\config\participants.example.json --dry-run
+&amp; $py -m ghde_labs group import --file .\config\participants.example.json
+&amp; $py -m ghde_labs session list</code></pre>
+<p>L'exemple crée formation-001 avec student01 et student02 et des
+affectations APPSEC/OT. Attention : les IDs d'exemple peuvent déjà
+exister. Pour tester, préférer un groupe dédié. Sélectionner la session
+souhaitée dans Sessions et Provision. Générer son invitation ; l'ouvrir
+dans le navigateur. Le portail serveur doit rester actif mais le
+participant n'a aucune commande Python ou Docker à exécuter.</p>
+<h2 id="doc-docs-user-guide-installation-6-linux-et-lan">6. Linux et
+LAN</h2>
+<p>Sous Linux, les mêmes commandes Python s'exécutent avec
+<code>.venv/bin/python</code> après <code>python3 -m venv .venv</code>.
+Docker Engine doit être accessible à l'opérateur. Les lanceurs
+PowerShell sont facultatifs.</p>
+<p>Le mode LAN est expérimental et réservé à un réseau de formation
+isolé. Ne jamais exposer directement le dashboard ou Docker. Le mode
+online est bloqué.</p>
+<p>Pour préparer un LAN filaire ou Wi-Fi, identifier l'interface active
+et son IPv4 privée :</p>
+<pre class="powershell"><code>Get-NetIPAddress -AddressFamily IPv4 | Select-Object InterfaceAlias,IPAddress,PrefixLength
+$env:PYTHONUTF8 = &#39;1&#39;
+&amp; $py -m ghde_labs deployment lan-plan --ip 192.168.50.10 --cidr 192.168.50.0/24 --output .\config\deployment.lan.yaml
+&amp; $py -m ghde_labs deployment check --deployment .\config\deployment.lan.yaml</code></pre>
+<p>Les adresses sont des exemples à remplacer par celles de ton réseau.
+Configurer le DNS de formation pour portal.ghde.test et
+*.apps.ghde-labs.test vers l'IP de l'hôte. Vérifier depuis les postes
+participants. Le DNS/DHCP ne sont pas fournis par GHDE-Labs. Restreindre
+le pare-feu hôte au réseau de formation, vérifier que les ports et
+réseaux d'administration, Internet et les autres réseaux ne sont pas
+accessibles depuis les labs. Le résultat du diagnostic seul ne prouve
+pas l'isolement.</p>
+<p>Uniquement après vérifications effectives, renseigner
+lan_isolation_verified à true et relancer deployment check. Démarrer les
+deux serveurs dans deux fenêtres PowerShell avec ce même profil :</p>
+<pre class="powershell"><code>.\start-dashboard.ps1 -Deployment .\config\deployment.lan.yaml</code></pre>
+<pre class="powershell"><code>.\start-participant-portal.ps1 -Deployment .\config\deployment.lan.yaml</code></pre>
+<p>Générer de nouvelles invitations pour les participants. Si le test
+échoue, rester en mode local. Voir <a
+href="architecture.html#doc-docs-architecture-network-architecture">l'architecture réseau</a>
+pour le contrat de déploiement et les limites techniques.</p>
+<h2 id="doc-docs-user-guide-installation-7-tests">7. Tests</h2>
+<pre class="powershell"><code>&amp; $py -m unittest discover -s tests/unit -v
+node tests/js/test_messaging.cjs</code></pre>
+<p>Node est facultatif pour le test JS ; pas nécessaire à
+l'exploitation. Les tests unitaires simulent beaucoup d'opérations
+Docker. Les tests marqués skipped et la recette manuelle doivent être
+examinés séparément. Voir <a href="#doc-docs-user-guide-troubleshooting">diagnostic et
+recette</a>.</p>
+<a class="back" href="#top">↑ Retour au début</a></article><article id="doc-docs-user-guide-trainer-guide" data-label="Manuel formateur"><p class="label">docs/user-guide/TRAINER-GUIDE.md</p><h1
+id="doc-docs-user-guide-trainer-guide-manuel-formateur--exploitation-quotidienne">Manuel
+formateur — exploitation quotidienne</h1>
+<h2 id="doc-docs-user-guide-trainer-guide-1-vue-densemble">1. Vue
+d'ensemble</h2>
+<p>Le dashboard à <a
+href="http://127.0.0.1:8765/">http://127.0.0.1:8765/</a> est réservé à
+l'opérateur sur l'hôte. Les libellés de l'interface actuelle sont
+principalement en anglais. Le participant ne reçoit jamais cette adresse
+d'administration.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th>Onglet</th>
+<th>Utilisation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Overview</td>
+<td>Vue de synthèse, état persisté et observation Docker</td>
+</tr>
+<tr class="even">
+<td>Lab catalog</td>
+<td>Définition des labs, statut des images, préparation/build/pull</td>
+</tr>
+<tr class="odd">
+<td>Groups &amp; participants</td>
+<td>Création/import, affectations, personnalisation, historique</td>
+</tr>
+<tr class="even">
+<td>Sessions</td>
+<td>Provision/start/stop/reset/recreate/destroy, inspection</td>
+</tr>
+<tr class="odd">
+<td>Participant access</td>
+<td>Invitations, durée, renouvellement, révocation</td>
+</tr>
+<tr class="even">
+<td>Learning</td>
+<td>Progression Juice Shop, collecte et export, partage, correction</td>
+</tr>
+<tr class="odd">
+<td>Messages</td>
+<td>Discussions groupe et privées</td>
+</tr>
+</tbody>
+</table></div>
+<h2
+id="doc-docs-user-guide-trainer-guide-2-préparer-un-lab-et-un-groupe">2.
+Préparer un lab et un groupe</h2>
+<ol type="1">
+<li>Dans Lab catalog, ouvrir GHDE-APPSEC-001 et vérifier les images.
+Préparer les images manquantes. Pour OT, noter son statut planned (seul
+poste de travail).</li>
+<li>Dans Groups &amp; participants, développer Create group. Saisir un
+ID stable en minuscules/chiffres/tirets/underscore et le nom visible.
+Exemple groupe formation-appsec-test.</li>
+<li>Sélectionner le groupe. Développer Add participant, saisir p1 et le
+nom visible. Cocher éventuellement un lab lors de l'ajout. Créer p2 de
+la même façon.</li>
+<li>Développer le participant ; utiliser la liste des labs
+(recherche/checkbox) puis Assign selected labs.</li>
+<li>Les affectations sont NEW. Aucun conteneur n'a été lancé.</li>
+<li>Pour import massif : Import JSON → choisir fichier ou coller JSON →
+Preview import → Confirm import après validation. Exemple dans
+config/participants.example.json.</li>
+</ol>
+<p>Le nom visible du participant appartient à son identité globale ; un
+changement peut apparaître dans plusieurs groupes. Ne pas réutiliser
+artificiellement un ancien ID archivé.</p>
+<h2 id="doc-docs-user-guide-trainer-guide-3-personnaliser-appsec">3.
+Personnaliser APPSEC</h2>
+<p>La liste des labs et la configuration pédagogique sont séparées. Sans
+personnalisation : tous les objectifs Juice Shop/WebGoat. Dans le
+participant, choisir Configure lab pour APPSEC. Dans Learning, ouvrir
+également le participant puis Configure lab.</p>
+<ul>
+<li>All : tous les objectifs disponibles ; Selected objectives :
+uniquement les clés cochées ; None : aucun objectif suivi.</li>
+<li>Load challenge catalogue (ou Refresh challenge catalogue) : le
+catalogue peut provenir de l'image locale ou d'une session APPSEC
+RUNNING. Si seuls les exemples s'affichent, charger le catalogue réel.
+Rechercher par nom/catégorie/clé ; sélectionner les entrées, puis Save
+selection.</li>
+<li>Les objectifs n'empêchent pas l'accès aux autres challenges dans
+Juice Shop.</li>
+<li>Instructor-led : configuration adaptable pendant la formation. Une
+modification est historisée ; recollecter pour actualiser la
+progression.</li>
+<li>Autonomous : sélection Juice Shop explicite obligatoire, verrouillée
+après NEW. Ne pas utiliser ce mode pour une formation où des changements
+sont nécessaires.</li>
+<li>La sélection WebGoat éventuellement visible fait partie de la
+définition conservée ; aucune collecte WebGoat active, aucune demande de
+mot de passe à réaliser.</li>
+</ul>
+<p>Pour configuration commune : développer Assign or update selected
+participants, choisir assign ou update, cocher les participants,
+Configure selected assignments. Cela applique une même configuration à
+leurs affectations APPSEC, pas une règle universelle au groupe. Vérifier
+la révision/historique de l'affectation.</p>
+<h2 id="doc-docs-user-guide-trainer-guide-4-sessions">4. Sessions</h2>
+<ol type="1">
+<li>Aller dans Sessions, filtrer le groupe et le lab, sélectionner la
+session p1.</li>
+<li>Provision (ou action de provision des nouvelles sessions du groupe)
+; attendre le statut de l'opération.</li>
+<li>Vérifier RUNNING, puis Inspect / diagnostics pour confirmer les
+services sains. Les URLs locales peuvent changer.</li>
+<li>Stop pour une pause sans supprimer les données. Start pour
+reprendre. Si config modifiée, faire une collecte/export avant Recreate
+environment.</li>
+<li>Reset, Recreate environment et Destroy sont destructifs. Lire la
+confirmation. Le bouton Recreate environment conserve l'affectation et
+l'UUID mais supprime les travaux non collectés dans le conteneur.</li>
+<li>En fin de formation, collecter, télécharger, sauvegarder puis
+Destroy.</li>
+</ol>
+<p>Ne pas cliquer en parallèle sur plusieurs opérations longues ; le
+verrou est global. Attendre la fin dans Recent operations.</p>
+<h2 id="doc-docs-user-guide-trainer-guide-5-invitations">5.
+Invitations</h2>
+<p>Dans Participant access, sélectionner le groupe et la session,
+définir Access duration (1–720 h, défaut 168), Generate invitation, Copy
+invitation. Le secret n'est affiché qu'au moment de la génération.
+Transmettre le lien individuel par un canal privé. Une invitation doit
+être activée dans les 24 h maximum. Le navigateur conserve son accès
+jusqu'à la durée autorisée/déconnexion/révocation ; un autre navigateur
+doit obtenir un nouveau lien.</p>
+<p>Le portail participant doit tourner dans une deuxième fenêtre. Pour
+un participant sur un autre PC, le lien localhost est incorrect ;
+configurer auparavant le profil LAN maîtrisé. Une invitation peut être
+créée avant provision, mais les applications restent indisponibles tant
+que la session n'est pas RUNNING. Revoke retire l'accès ; une nouvelle
+invitation remplace l'accès précédent. Pour plusieurs labs d'une
+personne, émettre une invitation propre à chaque session.</p>
+<h2
+id="doc-docs-user-guide-trainer-guide-6-récupérer-le-travail-du-participant">6.
+Récupérer le travail du participant</h2>
+<p>Dans Learning, sélectionner Training group, Lab puis participants par
+checkbox. Ne pas confondre cliquer sur un nom (détail) et cocher la
+cible.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th>Action</th>
+<th>Résultat</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Collect workspace</td>
+<td>Nouvelle capture standard workspace + ressources du lab</td>
+</tr>
+<tr class="even">
+<td>Download workspace ZIP</td>
+<td>Dernière capture complète ; structure workspace/ et ressources/</td>
+</tr>
+<tr class="odd">
+<td>Collect exercise</td>
+<td>Nouvelle tentative, uniquement collecteurs déclarés de l'exercice
+choisi</td>
+</tr>
+<tr class="even">
+<td>Download all artifacts</td>
+<td>Export des artefacts historiques par exercice/tentative</td>
+</tr>
+<tr class="odd">
+<td>Download progress JSON</td>
+<td>Données d'observation de progression, pas le workspace</td>
+</tr>
+<tr class="even">
+<td>Download individuel</td>
+<td>Un artefact dans Participant history</td>
+</tr>
+</tbody>
+</table></div>
+<p>Procédure de contrôle :</p>
+<ol type="1">
+<li>Demander à p1 de créer workspace/livrable/rapport.txt et
+workspace/projects/TP01/main.txt dans sa session.</li>
+<li>Cocher uniquement p1. Collect workspace. Attendre collected dans
+Recent operations ; partial/failed indique un problème.</li>
+<li>Cliquer sur le nom p1. Vérifier la date, le nombre de fichiers et
+développer Files dans Participant history.</li>
+<li>Download workspace ZIP. Vérifier les fichiers et manifest.json. Pour
+plusieurs participants, le ZIP contient une racine participant-<id> par
+personne.</li>
+<li>Si un résultat paraît ancien, actualiser la collecte. Un ZIP ne
+déclenche pas une collecte live. Si la dernière capture n'est pas
+complète, corriger la cause et recollecter ; ne pas supposer que le ZIP
+comprend le travail le plus récent.</li>
+<li>Les sections Artifacts, Attempt history, Correction release history
+et Document delivery history sont repliables ; Files est replié par
+défaut. Les anciens artefacts restent disponibles.</li>
+</ol>
+<p>Collect workspace inclut les sous-dossiers exercises, projects,
+exchange, livrable et /opt/ressources, pas les corrections privées de
+l'hôte. Les dossiers vides peuvent légitimement apparaître. Le nombre de
+fichiers doit correspondre au conteneur cible. Collecte
+fichier/répertoire possible sur RUNNING/STOPPED ; ne pas destroy avant
+collecte. Collecte Juice Shop exige RUNNING.</p>
+<h2 id="doc-docs-user-guide-trainer-guide-7-envoi-de-documents">7. Envoi
+de documents</h2>
+<p>Sélectionner les participants RUNNING dans Learning. Dans Send
+documents, choisir les fichiers ou les déposer dans la zone, puis Send
+selected documents. Le fichier est déposé directement dans
+/home/student/workspace/exchange, sans dossier delivery-* pour la
+version actuelle. Limites : 20 fichiers, 50 Mio chacun, 100 Mio par
+envoi. Un nom déjà présent n'est pas écrasé : renommer avant de
+renvoyer. Contrôler l'état par participant et Document delivery history.
+Le statut delivered ne signifie pas que le participant a lu le
+fichier.</p>
+<h2 id="doc-docs-user-guide-trainer-guide-8-publication-de-corrigés">8.
+Publication de corrigés</h2>
+<p>Placer le corrigé de référence dans labs/<ID>/correction sur l'hôte.
+Il n'est pas monté dans le conteneur avant publication. Dans Learning,
+choisir le lab, les participants et les fichiers dans Reference
+corrections → Release selected corrections → confirmer la diffusion.
+Contrôler Correction release history. Le participant trouve les fichiers
+publiés dans /opt/correction ; la diffusion est irréversible du point de
+vue pédagogique (il peut les copier). Ne jamais inclure les corrigés
+privés dans ressources, qui sont visibles dès le démarrage.</p>
+<h2 id="doc-docs-user-guide-trainer-guide-9-suivi-juice-shop">9. Suivi
+Juice Shop</h2>
+<ol type="1">
+<li>Laisser les sessions APPSEC RUNNING. Dans Learning choisir groupe et
+lab.</li>
+<li>Pedagogical progress : cocher le(s) participant(s), Collect Juice
+Shop. Il est également possible de collecter l'exercice
+APPSEC-JUICE-ASSIGNED.</li>
+<li>Vérifier les états et le timestamp. View challenges / Hide
+challenges alterne avec un seul bouton.</li>
+<li>Lire solved/available, ainsi que missing, disabled et unknown. Ce
+sont des observations, pas un score sur 20.</li>
+<li>Si definition_changed, reconfigurer si nécessaire puis recollecter.
+Si catalogue incomplet, rafraîchir la référence et vérifier la version
+Docker.</li>
+<li>Download progress JSON si besoin hors ligne. Le participant voit
+seulement sa dernière observation valide après Actualiser la
+progression, sans déclencher de collecte.</li>
+</ol>
+<p>Aucun WebGoat Collect actif dans cette version ; les applications
+WebGoat/WebWolf restent disponibles. L'historique ancien n'est pas
+effacé. Pas de calcul automatique ni publication de note, prévue dans
+les prochains sprints.</p>
+<h2 id="doc-docs-user-guide-trainer-guide-10-messagerie-pédagogique">10.
+Messagerie pédagogique</h2>
+<p>Dans Groups &amp; participants → Messagerie pédagogique,
+activer/désactiver la messagerie et les canaux privé/groupe, puis
+Enregistrer. Par défaut les deux canaux sont permis. Dans Messages,
+choisir groupe et conversation : discussion commune ou privé avec un
+participant. Écrire, envoyer ; les non-lus affichent un badge rouge. Le
+participant dispose d'un Chat flottant.</p>
+<p>Messages texte jusqu'à 2 000 caractères, rafraîchissement périodique
+d'environ 5 s, historique paginé, limitation de débit. Le chat reste
+disponible indépendamment du conteneur si l'accès participant est
+valide. Pas de pièces jointes dans chat : utiliser Send documents. Les
+messages sont persistés sur l'hôte ; pas de chiffrement applicatif du
+texte ni de fonctions de modération/effacement avancées.</p>
+<h2
+id="doc-docs-user-guide-trainer-guide-11-fin-de-formation-et-retrait">11.
+Fin de formation et retrait</h2>
+<p>Collecter et vérifier chaque participant, exporter workspace et
+progression, publier les feedbacks si prévu, révoquer les invitations,
+détruire les environnements. Remove lab est utilisable après destruction
+des ressources et permet un retrait restaurable. Remove participant /
+Delete group exigent que les sessions soient détruites ; les historiques
+existants peuvent être archivés. Ne pas confondre suppression logique et
+purge de données. Voir <a href="#doc-docs-user-guide-maintenance">maintenance</a>.</p>
+<a class="back" href="#top">↑ Retour au début</a></article><article id="doc-docs-user-guide-maintenance" data-label="Maintenance et sauvegarde"><p class="label">docs/user-guide/MAINTENANCE.md</p><h1
+id="doc-docs-user-guide-maintenance-maintenance-sauvegarde-et-mise-à-jour">Maintenance,
+sauvegarde et mise à jour</h1>
+<h2 id="doc-docs-user-guide-maintenance-1-sauvegarder">1.
+Sauvegarder</h2>
+<p>Le dépôt Git contient le code, les manifestes et la documentation ;
+les données réelles runtime sont distinctes et ne doivent pas être
+poussées dans Git. Avant une opération destructive, une mise à niveau ou
+un changement de PC :</p>
+<ol type="1">
+<li>Prévenir les participants, leur demander d'enregistrer leurs
+fichiers.</li>
+<li>Collect workspace pour les participants concernés et vérifier les
+captures. Exporter le ZIP et progression JSON, idéalement avec référence
+groupe/lab/date.</li>
+<li>Arrêter dashboard et portail avec Ctrl+C ; attendre les opérations.
+Ne pas interrompre une collecte/diffusion.</li>
+<li>Si nécessaire arrêter les sessions Docker après collecte. Copier le
+répertoire runtime entier dans un stockage protégé, ainsi que les
+manifestes/contenus de la version et le profil de déploiement. Copie à
+froid seulement pour cohérence métadonnées/blobs.</li>
+<li>Conserver les exports séparément. N'exporter ni liens d'invitation
+ni données personnelles dans un dépôt public.</li>
+</ol>
+<p>Exemple PowerShell (adapter le chemin, ne pas copier une base active)
+:</p>
+<pre class="powershell"><code>$destination = Join-Path &#39;D:\GHDE-Backups&#39; (Get-Date -Format &#39;yyyyMMdd-HHmmss&#39;)
+New-Item -ItemType Directory -Path $destination -ErrorAction Stop | Out-Null
+if (Test-Path .\runtime) { Copy-Item .\runtime (Join-Path $destination &#39;runtime&#39;) -Recurse -ErrorAction Stop }
+Copy-Item .\labs (Join-Path $destination &#39;labs&#39;) -Recurse -ErrorAction Stop
+Copy-Item .\config (Join-Path $destination &#39;config&#39;) -Recurse -ErrorAction Stop</code></pre>
+<p>Ces fichiers ne sont pas une sauvegarde automatique des conteneurs
+Docker, des comptes WebGoat ou des tables internes de Juice Shop. Aucune
+fonction actuelle de restauration intégrale d'un lab à l'identique sur
+un autre PC. La restauration des artefacts nécessite les blobs et DB
+correspondants.</p>
+<h2 id="doc-docs-user-guide-maintenance-2-restaurer--changer-de-pc">2.
+Restaurer / changer de PC</h2>
+<p>Installer Python et Docker sur la nouvelle machine, recopier la
+version projet correspondante (sans ancienne .venv), préparer les images
+et recréer .venv. Tester une copie de la sauvegarde, hors production.
+Restaurer runtime uniquement lorsque les services sont arrêtés et après
+avoir sauvegardé toute base existante. Ne pas fusionner deux DB à la
+main.</p>
+<p>Les ressources Docker de l'ancien hôte n'existent pas nécessairement
+sur le nouveau ; inspecter chaque session. Un état RUNNING ou STOPPED en
+DB ne prouve pas que le conteneur existe. Une recréation ciblée peut
+reconstituer l'environnement, pas les travaux individuels effacés. Les
+artefacts collectés restent exportables. Renouveler les invitations si
+l'origine de publication change.</p>
+<h2 id="doc-docs-user-guide-maintenance-3-mise-à-jour-du-code">3. Mise à
+jour du code</h2>
+<ol type="1">
+<li>Arrêter les deux serveurs et sauvegarder le projet et runtime.</li>
+<li>Extraire le patch à la racine (vérifier pyproject.toml et
+src/).</li>
+<li>Refaire pip install -e ".[test]" seulement si code/dépendances
+modifiés ou nouvelle installation.</li>
+<li>Lancer les tests unitaires avec -v, puis le test JS si Node
+disponible.</li>
+<li>Si Dockerfile/éditeur dans image modifié, reconstruire l'image
+ciblée ; préparer la migration des anciennes sessions sans perdre leurs
+travaux.</li>
+<li>Redémarrer les deux serveurs avec le même deployment. Actualiser le
+navigateur (Ctrl+F5 si version des assets).</li>
+</ol>
+<p>La livraison 05.3.4.9 est exclusivement documentaire : ni stop
+obligatoire, ni migration, ni pip install ni rebuild Docker.
+Décompresser puis consulter docs/html/index.html. Sauvegarder tout
+fichier documentation local personnalisé avant écrasement.</p>
+<h2 id="doc-docs-user-guide-maintenance-4-cli-de-contrôle">4. CLI de
+contrôle</h2>
+<pre class="powershell"><code>$py = &#39;.\.venv\Scripts\python.exe&#39;
+&amp; $py -m ghde_labs status
+&amp; $py -m ghde_labs session list
+docker ps --filter &#39;label=com.docker.compose.service=workstation&#39;
+Get-ChildItem .\runtime\learning\artifacts -ErrorAction SilentlyContinue</code></pre>
+<p>Pour inspection ciblée :</p>
+<pre class="powershell"><code>$sid = Read-Host &#39;UUID exact de session&#39;
+&amp; $py -m ghde_labs session inspect $sid
+&amp; $py -m ghde_labs learning attempt-list $sid</code></pre>
+<p>Ne pas exécuter docker system prune -a --volumes ni supprimer
+l'ensemble runtime pour régler une seule session. Utiliser les fonctions
+de cleanup ciblées du manager. Les opérations destroy/reprovision/reset
+CLI exigent --yes ; à n'utiliser qu'après sauvegarde.</p>
+<h2
+id="doc-docs-user-guide-maintenance-5-rétention-et-confidentialité">5.
+Rétention et confidentialité</h2>
+<p>Les participants, messages, artefacts, progrès et historique sont des
+données de formation. Définir une durée de conservation et un contrôle
+d'accès hôte, chiffrer le stockage si nécessaire. Une suppression via le
+dashboard peut archiver l'identité ; ce n'est pas une purge. Pas de
+procédure automatique de fusion, restauration granulaire, rotation des
+sauvegardes ni purge des données dans ce sprint. Tester la restauration
+régulièrement. Les licences et conditions de redistribution des images
+et contenus devront être vérifiées avant commercialisation.</p>
+<a class="back" href="#top">↑ Retour au début</a></article><article id="doc-docs-user-guide-troubleshooting" data-label="Diagnostic et recette"><p class="label">docs/user-guide/TROUBLESHOOTING.md</p><h1
+id="doc-docs-user-guide-troubleshooting-diagnostic-et-recette-utilisateur">Diagnostic
+et recette utilisateur</h1>
+<h2 id="doc-docs-user-guide-troubleshooting-1-problèmes-courants">1.
+Problèmes courants</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th>Symptôme</th>
+<th>Vérification</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>python.exe non reconnu</td>
+<td>Test-Path .venv/Scripts/python.exe ; py -0p</td>
+<td>Recréer venv avec Python présent sur ce PC</td>
+</tr>
+<tr class="even">
+<td>Pip derrière proxy</td>
+<td>Trace réseau et configuration entreprise</td>
+<td>Utiliser proxy autorisé ; pas de désactivation TLS</td>
+</tr>
+<tr class="odd">
+<td>Docker pull OAuth / wsarecv</td>
+<td>docker version, réseau Docker Desktop</td>
+<td>Configurer proxy Docker, préparer sur réseau autorisé ou base
+offline disponible</td>
+</tr>
+<tr class="even">
+<td>Invalid host header</td>
+<td>Hôte exact dans URL, profil des deux serveurs</td>
+<td>Local : localhost/127.0.0.1 ; en LAN DNS dédié. Ne pas ouvrir
+TrustedHost</td>
+</tr>
+<tr class="odd">
+<td>Portail indisponible</td>
+<td>Serveur participant lancé et port 8766</td>
+<td>Relancer le script séparé, vérifier le bon profil</td>
+</tr>
+<tr class="even">
+<td>Le lien commence par localhost sur autre PC</td>
+<td>URL générée par dashboard</td>
+<td>Configurer LAN, renouveler invitation, pas de remplacement manuel du
+secret</td>
+</tr>
+<tr class="odd">
+<td>LAN requires ...</td>
+<td>Bind IPv4 privée, CIDR, DNS, confirmation</td>
+<td>Reprendre plan et check ; ne pas forcer l'attestation</td>
+</tr>
+<tr class="even">
+<td>DNS FAIL</td>
+<td>Résolution portal et wildcard depuis hôte et client</td>
+<td>Configurer DNS dédié, vérifier ICS ou routeur</td>
+</tr>
+<tr class="odd">
+<td>Environnement unavailable NEW/STOPPED</td>
+<td>Sessions, état et Docker inspect</td>
+<td>Provision ou Start selon état ; Actualiser portail</td>
+</tr>
+<tr class="even">
+<td>Compose configuration changed</td>
+<td>Inspect configuration_matches et hash déployé</td>
+<td>Collecter/exporter si possible, puis Recreate environment ; destroy
+ciblé possible</td>
+</tr>
+<tr class="odd">
+<td>Session STOPPED mais aucune ressource</td>
+<td>Session copiée d'un autre hôte ou supprimée hors manager</td>
+<td>Inspect, vérifier sauvegarde, recreate/provision selon état</td>
+</tr>
+<tr class="even">
+<td>Another local lifecycle command is active</td>
+<td>Recent operations et autres consoles</td>
+<td>Attendre puis renouveler ; ne pas retirer le verrou à chaud</td>
+</tr>
+<tr class="odd">
+<td>Workspace inexistant</td>
+<td>Image utilisée, hostname et contexte participant</td>
+<td>Rebuild image correcte si nécessaire puis recreate après
+sauvegarde</td>
+</tr>
+<tr class="even">
+<td>Documents delivered mais absents</td>
+<td>Vérifier p1/p2, UUID et hostname</td>
+<td>Contrôler dans bon conteneur, ~/workspace/exchange, historique</td>
+</tr>
+<tr class="odd">
+<td>ZIP vide ou ancien</td>
+<td>Dernière capture, files count, cible cochée</td>
+<td>Créer fichier, collecter, attendre collected, exporter le ZIP
+workspace (pas exercices)</td>
+</tr>
+<tr class="even">
+<td>Définition de progression changée</td>
+<td>Config et learning.yaml</td>
+<td>Recollecter sur session RUNNING</td>
+</tr>
+<tr class="odd">
+<td>WebGoat collecte inexistante</td>
+<td>Version 05.3.4.2+</td>
+<td>Normal : collecte retirée. Utiliser WebGoat/WebWolf en pratique
+uniquement</td>
+</tr>
+<tr class="even">
+<td>Chat absent</td>
+<td>Paramètres groupe, invitation valide, accès navigateur</td>
+<td>Activer canal, renouveler si nécessaire, vérifier serveur
+participant</td>
+</tr>
+<tr class="odd">
+<td>Tests avec points et ERROR</td>
+<td>Résumé unittest final, option -v</td>
+<td>Les tests de rejet affichent parfois ERROR attendu ; seul résultat
+final tranche</td>
+</tr>
+<tr class="even">
+<td>UnicodeDecodeError Windows</td>
+<td>Encodage subprocess console</td>
+<td>Essayer $env:PYTHONUTF8='1' avant lancement ; rapporter si
+persiste</td>
+</tr>
+</tbody>
+</table></div>
+<h2
+id="doc-docs-user-guide-troubleshooting-2-identifier-le-conteneur-exact">2.
+Identifier le conteneur exact</h2>
+<p>Ne pas se fier à l'ordre de docker ps. Relier l'UUID de la session au
+label projet. Exemple PowerShell :</p>
+<pre class="powershell"><code>$sid = Read-Host &#39;UUID de la session cible&#39;
+$project = &#39;ghde-s-&#39; + $sid.Replace(&#39;-&#39;, &#39;&#39;)
+$container = docker ps -q --filter &quot;label=com.docker.compose.project=$project&quot; --filter &quot;label=com.docker.compose.service=workstation&quot; | Select-Object -First 1
+if (-not $container) { throw &#39;Workstation RUNNING introuvable&#39; }
+docker exec --user student $container sh -c &#39;hostname; whoami; find /home/student/workspace -maxdepth 4 -type f; ls -la /opt/ressources /opt/correction&#39;</code></pre>
+<p>Dans le terminal Web du participant, lancer hostname et comparer. Le
+hostname n'est pas un identifiant métier mais permet de vérifier que la
+fenêtre pointe vers le même conteneur. Ne pas exposer les URL directes
+des services ou les journaux contenant des secrets.</p>
+<h2
+id="doc-docs-user-guide-troubleshooting-3-recette-fonctionnelle-avant-formation">3.
+Recette fonctionnelle avant formation</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th>Test</th>
+<th>Étapes et résultat attendu</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>T01 Installation</td>
+<td>Catalogue, status, Docker et tests unitaires ; deux serveurs en
+écoute</td>
+</tr>
+<tr class="even">
+<td>T02 Image</td>
+<td>Prepare ; images disponibles ; aucune reconstruction à chaque
+session</td>
+</tr>
+<tr class="odd">
+<td>T03 Affectation</td>
+<td>Créer groupe p1/p2, cocher APPSEC, vérifier NEW</td>
+</tr>
+<tr class="even">
+<td>T04 Provision</td>
+<td>Projets distincts, RUNNING, services sains, ports loopback
+différents</td>
+</tr>
+<tr class="odd">
+<td>T05 Accès</td>
+<td>Transmettre deux liens uniques ; vérifier identité, session et
+applis correctes</td>
+</tr>
+<tr class="even">
+<td>T06 Isolation</td>
+<td>Créer des fichiers distincts p1/p2 ; observer uniquement son propre
+workspace, invitation déjà utilisée refusée</td>
+</tr>
+<tr class="odd">
+<td>T07 Editeur</td>
+<td>Créer/éditer/déplacer un fichier, upload dossier, download ZIP ;
+contrôler contenu</td>
+</tr>
+<tr class="even">
+<td>T08 Partage</td>
+<td>Envoyer fichier à p1 seulement puis au groupe ; contrôler exchange,
+absence d'écrasement</td>
+</tr>
+<tr class="odd">
+<td>T09 Corrigé</td>
+<td>Vérifier absence initiale, publier à p1, vérifier /opt/correction et
+historique</td>
+</tr>
+<tr class="even">
+<td>T10 Collecte</td>
+<td>Créer fichiers nested ; Collect workspace ; ZIP et manifest, bon
+participant</td>
+</tr>
+<tr class="odd">
+<td>T11 Progression</td>
+<td>Charger catalogue, affecter objectifs Juice Shop, résoudre un
+challenge de test, collecter, vérifier chiffres et JSON</td>
+</tr>
+<tr class="even">
+<td>T12 Personnalisation</td>
+<td>Modifier sélection instructor-led à chaud ; historique et nouvelle
+collecte</td>
+</tr>
+<tr class="odd">
+<td>T13 Portail</td>
+<td>Actualiser progression uniquement, vérifier date et bon scope ;
+aucun résultat autre participant</td>
+</tr>
+<tr class="even">
+<td>T14 Chat</td>
+<td>Privé p1 ↔︎ formateur, groupe p1/p2, compteur rouge et lu,
+désactivation canal</td>
+</tr>
+<tr class="odd">
+<td>T15 Stop/Start</td>
+<td>Accès fermé pendant stop ; données conservées après start</td>
+</tr>
+<tr class="even">
+<td>T16 Recreate</td>
+<td>Sauvegarder, modifier environnement de test, recreate ; UUID même,
+workspace réinitialisé, artefacts conservés</td>
+</tr>
+<tr class="odd">
+<td>T17 Destroy</td>
+<td>Nettoyage ciblé p1 ; p2 intact ; retrait/restauration après
+destruction</td>
+</tr>
+<tr class="even">
+<td>T18 LAN</td>
+<td>Seulement si réseau isolé vérifié : DNS, URL, accès depuis poste 2,
+refus autres réseaux, tests containment</td>
+</tr>
+</tbody>
+</table></div>
+<p>T01 à T17 sont une recette manuelle à réaliser sur votre hôte. T18 ne
+saurait constituer à lui seul une qualification de sécurité. Noter pour
+chaque cas date, environnement, attendu, observé, OK/KO, éléments de
+preuve non sensibles.</p>
+<h2 id="doc-docs-user-guide-troubleshooting-4-tests-de-développement">4.
+Tests de développement</h2>
+<pre class="powershell"><code>&amp; $py -m unittest discover -s tests/unit -v
+node tests/js/test_messaging.cjs</code></pre>
+<p>Le dépôt contient 30 fichiers de tests unitaires Python à la
+référence, un test Node de messagerie, et
+tests/browser/sprint0528_file_manager.py (recette navigateur
+optionnelle, dépendances/conditions propres au script). Les répertoires
+integration, security et performance ne constituent pas une recette
+exhaustive. Rapporter les tests skip et les défauts de Docker réel
+distinctement. Aucun passage de test seul n'autorise une exposition
+publique.</p>
+<a class="back" href="#top">↑ Retour au début</a></article>
+<footer>GHDE Formation · Documentation locale · 05.3.4.9</footer></main>
+<script>
+const query=document.getElementById('query'),results=document.getElementById('results');
+const entries=[...document.querySelectorAll('article')].flatMap(a=>{
+ const headings=[...a.querySelectorAll('h1,h2,h3')];
+ return headings.map((h,i)=>{
+  let content=h.textContent, n=h.nextElementSibling;
+  while(n&&!/^H[123]$/.test(n.tagName)){content+=' '+n.textContent;n=n.nextElementSibling}
+  return {id:h.id||a.id,title:h.textContent,doc:a.dataset.label,text:content.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()};
+ });
+});
+query.addEventListener('input',()=>{
+ results.replaceChildren();
+ const q=query.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+ if(!q){results.hidden=true;return}
+ results.hidden=false;
+ const terms=q.split(/\s+/);
+ const matches=entries.filter(e=>terms.every(t=>e.text.includes(t)));
+ const count=document.createElement('small');count.textContent=matches.length+' section(s)';results.append(count);
+ for(const e of matches.slice(0,40)){const a=document.createElement('a');a.href='#'+e.id;a.textContent=e.title;const s=document.createElement('small');s.textContent=e.doc;a.append(s);results.append(a)}
+});
+for(const pre of document.querySelectorAll('pre')){
+ const code=pre.querySelector('code');if(!code)continue;
+ const b=document.createElement('button');b.type='button';b.className='copy';b.textContent='Copier';
+ b.addEventListener('click',async()=>{
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(code.textContent)}else{
+    const t=document.createElement('textarea');t.value=code.textContent;document.body.append(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok)throw Error('copy');
+  }b.textContent='Copié';setTimeout(()=>b.textContent='Copier',1200)}
+  catch(e){const r=document.createRange();r.selectNodeContents(code);getSelection().removeAllRanges();getSelection().addRange(r);b.textContent='Sélectionné — Ctrl+C'}
+ });pre.prepend(b);
+}
+</script></body></html>

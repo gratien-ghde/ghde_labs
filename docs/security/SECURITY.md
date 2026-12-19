@@ -1,4 +1,25 @@
-# Sécurité — critères bloquants de commercialisation
+# Sécurité — état réel et critères bloquants
+
+Référence code : Sprint 05.3.4.8. Ce document est une analyse statique des mécanismes présents, pas une certification de sécurité.
+
+## Contrôles actuellement implémentés
+
+| Domaine | Contrôles présents | Limites |
+|---|---|---|
+| Dashboard | Listener 127.0.0.1, TrustedHost, headers CSP/no-store, écritures contrôlées | Pas d'authentification multi-admin/RBAC ; accès à l'hôte = confiance |
+| Invitations | Entropie aléatoire, SHA-256 en DB, usage unique et expiration, cookie par session, révocation | HTTP local/LAN, secret à protéger, pas d'identité LMS |
+| Gateway | Origines par endpoint, ticket/cookie dédiés, ciblage interface loopback, contrôle propriétaire et état runtime, HTTP/WS | Pas un périmètre d'isolation VM complet ; ne pas exposer Docker |
+| Conteneurs | Projet par session, publication loopback, limites Compose, cap_drop/no-new-privileges sur labs fournis | Isolation Docker partagée, sorties réseau et IPv6 non prouvées, images vulnérables par conception |
+| Collecte | Chemins et endpoints déclarés, extraction bornée, vérification intégrité, verrou partagé | Données provenant d'un environnement participant non fiables ; pas de certification de résultats |
+| Documents | Ciblage explicite, limites, pas d'écrasement de l'exchange, correction privée jusqu'à publication | Publication non révocable au sens pédagogique |
+| Éditeur | Racine workspace, noms/chemins contrôlés, refus symlinks, limites, révisions et conflits | Service local, pas un IDE ou stockage SaaS audité |
+| Chat | Scope session/groupe, adhésion/canal, texte échappé, limite 2000 caractères, débit borné | Texte en clair sur disque, pas de modération/rétention avancée |
+| LAN | CIDR privé, DNS distinct, diagnostic bindings et attestation | Diagnostic connectivité uniquement ; attestation ne prouve pas l'isolement |
+
+Le code refuse online. Ne jamais publier le dashboard, les ports Docker ou le service Docker sur Internet. Le réseau privé seul n'est pas une garantie. Les ressources et journaux peuvent contenir des secrets de formation. Ne pas utiliser de données réelles non nécessaires.
+
+## Critères historiques à valider avant commercialisation
+
 
 ## Frontières de confiance
 

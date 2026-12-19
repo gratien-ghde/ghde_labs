@@ -1,0 +1,14 @@
+flowchart TD
+  P[Poste participant réseau isolé] --> G[Portail :8766 IP privée ou loopback]
+  P -. résolution .-> DNS[DNS formation portal et wildcard]
+  DNS -. adresse .-> G
+  F[Formateur sur hôte] --> A[Dashboard 127.0.0.1:8765]
+  G -->|HTTP WS| B[Ports dynamiques 127.0.0.1]
+  subgraph Projet Docker individuel
+    W[Workstation 7681 / 7682]
+    J[Juice Shop 3000]
+    V[WebGoat 8080 / WebWolf 9090]
+  end
+  B --> W
+  B --> J
+  B --> V

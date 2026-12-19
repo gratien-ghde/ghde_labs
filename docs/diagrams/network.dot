@@ -1,0 +1,20 @@
+digraph G {
+ graph [rankdir=TB,bgcolor="#ffffff",pad=.25,nodesep=.35,ranksep=.5,fontname="Arial"];
+ node [shape=box,style="rounded,filled",fillcolor="#eef4fd",color="#64748b",fontname="Arial",fontsize=11];
+ edge [fontname="Arial",fontsize=9,color="#52677a"];
+ client [label="Poste participant\nRéseau formation isolé (LAN)"];
+ trainer [label="Navigateur formateur\nsur hôte"];
+ dns [label="DNS formation\nportal.ghde.test\n*.apps.ghde-labs.test"];
+ subgraph cluster_h {label="Hôte";color="#94a3b8";style="rounded";
+ portal [label="Portail / gateway :8766\nIP privée LAN ou loopback",fillcolor="#dbeafe"];
+ admin [label="Dashboard 127.0.0.1:8765",fillcolor="#dbeafe"];
+ ports [label="Ports hôte dynamiques\n127.0.0.1 uniquement"];
+ subgraph cluster_l {label="Projet Docker individuel";color="#94a3b8";style="rounded";
+ w [label="workstation\n7681 / 7682"]; j [label="juice-shop\n3000"]; g [label="webgoat\n8080 / 9090"];
+ }
+ portal -> ports [label="HTTP / WS autorisés"];
+ ports -> w; ports -> j; ports -> g; }
+ client -> portal [label="HTTP + invitation"];
+ client -> dns [label="résolution",style=dashed]; dns -> portal [label="adresse",style=dashed];
+ trainer -> admin;
+}

@@ -1,5 +1,10 @@
 # Changelog
 
+## Sprint 05.3.4.9 — Documentation & architecture baseline
+- Documentation revision 2: three separate offline manuals (architecture, administrator/trainer, participant) with independent table of contents and search, plus a shared landing page. Participant HTML is distributable alone.
+- Documentation-only: current architecture, session/data/network contracts, security limits, CLI/API inventory, operator/trainer/participant/lab-design guides, maintenance and test checklist.
+- Add offline HTML manual, versioned diagrams and reproducible documentation builder. No application, schema, runtime or Docker image change.
+
 ## Sprint 05.3.4.8 — Unread message badges
 - Red unread counters across trainer navigation, conversations and participant chat; buttons and notification behavior unchanged. Bump shared stylesheet cache key.
 

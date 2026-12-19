@@ -9,3 +9,6 @@
 *.html text eol=lf
 *.js text eol=lf
 *.css text eol=lf
+*.mmd text eol=lf
+*.png text eol=lf
+*.ps1 text eol=lf

@@ -1,0 +1,10 @@
+flowchart TD
+  F[Formateur sur hôte] --> A[Dashboard / CLI]
+  P[Participant] --> G[Portail et passerelle]
+  A --> S[Services applicatifs]
+  G --> S
+  S --> DB[(SQLite)]
+  S --> B[Artefacts hôte]
+  S --> D[Docker Compose]
+  D --> L[Projet par session]
+  G -->|HTTP / WS loopback| L

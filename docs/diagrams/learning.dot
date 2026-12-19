@@ -1,0 +1,15 @@
+digraph G {
+ graph [rankdir=TB,bgcolor="#ffffff",pad=.25,nodesep=.35,ranksep=.5,fontname="Arial"];
+ node [shape=box,style="rounded,filled",fillcolor="#eef4fd",color="#64748b",fontname="Arial",fontsize=11];
+ edge [fontname="Arial",fontsize=9,color="#52677a"];
+ yaml [label="learning.yaml\nExercices et collecteurs"];
+ scope [label="Révision affectation\nObjectifs APPSEC"];
+ attempt [label="Tentative\nDéfinition et hash épinglés",fillcolor="#dbeafe"];
+ docker [label="Runtime Docker individuel"];
+ collect [label="CollectionEngine\nDockerCollectorRuntime"];
+ evidence [label="Événements + artefacts\nSQLite et blobs",fillcolor="#dcfce7"];
+ trainer [label="Learning formateur\nExport ZIP / JSON"];
+ learner [label="Portail participant\nProgression Juice Shop stockée"];
+ manual [label="Assessment CLI\nScore manuel (max_score)"];
+ future [label="Évaluateurs génériques\nPublication de note / Moodle\nFUTUR",style="rounded,dashed",color="#b45309"];
+ yaml -> attempt; scope -> attempt; attempt -> collect; docker -> collect; collect -> evidence; evidence -> trainer; evidence -> learner; attempt -> manual; evidence -> future [style=dashed]; }

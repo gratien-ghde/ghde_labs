@@ -1,0 +1,20 @@
+digraph G {
+ graph [rankdir=LR,bgcolor="#ffffff",pad=.25,nodesep=.4,ranksep=.5,fontname="Arial"];
+ node [shape=box,style="rounded,filled", fillcolor="#eef4fd",color="#64748b",fontname="Arial",fontsize=11];
+ edge [fontname="Arial",fontsize=9,color="#52677a"];
+ NEW -> PROVISIONING [label="provision"];
+ PROVISIONING -> RUNNING [label="santé OK"];
+ RUNNING -> PROVISIONING [label="stop"];
+ PROVISIONING -> STOPPED [label="stop OK"];
+ STOPPED -> PROVISIONING [label="start"];
+ RUNNING -> RESETTING [label="reset / recreate"];
+ STOPPED -> RESETTING [label="reset / recreate"];
+ RESETTING -> RUNNING [label="OK"];
+ RUNNING -> DESTROYING [label="destroy"];
+ STOPPED -> DESTROYING [label="destroy"];
+ DESTROYING -> DESTROYED [label="absent"];
+ DESTROYED -> PROVISIONING [label="provision"];
+ PROVISIONING -> ERROR [style=dashed]; RESETTING -> ERROR [style=dashed]; DESTROYING -> ERROR [style=dashed];
+ ERROR -> RESETTING [label="recreate",style=dashed]; ERROR -> DESTROYING [label="destroy",style=dashed];
+ RUNNING [fillcolor="#dcfce7"]; ERROR [fillcolor="#fee2e2"]; DESTROYED [fillcolor="#fef3c7"];
+}
