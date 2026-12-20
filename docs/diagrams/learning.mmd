@@ -5,6 +5,9 @@ flowchart TD
   D[Runtime Docker] --> C
   C --> E[Événements et artefacts]
   E --> F[Learning formateur export]
-  E --> P[Portail progression stockée]
+  E --> P[Portail participant]
+  D --> L[Lecture directe Juice Shop]
+  R --> L
+  L --> P
   A --> S[Assessment manuel CLI]
   E -. futur .-> V[Évaluateurs / publication / Moodle]

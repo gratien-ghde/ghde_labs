@@ -1,0 +1,56 @@
+/* Simulate portal DOM and HTTP to verify both refresh buttons use the live API. */
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+class Element {
+  constructor(){this.children=[];this.hidden=false;this.disabled=false;this.textContent='';this.classList={toggle(){}};}
+  append(...children){this.children.push(...children);}
+  replaceChildren(...children){this.children=children;}
+  setAttribute(){}
+  addEventListener(){}
+}
+const nodes=new Map();
+const get=id=>{if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id);};
+const events={};
+const document={getElementById:get,createElement:()=>new Element(),
+  addEventListener:(name,fn)=>{events[name]=fn;}};
+const sid='12345678-1234-1234-1234-123456789abc';
+const base='/participant/s/'+sid+'/';
+const calls=[];
+let solved=0,status='collected',pending;
+async function fetch(url,options){
+  calls.push({url,options});
+  let result;
+  if(url===base+'api/session')result={session_id:sid,display_name:'P1',group_name:'G',
+    participant_id:'p1',lab_id:'GHDE-APPSEC-001',lab_version:'0.1.0-draft',state:'RUNNING',
+    availability:'READY',expires_at:2000000000,access:[]};
+  else if(url===base+'api/progress/refresh'){
+    assert.equal(options.method,'POST');
+    assert.equal(options.headers['X-GHDE-Action'],'participant-progress-refresh');
+    assert.equal(options.body,'{}');
+    if(pending){await pending;}
+    result={session_id:sid,supported:true,provider:'juice-shop',source:'live',status,
+      observed_at:'2026-12-20T08:00:00Z',summary:{available_count:1,solved,unsolved:1-solved,
+      requested_count:1,disabled:0,missing:0,unknown:0},challenges:[]};
+  }else throw Error('Unexpected request '+url);
+  return {ok:true,json:async()=>result};
+}
+vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../../src/ghde_labs/web/static/participant/portal.js'),'utf8'),
+  {window:{},document,location:{pathname:base,hash:''},fetch,Date,JSON,console});
+const tick=()=>new Promise(resolve=>setImmediate(resolve));
+const count=()=>calls.filter(c=>c.url.endsWith('/progress/refresh')).length;
+const ratio=()=>get('progress-results').children[0].children[0].children[1].textContent;
+(async()=>{
+  await tick();assert.equal(count(),1);assert.equal(ratio(),'0 / 1');
+  solved=1;await get('progress-refresh').onclick();assert.equal(count(),2);assert.equal(ratio(),'1 / 1');
+  solved=0;await get('refresh').onclick();await tick();assert.equal(count(),3);assert.equal(ratio(),'0 / 1');
+  status='busy';await get('progress-refresh').onclick();
+  assert.match(get('progress-status').textContent,/Réessayez/);
+  assert(get('progress-results').hidden);assert(!get('progress-refresh').disabled);
+  status='collected';let resolve;
+  pending=new Promise(r=>resolve=r);
+  const reading=get('progress-refresh').onclick();
+  await get('refresh').onclick();assert.equal(count(),5); // no duplicate live request
+  events['ghde-chat-expired']();resolve();await reading;
+  assert(get('participant-progress').hidden);assert.equal(get('progress-results').children.length,0);
+  console.log('PASS: live progress on load and both refresh buttons, busy handling, stale response invalidation');
+})().catch(error=>{console.error(error);process.exitCode=1;});

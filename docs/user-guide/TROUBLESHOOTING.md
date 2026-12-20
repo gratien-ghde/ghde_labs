@@ -55,7 +55,7 @@ Dans le terminal Web du participant, lancer hostname et comparer. Le hostname n'
 | T10 Collecte | Créer fichiers nested ; Collect workspace ; ZIP et manifest, bon participant |
 | T11 Progression | Charger catalogue, affecter objectifs Juice Shop, résoudre un challenge de test, collecter, vérifier chiffres et JSON |
 | T12 Personnalisation | Modifier sélection instructor-led à chaud ; historique et nouvelle collecte |
-| T13 Portail | Actualiser progression uniquement, vérifier date et bon scope ; aucun résultat autre participant |
+| T13 Portail | Résoudre un challenge, actualiser la progression sans Collect Juice Shop ; vérifier date, bon scope, absence de nouvelle tentative ; aucun résultat autre participant |
 | T14 Chat | Privé p1 ↔ formateur, groupe p1/p2, compteur rouge et lu, désactivation canal |
 | T15 Stop/Start | Accès fermé pendant stop ; données conservées après start |
 | T16 Recreate | Sauvegarder, modifier environnement de test, recreate ; UUID même, workspace réinitialisé, artefacts conservés |

@@ -94,7 +94,7 @@ Placer le corrigé de référence dans labs/<ID>/correction sur l'hôte. Il n'es
 3. Vérifier les états et le timestamp. View challenges / Hide challenges alterne avec un seul bouton.
 4. Lire solved/available, ainsi que missing, disabled et unknown. Ce sont des observations, pas un score sur 20.
 5. Si definition_changed, reconfigurer si nécessaire puis recollecter. Si catalogue incomplet, rafraîchir la référence et vérifier la version Docker.
-6. Download progress JSON si besoin hors ligne. Le participant voit seulement sa dernière observation valide après Actualiser la progression, sans déclencher de collecte.
+6. Download progress JSON si besoin hors ligne. Le participant peut actualiser sa progression directement sur son instance RUNNING. Cette lecture ne crée pas de tentative ni d'artefact ; la collecte formateur reste nécessaire pour enregistrer une observation officielle.
 
 Aucun WebGoat Collect actif dans cette version ; les applications WebGoat/WebWolf restent disponibles. L'historique ancien n'est pas effacé. Pas de calcul automatique ni publication de note, prévue dans les prochains sprints.
 

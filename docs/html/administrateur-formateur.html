@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Manuel administrateur et formateur GHDE-Labs · 05.3.4.9</title><style>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Manuel administrateur et formateur GHDE-Labs · 05.3.4.10</title><style>
 :root{color-scheme:light;--ink:#172b42;--muted:#52677b;--line:#d8e2eb;--nav:#112337;--accent:#1c5fb0;--paper:#fff;--bg:#edf2f7}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:14px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,Segoe UI,sans-serif}
 aside{position:fixed;inset:0 auto 0 0;width:282px;overflow:auto;background:var(--nav);color:#e6f0fa;padding:24px 18px;z-index:2}
@@ -28,16 +28,16 @@ footer{max-width:1050px;color:var(--muted);margin:12px auto;font-size:13px}
 @media print{aside,.copy,.back{display:none}main{margin:0;padding:0}.hero{background:white;color:black;border-bottom:1px solid #999}.hero h1,.hero p{color:black}article{border:0;padding:12px;break-before:page}pre{background:#eee;color:black;white-space:pre-wrap}a{color:black}}
 
 .subnav{padding-left:22px;font-size:12px}</style></head>
-<body><aside><div class="brand">GHDE-Labs</div><div class="version">Documentation · 05.3.4.9 révision 2<br>Baseline fonctionnelle 05.3.4.8</div>
+<body><aside><div class="brand">GHDE-Labs</div><div class="version">Documentation · 05.3.4.10<br>Baseline fonctionnelle 05.3.4.10</div>
 <a href="index.html">← Accueil de la documentation</a><label for="query">Rechercher dans ce manuel</label><input id="query" type="search" placeholder="Rechercher une rubrique"><div id="results" role="status" hidden></div><nav aria-label="Sommaire"><h2>Administration et exploitation</h2><a href="#doc-docs-user-guide-installation">Installation et démarrage</a><a href="#doc-docs-user-guide-trainer-guide">Manuel formateur</a><a href="#doc-docs-user-guide-maintenance">Maintenance et sauvegarde</a><a href="#doc-docs-user-guide-troubleshooting">Diagnostic et recette</a></nav></aside>
 <main id="top"><header class="hero"><h1>Manuel administrateur et formateur GHDE-Labs</h1><p>Installation, exploitation du dashboard, animation pédagogique, sauvegarde et diagnostic. Référence : 18 décembre 2026.</p></header>
 <article id="doc-docs-user-guide-installation" data-label="Installation et démarrage"><p class="label">docs/user-guide/INSTALLATION.md</p><h1
 id="doc-docs-user-guide-installation-installation-et-démarrage">Installation
 et démarrage</h1>
-<p>Ce guide concerne la version 05.3.4.8, documentation 05.3.4.9. Toutes
-les commandes Windows sont à lancer dans PowerShell depuis la racine du
-projet. Les commandes Docker supposent un moteur Linux disponible dans
-Docker Desktop. Aucun Moodle n'est nécessaire.</p>
+<p>Ce guide concerne la version 05.3.4.10 (correctif de progression
+participant). Toutes les commandes Windows sont à lancer dans PowerShell
+depuis la racine du projet. Les commandes Docker supposent un moteur
+Linux disponible dans Docker Desktop. Aucun Moodle n'est nécessaire.</p>
 <h2 id="doc-docs-user-guide-installation-1-prérequis">1. Prérequis</h2>
 <ul>
 <li>Python &gt;= 3.10 (métadonnées pyproject.toml ; choisir un Python
@@ -52,8 +52,81 @@ pour les sessions.</li>
 portail et l'éditeur.</li>
 </ul>
 <h2
-id="doc-docs-user-guide-installation-2-créer-lenvironnement-python">2.
-Créer l'environnement Python</h2>
+id="doc-docs-user-guide-installation-2-installer-le-poste-administrateurformateur">2.
+Installer le poste administrateur/formateur</h2>
+<p>Sous Windows, le script d'installation dédié est à la racine du
+dépôt. Python et Docker Desktop doivent déjà être installés ; démarrer
+Docker Desktop en mode conteneurs Linux. Le script ne modifie pas les
+paramètres système ni les données runtime. Arrêter les deux serveurs
+avant de réinstaller ou mettre à jour les dépendances d'une instance
+active.</p>
+<pre class="powershell"><code>cd C:\dev\ghde_labs
+.\install-trainer.ps1</code></pre>
+<p>Pour préparer aussi les images nécessaires à un lab (uniquement
+celles qui manquent) :</p>
+<pre class="powershell"><code>.\install-trainer.ps1 -PrepareLabs GHDE-APPSEC-001</code></pre>
+<p>Le script vérifie le moteur Docker et Compose v2, crée ou réutilise
+.venv, installe le paquet en mode editable sans extras de tests, vérifie
+les dépendances avec pip check et valide le catalogue. Sans
+-PrepareLabs, aucune image n'est téléchargée ou construite : l'opérateur
+pourra utiliser Lab catalog → Prepare ultérieurement.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th>Option</th>
+<th>Utilité</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>-PythonVersion '3.15'</td>
+<td>Sélectionner une version Python déjà installée via py, compatible
+avec les dépendances ; ne pas effacer un venv existant</td>
+</tr>
+<tr class="even">
+<td>-PythonExe 'C:\Python315\python.exe'</td>
+<td>Choisir le chemin d'un interpréteur lors de la création du venv</td>
+</tr>
+<tr class="odd">
+<td>-Proxy '<a
+href="http://proxy.example:8080">http://proxy.example:8080</a>'</td>
+<td>Proxy pip autorisé, à personnaliser (Docker Desktop a ses propres
+réglages)</td>
+</tr>
+<tr class="even">
+<td>-Wheelhouse 'D:\ghde-wheels'</td>
+<td>Installer depuis un dossier local de wheels compatible et complet,
+sans index PyPI ; prévoir aussi les dépendances de build (setuptools,
+wheel, etc.)</td>
+</tr>
+<tr class="odd">
+<td>-PrepareLabs GHDE-APPSEC-001,GHDE-OT-001</td>
+<td>Préparer les images manquantes de ces labs</td>
+</tr>
+<tr class="even">
+<td>-SkipDockerCheck</td>
+<td>Installer uniquement Python, sans vérification/installation d'images
+; ne pas combiner avec PrepareLabs</td>
+</tr>
+</tbody>
+</table></div>
+<p>Exemples pour un nouveau PC :</p>
+<pre class="powershell"><code>.\install-trainer.ps1 -PythonVersion &#39;3.15&#39; -PrepareLabs GHDE-APPSEC-001
+.\install-trainer.ps1 -Proxy &#39;http://proxy.example:8080&#39;</code></pre>
+<p>La compatibilité de Python 3.15 dépend des versions des dépendances
+disponibles. Si une .venv existe, elle est conservée ; si elle est
+invalide ou utilise une version différente de celle demandée, le script
+s'arrête explicitement. Les options -Proxy et -Wheelhouse sont
+exclusives. Les téléchargements d'images restent soumis à la
+connectivité Docker ; un wheelhouse n'implique pas que Docker est hors
+ligne. Ne pas mettre des identifiants proxy dans le dépôt. Le script ne
+crée aucun groupe ou session, ne démarre pas le dashboard et ne détruit
+aucune donnée.</p>
+<p>Le participant n'installe rien. À la fin, démarrer séparément
+dashboard et portail avec les lanceurs de la section 4.</p>
+<h3
+id="doc-docs-user-guide-installation-installation-manuelle-de-secours">Installation
+manuelle de secours</h3>
 <pre class="powershell"><code>cd C:\dev\ghde_labs
 Test-Path .\pyproject.toml
 py -0p
@@ -438,9 +511,10 @@ sont des observations, pas un score sur 20.</li>
 <li>Si definition_changed, reconfigurer si nécessaire puis recollecter.
 Si catalogue incomplet, rafraîchir la référence et vérifier la version
 Docker.</li>
-<li>Download progress JSON si besoin hors ligne. Le participant voit
-seulement sa dernière observation valide après Actualiser la
-progression, sans déclencher de collecte.</li>
+<li>Download progress JSON si besoin hors ligne. Le participant peut
+actualiser sa progression directement sur son instance RUNNING. Cette
+lecture ne crée pas de tentative ni d'artefact ; la collecte formateur
+reste nécessaire pour enregistrer une observation officielle.</li>
 </ol>
 <p>Aucun WebGoat Collect actif dans cette version ; les applications
 WebGoat/WebWolf restent disponibles. L'historique ancien n'est pas
@@ -778,8 +852,9 @@ collecte</td>
 </tr>
 <tr class="odd">
 <td>T13 Portail</td>
-<td>Actualiser progression uniquement, vérifier date et bon scope ;
-aucun résultat autre participant</td>
+<td>Résoudre un challenge, actualiser la progression sans Collect Juice
+Shop ; vérifier date, bon scope, absence de nouvelle tentative ; aucun
+résultat autre participant</td>
 </tr>
 <tr class="even">
 <td>T14 Chat</td>
@@ -824,7 +899,7 @@ exhaustive. Rapporter les tests skip et les défauts de Docker réel
 distinctement. Aucun passage de test seul n'autorise une exposition
 publique.</p>
 <a class="back" href="#top">↑ Retour au début</a></article>
-<footer>GHDE Formation · Documentation locale · 05.3.4.9</footer></main>
+<footer>GHDE Formation · Documentation locale · 05.3.4.10</footer></main>
 <script>
 const query=document.getElementById('query'),results=document.getElementById('results');
 const entries=[...document.querySelectorAll('article')].flatMap(a=>{

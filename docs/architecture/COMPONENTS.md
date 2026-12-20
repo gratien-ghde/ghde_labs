@@ -38,7 +38,7 @@
 
 Le navigateur formateur envoie des requêtes HTTP locales au dashboard. Les commandes longues retournent un identifiant d'opération et l'interface interroge le statut. Les services applicatifs délèguent aux adaptateurs ; le manager sérialise les mutations runtime avec un verrou local partagé avec la collecte. Les observations inspect/access évitent ce verrou et vérifient que l'état n'a pas changé durant le contrôle.
 
-Les deux processus utilisent le même répertoire racine. Le portail construit son propre service participant et messaging, lit SQLite, inspecte le runtime pour l'accès et expose seulement la projection autorisée. Il ne lance pas une collecte Juice Shop lorsque l'utilisateur actualise sa progression.
+Les deux processus utilisent le même répertoire racine. Le portail construit son propre service participant et messaging, lit SQLite, inspecte le runtime pour l'accès et expose seulement la projection autorisée. Depuis 05.3.4.10, ParticipantProgressRefresh interroge directement l'instance Juice Shop autorisée via DockerCollectorRuntime et le normaliseur partagé, sans créer de tentative ou d'artefact. Le GET progress reste une lecture des observations persistées. Le POST progress/refresh accepte uniquement un objet vide et vérifie l'invitation avant et après lecture. La lecture directe est sérialisée avec les opérations locales ; les demandes trop rapprochées (3 secondes) ou concurrentes sont invitées à réessayer.
 
 ## 3. Données de configuration
 

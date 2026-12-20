@@ -175,7 +175,8 @@ Le dashboard écoute uniquement sur loopback. Les routes /api/v1 sont internes �
 | POST | `/participant/api/launch` | `legacy_launch` |
 | POST | `/participant/api/logout` | `legacy_logout` |
 | GET | `/participant/s/{session_id}/api/session` | `session` |
-| GET | `/participant/s/{session_id}/api/progress` | `progress` |
+| GET | `/participant/s/{session_id}/api/progress` | `progress` (observation persistée) |
+| POST | `/participant/s/{session_id}/api/progress/refresh` | `refresh_progress` (lecture directe, action participant-progress-refresh, objet JSON vide) |
 | GET | `/participant/s/{session_id}/api/chat` | `chat_conversations` |
 | GET | `/participant/s/{session_id}/api/chat/history` | `chat_history` |
 | POST | `/participant/s/{session_id}/api/chat/send` | `chat_send` |

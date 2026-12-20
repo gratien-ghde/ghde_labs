@@ -49,9 +49,10 @@ def utc_now():
 
 
 class ParticipantAccess:
-    def __init__(self, adapter: AccessPort, sessions, clock=utc_now, deployment=None, progress_reader=None, messaging=None):
+    def __init__(self, adapter: AccessPort, sessions, clock=utc_now, deployment=None, progress_reader=None, messaging=None, progress_refresher=None):
         self.adapter, self.sessions, self.clock = adapter, sessions, clock
         self.progress_reader = progress_reader
+        self.progress_refresher = progress_refresher
         self.messaging = messaging
         from ..deployment import Deployment
         self.deployment = deployment or Deployment()
@@ -133,19 +134,24 @@ class ParticipantAccess:
         return result
 
 
-    def progress(self, token, expected_session_id):
+    def progress(self, token, expected_session_id, *, refresh=False):
         """Read only the authorised session; never expose trainer reporting endpoints."""
         session_scope(expected_session_id)
         hashed = digest(token)
         row = self.adapter.authenticate(hashed, self.clock())
         if row['session_id'] != expected_session_id:
             raise AccessDenied('Participant session mismatch')
-        if self.progress_reader is None:
+        reader = self.progress_refresher if refresh else self.progress_reader
+        if reader is None:
             result = {'session_id': expected_session_id, 'supported': False}
         else:
-            result = self.progress_reader(row)
+            result = reader(row)
         # Recheck access after reading the snapshot (revocation, expiry or renewal).
         current = self.adapter.authenticate(hashed, self.clock())
         if current['session_id'] != expected_session_id:
             raise AccessDenied('Participant session changed')
+        if (refresh and result.get('source') == 'live' and result.get('status') == 'collected'
+                and current['state'] != 'RUNNING'):
+            return {'session_id': expected_session_id, 'supported': True, 'provider': 'juice-shop',
+                    'source': 'live', 'status': 'not_running', 'observed_at': None}
         return result

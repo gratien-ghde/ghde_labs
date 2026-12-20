@@ -108,6 +108,17 @@ def create_participant_app(access):
         except AccessDenied as exc:
             raise HTTPException(401, 'Invitation or valid access required for this session') from exc
 
+    @app.post(SCOPED + '/api/progress/refresh')
+    async def refresh_progress(request: Request, session_id: str):
+        checked_scope(session_id)
+        data = await body(request, 'participant-progress-refresh')
+        if data:
+            raise HTTPException(422, 'Progress refresh accepts no parameters')
+        try:
+            return await run_in_threadpool(access.progress, request.cookies.get(COOKIE), session_id, refresh=True)
+        except AccessDenied as exc:
+            raise HTTPException(401, 'Invitation or valid access required for this session') from exc
+
     def chat(request, session_id, operation, **kwargs):
         checked_scope(session_id)
         if access.messaging is None:

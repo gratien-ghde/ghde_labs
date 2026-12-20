@@ -1,6 +1,6 @@
 # Installation et démarrage
 
-Ce guide concerne la version 05.3.4.8, documentation 05.3.4.9. Toutes les commandes Windows sont à lancer dans PowerShell depuis la racine du projet. Les commandes Docker supposent un moteur Linux disponible dans Docker Desktop. Aucun Moodle n'est nécessaire.
+Ce guide concerne la version 05.3.4.10 (correctif de progression participant). Toutes les commandes Windows sont à lancer dans PowerShell depuis la racine du projet. Les commandes Docker supposent un moteur Linux disponible dans Docker Desktop. Aucun Moodle n'est nécessaire.
 
 ## 1. Prérequis
 
@@ -9,7 +9,44 @@ Ce guide concerne la version 05.3.4.8, documentation 05.3.4.9. Toutes les comman
 - Espace disque pour les images, couches et artefacts ; RAM suffisante pour les sessions.
 - PowerShell 5.1+ pour les scripts fournis ; navigateur récent pour le portail et l'éditeur.
 
-## 2. Créer l'environnement Python
+## 2. Installer le poste administrateur/formateur
+
+Sous Windows, le script d'installation dédié est à la racine du dépôt. Python et Docker Desktop doivent déjà être installés ; démarrer Docker Desktop en mode conteneurs Linux. Le script ne modifie pas les paramètres système ni les données runtime. Arrêter les deux serveurs avant de réinstaller ou mettre à jour les dépendances d'une instance active.
+
+```powershell
+cd C:\dev\ghde_labs
+.\install-trainer.ps1
+```
+
+Pour préparer aussi les images nécessaires à un lab (uniquement celles qui manquent) :
+
+```powershell
+.\install-trainer.ps1 -PrepareLabs GHDE-APPSEC-001
+```
+
+Le script vérifie le moteur Docker et Compose v2, crée ou réutilise .venv, installe le paquet en mode editable sans extras de tests, vérifie les dépendances avec pip check et valide le catalogue. Sans -PrepareLabs, aucune image n'est téléchargée ou construite : l'opérateur pourra utiliser Lab catalog → Prepare ultérieurement.
+
+| Option | Utilité |
+|---|---|
+| -PythonVersion '3.15' | Sélectionner une version Python déjà installée via py, compatible avec les dépendances ; ne pas effacer un venv existant |
+| -PythonExe 'C:\Python315\python.exe' | Choisir le chemin d'un interpréteur lors de la création du venv |
+| -Proxy 'http://proxy.example:8080' | Proxy pip autorisé, à personnaliser (Docker Desktop a ses propres réglages) |
+| -Wheelhouse 'D:\ghde-wheels' | Installer depuis un dossier local de wheels compatible et complet, sans index PyPI ; prévoir aussi les dépendances de build (setuptools, wheel, etc.) |
+| -PrepareLabs GHDE-APPSEC-001,GHDE-OT-001 | Préparer les images manquantes de ces labs |
+| -SkipDockerCheck | Installer uniquement Python, sans vérification/installation d'images ; ne pas combiner avec PrepareLabs |
+
+Exemples pour un nouveau PC :
+
+```powershell
+.\install-trainer.ps1 -PythonVersion '3.15' -PrepareLabs GHDE-APPSEC-001
+.\install-trainer.ps1 -Proxy 'http://proxy.example:8080'
+```
+
+La compatibilité de Python 3.15 dépend des versions des dépendances disponibles. Si une .venv existe, elle est conservée ; si elle est invalide ou utilise une version différente de celle demandée, le script s'arrête explicitement. Les options -Proxy et -Wheelhouse sont exclusives. Les téléchargements d'images restent soumis à la connectivité Docker ; un wheelhouse n'implique pas que Docker est hors ligne. Ne pas mettre des identifiants proxy dans le dépôt. Le script ne crée aucun groupe ou session, ne démarre pas le dashboard et ne détruit aucune donnée.
+
+Le participant n'installe rien. À la fin, démarrer séparément dashboard et portail avec les lanceurs de la section 4.
+
+### Installation manuelle de secours
 
 ```powershell
 cd C:\dev\ghde_labs

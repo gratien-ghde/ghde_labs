@@ -1,12 +1,22 @@
 # GHDE-Labs
 
-**Package :** 0.3.0.dev0 • **Référence fonctionnelle :** Sprint 05.3.4.8 • **Documentation :** 05.3.4.9 (18 décembre 2026).
+**Package :** 0.3.0.dev0 • **Référence fonctionnelle :** Sprint 05.3.4.10 • **Documentation :** 05.3.4.10 (20 décembre 2026).
 
 Plateforme de travaux pratiques de GHDE Formation : catalogue, environnements Docker individuels, portail participant, espace de travail, collecte des livrables et progression pédagogique. Fonctionne indépendamment de Moodle. Prototype local/formation maîtrisée ; **non destiné à une exposition publique**.
 
 ## Démarrage rapide (Windows)
 
-Depuis la racine du projet, Docker Desktop démarré :
+Depuis la racine du projet, Python et Docker Desktop installés, moteur Docker démarré :
+
+```powershell
+# Administrateur / formateur
+.\install-trainer.ps1 -PrepareLabs GHDE-APPSEC-001
+
+# OU concepteur de lab (dépendances de test et tests)
+.\install-designer.ps1 -PrepareLabs GHDE-APPSEC-001
+```
+
+Choisir le script correspondant au poste, pas les deux. Les images ne sont préparées que si -PrepareLabs est indiqué. L'ancienne méthode manuelle reste disponible :
 
 ```powershell
 py -m venv .venv

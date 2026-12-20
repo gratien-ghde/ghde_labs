@@ -1,6 +1,6 @@
 # Sécurité — état réel et critères bloquants
 
-Référence code : Sprint 05.3.4.8. Ce document est une analyse statique des mécanismes présents, pas une certification de sécurité.
+Référence code : Sprint 05.3.4.10. Ce document est une analyse statique des mécanismes présents, pas une certification de sécurité.
 
 ## Contrôles actuellement implémentés
 
@@ -11,6 +11,7 @@ Référence code : Sprint 05.3.4.8. Ce document est une analyse statique des mé
 | Gateway | Origines par endpoint, ticket/cookie dédiés, ciblage interface loopback, contrôle propriétaire et état runtime, HTTP/WS | Pas un périmètre d'isolation VM complet ; ne pas exposer Docker |
 | Conteneurs | Projet par session, publication loopback, limites Compose, cap_drop/no-new-privileges sur labs fournis | Isolation Docker partagée, sorties réseau et IPv6 non prouvées, images vulnérables par conception |
 | Collecte | Chemins et endpoints déclarés, extraction bornée, vérification intégrité, verrou partagé | Données provenant d'un environnement participant non fiables ; pas de certification de résultats |
+| Progression en direct | Invitation liée à la session, vérification avant/après, POST même origine, cible Juice Shop fixe et configuration serveur ; temporisation, verrou local, normalisation et aucune écriture de preuve | Lecture d'un runtime non fiable, protection de débit locale seulement ; pas une note |
 | Documents | Ciblage explicite, limites, pas d'écrasement de l'exchange, correction privée jusqu'à publication | Publication non révocable au sens pédagogique |
 | Éditeur | Racine workspace, noms/chemins contrôlés, refus symlinks, limites, révisions et conflits | Service local, pas un IDE ou stockage SaaS audité |
 | Chat | Scope session/groupe, adhésion/canal, texte échappé, limite 2000 caractères, débit borné | Texte en clair sur disque, pas de modération/rétention avancée |

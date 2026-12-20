@@ -69,7 +69,7 @@ Limites principales : texte éditable 1 Mio, 2 000 entrées par répertoire, tra
 
 ## 6. Progression et chat
 
-Votre parcours pratique récapitule la sélection d'objectifs. Ma progression affiche l'observation Juice Shop la plus récente réalisée par le formateur (challenges résolus, restant, exceptions et date). Actualiser la progression ne collecte pas automatiquement les données du lab. Si aucun résultat ou résultat périmé, demander une collecte. Aucune note finale n'est publiée dans cette version.
+Votre parcours pratique récapitule la sélection d'objectifs. Ma progression affiche les challenges Juice Shop demandés et leur état réel au moment de la lecture (résolus, restant, exceptions et date). Ouvrir le portail, cliquer sur Actualiser ou sur Actualiser la progression interroge le lab démarré, sans intervention du formateur. Si le lab est occupé, patienter quelques secondes et réessayer. Si le lab est arrêté, un ancien relevé enregistré peut être affiché et identifié comme tel ; aucun résultat récent n'est inventé. Cette consultation n'est ni une collecte officielle des travaux ni une note. Aucune note finale n'est publiée dans cette version.
 
 Pour contacter le formateur : cliquer sur Chat en bas à droite. Choisir la conversation privée ou la discussion de groupe si autorisée. Un badge rouge indique les messages non lus. Le message privé n'est pas visible des autres participants ; la discussion de groupe est visible des membres autorisés. Pas de transmission de fichiers via chat : utiliser les modalités de remise données par le formateur.
 

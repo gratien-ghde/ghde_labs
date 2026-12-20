@@ -2,7 +2,7 @@
 
 ## Référence
 
-Documentation 05.3.4.9 révision 2 ; application 05.3.4.8, version Python 0.3.0.dev0. Le contenu a été établi par lecture du dernier ZIP projet (ghde_labs - Copie(3).zip), manifestes, schémas, routes, modules, templates, scripts et tests. La recette réelle sur votre PC et la validation LAN/production restent distinctes. Les ADR antérieurs sont historiques. Les fichiers sources applicatifs ne sont pas modifiés dans ce sprint.
+Documentation et application 05.3.4.10, version Python 0.3.0.dev0. Baseline 05.3.4.9 révision 2, actualisée pour la lecture directe de progression. Le contenu a été établi par lecture du dernier ZIP projet (ghde_labs - Copie(3).zip), manifestes, schémas, routes, modules, templates, scripts et tests. La recette réelle sur votre PC et la validation LAN/production restent distinctes. Les ADR antérieurs sont historiques. Le correctif 05.3.4.10 modifie le portail et sa lecture de progression, sans migration ni évolution des images Docker.
 
 ## Lire / mettre à jour
 

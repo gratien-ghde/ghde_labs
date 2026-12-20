@@ -1,6 +1,12 @@
 # Changelog
 
+## Sprint 05.3.4.10 — Participant live progress hotfix
+- Both participant refresh controls and initial portal loading query the owned running Juice Shop instance, with the current assigned challenges and an explicit observation timestamp.
+- Live preview uses the existing bounded runtime adapter and normalization, a session-scoped same-origin endpoint, a shared lifecycle lock and a short per-session refresh interval. Stopped labs may show the last stored trainer observation, explicitly labelled.
+- No learning attempts, artifacts, scores or catalogue updates from participant refresh. Trainer Collect Juice Shop remains the official persisted observation. No migrations, image rebuild or reprovisioning.
+
 ## Sprint 05.3.4.9 — Documentation & architecture baseline
+- Windows installation scripts: separate designer and administrator/trainer bootstrap, shared checks, optional image preparation/build and documentation tools, preserved runtime and venv.
 - Documentation revision 2: three separate offline manuals (architecture, administrator/trainer, participant) with independent table of contents and search, plus a shared landing page. Participant HTML is distributable alone.
 - Documentation-only: current architecture, session/data/network contracts, security limits, CLI/API inventory, operator/trainer/participant/lab-design guides, maintenance and test checklist.
 - Add offline HTML manual, versioned diagrams and reproducible documentation builder. No application, schema, runtime or Docker image change.

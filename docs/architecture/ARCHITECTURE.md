@@ -1,6 +1,6 @@
 # Architecture GHDE-Labs — état de référence
 
-Référence applicative : **Sprint 05.3.4.8**, package `0.3.0.dev0`. Document révisé au sprint 05.3.4.9, sans changement fonctionnel.
+Référence applicative : **Sprint 05.3.4.10**, package `0.3.0.dev0`. Correctif de lecture directe de progression après la baseline documentaire 05.3.4.9.
 
 ## 1. Objet et frontière du produit
 
@@ -12,7 +12,7 @@ Le diagramme montre les processus actuels. Sur un seul hôte, deux serveurs Pyth
 
 ## 2. Briques réellement présentes
 
-| Brique | Situation au sprint 05.3.4.8 |
+| Brique | Situation au sprint 05.3.4.10 |
 |---|---|
 | Core Python | Modèles immuables, catalogue validé, groupes, inscriptions, cycle de vie |
 | Stockage | SQLite local ; fichiers artefacts sur le disque de l'hôte |
@@ -54,7 +54,7 @@ La séparation est effective mais progressive : certains modules applicatifs de 
 5. Le formateur émet une invitation individuelle ; le participant l'active dans son navigateur.
 6. La passerelle contrôle l'accès et résout les ports effectifs de la session ; un stop rend les applications indisponibles.
 7. Le participant travaille ; le formateur demande une collecte, envoie des documents ou publie des corrigés.
-8. Une collecte enregistre une tentative, des événements et des artefacts ; le portail lit la dernière progression persistée. Ce n'est pas une note.
+8. Une collecte formateur enregistre une tentative, des événements et des artefacts. Le portail participant peut lire la progression Juice Shop en direct, sans persistance pédagogique, et affiche explicitement le dernier relevé enregistré si l'environnement est arrêté. Ce n'est pas une note.
 9. Avant destruction/recréation, collecter et exporter les travaux. L'historique déjà enregistré sur l'hôte reste indépendant du conteneur.
 
 ## 5. Déploiements

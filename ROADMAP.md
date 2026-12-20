@@ -2,14 +2,15 @@
 
 **Version du Core :** `0.3.0.dev0`  
 **État :** prototype local  
-**Mise à jour :** 18 décembre 2026
+**Mise à jour :** 20 décembre 2026
 
 Les sprints sont réalisés progressivement, sans date de livraison imposée. Les critères de sécurité de `docs/security/SECURITY.md` restent obligatoires avant toute exposition à des utilisateurs non fiables ou toute commercialisation.
 
-## Baseline 05.3.4.9 — Documentation (code 05.3.4.8)
+## Baseline 05.3.4.10 — Documentation et actualisation de la progression
 
 - [x] Actualiser l'architecture et les guides utilisateurs à partir du dépôt.
 - [x] Générer un portail documentaire statique consultable hors ligne.
+- [x] 05.3.4.10 — Lecture directe Juice Shop dans le portail participant, indépendante de la collecte formateur.
 - [ ] 05.3.5.1 — Contrat générique d'évaluation, registre, versionnement et persistance.
 - [ ] 05.3.5.2 — Évaluateur Juice Shop (difficulté et objectifs affectés).
 - [ ] 05.3.5.3 — Évaluation manuelle, éditeur et import/export de grilles.

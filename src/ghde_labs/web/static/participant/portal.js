@@ -5,7 +5,7 @@
   const sessionId=scope?scope[1]:null, base=sessionId?location.pathname+'api/':'/participant/api/';
   async function api(path,action,data){const options={cache:'no-store',credentials:'same-origin'};if(action)Object.assign(options,{method:'POST',headers:{'Content-Type':'application/json','X-GHDE-Action':action},body:JSON.stringify(data)});const r=await fetch(base+path,options),v=await r.json();if(!r.ok){const e=Error(v.detail||`HTTP ${r.status}`);e.status=r.status;throw e;}return v;}
   let progressRequest=0;
-  function signedOut(){window.GHDEParticipantChat?.disconnect();progressRequest++;$('participant-progress').hidden=true;$('progress-results').replaceChildren(); $('session').hidden=true;$('logout').hidden=true;$('activation').hidden=false;$('apps').replaceChildren();$('apps-empty').hidden=true;$('assigned-objectives').replaceChildren();$('title').textContent='Votre espace de formation';$('subtitle').textContent='Accès individuel'; }
+  function signedOut(){window.GHDEParticipantChat?.disconnect();progressRequest++;$('progress-refresh').disabled=false;$('participant-progress').hidden=true;$('progress-results').replaceChildren(); $('session').hidden=true;$('logout').hidden=true;$('activation').hidden=false;$('apps').replaceChildren();$('apps-empty').hidden=true;$('assigned-objectives').replaceChildren();$('title').textContent='Votre espace de formation';$('subtitle').textContent='Accès individuel'; }
   const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);if(cls)n.className=cls;return n;};
   function card(a){
     const div=node('article',undefined,'app');
@@ -61,25 +61,27 @@
     root.append(juice,goat);
   }
   const progressMessages={
-    not_collected:'Aucun relevé disponible. Votre progression apparaîtra après la collecte du formateur.',
+    not_collected:'Aucun relevé disponible. Actualisez votre progression lorsque le laboratoire est démarré.',
     not_recorded:'La dernière collecte n’a pas encore de résultat.',
     not_assigned:'Aucun challenge Juice Shop n’est demandé dans ce parcours.',
-    definition_changed:'Vos objectifs ont changé. Une nouvelle collecte du formateur est nécessaire.',
-    failed:'La dernière collecte n’a pas abouti. Une nouvelle collecte est nécessaire.',
-    unavailable:'La progression est momentanément indisponible.'
+    definition_changed:'Vos objectifs ont changé. Actualisez de nouveau votre progression.',
+    failed:'La dernière lecture n’a pas abouti. Réessayez.',
+    not_running:'Le laboratoire doit être démarré pour consulter votre progression en direct.',
+    busy:'Le laboratoire est occupé ou vient d’être actualisé. Réessayez dans quelques secondes.',
+    unavailable:'La progression est momentanément indisponible. Réessayez.'
   };
   const challengeStates={solved:'Résolu',unsolved:'À réaliser',disabled:'Désactivé',missing:'Introuvable',unknown:'Non vérifié'};
   function renderProgress(data){
     if(data.session_id!==sessionId)throw Error('La progression ne correspond pas à cette invitation.');
     const root=$('progress-results');root.replaceChildren();root.hidden=true;
-    $('progress-provider').textContent=data.supported?'Juice Shop · dernière collecte du formateur':'';
+    $('progress-provider').textContent=data.supported?(data.source==='stored'?'Juice Shop · dernier relevé enregistré':'Juice Shop · progression en direct'):'';
     if(!data.supported){$('progress-status').textContent='Aucun suivi automatique de progression disponible pour ce laboratoire.';return;}
     if(data.status!=='collected'||!data.summary){
       $('progress-status').textContent=progressMessages[data.status]||progressMessages.unavailable;
       return;
     }
     const s=data.summary;
-    $('progress-status').textContent='Dernière collecte : '+new Date(data.observed_at).toLocaleString()+' · Observation, pas une note.';
+    $('progress-status').textContent=(data.source==='stored'?'Dernier relevé enregistré : ':'Dernière actualisation : ')+new Date(data.observed_at).toLocaleString()+' · Observation, pas une note.';
     const metrics=node('div',undefined,'progress-metrics');
     const hasAvailable=s.available_count>0;
     const value=hasAvailable?Math.round(100*s.solved/s.available_count):null;
@@ -113,13 +115,14 @@
     details.append(list);root.append(details);root.hidden=false;
   }
   async function loadProgress(){
-    const generation=++progressRequest;
     const panel=$('participant-progress'),refresh=$('progress-refresh');
+    if(refresh.disabled)return;
+    const generation=++progressRequest;
     panel.hidden=false;refresh.disabled=true;
     $('progress-results').replaceChildren();$('progress-results').hidden=true;
     $('progress-status').textContent='Chargement de votre progression…';
     try{
-      const data=await api('progress');
+      const data=await api('progress/refresh','participant-progress-refresh',{});
       if(generation!==progressRequest)return;
       renderProgress(data);
     }catch(error){
