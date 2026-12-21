@@ -69,7 +69,11 @@ Limites principales : texte éditable 1 Mio, 2 000 entrées par répertoire, tra
 
 ## 6. Progression et chat
 
-Votre parcours pratique récapitule la sélection d'objectifs. Ma progression affiche les challenges Juice Shop demandés et leur état réel au moment de la lecture (résolus, restant, exceptions et date). Ouvrir le portail, cliquer sur Actualiser ou sur Actualiser la progression interroge le lab démarré, sans intervention du formateur. Si le lab est occupé, patienter quelques secondes et réessayer. Si le lab est arrêté, un ancien relevé enregistré peut être affiché et identifié comme tel ; aucun résultat récent n'est inventé. Cette consultation n'est ni une collecte officielle des travaux ni une note. Aucune note finale n'est publiée dans cette version.
+Votre parcours pratique récapitule la sélection d'objectifs. Ma progression affiche les challenges Juice Shop demandés et leur état réel au moment de la lecture (résolus, restant, exceptions et date). Ouvrir le portail, cliquer sur Actualiser ou sur Actualiser la progression interroge le lab démarré, sans intervention du formateur. Si le lab est occupé, patienter quelques secondes et réessayer. Si le lab est arrêté, un ancien relevé enregistré peut être affiché et identifié comme tel ; aucun résultat récent n'est inventé. Cette consultation n'est ni une collecte officielle des travaux ni une note. 
+
+### Mon évaluation
+
+Le formateur peut publier une évaluation pratique Juice Shop. Dans Mon évaluation, cliquer Actualiser pour consulter le dernier résultat publié : score en pourcentage, points obtenus/possibles, seuil éventuel, détail des critères et retour du formateur. Si aucun résultat n'a été publié, aucune note n'est affichée. Les brouillons et les résultats des autres participants ne sont pas visibles. La progression et la note sont distinctes : résoudre un nouveau challenge actualise la progression, mais la note publiée ne change qu'après une nouvelle évaluation validée et publiée par le formateur.
 
 Pour contacter le formateur : cliquer sur Chat en bas à droite. Choisir la conversation privée ou la discussion de groupe si autorisée. Un badge rouge indique les messages non lus. Le message privé n'est pas visible des autres participants ; la discussion de groupe est visible des membres autorisés. Pas de transmission de fichiers via chat : utiliser les modalités de remise données par le formateur.
 

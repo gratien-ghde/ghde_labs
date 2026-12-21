@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="/participant/static/chat.css?v=05.3.4.8">
   <script src="/participant/static/chat.js?v=05.3.4.7" defer></script>
   <script src="/participant/static/participant_chat.js?v=05.3.4.7" defer></script>
-  <script src="/participant/static/portal.js?v=05.3.4.10" defer></script>
+  <script src="/participant/static/portal.js?v=05.3.5.2" defer></script>
 </head>
 <body>
   <header>
@@ -50,6 +50,11 @@
             </div>
             <p id="progress-status" role="status" aria-live="polite"></p>
             <div id="progress-results" hidden></div>
+          </section>
+          <section id="participant-evaluation" class="panel progress-panel" hidden aria-labelledby="evaluation-heading">
+            <div class="progress-heading"><h2 id="evaluation-heading">Mon évaluation</h2><button id="evaluation-refresh" type="button">Actualiser</button></div>
+            <p id="evaluation-status" class="muted" role="status"></p>
+            <div id="evaluation-results"></div>
           </section>
         </div>
         <aside class="applications-column" aria-labelledby="applications-heading">

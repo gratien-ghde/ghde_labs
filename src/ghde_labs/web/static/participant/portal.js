@@ -4,8 +4,8 @@
   const scope=location.pathname.match(/^\/participant\/s\/([a-f0-9-]{36})\/$/);
   const sessionId=scope?scope[1]:null, base=sessionId?location.pathname+'api/':'/participant/api/';
   async function api(path,action,data){const options={cache:'no-store',credentials:'same-origin'};if(action)Object.assign(options,{method:'POST',headers:{'Content-Type':'application/json','X-GHDE-Action':action},body:JSON.stringify(data)});const r=await fetch(base+path,options),v=await r.json();if(!r.ok){const e=Error(v.detail||`HTTP ${r.status}`);e.status=r.status;throw e;}return v;}
-  let progressRequest=0;
-  function signedOut(){window.GHDEParticipantChat?.disconnect();progressRequest++;$('progress-refresh').disabled=false;$('participant-progress').hidden=true;$('progress-results').replaceChildren(); $('session').hidden=true;$('logout').hidden=true;$('activation').hidden=false;$('apps').replaceChildren();$('apps-empty').hidden=true;$('assigned-objectives').replaceChildren();$('title').textContent='Votre espace de formation';$('subtitle').textContent='Accès individuel'; }
+  let progressRequest=0,evaluationRequest=0;
+  function signedOut(){window.GHDEParticipantChat?.disconnect();progressRequest++;evaluationRequest++;$('participant-evaluation').hidden=true;$('evaluation-results').replaceChildren();$('evaluation-refresh').disabled=false;$('progress-refresh').disabled=false;$('participant-progress').hidden=true;$('progress-results').replaceChildren(); $('session').hidden=true;$('logout').hidden=true;$('activation').hidden=false;$('apps').replaceChildren();$('apps-empty').hidden=true;$('assigned-objectives').replaceChildren();$('title').textContent='Votre espace de formation';$('subtitle').textContent='Accès individuel'; }
   const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);if(cls)n.className=cls;return n;};
   function card(a){
     const div=node('article',undefined,'app');
@@ -133,12 +133,43 @@
       if(generation===progressRequest)refresh.disabled=false;
     }
   }
-  async function load(){try{const d=await api('session');if(d.session_id!==sessionId)throw Error('La session affichée ne correspond pas à cette invitation.');$('activation').hidden=true;$('session').hidden=false;$('logout').hidden=false;$('title').textContent=`Bienvenue, ${d.display_name}`;$('subtitle').textContent=d.group_name+' · Participant : '+d.participant_id;$('lab').textContent=`${d.lab_id} · ${d.lab_version}`;$('status').textContent=d.availability==='READY'?'Environnement disponible':`Environnement indisponible · ${d.state}`;$('status').classList.toggle('ready',d.availability==='READY');$('session-state').textContent=d.state;$('session-state').classList.toggle('ready',d.availability==='READY');$('expiry').textContent='Accès valable jusqu’au '+new Date(d.expires_at*1000).toLocaleString();assigned(d.appsec);showApplications(d.access);window.GHDEParticipantChat?.connect(sessionId);$('feedback').textContent='';void loadProgress();}catch(e){signedOut();$('feedback').textContent=e.status===401?'Une invitation valide est nécessaire.':e.message;}}
+  async function loadEvaluation(){
+    const generation=++evaluationRequest,panel=$('participant-evaluation'),root=$('evaluation-results'),refresh=$('evaluation-refresh');
+    refresh.disabled=true;
+    try{
+      const data=await api('evaluation');
+      if(generation!==evaluationRequest)return;
+      if(data.session_id!==sessionId)throw Error('Évaluation de session incorrecte.');
+      root.replaceChildren();
+      const p=data.published;
+      panel.hidden=false;
+      if(!p){$('evaluation-status').textContent='Aucun résultat publié par le formateur.';return;}
+      $('evaluation-status').textContent='Résultat publié le '+new Date(p.published_at).toLocaleString()+' · Évaluation n° '+p.version;
+      const metrics=node('div',undefined,'progress-metrics'),score=node('div',undefined,'progress-stat is-solved'),points=node('div',undefined,'progress-stat');
+      const pct=n=>Number(n).toLocaleString('fr-FR',{maximumFractionDigits:2})+' %';
+      score.append(node('span',p.title,'muted'),node('strong',pct(p.score_percent)));
+      points.append(node('span','Points obtenus','muted'),node('strong',p.earned_points+' / '+p.max_points));
+      metrics.append(score,points);root.append(metrics);
+      if(p.passed!==null)root.append(node('p',(p.passed?'Objectif atteint':'Objectif non atteint')+' · Seuil '+pct(p.passing_threshold),'muted'));
+      if(p.feedback)root.append(node('h3','Retour du formateur'),node('p',p.feedback));
+      const details=node('details',undefined,'progress-details'),list=node('ul',undefined,'challenge-list');
+      details.append(node('summary','Détail des critères ('+p.criteria.length+')'));
+      for(const c of p.criteria){
+        const li=node('li',undefined,'challenge-row');li.append(node('strong',c.title),node('span',c.excluded?'Exclu (Docker)':(c.earned_points??'—')+' / '+(c.max_points??'—')+' points','muted'));list.append(li);
+      }
+      details.append(list);root.append(details);
+    }catch(error){
+      if(generation!==evaluationRequest)return;
+      if(error.status===401){signedOut();$('feedback').textContent='Une invitation valide est nécessaire.';}
+      else {root.replaceChildren();panel.hidden=false;$('evaluation-status').textContent='Évaluation momentanément indisponible.';}
+    }finally{if(generation===evaluationRequest)refresh.disabled=false;}
+  }
+  async function load(){try{const d=await api('session');if(d.session_id!==sessionId)throw Error('La session affichée ne correspond pas à cette invitation.');$('activation').hidden=true;$('session').hidden=false;$('logout').hidden=false;$('title').textContent=`Bienvenue, ${d.display_name}`;$('subtitle').textContent=d.group_name+' · Participant : '+d.participant_id;$('lab').textContent=`${d.lab_id} · ${d.lab_version}`;$('status').textContent=d.availability==='READY'?'Environnement disponible':`Environnement indisponible · ${d.state}`;$('status').classList.toggle('ready',d.availability==='READY');$('session-state').textContent=d.state;$('session-state').classList.toggle('ready',d.availability==='READY');$('expiry').textContent='Accès valable jusqu’au '+new Date(d.expires_at*1000).toLocaleString();assigned(d.appsec);showApplications(d.access);window.GHDEParticipantChat?.connect(sessionId);$('feedback').textContent='';void loadProgress();void loadEvaluation();}catch(e){signedOut();$('feedback').textContent=e.status===401?'Une invitation valide est nécessaire.':e.message;}}
   async function start(){const token=location.hash.slice(1);if(token){history.replaceState(null,'',location.pathname);try{const activated=await api('activate','participant-activate',{token});
     const expected='/participant/s/'+activated.session_id+'/';
     if(activated.path!==expected||!/^\/participant\/s\/[a-f0-9-]{36}\/$/.test(expected)||(sessionId&&activated.session_id!==sessionId))throw Error('Invitation invalide pour cette session.');
     if(!sessionId){location.replace(expected);return;}
     }catch(e){signedOut();$('feedback').textContent=e.message;return;}}await load();}
   document.addEventListener('ghde-chat-expired',()=>{signedOut();$('feedback').textContent='Une invitation valide est nécessaire.';});
-  $('progress-refresh').onclick=loadProgress;$('refresh').onclick=load;$('logout').onclick=async()=>{try{await api('logout','participant-logout',{});signedOut();$('feedback').textContent='Vous êtes déconnecté. Demandez une nouvelle invitation pour vous reconnecter.';}catch(e){$('feedback').textContent=e.message;}};start();
+  $('progress-refresh').onclick=loadProgress;$('evaluation-refresh').onclick=loadEvaluation;$('refresh').onclick=load;$('logout').onclick=async()=>{try{await api('logout','participant-logout',{});signedOut();$('feedback').textContent='Vous êtes déconnecté. Demandez une nouvelle invitation pour vous reconnecter.';}catch(e){$('feedback').textContent=e.message;}};start();
 })();

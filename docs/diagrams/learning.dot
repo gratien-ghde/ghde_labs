@@ -6,11 +6,17 @@ digraph G {
  scope [label="Révision affectation\nObjectifs APPSEC"];
  attempt [label="Tentative\nDéfinition et hash épinglés",fillcolor="#dbeafe"];
  docker [label="Runtime Docker individuel"];
- collect [label="CollectionEngine\nDockerCollectorRuntime"];
+ collect [label="CollectionEngine"];
  evidence [label="Événements + artefacts\nSQLite et blobs",fillcolor="#dcfce7"];
  trainer [label="Learning formateur\nExport ZIP / JSON"];
- learner [label="Portail participant\nProgression Juice Shop"];
- live [label="Lecture directe\nPas de persistance"];
- manual [label="Assessment CLI\nScore manuel (max_score)"];
- future [label="Évaluateurs génériques\nPublication de note / Moodle\nFUTUR",style="rounded,dashed",color="#b45309"];
- yaml -> attempt; scope -> attempt; attempt -> collect; docker -> collect; collect -> evidence; evidence -> trainer; evidence -> learner [label="relevé arrêté"]; docker -> live; scope -> live; live -> learner; attempt -> manual; evidence -> future [style=dashed]; }
+ learner [label="Portail participant"];
+ live [label="Lecture directe\nProgression non notée"];
+ rules [label="evaluation.yaml\nRègles catalogue / affectation"];
+ evaluator [label="EvaluationEngine\nAdaptateur Juice Shop"];
+ result [label="Résultat figé\nPoints et %"];
+ publish [label="Validation puis publication\nFeedback",fillcolor="#dcfce7"];
+ manual [label="Assessment CLI\nHistorique"];
+ future [label="Moodle optionnel\nFUTUR",style="rounded,dashed",color="#b45309"];
+ yaml -> attempt; scope -> attempt; attempt -> collect; docker -> collect; collect -> evidence; evidence -> trainer; evidence -> learner [label="relevé arrêté"]; docker -> live; scope -> live; live -> learner; attempt -> manual;
+ evidence -> evaluator; rules -> evaluator; scope -> evaluator; evaluator -> result; result -> publish; publish -> learner [label="note publiée"]; publish -> future [style=dashed];
+}

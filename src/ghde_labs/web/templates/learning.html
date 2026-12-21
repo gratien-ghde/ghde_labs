@@ -63,6 +63,15 @@
       <tbody id="learning-pedagogical-rows"></tbody>
     </table></div>
   </section>
+  <section id="learning-evaluation-panel" class="panel learning-detail-panel" hidden>
+    <div class="panel-heading"><div><h2>Evaluation</h2><p id="learning-evaluation-title" class="panel-subtitle"></p></div><button id="learning-evaluate" class="action-button primary" disabled>Evaluate selected</button></div>
+    <p class="panel-subtitle">Evaluate collects fresh evidence and creates a draft percentage. Validate, then publish each result to the participant. Live progress is not a grade.</p>
+    <p id="learning-evaluation-error" class="diag-error" role="status"></p>
+    <div class="learning-table-wrap"><table class="learning-table">
+      <thead><tr><th>Participant</th><th>Latest evaluation</th><th>Published result</th><th>Actions</th></tr></thead>
+      <tbody id="learning-evaluation-rows"></tbody>
+    </table></div>
+  </section>
   <section id="learning-progress-panel" class="panel learning-detail-panel" hidden>
     <div class="panel-heading"><h2 id="learning-progress-heading">Challenge progress</h2><button id="learning-progress-export" class="action-button" disabled>Download progress JSON</button></div>
     <p id="learning-progress-info" class="panel-subtitle"></p>
@@ -85,5 +94,6 @@
 {% include 'assignment_dialog.html' %}
 <script src="{{ url_for('static', path='/js/appsec_objectives.js') }}?v=05342" defer></script>
 <script src="{{ url_for('static', path='/js/assignment_dialog.js') }}?v=05342" defer></script>
-<script src="{{ url_for('static', path='/js/learning.js') }}?v=05344" defer></script>
+<script src="{{ url_for('static', path='/js/evaluation.js') }}?v=05352" defer></script>
+<script src="{{ url_for('static', path='/js/learning.js') }}?v=053521" defer></script>
 {% endblock %}

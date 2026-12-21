@@ -23,6 +23,7 @@ from .routes.sessions import router as sessions_router
 from .routes.participant_access import router as participant_access_router
 from .routes.learning import router as learning_router
 from .routes.messaging import router as messaging_router
+from .routes.evaluation import router as evaluation_router
 
 PACKAGE_DIR = Path(__file__).resolve().parent
 TEMPLATES_DIR = PACKAGE_DIR / "templates"
@@ -76,6 +77,7 @@ def create_app(queries: DashboardQueries, management=None, operations=None, grou
     app.include_router(sessions_router)
     app.include_router(participant_access_router)
     app.include_router(learning_router)
+    app.include_router(evaluation_router)
     app.include_router(messaging_router)
 
     @app.middleware("http")

@@ -1,0 +1,66 @@
+"""Private, same-origin evaluation API. Participant transport is separate."""
+from fastapi import APIRouter, HTTPException, Request
+from starlette.concurrency import run_in_threadpool
+from .learning import service, call
+from .catalog_management import operations
+from .groups import body
+
+router=APIRouter()
+BASE='/api/v1/evaluation'
+
+
+def engine(request):
+    return service(request).evaluation
+
+
+@router.get(BASE+'/labs/{lab_id}')
+def lab(request:Request,lab_id:str):
+    return call(engine(request).lab,lab_id)
+
+
+@router.post(BASE+'/labs/{lab_id}')
+async def configure_lab(request:Request,lab_id:str):
+    data=await body(request,'evaluation-configure')
+    return await run_in_threadpool(call,engine(request).configure_lab,lab_id,data)
+
+
+@router.get(BASE+'/sessions/{session_id}/configuration')
+def session_rule(request:Request,session_id:str):
+    return call(engine(request).session_rule,session_id)
+
+
+@router.post(BASE+'/sessions/{session_id}/configuration')
+async def configure_session(request:Request,session_id:str):
+    data=await body(request,'evaluation-configure')
+    return await run_in_threadpool(call,engine(request).configure_session,session_id,data)
+
+
+@router.get(BASE+'/groups/{group_id}/labs/{lab_id}')
+def scope(request:Request,group_id:str,lab_id:str):
+    return call(engine(request).scope,group_id,lab_id)
+
+
+@router.get(BASE+'/sessions/{session_id}/results')
+def history(request:Request,session_id:str,offset:int=0):
+    return call(engine(request).history,session_id,offset)
+
+
+@router.get(BASE+'/sessions/{session_id}/results/{result_id}')
+def detail(request:Request,session_id:str,result_id:str):
+    return call(engine(request).detail,session_id,result_id)
+
+
+@router.post(BASE+'/evaluate',status_code=202)
+async def evaluate(request:Request):
+    data=await body(request,'evaluation-run')
+    svc=engine(request)
+    await run_in_threadpool(call,svc.check_targets,data)
+    return call(operations(request).submit,'LEARNING_EVALUATE',data['group_id'],lambda log:svc.evaluate(data,log))
+
+
+@router.post(BASE+'/sessions/{session_id}/results/{result_id}/{action}')
+async def transition(request:Request,session_id:str,result_id:str,action:str):
+    state={'validate':'validated','publish':'published'}.get(action)
+    if state is None:raise HTTPException(404,'Unknown evaluation action')
+    data=await body(request,'evaluation-'+action)
+    return await run_in_threadpool(call,engine(request).transition,session_id,result_id,state,data)

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Manuel administrateur et formateur GHDE-Labs · 05.3.4.10</title><style>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Manuel administrateur et formateur GHDE-Labs · 05.3.5.2</title><style>
 :root{color-scheme:light;--ink:#172b42;--muted:#52677b;--line:#d8e2eb;--nav:#112337;--accent:#1c5fb0;--paper:#fff;--bg:#edf2f7}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:14px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,Segoe UI,sans-serif}
 aside{position:fixed;inset:0 auto 0 0;width:282px;overflow:auto;background:var(--nav);color:#e6f0fa;padding:24px 18px;z-index:2}
@@ -28,16 +28,16 @@ footer{max-width:1050px;color:var(--muted);margin:12px auto;font-size:13px}
 @media print{aside,.copy,.back{display:none}main{margin:0;padding:0}.hero{background:white;color:black;border-bottom:1px solid #999}.hero h1,.hero p{color:black}article{border:0;padding:12px;break-before:page}pre{background:#eee;color:black;white-space:pre-wrap}a{color:black}}
 
 .subnav{padding-left:22px;font-size:12px}</style></head>
-<body><aside><div class="brand">GHDE-Labs</div><div class="version">Documentation · 05.3.4.10<br>Baseline fonctionnelle 05.3.4.10</div>
+<body><aside><div class="brand">GHDE-Labs</div><div class="version">Documentation · 05.3.5.2<br>Baseline fonctionnelle 05.3.5.2</div>
 <a href="index.html">← Accueil de la documentation</a><label for="query">Rechercher dans ce manuel</label><input id="query" type="search" placeholder="Rechercher une rubrique"><div id="results" role="status" hidden></div><nav aria-label="Sommaire"><h2>Administration et exploitation</h2><a href="#doc-docs-user-guide-installation">Installation et démarrage</a><a href="#doc-docs-user-guide-trainer-guide">Manuel formateur</a><a href="#doc-docs-user-guide-maintenance">Maintenance et sauvegarde</a><a href="#doc-docs-user-guide-troubleshooting">Diagnostic et recette</a></nav></aside>
 <main id="top"><header class="hero"><h1>Manuel administrateur et formateur GHDE-Labs</h1><p>Installation, exploitation du dashboard, animation pédagogique, sauvegarde et diagnostic. Référence : 18 décembre 2026.</p></header>
 <article id="doc-docs-user-guide-installation" data-label="Installation et démarrage"><p class="label">docs/user-guide/INSTALLATION.md</p><h1
 id="doc-docs-user-guide-installation-installation-et-démarrage">Installation
 et démarrage</h1>
-<p>Ce guide concerne la version 05.3.4.10 (correctif de progression
-participant). Toutes les commandes Windows sont à lancer dans PowerShell
-depuis la racine du projet. Les commandes Docker supposent un moteur
-Linux disponible dans Docker Desktop. Aucun Moodle n'est nécessaire.</p>
+<p>Ce guide concerne la version 05.3.5.2 (socle d’évaluation et Juice
+Shop). Toutes les commandes Windows sont à lancer dans PowerShell depuis
+la racine du projet. Les commandes Docker supposent un moteur Linux
+disponible dans Docker Desktop. Aucun Moodle n'est nécessaire.</p>
 <h2 id="doc-docs-user-guide-installation-1-prérequis">1. Prérequis</h2>
 <ul>
 <li>Python &gt;= 3.10 (métadonnées pyproject.toml ; choisir un Python
@@ -518,8 +518,54 @@ reste nécessaire pour enregistrer une observation officielle.</li>
 </ol>
 <p>Aucun WebGoat Collect actif dans cette version ; les applications
 WebGoat/WebWolf restent disponibles. L'historique ancien n'est pas
-effacé. Pas de calcul automatique ni publication de note, prévue dans
-les prochains sprints.</p>
+effacé. La progression n'est pas une note. Le moteur d'évaluation
+ci-dessous utilise la même source, mais effectue sa propre collecte
+officielle.</p>
+<h3
+id="doc-docs-user-guide-trainer-guide-91-définir-les-règles-de-notation">9.1
+Définir les règles de notation</h3>
+<ol type="1">
+<li>Dans Lab catalog, ouvrir GHDE-APPSEC-001, onglet Evaluation. Le
+barème par défaut est la difficulté (1 à 6 points), avec un seuil de 70
+%. Choisir Equal, Weighted difficulty ou Custom. En Custom, associer un
+poids entier positif à chaque niveau. Le seuil peut être désactivé.</li>
+<li>Dans Groups, vérifier les objectifs affectés à chaque participant.
+Configure evaluation permet une règle spécifique à cette affectation. Le
+même bouton est disponible dans Learning. Reset revient aux règles
+héritées du catalogue. Les personnalisations n'écrasent pas le
+YAML.</li>
+<li>En mode accompagné, les règles peuvent évoluer à chaud. En mode
+autonome, enregistrer une règle individuelle explicite avant le
+provisionnement (bloquée après NEW) ; le workflow commercial automatisé
+n'est pas livré.</li>
+</ol>
+<h3 id="doc-docs-user-guide-trainer-guide-92-calculer-et-publier">9.2
+Calculer et publier</h3>
+<ol type="1">
+<li>Dans Learning, sélectionner le groupe et le lab APPSEC. Dans
+Evaluation, choisir les participants et Evaluate selected ou Evaluate
+sur la ligne individuelle. La session doit être RUNNING pour une
+collecte récente.</li>
+<li>Le service collecte puis calcule un brouillon ; une collecte échouée
+donne un résultat indisponible, pas zéro. Un objectif explicitement
+affecté mais indisponible bloque la note. En mode all, les challenges
+désactivés pour Docker sont mentionnés et exclus des points
+possibles.</li>
+<li>Results ouvre le participant ; Evaluation history et View details
+montrent le résultat, ses points, le seuil, les critères et la preuve.
+Saisir éventuellement un retour et cliquer Validate result.</li>
+<li>Cliquer Publish result et confirmer. La note et le feedback
+deviennent visibles dans Mon évaluation du portail de ce participant. La
+progression directe reste indépendante.</li>
+<li>Pour changer le barème ou reprendre une collecte, relancer Evaluate,
+puis valider et publier la nouvelle version. Une version publiée
+antérieure reste conservée ; une preuve devenue obsolète ou une règle
+modifiée exige une nouvelle évaluation avant publication. La publication
+en lot n'est pas encore disponible.</li>
+</ol>
+<p>Exemple : difficulté 1 résolue, difficulté 2 non résolue : 1/3 points
+= 33,33 %. Un résultat complet peut être exactement 0 %. Un résultat
+absent est affiché sans note.</p>
 <h2 id="doc-docs-user-guide-trainer-guide-10-messagerie-pédagogique">10.
 Messagerie pédagogique</h2>
 <p>Dans Groups &amp; participants → Messagerie pédagogique,
@@ -898,8 +944,26 @@ integration, security et performance ne constituent pas une recette
 exhaustive. Rapporter les tests skip et les défauts de Docker réel
 distinctement. Aucun passage de test seul n'autorise une exposition
 publique.</p>
+<h2
+id="doc-docs-user-guide-troubleshooting-évaluation-juice-shop">Évaluation
+Juice Shop</h2>
+<ul>
+<li>Aucun résultat : vérifier qu'un lab APPSEC est affecté, démarré, que
+ses objectifs existent dans le catalogue et que le barème est bien
+défini. Dans Learning, Evaluate crée un résultat à partir d'une collecte
+officielle.</li>
+<li>Incomplete / unavailable : consulter le détail et corriger le
+périmètre des challenges ou la collecte. Ne pas assimiler l'échec de
+collecte à une note nulle.</li>
+<li>Validation ou publication indisponible : relancer Evaluate après
+changement de règle, d'affectation ou de preuve. Le dernier brouillon
+complet doit être validé avant publication.</li>
+<li>Le participant voit encore l'ancienne note : vérifier que la
+nouvelle version est publiée, puis Actualiser dans Mon évaluation.
+Actualiser la progression seule ne modifie pas une note publiée.</li>
+</ul>
 <a class="back" href="#top">↑ Retour au début</a></article>
-<footer>GHDE Formation · Documentation locale · 05.3.4.10</footer></main>
+<footer>GHDE Formation · Documentation locale · 05.3.5.2</footer></main>
 <script>
 const query=document.getElementById('query'),results=document.getElementById('results');
 const entries=[...document.querySelectorAll('article')].flatMap(a=>{

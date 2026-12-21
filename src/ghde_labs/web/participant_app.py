@@ -119,6 +119,14 @@ def create_participant_app(access):
         except AccessDenied as exc:
             raise HTTPException(401, 'Invitation or valid access required for this session') from exc
 
+    @app.get(SCOPED + '/api/evaluation')
+    def evaluation(request: Request, session_id: str):
+        checked_scope(session_id)
+        try:
+            return access.evaluation(request.cookies.get(COOKIE), session_id)
+        except AccessDenied as exc:
+            raise HTTPException(401, 'Invitation or valid access required for this session') from exc
+
     def chat(request, session_id, operation, **kwargs):
         checked_scope(session_id)
         if access.messaging is None:

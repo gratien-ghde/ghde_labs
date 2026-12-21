@@ -12,3 +12,4 @@
 *.mmd text eol=lf
 *.png text eol=lf
 *.ps1 text eol=lf
+*.dot text eol=lf

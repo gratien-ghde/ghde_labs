@@ -79,11 +79,23 @@
     const result = await api('/api/v1/operations/'+encodeURIComponent(selected)+'/logs');
     if (selectedOperation === selected) byId('operation-log').textContent = result.logs || 'En attente…';
   }
+  async function evaluation(){
+    const area=byId('lab-evaluation-summary'),action=byId('lab-evaluation-configure');
+    area.replaceChildren();action.disabled=true;
+    const ev=window.GHDEEvaluation,r=await ev.api(ev.labUrl(id));
+    if(!r.supported){area.append(text('p','No evaluation.yaml for this lab.','panel-subtitle'));return;}
+    area.append(text('h3',r.configuration.title),text('p',ev.description(r),'panel-subtitle'));
+    const list=text('dl','', 'detail-properties');
+    for(const [k,v] of Object.entries(r.configuration.scoring.weights))list.append(text('dt','Difficulty '+k),text('dd',v+' points'));
+    area.append(list,text('p','Rule revision '+r.lab_revision+' · Configured in '+(r.source==='yaml'?'evaluation.yaml':'SQLite lab override')+'. Historical evaluations are unchanged.','panel-subtitle'));
+    action.disabled=false;action.onclick=()=>ev.configure(ev.labUrl(id),'Lab evaluation rules',evaluation).catch(error);
+  }
   async function select(tab) {
     activeTab = tab; clearError();
     for (const b of root.querySelectorAll('[data-tab]')) b.setAttribute('aria-selected', String(b.dataset.tab === tab));
     for (const p of root.querySelectorAll('[data-panel]')) p.hidden = p.dataset.panel !== tab;
     if (tab === 'manifest') await manifest();
+    if (tab === 'evaluation') await evaluation();
     if (tab === 'images') {await operations(); await images();}
     if (tab === 'operations') await operations();
   }

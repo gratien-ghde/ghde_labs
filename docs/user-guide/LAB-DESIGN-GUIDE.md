@@ -166,7 +166,39 @@ if (-not $a.id) { throw 'Tentative non creee' }
 & $py -m ghde_labs learning assessment-add $a.id --score 15 --feedback 'Correction de test'
 ```
 
-Ce score ne s'affiche pas automatiquement dans le portail. Pour des labs autres qu'APPSEC, pas de configuration d'objectifs graphique spécifique tant qu'un schéma n'est pas enregistré dans assignments.py. Les collecteurs génériques restent utilisables. Le futur evaluation.yaml est un chantier distinct.
+Ce score ne s'affiche pas automatiquement dans le portail. Pour des labs autres qu'APPSEC, pas de configuration d'objectifs graphique spécifique tant qu'un schéma n'est pas enregistré dans assignments.py. Les collecteurs génériques restent utilisables. Le contrat evaluation.yaml est distinct de learning.yaml et du barème historique CLI.
+
+### 5.1 Définir la notation APPSEC
+
+Le manifeste facultatif `labs/GHDE-APPSEC-001/evaluation.yaml` contient :
+
+```yaml
+schema_version: 1
+lab_id: GHDE-APPSEC-001
+lab_version: 0.1.0-draft
+
+evaluation:
+  id: appsec-evaluation
+  title: Application Security — Juice Shop
+  evaluator: juice_shop
+  exercise_id: APPSEC-JUICE-ASSIGNED
+  collector_id: juice-progress
+  objectives: assigned_challenges
+  scoring:
+    method: weighted_difficulty
+    weights:
+      "1": 1
+      "2": 2
+      "3": 3
+      "4": 4
+      "5": 5
+      "6": 6
+  passing_threshold: 70
+  publication:
+    mode: manual
+```
+
+Le seul évaluateur enregistré dans ce sprint est juice_shop. Les identifiants de lab, version, exercice et collecteur doivent correspondre à la définition APPSEC. Les méthodes sont weighted_difficulty (1 à 6), equal (tous à 1) ou custom (poids pour chaque niveau entiers de 1 à 1000). passing_threshold est un pourcentage de 0 à 100 ou null. Les paramètres effectifs sont versionnés par le catalogue et l'affectation dans SQLite ; les modifications dashboard ne changent pas le manifeste. Le calcul utilise une preuve officielle et la sélection individuelle. Les futurs évaluateurs manuels ou composites demanderont un adaptateur dédié et leur propre contrat de critères. Pas d’évaluation automatique du code, des fichiers ou configurations dans ce sprint ; les collecteurs d'artefacts restent indépendants.
 
 ## 6. Catalogue livré
 

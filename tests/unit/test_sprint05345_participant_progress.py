@@ -119,7 +119,7 @@ class ParticipantProgressTests(unittest.TestCase):
         self.setup_portal();self.activate('p1')
         page=self.portal.get(f'/participant/s/{self.s["p1"]}/')
         self.assertIn('Ma progression',page.text)
-        self.assertIn('portal.js?v=05.3.4.10',page.text)
+        self.assertIn('portal.js?v=05.3.5.2',page.text)
         self.assertIn('portal.css?v=05.3.4.7',page.text)
         self.assertIn('progress-refresh',page.text)
         self.assertEqual(self.request('p1').headers['cache-control'],'no-store')

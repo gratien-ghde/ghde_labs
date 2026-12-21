@@ -163,6 +163,9 @@
               await api(path(g.id)+'/learning-configurations','POST','learning-configure',{lab_id:s.lab_id,targets:[{session_id:s.id,revision:s.learning.revision}],learning:v});
               await refresh();feedback('Pedagogical scope updated. No Docker changes.');
             }),!s.learning.editable));
+          actions.append(button('Configure evaluation',()=>window.GHDEEvaluation.configure(
+            window.GHDEEvaluation.sessionUrl(s.id),'Evaluation — '+p.display_name,
+            async()=>{await refresh();feedback('Evaluation rules saved. Existing results unchanged.');}),!s.learning.editable));
           actions.append(button('History',async()=>{
             const data=await api(path(g.id)+'/assignments/'+encodeURIComponent(s.id)+'/history');
             const history=$('assignment-history');history.replaceChildren();

@@ -1,5 +1,16 @@
 # Changelog
 
+## Sprint 05.3.5.2.1 — Evaluation result validation hotfix
+- Fix false stale-deployment detection for legacy Docker observations that omitted container IDs. New lifecycle observations include the ID; known container mismatch still blocks transitions.
+- Open evaluation details inline below the chosen result; local loading/error/retry feedback, one show/hide control, retained expansion on validation/publication, explicit transition-block reasons.
+- No database migration or image rebuild. Existing scores and evidence remain unchanged.
+
+## Sprint 05.3.5.1–2 — Evaluation contract and Juice Shop
+- Add registered evaluation adapters and versioned lab evaluation manifests, normalized 0–100% scores, optional passing threshold, immutable rule/result snapshots and separate validation/publication events.
+- Juice Shop grades only officially collected assigned objectives, with equal, difficulty-weighted or custom difficulty weights. Missing evidence is not a zero; unavailable selected objectives block grading. All available mode explicitly excludes Docker-disabled objectives.
+- Configure at lab catalogue and override per participant. Group/individual evaluation, detail/history, explicit validation with feedback then publication, and a separate participant read-only published-result panel.
+- Additive SQLite tables; no Docker rebuild, reprovision or Moodle dependency. Manual rubric and composite evaluators remain future work; automatic code/files/configuration evaluation is excluded from current scope.
+
 ## Sprint 05.3.4.10 — Participant live progress hotfix
 - Both participant refresh controls and initial portal loading query the owned running Juice Shop instance, with the current assigned challenges and an explicit observation timestamp.
 - Live preview uses the existing bounded runtime adapter and normalization, a session-scoped same-origin endpoint, a shared lifecycle lock and a short per-session refresh interval. Stopped labs may show the last stored trainer observation, explicitly labelled.

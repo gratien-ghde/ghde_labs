@@ -27,6 +27,7 @@
 | `learning/repository.py`, `artifacts.py` | Stockage pédagogique | SQLiteLearningStore, FilesystemArtifactStore |
 | `learning/collectors.py`, `progress.py` | Collecte | CollectionEngine, normalisation des challenges |
 | `learning/assignments.py`, `appsec.py` | Configuration affectée | registre de schémas, révisions et projection des objectifs |
+| `learning/evaluation/` | Contrat d’évaluation, registre, règles et résultats | EvaluationEngine, EvaluationCatalog, SQLiteEvaluationStore, JuiceShopEvaluator |
 | `learning/workspace.py`, `exchange.py`, `corrections.py` | Flux documentaires | snapshot normalisé, remise de documents, diffusion de corrigés |
 | `learning/webgoat*.py` | Ancien collecteur | code conservé ; collecte active WebGoat retirée |
 | `integrations/contracts.py` | Contrats futurs | ExternalIdentityRef, ExternalActivityRef, LearningResultRef |
@@ -47,15 +48,16 @@ Les deux processus utilisent le même répertoire racine. Le portail construit s
 | lab.yaml | labs/<ID>/lab.yaml | Identité, version, runtime, services, accès |
 | compose.yaml | labs/<ID>/compose.yaml | Services, ports, limites, volumes |
 | learning.yaml | labs/<ID>/learning.yaml | Exercices et collecteurs |
+| evaluation.yaml | labs/GHDE-APPSEC-001/evaluation.yaml | Évaluateur, barème par défaut et seuil ; facultatif pour les autres labs |
 | participants.example.json | config/ | Import de groupe (exemple, pas DB) |
 | deployment*.yaml | config/ | Adresse de publication et listener |
 | schemas/*.schema.json | schemas/ | Validation des manifestes |
 | Dockerfile | images/terminal/ | Construction image partagée |
 
-Le catalogue correspond aux fichiers effectivement chargés, non aux anciens exemples de README. Le dépôt ne contient pas de `evaluation.yaml` opérationnel à ce stade.
+Le catalogue correspond aux fichiers effectivement chargés, non aux anciens exemples de README. Le manifeste d’évaluation est validé par le code de l’adaptateur. Les révisions personnalisées sont stockées dans SQLite et la définition effective est figée dans chaque résultat.
 
 ## 4. Frontières d'évolution
 
-Les futurs évaluateurs devront consommer des observations persistées, pas du JavaScript du dashboard. L'intégration Moodle utilisera des références externes authentifiées ; le stockage des preuves doit rester indépendant du LMS. La configuration technique, pédagogique et commerciale ne doit pas être mélangée dans Compose.
+Le moteur d’évaluation utilise des observations persistées, pas des scores transmis par le navigateur. Le mode de progression directe reste séparé. Le portail expose seulement le résultat publié de sa session autorisée. Les autres évaluateurs pourront étendre le registre sans déplacer le calcul dans le dashboard. L'intégration Moodle utilisera des références externes authentifiées ; le stockage des preuves doit rester indépendant du LMS. La configuration technique, pédagogique et commerciale ne doit pas être mélangée dans Compose.
 
 Voir [inventaire des interfaces](INTERFACES.md) pour les chemins API et la CLI.

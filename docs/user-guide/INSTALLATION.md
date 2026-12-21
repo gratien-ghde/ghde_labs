@@ -1,6 +1,6 @@
 # Installation et démarrage
 
-Ce guide concerne la version 05.3.4.10 (correctif de progression participant). Toutes les commandes Windows sont à lancer dans PowerShell depuis la racine du projet. Les commandes Docker supposent un moteur Linux disponible dans Docker Desktop. Aucun Moodle n'est nécessaire.
+Ce guide concerne la version 05.3.5.2 (socle d’évaluation et Juice Shop). Toutes les commandes Windows sont à lancer dans PowerShell depuis la racine du projet. Les commandes Docker supposent un moteur Linux disponible dans Docker Desktop. Aucun Moodle n'est nécessaire.
 
 ## 1. Prérequis
 

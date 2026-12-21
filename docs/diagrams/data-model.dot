@@ -11,5 +11,6 @@ digraph G {
  sessions -> deliveries [label="1:N"]; deliveries [label="correction_releases\ndocument_deliveries"];
  attempts -> events [label="1:N"]; attempts -> artifacts [label="1:N"]; attempts -> assessments [label="1:N"];
  events [label="learning_events"]; artifacts [label="learning_artifacts"]; assessments [label="learning_assessments"];
+ sessions -> results [label="1:N"]; results [label="evaluation_results_v1",fillcolor="#dcfce7"]; results -> transitions [label="1:N"]; transitions [label="evaluation_transitions_v1"]; rules [label="evaluation_rule_revisions_v1"]; rules -> results [label="snapshot",style=dashed]; artifacts -> results [label="preuve",style=dashed];
  artifacts -> blob [label="ID / hash",style=dashed]; blob [shape=cylinder,label="*.blob sur disque",fillcolor="#dcfce7"];
 }

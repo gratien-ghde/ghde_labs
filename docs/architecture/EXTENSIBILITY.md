@@ -34,19 +34,23 @@ WebGoat/WebWolf restent accessibles pour la pratique, mais la collecte WebGoat e
 
 Le formateur envoie des documents à workspace/exchange, publie explicitement les corrections depuis le dossier hôte correction et consulte l'historique. Ces opérations ne sont pas la soumission officielle de travaux. L'éditeur permet au participant de manipuler ses fichiers ; aucune remise formelle horodatée à l'initiative du participant n'est livrée.
 
-Il existe une primitive d'assessment CLI : learning assessment-add enregistre score, max_score, feedback, source et date sur une tentative dont l'exercice a un max_score, sans moteur automatique. Le dashboard participant affiche de la progression, pas une note publiée. Aucun evaluation.yaml, registre d'évaluateurs ou état Draft/Validated/Published n'est encore opérationnel.
+Il existe une primitive d'assessment CLI : learning assessment-add enregistre toujours le score manuel historique d’une tentative. Le nouveau moteur est distinct de cette primitive. Il charge le manifeste evaluation.yaml, choisit un adaptateur enregistré, résout règles catalogue/participant et fige le contexte (version du lab, du manifeste et d’adaptateur, affectation et définition de collecte). Le premier adaptateur utilise la collecte officielle Juice Shop : une nouvelle tentative, preuve persistée, normalisée et vérifiée par hash.
+
+Le contrat de résultat expose status, earned_points, max_points, score_percent (0 à 100, arrondi à deux décimales), passed si un seuil est défini, critères et message. Au choix : un point par challenge, pondération difficulté 1 à 6, ou poids personnalisés positifs entiers. Seuls les objectifs affectés comptent ; en mode all, les objectifs désactivés dans Docker sont explicitement exclus. En mode selected, tout objectif manquant/désactivé/inconnu rend la note indéterminée. Une erreur de collecte n'est jamais un zéro.
+
+Les règles sont héritées du YAML, puis éventuellement surchargées par le formateur au niveau catalogue puis par affectation. Le YAML n'est pas réécrit. Un parcours accompagné peut évoluer ; pour le mode autonome, une règle individuelle explicite enregistrée avant provisionnement est requise et verrouillée après NEW. Une modification de règle ou d'affectation impose une nouvelle évaluation avant validation/publication. Un changement de preuve ou de conteneur observé invalide le brouillon. Une note déjà publiée reste historique.
+
+États distincts : résultat draft, validated (feedback facultatif), published. Le formateur déclenche le calcul sur un ou plusieurs participants, valide et publie individuellement. Le portail ne reçoit que la dernière version publiée de sa propre session. Une note ne certifie pas l'intégrité de l'application volontairement vulnérable ; elle reflète une observation normalisée du runtime, dans un environnement de formation maîtrisé.
 
 ## 5. Prochains travaux (prévision, pas implémenté)
 
-- 05.3.5.1 : contrat d'évaluateur, résultats et versions de règles ; registre.
-- 05.3.5.2 : évaluateur Juice Shop pondéré par difficulté et objectifs affectés.
 - 05.3.5.3 : notation manuelle à grille configurable, administration et import/export.
-- 05.3.5.4 : tests de code de référence exécutés avec isolation.
+- 05.3.5.4 réservé : évaluateurs automatiques de code, fichiers et configurations retirés de la feuille de route immédiate.
 - 05.3.5.5 : évaluateur composite.
-- 05.4/05.5 : validation/publication, exports, soumission des livrables.
-- 06 : scénario et vérifications IT/OT.
+- 05.4/05.5 : bilans, exports, publication avancée, soumission des livrables.
+- 06 : scénario et évaluateurs spécifiques IT/OT à concevoir selon le contenu pédagogique.
 - 08 : connecteur Moodle optionnel, synchronisation d'une note pratique publiée.
 
-Une évaluation doit rester distincte de la preuve et du calcul global LMS. Ne pas permettre la saisie de scripts arbitraires dans le dashboard. Les critères et barèmes doivent être versionnés avec chaque résultat ; le score absent doit rester distinct de zéro. Moodle pourra prendre en charge les QCM/H5P et consolider la note globale, sans devenir une dépendance du présentiel.
+Une évaluation reste distincte de la preuve et du calcul global LMS. Ne pas permettre la saisie de scripts arbitraires dans le dashboard. Moodle pourra prendre en charge les QCM/H5P et consolider la note globale, sans devenir une dépendance du présentiel. Le contrat interne n'est pas encore un connecteur Moodle/LTI.
 
 Sources : `learning/manifest.py`, `learning/engine.py`, `learning/collectors.py`, `learning/assignments.py`, `learning/appsec.py`, `application/progress_management.py`, `application/participant_progress.py`, `integrations/contracts.py`.

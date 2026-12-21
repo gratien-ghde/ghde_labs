@@ -43,6 +43,8 @@ class LearningManagement:
         self.correction_factory = correction_factory
         self.repository = learning.repository
         self.delivery_factory = delivery_factory
+        from ..learning.evaluation.engine import EvaluationEngine
+        self.evaluation = EvaluationEngine(learning, collection_factory)
 
     def refresh_juice_catalogue(self):
         return self.collection_factory().refresh_juice_catalogue()

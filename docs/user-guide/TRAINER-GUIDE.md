@@ -96,7 +96,23 @@ Placer le corrigé de référence dans labs/<ID>/correction sur l'hôte. Il n'es
 5. Si definition_changed, reconfigurer si nécessaire puis recollecter. Si catalogue incomplet, rafraîchir la référence et vérifier la version Docker.
 6. Download progress JSON si besoin hors ligne. Le participant peut actualiser sa progression directement sur son instance RUNNING. Cette lecture ne crée pas de tentative ni d'artefact ; la collecte formateur reste nécessaire pour enregistrer une observation officielle.
 
-Aucun WebGoat Collect actif dans cette version ; les applications WebGoat/WebWolf restent disponibles. L'historique ancien n'est pas effacé. Pas de calcul automatique ni publication de note, prévue dans les prochains sprints.
+Aucun WebGoat Collect actif dans cette version ; les applications WebGoat/WebWolf restent disponibles. L'historique ancien n'est pas effacé. La progression n'est pas une note. Le moteur d'évaluation ci-dessous utilise la même source, mais effectue sa propre collecte officielle.
+
+### 9.1 Définir les règles de notation
+
+1. Dans Lab catalog, ouvrir GHDE-APPSEC-001, onglet Evaluation. Le barème par défaut est la difficulté (1 à 6 points), avec un seuil de 70 %. Choisir Equal, Weighted difficulty ou Custom. En Custom, associer un poids entier positif à chaque niveau. Le seuil peut être désactivé.
+2. Dans Groups, vérifier les objectifs affectés à chaque participant. Configure evaluation permet une règle spécifique à cette affectation. Le même bouton est disponible dans Learning. Reset revient aux règles héritées du catalogue. Les personnalisations n'écrasent pas le YAML.
+3. En mode accompagné, les règles peuvent évoluer à chaud. En mode autonome, enregistrer une règle individuelle explicite avant le provisionnement (bloquée après NEW) ; le workflow commercial automatisé n'est pas livré.
+
+### 9.2 Calculer et publier
+
+1. Dans Learning, sélectionner le groupe et le lab APPSEC. Dans Evaluation, choisir les participants et Evaluate selected ou Evaluate sur la ligne individuelle. La session doit être RUNNING pour une collecte récente.
+2. Le service collecte puis calcule un brouillon ; une collecte échouée donne un résultat indisponible, pas zéro. Un objectif explicitement affecté mais indisponible bloque la note. En mode all, les challenges désactivés pour Docker sont mentionnés et exclus des points possibles.
+3. Results ouvre le participant ; Evaluation history et View details montrent le résultat, ses points, le seuil, les critères et la preuve. Saisir éventuellement un retour et cliquer Validate result.
+4. Cliquer Publish result et confirmer. La note et le feedback deviennent visibles dans Mon évaluation du portail de ce participant. La progression directe reste indépendante.
+5. Pour changer le barème ou reprendre une collecte, relancer Evaluate, puis valider et publier la nouvelle version. Une version publiée antérieure reste conservée ; une preuve devenue obsolète ou une règle modifiée exige une nouvelle évaluation avant publication. La publication en lot n'est pas encore disponible.
+
+Exemple : difficulté 1 résolue, difficulté 2 non résolue : 1/3 points = 33,33 %. Un résultat complet peut être exactement 0 %. Un résultat absent est affiché sans note.
 
 ## 10. Messagerie pédagogique
 

@@ -1,6 +1,6 @@
 # GHDE-Labs
 
-**Package :** 0.3.0.dev0 • **Référence fonctionnelle :** Sprint 05.3.4.10 • **Documentation :** 05.3.4.10 (20 décembre 2026).
+**Package :** 0.3.0.dev0 • **Référence fonctionnelle :** Sprint 05.3.5.2 • **Documentation :** 05.3.5.2 (21 décembre 2026).
 
 Plateforme de travaux pratiques de GHDE Formation : catalogue, environnements Docker individuels, portail participant, espace de travail, collecte des livrables et progression pédagogique. Fonctionne indépendamment de Moodle. Prototype local/formation maîtrisée ; **non destiné à une exposition publique**.
 
@@ -45,7 +45,7 @@ Dashboard local : http://127.0.0.1:8765/ ; portail : http://localhost:8766/parti
 | GHDE-APPSEC-001 — Secure Development | development | Workstation + Juice Shop + WebGoat/WebWolf |
 | GHDE-OT-001 — Segmentation IT/OT | planned | Workstation ; topologie industrielle à développer |
 
-Les résultats Juice Shop sont des observations, pas des notes. La collecte WebGoat a été retirée ; WebGoat et WebWolf restent disponibles. La notation automatique et Moodle ne sont pas implémentés.
+La progression Juice Shop reste distincte de la notation. Depuis 05.3.5.2, Learning permet de calculer une note en pourcentage à partir d’une collecte officielle, de la valider et de la publier individuellement. Les règles sont définies dans `labs/GHDE-APPSEC-001/evaluation.yaml`, personnalisables au catalogue et par affectation. La collecte WebGoat a été retirée ; WebGoat et WebWolf restent disponibles. Aucun connecteur Moodle, évaluateur de code ou de fichiers/configurations n’est livré.
 
 ## Documentation
 

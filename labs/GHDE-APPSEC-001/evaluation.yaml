@@ -1,0 +1,23 @@
+schema_version: 1
+lab_id: GHDE-APPSEC-001
+lab_version: 0.1.0-draft
+
+evaluation:
+  id: appsec-evaluation
+  title: Application Security — Juice Shop
+  evaluator: juice_shop
+  exercise_id: APPSEC-JUICE-ASSIGNED
+  collector_id: juice-progress
+  objectives: assigned_challenges
+  scoring:
+    method: weighted_difficulty
+    weights:
+      "1": 1
+      "2": 2
+      "3": 3
+      "4": 4
+      "5": 5
+      "6": 6
+  passing_threshold: 70
+  publication:
+    mode: manual

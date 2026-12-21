@@ -139,6 +139,21 @@ Le dashboard écoute uniquement sur loopback. Les routes /api/v1 sont internes �
 | POST | `/api/v1/messages/groups/{group_id}/send` | `send` |
 | POST | `/api/v1/messages/groups/{group_id}/read` | `read` |
 
+### routes/evaluation.py
+
+Routes privées du dashboard, sous le préfixe `/api/v1/evaluation`. Les mutations utilisent la protection same-origin existante et le jeton de version des règles ; aucun score arbitraire fourni par le navigateur.
+
+| Méthode | Route relative au préfixe | Rôle |
+|---|---|---|
+| GET / POST | `/labs/{lab_id}` | Règles catalogue, lecture / configuration |
+| GET / POST | `/sessions/{session_id}/configuration` | Règles effectives / surcharge de l’affectation |
+| GET | `/groups/{group_id}/labs/{lab_id}` | Synthèse avec dernier brouillon et publication |
+| POST | `/evaluate` | Déclenchement asynchrone, cibles explicites |
+| GET | `/sessions/{session_id}/results?offset=0` | Historique paginé |
+| GET | `/sessions/{session_id}/results/{result_id}` | Détail et preuve de résultat |
+| POST | `/sessions/{session_id}/results/{result_id}/validate` | Validation et feedback |
+| POST | `/sessions/{session_id}/results/{result_id}/publish` | Publication explicitement confirmée |
+
 ### routes/participant_access.py
 
 | Méthode | Route | Handler |
@@ -175,6 +190,7 @@ Le dashboard écoute uniquement sur loopback. Les routes /api/v1 sont internes �
 | POST | `/participant/api/launch` | `legacy_launch` |
 | POST | `/participant/api/logout` | `legacy_logout` |
 | GET | `/participant/s/{session_id}/api/session` | `session` |
+| GET | `/participant/s/{session_id}/api/evaluation` | Dernier résultat publié et feedback de la seule session autorisée (aucun brouillon) |
 | GET | `/participant/s/{session_id}/api/progress` | `progress` (observation persistée) |
 | POST | `/participant/s/{session_id}/api/progress/refresh` | `refresh_progress` (lecture directe, action participant-progress-refresh, objet JSON vide) |
 | GET | `/participant/s/{session_id}/api/chat` | `chat_conversations` |

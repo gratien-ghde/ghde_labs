@@ -41,6 +41,9 @@ Un fichier .blob n'est pas nécessairement un fichier texte : pour un artefact d
 | learning_assessments | id PK, attempt_id FK | score, max_score, feedback, source, created_at |
 | learning_correction_releases | id PK, session_id FK, batch_id | identité lab, destination, état, fichiers JSON, erreur, date |
 | learning_document_deliveries | id PK, session_id FK, unique batch/session | cible, fichiers JSON, état, erreur, dates |
+| evaluation_rule_revisions_v1 | (scope, target, lab_id, lab_version, evaluation_id, revision) PK | Révision du barème, hash manifeste, settings JSON ou null (héritage), date |
+| evaluation_results_v1 | id PK, session_id FK, unique session/évaluation/number | Contexte figé (règles, affectation, définition), résultat normalisé, preuve, date |
+| evaluation_transitions_v1 | (result_id, state) PK/FK | Validation/publication, date, source, feedback |
 | chat_v1_settings | group_id PK/FK | enabled, allow_private, allow_group |
 | chat_v1_messages | id entier auto-incrémenté | group_id, channel, target_pid, sender_role/pid/name, texte, dates |
 | chat_v1_reads | (group_id, channel, target_pid, reader_pid) PK | last_id, curseur de lecture |
@@ -52,6 +55,7 @@ PK = clé primaire ; FK = clé étrangère. Les relations fonctionnelles ne sont
 - Les imports JSON sont atomiques et idempotents ; dry-run s'exécute en mémoire sans créer/modifier la DB réelle.
 - SQLite active foreign_keys et utilise des transactions immédiates pour les mutations résolues localement.
 - Une tentative fige la définition effective et le hash du manifeste. Une nouvelle collecte dashboard crée une nouvelle tentative.
+- L’évaluation enregistre un nouveau résultat par exécution. Le contexte, les critères, les points et le hash de preuve ne sont pas réécrits lors de la validation ou publication. La dernière version publiée demeure accessible même si un brouillon ultérieur échoue.
 - La collecte snapshot conserve le SHA-256 et les limites de taille ; l'export vérifie l'intégrité, les chemins et l'inventaire avant restitution.
 - Les documents envoyés et corrections publiées gardent un historique de livraison. L'opération Docker elle-même n'est pas une transaction SQLite.
 - Les accès et le chat sont liés aux identités/affectations et non aux ports ou conteneurs. Les messages sont en clair dans SQLite ; le curseur de lecture est individuel.

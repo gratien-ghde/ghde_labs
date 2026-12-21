@@ -365,3 +365,10 @@ td { color: #b7c3d5; border-top: 1px solid #202c40; padding: 13px 16px; font-siz
 .learning-artifacts-collapse>summary{cursor:pointer;margin:0;padding:12px 0;list-style-position:inside}
 .learning-artifacts-collapse[open]>summary{border-bottom:1px solid #293953}
 .learning-artifacts-collapse>summary:focus-visible{outline:2px solid #8cc2ff;outline-offset:3px}
+
+/* Evaluation rules, results and percentage history */
+.evaluation-weights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.evaluation-weights input{width:100%;min-width:0}
+#learning-evaluation-panel td:last-child .action-button{margin:2px 4px 2px 0}
+#learning-evaluation-panel td strong{font-variant-numeric:tabular-nums}
+@media(max-width:600px){.evaluation-weights{grid-template-columns:repeat(2,minmax(0,1fr))}}

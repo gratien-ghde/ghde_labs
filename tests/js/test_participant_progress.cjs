@@ -16,13 +16,14 @@ const document={getElementById:get,createElement:()=>new Element(),
 const sid='12345678-1234-1234-1234-123456789abc';
 const base='/participant/s/'+sid+'/';
 const calls=[];
-let solved=0,status='collected',pending;
+let solved=0,status='collected',pending,published=null;
 async function fetch(url,options){
   calls.push({url,options});
   let result;
   if(url===base+'api/session')result={session_id:sid,display_name:'P1',group_name:'G',
     participant_id:'p1',lab_id:'GHDE-APPSEC-001',lab_version:'0.1.0-draft',state:'RUNNING',
     availability:'READY',expires_at:2000000000,access:[]};
+  else if(url===base+'api/evaluation')result={session_id:sid,published};
   else if(url===base+'api/progress/refresh'){
     assert.equal(options.method,'POST');
     assert.equal(options.headers['X-GHDE-Action'],'participant-progress-refresh');
@@ -41,6 +42,14 @@ const count=()=>calls.filter(c=>c.url.endsWith('/progress/refresh')).length;
 const ratio=()=>get('progress-results').children[0].children[0].children[1].textContent;
 (async()=>{
   await tick();assert.equal(count(),1);assert.equal(ratio(),'0 / 1');
+  assert.match(get('evaluation-status').textContent,/Aucun résultat publié/);
+  published={title:'Application Security',version:1,published_at:'2026-12-21T08:00:00Z',
+    score_percent:50,earned_points:1,max_points:2,passing_threshold:70,passed:false,feedback:'Continuez',
+    criteria:[{title:'First',excluded:false,earned_points:1,max_points:2}]};
+  await get('evaluation-refresh').onclick();
+  assert.match(get('evaluation-status').textContent,/Résultat publié/);
+  assert.match(get('evaluation-results').children[0].children[0].children[1].textContent,/50 %/);
+  assert(get('evaluation-results').children.some(c=>c.textContent==='Continuez'));
   solved=1;await get('progress-refresh').onclick();assert.equal(count(),2);assert.equal(ratio(),'1 / 1');
   solved=0;await get('refresh').onclick();await tick();assert.equal(count(),3);assert.equal(ratio(),'0 / 1');
   status='busy';await get('progress-refresh').onclick();
@@ -51,6 +60,7 @@ const ratio=()=>get('progress-results').children[0].children[0].children[1].text
   const reading=get('progress-refresh').onclick();
   await get('refresh').onclick();assert.equal(count(),5); // no duplicate live request
   events['ghde-chat-expired']();resolve();await reading;
+  assert(get('participant-evaluation').hidden);assert.equal(get('evaluation-results').children.length,0);
   assert(get('participant-progress').hidden);assert.equal(get('progress-results').children.length,0);
   console.log('PASS: live progress on load and both refresh buttons, busy handling, stale response invalidation');
 })().catch(error=>{console.error(error);process.exitCode=1;});
