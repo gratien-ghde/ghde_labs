@@ -47,6 +47,9 @@
     $('learning-workspace-collect').disabled=locked||archived||!selected.size||selected.size>100;
     $('learning-workspace-export').disabled=locked||!selected.size||selected.size>100;
     $('learning-collect').disabled=locked||archived||!scope?.exercises.length||!selected.size||selected.size>100;
+    $('learning-archive-export').disabled=locked||!selected.size||selected.size>100;
+    $('learning-archive-file').disabled=locked||!scope;
+    $('learning-archive-import').disabled=locked||!scope||!$('learning-archive-file').files.length;
     $('learning-export').disabled=locked||!selected.size||selected.size>100||!scope?.sessions.some(r=>selected.has(r.id)&&r.artifact_count>0);
     $('learning-release').disabled=locked||archived||!selected.size||selected.size>100||!files.size;
     $('learning-ops-refresh').disabled=locked;
@@ -313,7 +316,7 @@
   function renderEvaluationHistory(root,row){
     const status=evaluation?.participants?.find(r=>r.session_id===row.id);
     if(!status&&!evaluationHistory?.results?.length)return;
-    const section=el('section',undefined,'learning-participant-config');
+    const section=el('section',undefined,'learning-detail-section learning-evaluation-section');
     const header=el('div',undefined,'panel-heading');header.append(el('h3','Evaluation','learning-subhead'));
     if(status)header.append(evaluationButton('Evaluate',()=>evaluateTargets([row.id]),!!status.error||!status.context_token),
       evaluationButton('Configure evaluation',()=>ev.configure(ev.sessionUrl(row.id),'Evaluation — '+row.display_name,
@@ -481,10 +484,12 @@
     const sid=detailId;
     renderParticipantConfiguration(root,row);
     renderEvaluationHistory(root,row);
+    const workspaceSection=el('section',undefined,'learning-detail-section');
+    root.append(workspaceSection);
     const snapshot=detail.workspace;
-    root.append(el('h3','Latest workspace capture','learning-subhead'));
+    workspaceSection.append(el('h3','Workspace files — latest capture','learning-subhead'));
     if(!snapshot||snapshot.status==='not_collected'){
-      root.append(el('p','No workspace capture yet. Select this participant and click Collect workspace.','panel-subtitle'));
+      workspaceSection.append(el('p','No workspace capture yet. Select this participant and click Collect workspace.','panel-subtitle'));
     }else{
       const latest=el('div',undefined,'learning-operation');
       const status=snapshot.status==='ready'?'collected':snapshot.status;
@@ -502,23 +507,33 @@
           latest.append(listing);
         }
       }
-      root.append(latest);
-      if(['ready','empty'].includes(snapshot.status))root.append(button('Download latest workspace ZIP',()=>saveDownload(base+'/workspaces/export','learning-workspace-export',
+      workspaceSection.append(latest);
+      if(['ready','empty'].includes(snapshot.status))workspaceSection.append(button('Download latest workspace ZIP',()=>saveDownload(base+'/workspaces/export','learning-workspace-export',
         {group_id:scope.group_id,lab_id:scope.lab_id,session_ids:[sid]},'workspace-'+row.participant_id+'.zip')));
     }
+    const artifactPanel=el('section',undefined,'learning-detail-section');
+    artifactPanel.append(el('h3','Collected artifacts','learning-subhead'));root.append(artifactPanel);
     const artifactSection=el('details',undefined,'learning-artifacts-collapse');
     const artifactSid=detailId;
     artifactSection.open=artifactExpanded.get(artifactSid)===true;
     artifactSection.append(el('summary','Artifacts ('+detail.artifacts.length+') · history','learning-subhead'));
     artifactSection.addEventListener('toggle',()=>artifactExpanded.set(artifactSid,artifactSection.open));
-    root.append(artifactSection);
+    artifactPanel.append(artifactSection);
     if(!detail.artifacts.length)artifactSection.append(el('p','No stored artifacts yet.','panel-subtitle'));
     for(const a of [...detail.artifacts].sort((a,b)=>b.created_at.localeCompare(a.created_at)||b.attempt_number-a.attempt_number)){
       const line=el('div',undefined,'learning-artifact-row'),name=el('div');
       name.append(el('strong',a.name+(a.kind==='directory'?'.zip':'')),el('small',a.exercise_id+' · attempt '+a.attempt_number+' · '+(a.label||a.source)));
       const meta=el('div');meta.append(el('small',bytes(a.size_bytes)),el('small',date(a.created_at)));
       const sid=detailId;
-      line.append(name,meta,button('Download',()=>saveDownload(sessionPath(sid)+'/artifacts/'+enc(a.id)+'/download',null,null,a.name+(a.kind==='directory'?'.zip':''))));artifactSection.append(line);
+      const actions=el('div',undefined,'learning-artifact-actions');
+      actions.append(button('Download',()=>saveDownload(sessionPath(sid)+'/artifacts/'+enc(a.id)+'/download',null,null,a.name+(a.kind==='directory'?'.zip':''))));
+      const remove=button('Delete',async()=>{
+        if(!confirm('Permanently delete '+a.name+'? Collection history will remain. Evidence pinned to an evaluation cannot be deleted.'))return;
+        await api(sessionPath(sid)+'/artifacts/'+enc(a.id)+'/delete','learning-artifact-delete',{confirmed:true});
+        await loadScope(true);feedback('Artifact deleted.');
+      });
+      remove.className='action-button learning-danger';actions.append(remove);
+      line.append(name,meta,actions);artifactSection.append(line);
     }
     const attemptSection=el('details',undefined,'learning-artifacts-collapse learning-attempts-collapse');
     attemptSection.open=attemptExpanded.get(sid)===true;
@@ -534,7 +549,13 @@
         const events=d.events.filter(e=>e.event_type==='collection.result');
         if(!events.length)output.append(el('p','No automatic collection recorded.','panel-subtitle'));
         for(const e of events){const p=e.payload;const r=el('div',undefined,'learning-result-line');r.append(chip(p.status),document.createTextNode(' '+p.collector_id+' · '+date(e.created_at)+' · '+p.artifact_ids.length+' artifact(s)'+(p.error?' · '+p.error:'')));output.append(r);}
-        if(events.some(e=>e.payload.type==='progress'&&e.payload.status==='collected')){
+        for(const e of d.events.filter(e=>e.event_type==='artifact.deleted')){
+          output.append(el('p','Artifact deleted: '+e.payload.name+' · '+date(e.created_at),'panel-subtitle'));
+        }
+        for(const a of d.assessments||[]){
+          output.append(el('p','Manual assessment: '+a.score+' / '+a.max_score+' · '+date(a.created_at)+(a.feedback?' · '+a.feedback:'')));
+        }
+        if(events.some(e=>e.payload.type==='progress'&&e.payload.status==='collected'&&e.payload.artifact_ids.some(id=>d.artifacts.some(a=>a.id===id)))){
           const box=el('div');
           output.append(challengeToggle('Show stored progress','Hide stored progress',()=>box,
             ()=>api(sessionPath(sid)+'/attempts/'+enc(a.id)+'/progress'),row.display_name),box);
@@ -573,7 +594,7 @@
   }
   async function loadScope(preserve=false){
     const gid=$('learning-group').value,lid=$('learning-lab').value;
-    if(!preserve){selected.clear();files.clear();evaluationExpanded.clear();detailId=null;detail=null;$('learning-documents').value='';renderDocuments();}
+    if(!preserve){$('learning-archive-file').value='';selected.clear();files.clear();evaluationExpanded.clear();detailId=null;detail=null;$('learning-documents').value='';renderDocuments();}
     const old=$('learning-exercise').value;
     scope=null;corrections=[];pedagogy=null;evaluation=null;evaluationHistory=null;showEvaluation();renderPedagogy();clearProgress();metrics();renderSessions();renderExercises(old);renderCorrections();renderDetail();
     if(!gid||!lid)return;

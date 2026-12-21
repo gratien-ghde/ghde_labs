@@ -177,6 +177,8 @@ class EvaluationEngine:
             reason=None
             if record['state']=='published':
                 reason='This result has already been published.'
+            elif db.execute('SELECT 1 FROM evaluation_archive_origin_v1 WHERE result_id=?',(rid,)).fetchone():
+                reason='Imported historical evaluation; evaluate again before validation or publication.'
             elif record['result']['status']!='complete':
                 reason=record['result'].get('message') or 'Incomplete evaluation. Evaluate again.'
             elif self.store.withdrawn(db,sid):
@@ -289,6 +291,8 @@ class EvaluationEngine:
                 row=self.store.session(db,sid);ctx,_,error=self._context(db,row,self._manifest(row['lab_id']))
                 record=self.store.detail(db,sid,rid)
                 latest=self.store.latest(db,sid,record['evaluation_id'])
+                if db.execute('SELECT 1 FROM evaluation_archive_origin_v1 WHERE result_id=?',(rid,)).fetchone():
+                    raise ValidationError('Imported historical evaluation; evaluate again before publication')
                 if error or ctx['token']!=record['context']['token'] or latest['id']!=rid:
                     raise ValidationError('Evaluation is historical or configuration changed; evaluate again')
                 if not self._fresh_evidence(db,sid,record):
@@ -298,16 +302,25 @@ class EvaluationEngine:
                 self.store.transition(db,rid,state,feedback)
                 return self.store.detail(db,sid,rid)
 
-    def participant(self,row):
-        # Published records are immutable and intentionally independent of current
-        # configuration/runtime state. Do not send evidence, host IDs or drafts.
+    @staticmethod
+    def _participant_result(record):
+        result=record['result'];cfg=record['context']['rule']['configuration']
+        return {
+            'title':cfg['title'],'version':record['number'],'published_at':record['published_at'],
+            'score_percent':result['score_percent'],'earned_points':result['earned_points'],
+            'max_points':result['max_points'],'passing_threshold':cfg['passing_threshold'],
+            'passed':result['passed'],'feedback':record['feedback'],
+            'criteria':[{k:c[k] for k in ('title','state','earned_points','max_points','excluded')} for c in result['criteria']]}
+
+    def participant(self,row,offset=0):
+        # Published results only; never include host IDs, evidence, rules or drafts.
+        if type(offset) is not int or not 0<=offset<=1000000:
+            raise ValidationError('Invalid history offset')
+        sid=row['session_id']
         with self.store.transaction() as db:
-            record=self.store.published(db,row['session_id'])
-            if record is None:return {'session_id':row['session_id'],'published':None}
-            result=record['result'];cfg=record['context']['rule']['configuration']
-            return {'session_id':row['session_id'],'published':{
-                'title':cfg['title'],'version':record['number'],'published_at':record['published_at'],
-                'score_percent':result['score_percent'],'earned_points':result['earned_points'],
-                'max_points':result['max_points'],'passing_threshold':cfg['passing_threshold'],
-                'passed':result['passed'],'feedback':record['feedback'],
-                'criteria':[{k:c[k] for k in ('title','state','earned_points','max_points','excluded')} for c in result['criteria']]}}
+            records=self.store.published_history(db,sid,51,offset)
+            latest=self.store.published(db,sid)
+            return {'session_id':sid,
+                    'published':self._participant_result(latest) if latest else None,
+                    'history':[self._participant_result(r) for r in records[:50]],
+                    'has_more':len(records)>50}

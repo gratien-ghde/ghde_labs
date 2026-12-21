@@ -52,6 +52,15 @@
     </section>
     </div>
   </div>
+  <section class="panel learning-detail-panel" aria-labelledby="learning-archive-title">
+    <div class="panel-heading"><h2 id="learning-archive-title">Learning archive</h2></div>
+    <p class="panel-subtitle">Export selected participants’ evaluation history, collection attempts, events, assessments and artifact files. Restore trusted GHDE archives into matching existing sessions in this group and lab; records are never overwritten.</p>
+    <div class="learning-actions">
+      <button id="learning-archive-export" class="action-button" disabled>Export complete archive ZIP</button>
+      <label class="group-search-label">Archive ZIP <input type="file" id="learning-archive-file" accept=".zip,application/zip" disabled></label>
+      <button id="learning-archive-import" class="action-button primary" disabled>Import archive</button>
+    </div>
+  </section>
   <section id="learning-pedagogical-panel" class="panel learning-detail-panel" hidden>
     <div class="panel-heading"><h2>Pedagogical progress</h2></div>
     <p class="panel-subtitle">Juice Shop requires a running session. Archived sessions are excluded from group totals.</p>
@@ -95,5 +104,5 @@
 <script src="{{ url_for('static', path='/js/appsec_objectives.js') }}?v=05342" defer></script>
 <script src="{{ url_for('static', path='/js/assignment_dialog.js') }}?v=05342" defer></script>
 <script src="{{ url_for('static', path='/js/evaluation.js') }}?v=05352" defer></script>
-<script src="{{ url_for('static', path='/js/learning.js') }}?v=053521" defer></script>
+<script src="{{ url_for('static', path='/js/learning.js') }}?v=05353" defer></script>
 {% endblock %}

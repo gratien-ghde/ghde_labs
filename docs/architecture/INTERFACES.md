@@ -120,6 +120,9 @@ Le dashboard écoute uniquement sur loopback. Les routes /api/v1 sont internes �
 | POST | `/api/v1/learning/progress/export` | `export_progress` |
 | GET | `/api/v1/learning/sessions/{session_id}/artifacts/{artifact_id}/download` | `artifact` |
 | POST | `/api/v1/learning/export` | `export` |
+| POST | `/api/v1/learning/archive/export` | ZIP pédagogique versionné (sessions sélectionnées) |
+| POST | `/api/v1/learning/groups/{group_id}/labs/{lab_id}/archive/import` | Restauration same-origin, corps application/zip, identités existantes |
+| POST | `/api/v1/learning/sessions/{session_id}/artifacts/{artifact_id}/delete` | Suppression confirmée, preuve d’évaluation protégée |
 | POST | `/api/v1/learning/collect` | `collect` |
 | POST | `/api/v1/learning/workspaces/collect` | `collect_workspaces` |
 | POST | `/api/v1/learning/workspaces/export` | `export_workspaces` |
@@ -190,7 +193,7 @@ Routes privées du dashboard, sous le préfixe `/api/v1/evaluation`. Les mutatio
 | POST | `/participant/api/launch` | `legacy_launch` |
 | POST | `/participant/api/logout` | `legacy_logout` |
 | GET | `/participant/s/{session_id}/api/session` | `session` |
-| GET | `/participant/s/{session_id}/api/evaluation` | Dernier résultat publié et feedback de la seule session autorisée (aucun brouillon) |
+| GET | `/participant/s/{session_id}/api/evaluation` | Dernier résultat publié, historique publié paginé (`offset`, 50 résultats) et feedback de la seule session autorisée (aucun brouillon) |
 | GET | `/participant/s/{session_id}/api/progress` | `progress` (observation persistée) |
 | POST | `/participant/s/{session_id}/api/progress/refresh` | `refresh_progress` (lecture directe, action participant-progress-refresh, objet JSON vide) |
 | GET | `/participant/s/{session_id}/api/chat` | `chat_conversations` |

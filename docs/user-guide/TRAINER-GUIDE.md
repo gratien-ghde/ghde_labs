@@ -107,12 +107,25 @@ Aucun WebGoat Collect actif dans cette version ; les applications WebGoat/WebWol
 ### 9.2 Calculer et publier
 
 1. Dans Learning, sélectionner le groupe et le lab APPSEC. Dans Evaluation, choisir les participants et Evaluate selected ou Evaluate sur la ligne individuelle. La session doit être RUNNING pour une collecte récente.
-2. Le service collecte puis calcule un brouillon ; une collecte échouée donne un résultat indisponible, pas zéro. Un objectif explicitement affecté mais indisponible bloque la note. En mode all, les challenges désactivés pour Docker sont mentionnés et exclus des points possibles.
+2. Le service collecte puis calcule un brouillon ; une collecte échouée donne un résultat indisponible, pas zéro. Les challenges manquants (missing) ou inconnus (unknown) bloquent la note. Les challenges désactivés (disabled) sont exclus du barème dans tous les modes ; un barème vide ne donne aucune note.
 3. Results ouvre le participant ; Evaluation history et View details montrent le résultat, ses points, le seuil, les critères et la preuve. Saisir éventuellement un retour et cliquer Validate result.
 4. Cliquer Publish result et confirmer. La note et le feedback deviennent visibles dans Mon évaluation du portail de ce participant. La progression directe reste indépendante.
-5. Pour changer le barème ou reprendre une collecte, relancer Evaluate, puis valider et publier la nouvelle version. Une version publiée antérieure reste conservée ; une preuve devenue obsolète ou une règle modifiée exige une nouvelle évaluation avant publication. La publication en lot n'est pas encore disponible.
+5. Pour changer le barème ou reprendre une collecte, relancer Evaluate, puis valider et publier la nouvelle version. Une version publiée antérieure reste conservée et visible dans l’historique du participant ; une preuve devenue obsolète ou une règle modifiée exige une nouvelle évaluation avant publication. La publication en lot n'est pas encore disponible.
 
 Exemple : difficulté 1 résolue, difficulté 2 non résolue : 1/3 points = 33,33 %. Un résultat complet peut être exactement 0 %. Un résultat absent est affiché sans note.
+
+### 9.3 Archiver ou supprimer
+
+Dans Learning, sélectionner les participants et utiliser Export complete archive ZIP.
+L’archive contient résultats, transitions, barèmes historiques, feedbacks, tentatives,
+événements, évaluations manuelles et contenus d’artefacts. Import archive restaure
+les données dans les mêmes sessions existantes, sans écrasement ni doublon.
+Les archives ne sont pas signées : n'importer que des sauvegardes de confiance.
+Cette fonction n'est pas une sauvegarde intégrale du runtime ni un transfert
+automatique vers des sessions nouvellement créées.
+
+Dans Collected artifacts, Delete supprime un artefact après confirmation et
+journalise l’opération. Les preuves liées aux évaluations sont protégées.
 
 ## 10. Messagerie pédagogique
 

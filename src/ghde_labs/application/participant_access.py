@@ -157,15 +157,15 @@ class ParticipantAccess:
                     'source': 'live', 'status': 'not_running', 'observed_at': None}
         return result
 
-    def evaluation(self, token, expected_session_id):
+    def evaluation(self, token, expected_session_id, offset=0):
         """Published results only, scoped before and after the database read."""
         session_scope(expected_session_id)
         hashed=digest(token)
         row=self.adapter.authenticate(hashed,self.clock())
         if row['session_id']!=expected_session_id:
             raise AccessDenied('Participant session mismatch')
-        result=(self.evaluation_reader(row) if self.evaluation_reader else
-                {'session_id':expected_session_id,'published':None})
+        result=((self.evaluation_reader(row,offset) if offset else self.evaluation_reader(row)) if self.evaluation_reader else
+                {'session_id':expected_session_id,'published':None,'history':[],'has_more':False})
         current=self.adapter.authenticate(hashed,self.clock())
         if current['session_id']!=expected_session_id:
             raise AccessDenied('Participant session changed')

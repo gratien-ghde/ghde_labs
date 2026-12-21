@@ -11,7 +11,7 @@ STATES = ('solved','unsolved','missing','disabled','unknown')
 
 
 class JuiceShopEvaluator:
-    version = '1'
+    version = '2'
 
     def validate(self, config):
         if (config['exercise_id'],config['collector_id'],config['objectives']) != (
@@ -86,9 +86,8 @@ class JuiceShopEvaluator:
             elif type(difficulty) is not int or not 1<=difficulty<=6:
                 raise ValidationError('Invalid challenge difficulty in evidence')
             weight=config['scoring']['weights'].get(str(difficulty))
-            # "All available" explicitly excludes Docker-disabled objectives;
-            # selected unavailable objectives must block scoring, never drop out.
-            excluded_here=selection['mode']=='all' and state=='disabled'
+            # Disabled objectives do not contribute to any scoring denominator.
+            excluded_here=state=='disabled'
             points=None
             if excluded_here:
                 excluded+=1
@@ -99,7 +98,7 @@ class JuiceShopEvaluator:
                 incomplete=True
             criteria.append({'id':key,'title':c['name'],'category':c.get('category'),
                              'difficulty':difficulty,'state':state,'excluded':excluded_here,
-                             'earned_points':points,'max_points':weight})
+                             'earned_points':points,'max_points':None if excluded_here else weight})
         if selection['mode']=='selected' and (keys!=set(selection['keys']) or len(rows)!=len(selection['keys'])):
             raise ValidationError('Evidence does not match the assigned objectives')
         summary=observation.get('summary',{})
@@ -112,6 +111,7 @@ class JuiceShopEvaluator:
             raise ValidationError('Progress evidence has an invalid selection mode')
         if incomplete or not maximum:
             return EvaluationResult.unavailable('incomplete',
-                'One or more assigned objectives are unavailable or no objective can be scored. No score calculated.',criteria)
-        message=(f'{excluded} Docker-disabled objective(s) explicitly excluded by All available policy.' if excluded else '')
+                ('Missing or unknown objective(s); no score calculated.' if incomplete else
+                 'No eligible objective remains after exclusions; no score calculated.'),criteria)
+        message=(f'{excluded} Docker-disabled objective(s) explicitly excluded from scoring.' if excluded else '')
         return EvaluationResult.complete(earned,maximum,config['passing_threshold'],criteria,message)

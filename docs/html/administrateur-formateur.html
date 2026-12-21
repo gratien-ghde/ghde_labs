@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Manuel administrateur et formateur GHDE-Labs · 05.3.5.2</title><style>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Manuel administrateur et formateur GHDE-Labs · 05.3.5.3</title><style>
 :root{color-scheme:light;--ink:#172b42;--muted:#52677b;--line:#d8e2eb;--nav:#112337;--accent:#1c5fb0;--paper:#fff;--bg:#edf2f7}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:14px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,Segoe UI,sans-serif}
 aside{position:fixed;inset:0 auto 0 0;width:282px;overflow:auto;background:var(--nav);color:#e6f0fa;padding:24px 18px;z-index:2}
@@ -28,7 +28,7 @@ footer{max-width:1050px;color:var(--muted);margin:12px auto;font-size:13px}
 @media print{aside,.copy,.back{display:none}main{margin:0;padding:0}.hero{background:white;color:black;border-bottom:1px solid #999}.hero h1,.hero p{color:black}article{border:0;padding:12px;break-before:page}pre{background:#eee;color:black;white-space:pre-wrap}a{color:black}}
 
 .subnav{padding-left:22px;font-size:12px}</style></head>
-<body><aside><div class="brand">GHDE-Labs</div><div class="version">Documentation · 05.3.5.2<br>Baseline fonctionnelle 05.3.5.2</div>
+<body><aside><div class="brand">GHDE-Labs</div><div class="version">Documentation · 05.3.5.3<br>Baseline fonctionnelle 05.3.5.3</div>
 <a href="index.html">← Accueil de la documentation</a><label for="query">Rechercher dans ce manuel</label><input id="query" type="search" placeholder="Rechercher une rubrique"><div id="results" role="status" hidden></div><nav aria-label="Sommaire"><h2>Administration et exploitation</h2><a href="#doc-docs-user-guide-installation">Installation et démarrage</a><a href="#doc-docs-user-guide-trainer-guide">Manuel formateur</a><a href="#doc-docs-user-guide-maintenance">Maintenance et sauvegarde</a><a href="#doc-docs-user-guide-troubleshooting">Diagnostic et recette</a></nav></aside>
 <main id="top"><header class="hero"><h1>Manuel administrateur et formateur GHDE-Labs</h1><p>Installation, exploitation du dashboard, animation pédagogique, sauvegarde et diagnostic. Référence : 18 décembre 2026.</p></header>
 <article id="doc-docs-user-guide-installation" data-label="Installation et démarrage"><p class="label">docs/user-guide/INSTALLATION.md</p><h1
@@ -547,10 +547,10 @@ Evaluation, choisir les participants et Evaluate selected ou Evaluate
 sur la ligne individuelle. La session doit être RUNNING pour une
 collecte récente.</li>
 <li>Le service collecte puis calcule un brouillon ; une collecte échouée
-donne un résultat indisponible, pas zéro. Un objectif explicitement
-affecté mais indisponible bloque la note. En mode all, les challenges
-désactivés pour Docker sont mentionnés et exclus des points
-possibles.</li>
+donne un résultat indisponible, pas zéro. Les challenges manquants
+(missing) ou inconnus (unknown) bloquent la note. Les challenges
+désactivés (disabled) sont exclus du barème dans tous les modes ; un
+barème vide ne donne aucune note.</li>
 <li>Results ouvre le participant ; Evaluation history et View details
 montrent le résultat, ses points, le seuil, les critères et la preuve.
 Saisir éventuellement un retour et cliquer Validate result.</li>
@@ -559,13 +559,27 @@ deviennent visibles dans Mon évaluation du portail de ce participant. La
 progression directe reste indépendante.</li>
 <li>Pour changer le barème ou reprendre une collecte, relancer Evaluate,
 puis valider et publier la nouvelle version. Une version publiée
-antérieure reste conservée ; une preuve devenue obsolète ou une règle
-modifiée exige une nouvelle évaluation avant publication. La publication
-en lot n'est pas encore disponible.</li>
+antérieure reste conservée et visible dans l’historique du participant ;
+une preuve devenue obsolète ou une règle modifiée exige une nouvelle
+évaluation avant publication. La publication en lot n'est pas encore
+disponible.</li>
 </ol>
 <p>Exemple : difficulté 1 résolue, difficulté 2 non résolue : 1/3 points
 = 33,33 %. Un résultat complet peut être exactement 0 %. Un résultat
 absent est affiché sans note.</p>
+<h3 id="doc-docs-user-guide-trainer-guide-93-archiver-ou-supprimer">9.3
+Archiver ou supprimer</h3>
+<p>Dans Learning, sélectionner les participants et utiliser Export
+complete archive ZIP. L’archive contient résultats, transitions, barèmes
+historiques, feedbacks, tentatives, événements, évaluations manuelles et
+contenus d’artefacts. Import archive restaure les données dans les mêmes
+sessions existantes, sans écrasement ni doublon. Les archives ne sont
+pas signées : n'importer que des sauvegardes de confiance. Cette
+fonction n'est pas une sauvegarde intégrale du runtime ni un transfert
+automatique vers des sessions nouvellement créées.</p>
+<p>Dans Collected artifacts, Delete supprime un artefact après
+confirmation et journalise l’opération. Les preuves liées aux
+évaluations sont protégées.</p>
 <h2 id="doc-docs-user-guide-trainer-guide-10-messagerie-pédagogique">10.
 Messagerie pédagogique</h2>
 <p>Dans Groups &amp; participants → Messagerie pédagogique,
@@ -963,7 +977,7 @@ nouvelle version est publiée, puis Actualiser dans Mon évaluation.
 Actualiser la progression seule ne modifie pas une note publiée.</li>
 </ul>
 <a class="back" href="#top">↑ Retour au début</a></article>
-<footer>GHDE Formation · Documentation locale · 05.3.5.2</footer></main>
+<footer>GHDE Formation · Documentation locale · 05.3.5.3</footer></main>
 <script>
 const query=document.getElementById('query'),results=document.getElementById('results');
 const entries=[...document.querySelectorAll('article')].flatMap(a=>{

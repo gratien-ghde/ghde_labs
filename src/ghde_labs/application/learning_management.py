@@ -249,6 +249,22 @@ class LearningManagement:
         from .workspace_export import export_workspaces
         return export_workspaces(self.learning, self._targets(data), data['group_id'], data['lab_id'])
 
+    def archive_export(self, data):
+        from .learning_archive import export_archive
+        with self.learning.sessions.operation_lock():
+            return export_archive(self.learning, self._targets(data))
+
+    def archive_import(self, path, group_id, lab_id):
+        from .learning_archive import import_archive
+        self._scope(group_id, lab_id)
+        with self.learning.sessions.operation_lock():
+            return import_archive(self.learning, path, group_id, lab_id)
+
+    def delete_artifact(self, session_id, artifact_id):
+        from .learning_archive import delete_artifact
+        with self.learning.sessions.operation_lock():
+            return delete_artifact(self.learning, session_id, artifact_id)
+
     def bundle_export(self, data):
         targets = self._targets(data)
         records, total = [], 0

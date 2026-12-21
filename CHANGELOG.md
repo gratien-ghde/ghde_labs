@@ -1,5 +1,14 @@
 # Changelog
 
+## Sprint 05.3.5.3 — Learning archives and evaluation history
+
+- Participant: paginated history of published evaluations, feedback and criteria.
+- Trainer: versioned learning archive export/import, artifact deletion with audit and evidence protection.
+- Dashboard: bordered participant sections and sticky desktop sidebar.
+- Scoring v2: exclude disabled objectives in every selection; block missing/unknown and empty denominators.
+- Archive imports preserve original records and do not overwrite existing data. Imported drafts are historical.
+
+
 ## Sprint 05.3.5.2.1 — Evaluation result validation hotfix
 - Fix false stale-deployment detection for legacy Docker observations that omitted container IDs. New lifecycle observations include the ID; known container mismatch still blocks transitions.
 - Open evaluation details inline below the chosen result; local loading/error/retry feedback, one show/hide control, retained expansion on validation/publication, explicit transition-block reasons.

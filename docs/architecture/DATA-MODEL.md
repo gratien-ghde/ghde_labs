@@ -44,6 +44,7 @@ Un fichier .blob n'est pas nécessairement un fichier texte : pour un artefact d
 | evaluation_rule_revisions_v1 | (scope, target, lab_id, lab_version, evaluation_id, revision) PK | Révision du barème, hash manifeste, settings JSON ou null (héritage), date |
 | evaluation_results_v1 | id PK, session_id FK, unique session/évaluation/number | Contexte figé (règles, affectation, définition), résultat normalisé, preuve, date |
 | evaluation_transitions_v1 | (result_id, state) PK/FK | Validation/publication, date, source, feedback |
+| evaluation_archive_origin_v1 | result_id PK/FK | Date d’import ; les brouillons/validations restaurés sont historiques |
 | chat_v1_settings | group_id PK/FK | enabled, allow_private, allow_group |
 | chat_v1_messages | id entier auto-incrémenté | group_id, channel, target_pid, sender_role/pid/name, texte, dates |
 | chat_v1_reads | (group_id, channel, target_pid, reader_pid) PK | last_id, curseur de lecture |

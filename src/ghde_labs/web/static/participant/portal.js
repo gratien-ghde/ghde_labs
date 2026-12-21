@@ -145,19 +145,53 @@
       panel.hidden=false;
       if(!p){$('evaluation-status').textContent='Aucun résultat publié par le formateur.';return;}
       $('evaluation-status').textContent='Résultat publié le '+new Date(p.published_at).toLocaleString()+' · Évaluation n° '+p.version;
+      function renderResult(p,target){
       const metrics=node('div',undefined,'progress-metrics'),score=node('div',undefined,'progress-stat is-solved'),points=node('div',undefined,'progress-stat');
       const pct=n=>Number(n).toLocaleString('fr-FR',{maximumFractionDigits:2})+' %';
       score.append(node('span',p.title,'muted'),node('strong',pct(p.score_percent)));
       points.append(node('span','Points obtenus','muted'),node('strong',p.earned_points+' / '+p.max_points));
-      metrics.append(score,points);root.append(metrics);
-      if(p.passed!==null)root.append(node('p',(p.passed?'Objectif atteint':'Objectif non atteint')+' · Seuil '+pct(p.passing_threshold),'muted'));
-      if(p.feedback)root.append(node('h3','Retour du formateur'),node('p',p.feedback));
+      metrics.append(score,points);target.append(metrics);
+      if(p.passed!==null)target.append(node('p',(p.passed?'Objectif atteint':'Objectif non atteint')+' · Seuil '+pct(p.passing_threshold),'muted'));
+      if(p.feedback)target.append(node('h3','Retour du formateur'),node('p',p.feedback));
       const details=node('details',undefined,'progress-details'),list=node('ul',undefined,'challenge-list');
       details.append(node('summary','Détail des critères ('+p.criteria.length+')'));
       for(const c of p.criteria){
-        const li=node('li',undefined,'challenge-row');li.append(node('strong',c.title),node('span',c.excluded?'Exclu (Docker)':(c.earned_points??'—')+' / '+(c.max_points??'—')+' points','muted'));list.append(li);
+        const li=node('li',undefined,'challenge-row');li.append(node('strong',c.title),node('span',c.excluded?'Exclu du barème (désactivé)':(c.earned_points??'—')+' / '+(c.max_points??'—')+' points','muted'));list.append(li);
       }
-      details.append(list);root.append(details);
+      details.append(list);target.append(details);
+      }
+      renderResult(p,root);
+      const older=node('details',undefined,'progress-details');
+      older.append(node('summary','Historique des évaluations publiées'));
+      const items=node('div'),loadMore=node('button','Afficher les évaluations précédentes');
+      loadMore.type='button';
+      older.append(items,loadMore);root.append(older);
+      let offset=0;
+      function appendHistory(page,first){
+        const records=page.history||[];
+        for(const entry of (first?records.slice(1):records)){
+          const card=node('details',undefined,'progress-details');
+          card.append(node('summary','Évaluation n° '+entry.version+' · '+Number(entry.score_percent).toLocaleString('fr-FR')+' % · '+new Date(entry.published_at).toLocaleString()));
+          renderResult(entry,card);items.append(card);
+        }
+        offset+=records.length;
+        loadMore.hidden=!page.has_more;
+        if(first&&records.length<=1&&!page.has_more)items.append(node('p','Aucun résultat antérieur publié.','muted'));
+      }
+      appendHistory(data,true);
+      loadMore.onclick=async()=>{
+        loadMore.disabled=true;
+        try{
+          const next=await api('evaluation?offset='+offset);
+          if(generation!==evaluationRequest)return;
+          if(next.session_id!==sessionId)throw Error('Évaluation de session incorrecte.');
+          appendHistory(next,false);
+        }catch(e){
+          if(generation!==evaluationRequest)return;
+          if(e.status===401)signedOut();
+          else $('evaluation-status').textContent='Impossible de charger les résultats antérieurs. Réessayez.';
+        }finally{loadMore.disabled=false;}
+      };
     }catch(error){
       if(generation!==evaluationRequest)return;
       if(error.status===401){signedOut();$('feedback').textContent='Une invitation valide est nécessaire.';}

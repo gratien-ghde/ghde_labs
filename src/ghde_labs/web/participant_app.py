@@ -120,10 +120,12 @@ def create_participant_app(access):
             raise HTTPException(401, 'Invitation or valid access required for this session') from exc
 
     @app.get(SCOPED + '/api/evaluation')
-    def evaluation(request: Request, session_id: str):
+    def evaluation(request: Request, session_id: str, offset: int = 0):
         checked_scope(session_id)
+        if not 0 <= offset <= 1000000:
+            raise HTTPException(422, 'Invalid history offset')
         try:
-            return access.evaluation(request.cookies.get(COOKIE), session_id)
+            return access.evaluation(request.cookies.get(COOKIE), session_id, offset)
         except AccessDenied as exc:
             raise HTTPException(401, 'Invitation or valid access required for this session') from exc
 

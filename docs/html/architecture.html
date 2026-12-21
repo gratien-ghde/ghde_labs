@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Architecture technique GHDE-Labs · 05.3.5.2</title><style>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Architecture technique GHDE-Labs · 05.3.5.3</title><style>
 :root{color-scheme:light;--ink:#172b42;--muted:#52677b;--line:#d8e2eb;--nav:#112337;--accent:#1c5fb0;--paper:#fff;--bg:#edf2f7}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:14px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,Segoe UI,sans-serif}
 aside{position:fixed;inset:0 auto 0 0;width:282px;overflow:auto;background:var(--nav);color:#e6f0fa;padding:24px 18px;z-index:2}
@@ -28,7 +28,7 @@ footer{max-width:1050px;color:var(--muted);margin:12px auto;font-size:13px}
 @media print{aside,.copy,.back{display:none}main{margin:0;padding:0}.hero{background:white;color:black;border-bottom:1px solid #999}.hero h1,.hero p{color:black}article{border:0;padding:12px;break-before:page}pre{background:#eee;color:black;white-space:pre-wrap}a{color:black}}
 
 .subnav{padding-left:22px;font-size:12px}</style></head>
-<body><aside><div class="brand">GHDE-Labs</div><div class="version">Documentation · 05.3.5.2<br>Baseline fonctionnelle 05.3.5.2</div>
+<body><aside><div class="brand">GHDE-Labs</div><div class="version">Documentation · 05.3.5.3<br>Baseline fonctionnelle 05.3.5.3</div>
 <a href="index.html">← Accueil de la documentation</a><label for="query">Rechercher dans ce manuel</label><input id="query" type="search" placeholder="Rechercher une rubrique"><div id="results" role="status" hidden></div><nav aria-label="Sommaire"><h2>Architecture</h2><a href="#doc-docs-architecture-architecture">Architecture générale</a><a href="#doc-docs-architecture-components">Composants</a><a href="#doc-docs-architecture-data-model">Modèle de données</a><a href="#doc-docs-architecture-session-contract">Cycle de vie</a><a href="#doc-docs-architecture-network-architecture">Réseau et accès</a><a href="#doc-docs-architecture-extensibility">Pédagogie et extensibilité</a><a href="#doc-docs-architecture-interfaces">CLI et API</a><a href="#doc-docs-security-security">Sécurité</a><h2>Conception et évolution</h2><a href="#doc-docs-user-guide-lab-design-guide">Conception de labs</a><a href="#doc-docs-development-documentation">Maintenance documentaire</a><a href="#doc-roadmap">Roadmap</a><a href="#doc-changelog">Changelog</a><h2>Décisions historiques</h2><a href="#doc-docs-architecture-adr-0001">ADR-0001</a><a href="#doc-docs-architecture-adr-0002">ADR-0002</a><a href="#doc-docs-architecture-adr-0003">ADR-0003</a><a href="#doc-docs-architecture-adr-0004">ADR-0004</a></nav></aside>
 <main id="top"><header class="hero"><h1>Architecture technique GHDE-Labs</h1><p>Composants, données, réseau, cycle de vie, conception des labs et extensibilité. Référence : 18 décembre 2026.</p></header>
 <article id="doc-docs-architecture-architecture" data-label="Architecture générale"><p class="label">docs/architecture/ARCHITECTURE.md</p><h1
@@ -723,17 +723,23 @@ preuve, date</td>
 <td>Validation/publication, date, source, feedback</td>
 </tr>
 <tr class="odd">
+<td>evaluation_archive_origin_v1</td>
+<td>result_id PK/FK</td>
+<td>Date d’import ; les brouillons/validations restaurés sont
+historiques</td>
+</tr>
+<tr class="even">
 <td>chat_v1_settings</td>
 <td>group_id PK/FK</td>
 <td>enabled, allow_private, allow_group</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>chat_v1_messages</td>
 <td>id entier auto-incrémenté</td>
 <td>group_id, channel, target_pid, sender_role/pid/name, texte,
 dates</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>chat_v1_reads</td>
 <td>(group_id, channel, target_pid, reader_pid) PK</td>
 <td>last_id, curseur de lecture</td>
@@ -1697,25 +1703,41 @@ id="doc-docs-architecture-interfaces-routeslearningpy">routes/learning.py</h3>
 </tr>
 <tr class="odd">
 <td>POST</td>
+<td><code>/api/v1/learning/archive/export</code></td>
+<td>ZIP pédagogique versionné (sessions sélectionnées)</td>
+</tr>
+<tr class="even">
+<td>POST</td>
+<td><code>/api/v1/learning/groups/{group_id}/labs/{lab_id}/archive/import</code></td>
+<td>Restauration same-origin, corps application/zip, identités
+existantes</td>
+</tr>
+<tr class="odd">
+<td>POST</td>
+<td><code>/api/v1/learning/sessions/{session_id}/artifacts/{artifact_id}/delete</code></td>
+<td>Suppression confirmée, preuve d’évaluation protégée</td>
+</tr>
+<tr class="even">
+<td>POST</td>
 <td><code>/api/v1/learning/collect</code></td>
 <td><code>collect</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>POST</td>
 <td><code>/api/v1/learning/workspaces/collect</code></td>
 <td><code>collect_workspaces</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>POST</td>
 <td><code>/api/v1/learning/workspaces/export</code></td>
 <td><code>export_workspaces</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>POST</td>
 <td><code>/api/v1/learning/corrections/release</code></td>
 <td><code>release</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>POST</td>
 <td><code>/api/v1/learning/documents/send</code></td>
 <td><code>send_documents</code></td>
@@ -1982,8 +2004,9 @@ id="doc-docs-architecture-interfaces-participant_apppy">participant_app.py</h3>
 <tr class="odd">
 <td>GET</td>
 <td><code>/participant/s/{session_id}/api/evaluation</code></td>
-<td>Dernier résultat publié et feedback de la seule session autorisée
-(aucun brouillon)</td>
+<td>Dernier résultat publié, historique publié paginé
+(<code>offset</code>, 50 résultats) et feedback de la seule session
+autorisée (aucun brouillon)</td>
 </tr>
 <tr class="even">
 <td>GET</td>
@@ -2955,6 +2978,34 @@ persistence of educational results across reprovision.</li>
 </ul>
 <a class="back" href="#top">↑ Retour au début</a></article><article id="doc-changelog" data-label="Changelog"><p class="label">CHANGELOG.md</p><h1 id="doc-changelog-changelog">Changelog</h1>
 <h2
+id="doc-changelog-sprint-05353--learning-archives-and-evaluation-history">Sprint
+05.3.5.3 — Learning archives and evaluation history</h2>
+<ul>
+<li>Participant: paginated history of published evaluations, feedback
+and criteria.</li>
+<li>Trainer: versioned learning archive export/import, artifact deletion
+with audit and evidence protection.</li>
+<li>Dashboard: bordered participant sections and sticky desktop
+sidebar.</li>
+<li>Scoring v2: exclude disabled objectives in every selection; block
+missing/unknown and empty denominators.</li>
+<li>Archive imports preserve original records and do not overwrite
+existing data. Imported drafts are historical.</li>
+</ul>
+<h2
+id="doc-changelog-sprint-053521--evaluation-result-validation-hotfix">Sprint
+05.3.5.2.1 — Evaluation result validation hotfix</h2>
+<ul>
+<li>Fix false stale-deployment detection for legacy Docker observations
+that omitted container IDs. New lifecycle observations include the ID;
+known container mismatch still blocks transitions.</li>
+<li>Open evaluation details inline below the chosen result; local
+loading/error/retry feedback, one show/hide control, retained expansion
+on validation/publication, explicit transition-block reasons.</li>
+<li>No database migration or image rebuild. Existing scores and evidence
+remain unchanged.</li>
+</ul>
+<h2
 id="doc-changelog-sprint-053512--evaluation-contract-and-juice-shop">Sprint
 05.3.5.1–2 — Evaluation contract and Juice Shop</h2>
 <ul>
@@ -3682,7 +3733,7 @@ versionnée permet de le faire plus tard.</li>
 interdit.</li>
 </ul>
 <a class="back" href="#top">↑ Retour au début</a></article>
-<footer>GHDE Formation · Documentation locale · 05.3.5.2</footer></main>
+<footer>GHDE Formation · Documentation locale · 05.3.5.3</footer></main>
 <script>
 const query=document.getElementById('query'),results=document.getElementById('results');
 const entries=[...document.querySelectorAll('article')].flatMap(a=>{

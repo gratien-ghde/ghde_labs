@@ -16,14 +16,15 @@ const document={getElementById:get,createElement:()=>new Element(),
 const sid='12345678-1234-1234-1234-123456789abc';
 const base='/participant/s/'+sid+'/';
 const calls=[];
-let solved=0,status='collected',pending,published=null;
+let solved=0,status='collected',pending,published=null,history=[],hasMore=false;
 async function fetch(url,options){
   calls.push({url,options});
   let result;
   if(url===base+'api/session')result={session_id:sid,display_name:'P1',group_name:'G',
     participant_id:'p1',lab_id:'GHDE-APPSEC-001',lab_version:'0.1.0-draft',state:'RUNNING',
     availability:'READY',expires_at:2000000000,access:[]};
-  else if(url===base+'api/evaluation')result={session_id:sid,published};
+  else if(url===base+'api/evaluation')result={session_id:sid,published,history,has_more:hasMore};
+  else if(url===base+'api/evaluation?offset=2')result={session_id:sid,published,history:[{...published,version:1,feedback:'Ancien retour'}],has_more:false};
   else if(url===base+'api/progress/refresh'){
     assert.equal(options.method,'POST');
     assert.equal(options.headers['X-GHDE-Action'],'participant-progress-refresh');
@@ -46,10 +47,18 @@ const ratio=()=>get('progress-results').children[0].children[0].children[1].text
   published={title:'Application Security',version:1,published_at:'2026-12-21T08:00:00Z',
     score_percent:50,earned_points:1,max_points:2,passing_threshold:70,passed:false,feedback:'Continuez',
     criteria:[{title:'First',excluded:false,earned_points:1,max_points:2}]};
+  history=[published,{...published,version:0,feedback:'Retour précédent'}];hasMore=true;
   await get('evaluation-refresh').onclick();
   assert.match(get('evaluation-status').textContent,/Résultat publié/);
   assert.match(get('evaluation-results').children[0].children[0].children[1].textContent,/50 %/);
   assert(get('evaluation-results').children.some(c=>c.textContent==='Continuez'));
+  const historical=get('evaluation-results').children.find(c=>c.children[0]?.textContent==='Historique des évaluations publiées');
+  assert(historical);
+  const items=historical.children[1],more=historical.children[2];
+  assert.equal(items.children.length,1);assert(!more.hidden);
+  assert(items.children[0].children.some(c=>c.textContent==='Retour précédent'));
+  await more.onclick();assert.equal(items.children.length,2);assert(more.hidden);
+  assert(items.children[1].children.some(c=>c.textContent==='Ancien retour'));
   solved=1;await get('progress-refresh').onclick();assert.equal(count(),2);assert.equal(ratio(),'1 / 1');
   solved=0;await get('refresh').onclick();await tick();assert.equal(count(),3);assert.equal(ratio(),'0 / 1');
   status='busy';await get('progress-refresh').onclick();

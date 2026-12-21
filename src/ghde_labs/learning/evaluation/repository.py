@@ -25,6 +25,9 @@ SCHEMA = (
         state TEXT NOT NULL CHECK(state IN ('validated','published')),
         created_at TEXT NOT NULL, actor TEXT NOT NULL, feedback TEXT NOT NULL,
         PRIMARY KEY(result_id,state))""",
+    """CREATE TABLE IF NOT EXISTS evaluation_archive_origin_v1 (
+        result_id TEXT PRIMARY KEY REFERENCES evaluation_results_v1(id) ON DELETE RESTRICT,
+        imported_at TEXT NOT NULL)""",
     """CREATE INDEX IF NOT EXISTS evaluation_results_session_v1
         ON evaluation_results_v1(session_id,evaluation_id,number)""",
 )
@@ -109,6 +112,11 @@ class SQLiteEvaluationStore:
         return self.decode(db.execute(SELECT+''' WHERE r.session_id=? AND EXISTS(
             SELECT 1 FROM evaluation_transitions_v1 t WHERE t.result_id=r.id AND t.state='published')
             ORDER BY published_at DESC,r.number DESC LIMIT 1''',(sid,)).fetchone())
+
+    def published_history(self,db,sid,limit=51,offset=0):
+        return [self.decode(r) for r in db.execute(SELECT+""" WHERE r.session_id=? AND EXISTS(
+            SELECT 1 FROM evaluation_transitions_v1 t WHERE t.result_id=r.id AND t.state='published')
+            ORDER BY published_at DESC,r.number DESC,r.id DESC LIMIT ? OFFSET ?""",(sid,limit,offset))]
 
     def history(self,db,sid,limit=50,offset=0):
         return [self.decode(r) for r in db.execute(SELECT+' WHERE r.session_id=? ORDER BY created_at DESC,number DESC LIMIT ? OFFSET ?',

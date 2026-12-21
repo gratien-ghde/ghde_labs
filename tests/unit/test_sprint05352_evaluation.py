@@ -145,6 +145,116 @@ class EvaluationTests(unittest.TestCase):
         self.runtime.failure.add('p1');self.run_eval('p1')
         self.assertIsNone(self.result('p1')['result']['score_percent'])
 
+    def test_selected_disabled_excluded_and_all_disabled_ungraded(self):
+        self.configure('p1','first','disabled')
+        self.run_eval('p1')
+        r=self.result('p1')['result']
+        self.assertEqual((r['earned_points'],r['max_points'],r['score_percent']),(1,1,100))
+        disabled=next(c for c in r['criteria'] if c['state']=='disabled')
+        self.assertTrue(disabled['excluded'])
+        self.assertIsNone(disabled['max_points'])
+        self.configure('p1','disabled')
+        self.run_eval('p1')
+        r=self.result('p1')['result']
+        self.assertEqual(r['status'],'incomplete')
+        self.assertIsNone(r['score_percent'])
+        self.assertIn('No eligible objective',r['message'])
+
+    def test_unknown_objective_blocks_scoring(self):
+        evaluator=JuiceShopEvaluator()
+        config=settings()
+        plan={'selection':{'mode':'selected','keys':['a','b']}}
+        observation={'challenges':[{'key':'a','name':'A','difficulty':1,'state':'solved'},
+                                   {'key':'b','name':'B','difficulty':2,'state':'unknown'}],
+                     'summary':{'mode':'selected','catalogue_count':2,'requested_count':2,
+                                'available_count':1,'solved':1,'unsolved':0,'missing':0,'disabled':0,'unknown':1}}
+        r=evaluator.evaluate(config,plan,observation)
+        self.assertEqual(r.status,'incomplete')
+        self.assertIsNone(r.score_percent)
+        self.assertIn('unknown',r.message)
+
+    def test_participant_published_history_excludes_drafts(self):
+        self.configure('p1','first','second')
+        self.setup_portal();self.activate('p1')
+        for feedback in ('First publication','Second publication'):
+            self.run_eval('p1')
+            rid=self.result('p1')['id']
+            self.assertEqual(self.transition('p1',rid,'validate',feedback=feedback).status_code,200)
+            self.assertEqual(self.transition('p1',rid,'publish',confirmed=True).status_code,200)
+        self.run_eval('p1')
+        data=self.portal.get(self.path('p1','evaluation')).json()
+        self.assertEqual([r['version'] for r in data['history']],[2,1])
+        self.assertEqual([r['feedback'] for r in data['history']],['Second publication','First publication'])
+        self.assertEqual(data['published'],data['history'][0])
+        self.assertNotIn('artifact_id',json.dumps(data))
+        self.assertNotIn('attempt_id',json.dumps(data))
+        self.assertEqual(self.portal.get(self.path('p1','evaluation')+'?offset=1').json()['history'][0]['version'],1)
+
+    def test_archive_roundtrip_deletion_conflicts_and_integrity(self):
+        from io import BytesIO
+        from zipfile import ZipFile
+        from pathlib import Path
+        import hashlib
+        self.configure('p1','first','disabled')
+        self.run_eval('p1')
+        record=self.result('p1');rid=record['id'];sid=self.s['p1']
+        self.assertEqual(self.transition('p1',rid,'validate',feedback='Archived feedback').status_code,200)
+        self.assertEqual(self.transition('p1',rid,'publish',confirmed=True).status_code,200)
+        aid=record['evidence']['attempt_id'];pinned=record['evidence']['artifact_id']
+        extra=Path(self.root)/'extra.txt';extra.write_text('work file',encoding='utf-8')
+        artifact=self.learning.add_artifact(aid,extra)['id']
+        base='/api/v1/learning'; selection=self.selection('p1')
+        def post(path,action,data):
+            return self.client.post(base+path,json=data,headers={'Origin':fixture.ORIGIN,'X-GHDE-Action':action})
+        def restore(data,group='group1',origin=fixture.ORIGIN):
+            return self.client.post(base+'/groups/'+group+'/labs/'+LAB+'/archive/import',content=data,
+                headers={'Origin':origin,'X-GHDE-Action':'learning-archive-import','Content-Type':'application/zip'})
+        def delete(s,a):
+            return post('/sessions/'+s+'/artifacts/'+a+'/delete','learning-artifact-delete',{'confirmed':True})
+        archive=post('/archive/export','learning-archive-export',selection)
+        self.assertEqual(archive.status_code,200,archive.text[:300] if archive.status_code!=200 else '')
+        raw=archive.content
+        with ZipFile(BytesIO(raw)) as z:
+            manifest=json.loads(z.read('manifest.json'))
+            self.assertEqual([s['id'] for s in manifest['sessions']],[sid])
+            self.assertEqual(len(manifest['tables']['evaluation_results_v1']),1)
+            self.assertEqual(len(manifest['tables']['evaluation_transitions_v1']),2)
+            self.assertEqual(hashlib.sha256(z.read('blobs/'+artifact+'.blob')).hexdigest(),
+                next(a['sha256'] for a in manifest['tables']['learning_artifacts'] if a['id']==artifact))
+            corrupted=BytesIO()
+            with ZipFile(corrupted,'w') as bad:
+                for n in z.namelist():
+                    bad.writestr(n,b'X'*len(z.read(n)) if n=='blobs/'+artifact+'.blob' else z.read(n))
+        self.assertEqual(restore(raw,origin='http://attacker.test').status_code,403)
+        self.assertEqual(restore(raw,group='group2').status_code,422)
+        self.assertEqual(delete(self.s['p2'],artifact).status_code,422)
+        self.assertEqual(delete(sid,pinned).status_code,422)
+        self.assertEqual(delete(sid,artifact).status_code,200)
+        self.assertFalse(self.learning.artifacts._blob(artifact).exists())
+        self.assertTrue(any(e['event_type']=='artifact.deleted' for e in self.learning.detail(aid)['events']))
+        self.assertEqual(restore(corrupted.getvalue()).status_code,422)
+        self.assertFalse(self.learning.artifacts._blob(artifact).exists())
+        first=restore(raw)
+        self.assertEqual(first.status_code,200,first.text)
+        self.assertEqual(first.json()['inserted']['learning_artifacts'],1)
+        self.assertEqual(self.learning.artifacts._blob(artifact).read_bytes(),b'work file')
+        second=restore(raw)
+        self.assertEqual(second.status_code,200,second.text)
+        self.assertTrue(all(n==0 for n in second.json()['inserted'].values()))
+        # Simulate fresh learning tables while preserving the original session identities.
+        with self.learning.repository.connect() as db,db:
+            db.execute('BEGIN IMMEDIATE')
+            for table in ('evaluation_archive_origin_v1','evaluation_transitions_v1','evaluation_results_v1','learning_assessments','learning_events','learning_artifacts','learning_attempts'):
+                db.execute('DELETE FROM '+table)
+        for a in (pinned,artifact):self.learning.artifacts.discard(a)
+        restored=restore(raw)
+        self.assertEqual(restored.status_code,200,restored.text)
+        self.assertEqual(self.result('p1')['id'],rid)
+        self.assertEqual(self.result('p1')['feedback'],'Archived feedback')
+        self.assertEqual(self.result('p1')['state'],'published')
+        self.assertEqual(self.result('p1')['result'],record['result'])
+        self.assertEqual(self.learning.artifacts._blob(artifact).read_bytes(),b'work file')
+
     def test_reject_stale_rules_stale_evidence_and_tampering(self):
         self.configure('p1','first','second')
         self.run_eval('p1');one=self.result('p1')
