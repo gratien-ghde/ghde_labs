@@ -104,6 +104,12 @@ async def export(request: Request):
     return download(await run_in_threadpool(call, service(request).bundle_export, data))
 
 
+@router.post(BASE + '/archive/pedagogical/export')
+async def export_pedagogical_archive(request: Request):
+    data = await body(request, 'learning-pedagogical-archive-export')
+    return download(await run_in_threadpool(call, service(request).pedagogical_archive_export, data))
+
+
 @router.post(BASE + '/archive/export')
 async def export_archive(request: Request):
     data = await body(request, 'learning-archive-export')

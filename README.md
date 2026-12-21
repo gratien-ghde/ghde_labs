@@ -88,3 +88,8 @@ Le manifeste V2 déclare une liste `evaluations` et les identifiants sélectionn
 ### Titre, archives et sections repliables (05.3.5.5.1)
 
 Le champ Evaluation title personnalise la grille manuelle dans le catalogue ou par participant. Learning permet d’exporter/réimporter une archive ZIP complète et d’exporter séparément les historiques d’évaluation en JSON. Les sections Workspace files, Collected artifacts et Recent operations sont repliables. Voir [installation et recette](INSTALL-SPRINT-05.3.5.5.1.md).
+
+
+### Dossier pédagogique hors ligne (05.3.5.6)
+
+Dans Learning archive, sélectionner les participants et les catégories à exporter : workspace, ressources, corrigés, historique intégral des évaluations et artefacts. Extraire le ZIP puis ouvrir `index.html`. Les rapports par participant et les synthèses CSV/JSON ne nécessitent aucun serveur. Le dossier pédagogique ne constitue pas un ZIP de restauration : Technical backup / restore conserve l’export et l’import V1. Voir [installation et recette](INSTALL-SPRINT-05.3.5.6.md).

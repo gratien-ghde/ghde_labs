@@ -1,5 +1,12 @@
 # Changelog
 
+## Sprint 05.3.5.6 — Pedagogical Archive & Reporting
+
+- Learning archive : sélection indépendante du workspace, des ressources, des corrections, des évaluations et des artefacts historiques.
+- ZIP pédagogique organisé par participant avec index HTML autonome, historique exhaustif, progression par version, CSV (résultats et critères), JSON et métadonnées de provenance.
+- Captures vérifiées, ressources partagées si les archives sources sont identiques, corrigés privés de référence à la date d’export, liens vers preuves incluses.
+- Le ZIP technique V1 et son import restent accessibles séparément dans Technical backup / restore. Aucun changement de notation ni d’image Docker.
+
 ## Sprint 05.3.5.5.1 — Evaluation title, archive and collapsible sections
 
 - Titre générique de la grille APPSEC, personnalisable dans les règles du lab ou du participant. Les résultats passés gardent leur titre.

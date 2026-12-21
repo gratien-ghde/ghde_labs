@@ -120,7 +120,8 @@ Le dashboard écoute uniquement sur loopback. Les routes /api/v1 sont internes �
 | POST | `/api/v1/learning/progress/export` | `export_progress` |
 | GET | `/api/v1/learning/sessions/{session_id}/artifacts/{artifact_id}/download` | `artifact` |
 | POST | `/api/v1/learning/export` | `export` |
-| POST | `/api/v1/learning/archive/export` | ZIP pédagogique versionné (sessions sélectionnées) |
+| POST | `/api/v1/learning/archive/export` | ZIP technique V1 restaurable (sessions sélectionnées) |
+| POST | `/api/v1/learning/archive/pedagogical/export` | ZIP lisible hors ligne, privé formateur ; corps group_id, lab_id, session_ids, contents (workspace, resources, corrections, evaluations, artifacts) ; même origine ; non restaurable |
 | POST | `/api/v1/learning/archive/evaluations/export` | JSON de toutes les évaluations des sessions sélectionnées, avec contexte, critères, preuves référencées et transitions ; non restaurable |
 | POST | `/api/v1/learning/groups/{group_id}/labs/{lab_id}/archive/import` | Restauration same-origin, corps application/zip, identités existantes |
 | POST | `/api/v1/learning/sessions/{session_id}/artifacts/{artifact_id}/delete` | Suppression confirmée, preuve d’évaluation protégée |

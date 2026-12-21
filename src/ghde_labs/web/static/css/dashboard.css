@@ -396,3 +396,17 @@ td { color: #b7c3d5; border-top: 1px solid #202c40; padding: 13px 16px; font-siz
 .evaluator-selection-row { display:flex!important; align-items:center; gap:10px; }
 .evaluator-selection-row input[type=checkbox] { width:auto; flex:none; }
 .learning-evaluation-section .rubric-card { margin-bottom:10px; }
+
+/* Pedagogical dossier — consistent with Learning cards and disclosure panels. */
+.learning-archive-scope{display:flex;flex-wrap:wrap;gap:12px;padding:12px 0}
+.learning-archive-scope>div{flex:1;min-width:170px;padding:10px 12px;border:1px solid #293953;border-radius:8px;display:grid;gap:4px}
+.learning-archive-scope small,.learning-archive-option small{color:#91a5bd;display:block;font-size:12px}
+.learning-archive-options{min-width:0;margin:6px 0 16px;border:1px solid #293953;border-radius:8px;padding:4px 12px}
+.learning-archive-options legend{padding:0 6px;font-size:13px;font-weight:600;color:#dfe9fa}
+.learning-archive-option{display:flex;align-items:flex-start;gap:11px;padding:11px 3px;cursor:pointer}
+.learning-archive-option:not(:last-child){border-bottom:1px solid #293953}
+.learning-archive-option input{flex:none;margin-top:3px;accent-color:#70aeea}
+.learning-archive-option strong{font-size:14px}
+.learning-archive-export-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border:1px solid #293953;border-radius:8px;padding:12px 14px}
+.learning-archive-export-row p{margin:4px 0}
+#learning-archive-status{overflow-wrap:anywhere;white-space:pre-wrap}

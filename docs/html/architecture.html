@@ -1274,6 +1274,26 @@ n'est pas encore un connecteur Moodle/LTI.</p>
 <code>application/progress_management.py</code>,
 <code>application/participant_progress.py</code>,
 <code>integrations/contracts.py</code>.</p>
+<h3
+id="doc-docs-architecture-extensibility-dossier-pédagogique-hors-ligne-05356">Dossier
+pédagogique hors ligne (05.3.5.6)</h3>
+<p><code>application/pedagogical_archive.py</code> orchestre les
+catégories sélectionnées après validation du périmètre et sous le verrou
+local de cycle de vie. Il réutilise la résolution de la dernière capture
+complète et la vérification des blobs, ainsi que l’inventaire des
+corrections privées du lab. Les résultats d’évaluation sont lus sans
+pagination dans une vue SQLite cohérente grâce à
+<code>evaluation_history_data</code>, sans recalcul ni accès aux
+conteneurs. <code>application/pedagogical_report.py</code> transforme
+ces données en HTML autonome et CSV, en échappant les textes et en
+neutralisant les cellules de formule.</p>
+<p>La sortie est un ZIP de consultation, pas le format d’import V1. Les
+chemins sont portables ; aucune extraction de fichiers collectés sur
+l’hôte et aucune exécution. L’export est plafonné à 512 Mio de données
+non compressées et 100 000 entrées, avec plafond de 32 Mio par
+rapport/métadonnées. En cas d’échec, aucun ZIP partiel n’est retourné.
+Le contrat d’évaluation et la future intégration Moodle restent
+découplés du service de rapport.</p>
 <a class="back" href="#top">↑ Retour au début</a></article><article id="doc-docs-architecture-interfaces" data-label="CLI et API"><p class="label">docs/architecture/INTERFACES.md</p><h1
 id="doc-docs-architecture-interfaces-interfaces-opérateur-et-http">Interfaces
 opérateur et HTTP</h1>
@@ -1759,47 +1779,54 @@ id="doc-docs-architecture-interfaces-routeslearningpy">routes/learning.py</h3>
 <tr class="odd">
 <td>POST</td>
 <td><code>/api/v1/learning/archive/export</code></td>
-<td>ZIP pédagogique versionné (sessions sélectionnées)</td>
+<td>ZIP technique V1 restaurable (sessions sélectionnées)</td>
 </tr>
 <tr class="even">
+<td>POST</td>
+<td><code>/api/v1/learning/archive/pedagogical/export</code></td>
+<td>ZIP lisible hors ligne, privé formateur ; corps group_id, lab_id,
+session_ids, contents (workspace, resources, corrections, evaluations,
+artifacts) ; même origine ; non restaurable</td>
+</tr>
+<tr class="odd">
 <td>POST</td>
 <td><code>/api/v1/learning/archive/evaluations/export</code></td>
 <td>JSON de toutes les évaluations des sessions sélectionnées, avec
 contexte, critères, preuves référencées et transitions ; non
 restaurable</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>POST</td>
 <td><code>/api/v1/learning/groups/{group_id}/labs/{lab_id}/archive/import</code></td>
 <td>Restauration same-origin, corps application/zip, identités
 existantes</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>POST</td>
 <td><code>/api/v1/learning/sessions/{session_id}/artifacts/{artifact_id}/delete</code></td>
 <td>Suppression confirmée, preuve d’évaluation protégée</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>POST</td>
 <td><code>/api/v1/learning/collect</code></td>
 <td><code>collect</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>POST</td>
 <td><code>/api/v1/learning/workspaces/collect</code></td>
 <td><code>collect_workspaces</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>POST</td>
 <td><code>/api/v1/learning/workspaces/export</code></td>
 <td><code>export_workspaces</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>POST</td>
 <td><code>/api/v1/learning/corrections/release</code></td>
 <td><code>release</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>POST</td>
 <td><code>/api/v1/learning/documents/send</code></td>
 <td><code>send_documents</code></td>
@@ -2828,7 +2855,10 @@ fichiers et configurations.</li>
 <li><label><input type="checkbox" checked="" />05.3.5.5 — Plusieurs
 évaluateurs par lab, affectation individuelle, résultats
 indépendants.</label></li>
-<li><label><input type="checkbox" />05.3.5.6 — Évaluation composite avec
+<li><label><input type="checkbox" checked="" />05.3.5.6 — Dossier
+pédagogique hors ligne (HTML, CSV, JSON), archives
+sélectives.</label></li>
+<li><label><input type="checkbox" />05.3.5.7 — Évaluation composite avec
 pondérations.</label></li>
 <li><label><input type="checkbox" />05.4 — Bilans, exports et
 publication avancée (validation/publication individuelle déjà livrées en
@@ -3124,6 +3154,23 @@ network with two devices and controlled containment checks.</label></li>
 persistence of educational results across reprovision.</li>
 </ul>
 <a class="back" href="#top">↑ Retour au début</a></article><article id="doc-changelog" data-label="Changelog"><p class="label">CHANGELOG.md</p><h1 id="doc-changelog-changelog">Changelog</h1>
+<h2
+id="doc-changelog-sprint-05356--pedagogical-archive--reporting">Sprint
+05.3.5.6 — Pedagogical Archive &amp; Reporting</h2>
+<ul>
+<li>Learning archive : sélection indépendante du workspace, des
+ressources, des corrections, des évaluations et des artefacts
+historiques.</li>
+<li>ZIP pédagogique organisé par participant avec index HTML autonome,
+historique exhaustif, progression par version, CSV (résultats et
+critères), JSON et métadonnées de provenance.</li>
+<li>Captures vérifiées, ressources partagées si les archives sources
+sont identiques, corrigés privés de référence à la date d’export, liens
+vers preuves incluses.</li>
+<li>Le ZIP technique V1 et son import restent accessibles séparément
+dans Technical backup / restore. Aucun changement de notation ni d’image
+Docker.</li>
+</ul>
 <h2
 id="doc-changelog-sprint-053551--evaluation-title-archive-and-collapsible-sections">Sprint
 05.3.5.5.1 — Evaluation title, archive and collapsible sections</h2>

@@ -4,7 +4,7 @@ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const nodes=new Map(),calls=[],downloads=[];
 let fail=false;
 class Element{
-  constructor(){this.listeners={};this.files=[];this.value='';this.textContent='';}
+  constructor(){this.listeners={};this.files=[];this.value='';this.textContent='';this.checked=true;}
   addEventListener(event,fn){this.listeners[event]=fn;}
   append(){}
   click(){if(this.download)downloads.push(this.download);}
@@ -30,6 +30,16 @@ vm.runInNewContext(src,{window:{GHDEEvaluation:{}},document,encodeURIComponent,J
   }});
 const get=id=>document.getElementById(id);
 (async()=>{
+  assert.equal(get('learning-pedagogical-archive-export').disabled,false);
+  get('learning-archive-content-artifacts').checked=false;
+  get('learning-archive-content-artifacts').listeners.change();
+  await get('learning-pedagogical-archive-export').listeners.click();
+  assert.equal(calls.at(-1).url,'/api/v1/learning/archive/pedagogical/export');
+  assert.deepEqual(JSON.parse(calls.at(-1).opts.body),{group_id:'g',lab_id:'l',session_ids:['s'],contents:['workspace','resources','corrections','evaluations']});
+  assert.equal(downloads.at(-1),'ghde-pedagogical-archive.zip');
+  for(const name of ['workspace','resources','corrections','evaluations','artifacts'])get('learning-archive-content-'+name).checked=false;
+  get('learning-archive-content-workspace').listeners.change();
+  assert.equal(get('learning-pedagogical-archive-export').disabled,true);
   assert.equal(get('learning-archive-export').disabled,false);
   assert.equal(get('learning-archive-import').disabled,true);
   await get('learning-archive-export').listeners.click();

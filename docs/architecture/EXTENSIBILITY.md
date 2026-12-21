@@ -65,3 +65,10 @@ Le portail renvoie `published_evaluations` (dernier résultat publié de chaque 
 Une évaluation reste distincte de la preuve et du calcul global LMS. Ne pas permettre la saisie de scripts arbitraires dans le dashboard. Moodle pourra prendre en charge les QCM/H5P et consolider la note globale, sans devenir une dépendance du présentiel. Le contrat interne n'est pas encore un connecteur Moodle/LTI.
 
 Sources : `learning/manifest.py`, `learning/engine.py`, `learning/collectors.py`, `learning/assignments.py`, `learning/appsec.py`, `application/progress_management.py`, `application/participant_progress.py`, `integrations/contracts.py`.
+
+
+### Dossier pédagogique hors ligne (05.3.5.6)
+
+`application/pedagogical_archive.py` orchestre les catégories sélectionnées après validation du périmètre et sous le verrou local de cycle de vie. Il réutilise la résolution de la dernière capture complète et la vérification des blobs, ainsi que l’inventaire des corrections privées du lab. Les résultats d’évaluation sont lus sans pagination dans une vue SQLite cohérente grâce à `evaluation_history_data`, sans recalcul ni accès aux conteneurs. `application/pedagogical_report.py` transforme ces données en HTML autonome et CSV, en échappant les textes et en neutralisant les cellules de formule.
+
+La sortie est un ZIP de consultation, pas le format d’import V1. Les chemins sont portables ; aucune extraction de fichiers collectés sur l’hôte et aucune exécution. L’export est plafonné à 512 Mio de données non compressées et 100 000 entrées, avec plafond de 32 Mio par rapport/métadonnées. En cas d’échec, aucun ZIP partiel n’est retourné. Le contrat d’évaluation et la future intégration Moodle restent découplés du service de rapport.

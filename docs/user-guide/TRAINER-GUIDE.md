@@ -133,16 +133,18 @@ En mode autonome, la sélection et les règles doivent être préparées avant p
 
 ### 9.5 Archiver ou supprimer
 
-Dans Learning, sélectionner les participants et utiliser Export complete archive ZIP.
-L’archive contient résultats, transitions, barèmes historiques, feedbacks, tentatives,
-événements, évaluations manuelles et contenus d’artefacts. Import archive restaure
-les données dans les mêmes sessions existantes, sans écrasement ni doublon.
-Les archives ne sont pas signées : n'importer que des sauvegardes de confiance.
-Si un artefact est introuvable ou ne correspond plus à son empreinte, l’export complet est refusé avec son identifiant ; aucun ZIP incomplet n'est produit.
-Export evaluation history (JSON) permet d’exporter toutes les versions des évaluations sélectionnées, commentaires, barèmes, états et transitions, indépendamment des fichiers collectés. Le fichier contient les métadonnées de preuve, mais pas les fichiers eux-mêmes. Il ne peut pas être réimporté comme archive complète.
+Dans Learning, sélectionner le groupe, le lab et cocher les participants. Dans **Learning archive**, choisir les catégories : Participant workspace, Lab resources, Reference corrections, Complete evaluation history et Collected artifacts. Cliquer **Export selected participants**, extraire le ZIP, puis ouvrir `index.html` dans un navigateur. Aucun serveur n’est nécessaire.
+
+- Workspace et ressources : dernière capture complète enregistrée, et non le système de fichiers en direct. Collect workspace permet d’actualiser la capture avant l’export. Une capture indisponible ou partielle provoque un message d’erreur ; ne pas substituer silencieusement une ancienne capture. Les ressources d’archives sources strictement identiques sont stockées une seule fois.
+- Corrections : fichiers de référence actuellement présents dans le lab, privés côté formateur ; il ne s’agit pas d’une reconstitution des anciennes publications.
+- Évaluations : toutes les versions des évaluateurs, même désaffectés, critères, seuils, points, commentaires, preuves, transitions et dates. Le rapport du groupe distingue dernière version et dernière publication. Aucun calcul de note composite.
+- Le HTML permet de consulter les versions dépliables et la progression. Les CSV (UTF-8 BOM, séparateur point-virgule) s’ouvrent dans un tableur et distinguent résultats et critères ; le JSON conserve le contexte complet. Les liens vers les preuves sont disponibles lorsque la catégorie Collected artifacts est sélectionnée.
+- Le dossier est privé, car il peut contenir des brouillons, des corrigés non publiés et des travaux d’apprenants. Ne pas le transmettre intégralement aux participants. Les fichiers collectés restent non fiables et ne sont jamais exécutés par le rapport.
+- En cas d’artefact manquant ou corrompu, l’export des catégories concernées est refusé avec un message. Sélectionner uniquement Complete evaluation history permet d’archiver les évaluations indépendamment des blobs.
+
+**Technical backup / restore** est une section repliable séparée : Export restoration ZIP exporte la sauvegarde technique V1 compatible avec les versions précédentes ; Import backup la restaure dans les mêmes sessions existantes, sans écrasement ni doublon. Le ZIP pédagogique lisible n’est pas un format de restauration. Export evaluation history (JSON) reste également disponible. N’importer que des sauvegardes de confiance. Ces fonctions ne constituent pas une sauvegarde intégrale du runtime ni un transfert automatique vers de nouvelles sessions.
+
 Les sections Workspace files, Collected artifacts et Recent operations sont initialement repliées ; cliquer sur le titre pour les ouvrir, comme Attempt history.
-Cette fonction n'est pas une sauvegarde intégrale du runtime ni un transfert
-automatique vers des sessions nouvellement créées.
 
 Dans Collected artifacts, Delete supprime un artefact après confirmation et
 journalise l’opération. Les preuves liées aux évaluations sont protégées.

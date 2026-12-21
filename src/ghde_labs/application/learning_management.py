@@ -249,6 +249,13 @@ class LearningManagement:
         from .workspace_export import export_workspaces
         return export_workspaces(self.learning, self._targets(data), data['group_id'], data['lab_id'])
 
+    def pedagogical_archive_export(self, data):
+        from .pedagogical_archive import export_pedagogical_archive, validate_contents
+        contents=validate_contents(data)
+        with self.learning.sessions.operation_lock():
+            return export_pedagogical_archive(self.learning, self._targets(data), data['group_id'],
+                                              data['lab_id'], contents, self.correction_factory)
+
     def archive_export(self, data):
         from .learning_archive import export_archive
         with self.learning.sessions.operation_lock():

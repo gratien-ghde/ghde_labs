@@ -120,33 +120,38 @@ def export_archive(learning, targets):
         raise
 
 
+def evaluation_history_data(db, sessions):
+    """All versions, including withdrawn evaluators, from a consistent DB view."""
+    ids=[s['id'] for s in sessions]
+    results=_rows(db,'evaluation_results_v1','session_id',ids)
+    transitions=_rows(db,'evaluation_transitions_v1','result_id',[r['id'] for r in results])
+    if len(results)+len(transitions)>MAX_ROWS:
+        raise ValidationError('Too many evaluation records; select fewer participants')
+    by_result={}
+    for t in transitions:
+        by_result.setdefault(t['result_id'],[]).append(t)
+    records=[]
+    for row in sorted(results,key=lambda r:(r['session_id'],r['evaluation_id'],r['number'])):
+        item=dict(row)
+        for key in ('context','result','evidence'):
+            raw=item.pop(key+'_json')
+            item[key]=json.loads(raw) if raw is not None else None
+        item['transitions']=sorted(by_result.get(row['id'],[]),key=lambda t: 0 if t['state']=='validated' else 1)
+        item['state']=item['transitions'][-1]['state'] if item['transitions'] else 'draft'
+        records.append(item)
+    return {'kind':'ghde-evaluation-history','schema_version':1,'exported_at':now(),
+            'sessions':sessions,'evaluations':records}
+
+
 def export_evaluation_history(learning, targets):
     """Self-contained evaluation metadata report, not a restorable archive."""
-    ids=[t['id'] for t in targets]
     temp=TemporaryDirectory(prefix='ghde-evaluation-history-')
     path=Path(temp.name)/'evaluations.json'
     try:
         with learning.repository.connect() as db, db:
             db.execute('BEGIN IMMEDIATE'); _init(db)
-            sessions=[_identity(db,sid) for sid in ids]
-            results=_rows(db,'evaluation_results_v1','session_id',ids)
-            transitions=_rows(db,'evaluation_transitions_v1','result_id',[r['id'] for r in results])
-            if len(results)+len(transitions)>MAX_ROWS:
-                raise ValidationError('Too many evaluation records; select fewer participants')
-            by_result={}
-            for t in transitions:
-                by_result.setdefault(t['result_id'],[]).append(t)
-            records=[]
-            for row in sorted(results,key=lambda r:(r['session_id'],r['evaluation_id'],r['number'])):
-                item=dict(row)
-                for key in ('context','result','evidence'):
-                    raw=item.pop(key+'_json')
-                    item[key]=json.loads(raw) if raw is not None else None
-                item['transitions']=sorted(by_result.get(row['id'],[]),key=lambda t: 0 if t['state']=='validated' else 1)
-                item['state']=item['transitions'][-1]['state'] if item['transitions'] else 'draft'
-                records.append(item)
-            raw=json.dumps({'kind':'ghde-evaluation-history','schema_version':1,'exported_at':now(),
-                'sessions':sessions,'evaluations':records},ensure_ascii=False,allow_nan=False,indent=2).encode('utf-8')
+            history=evaluation_history_data(db,[_identity(db,t['id']) for t in targets])
+            raw=json.dumps(history,ensure_ascii=False,allow_nan=False,indent=2).encode('utf-8')
             if len(raw)>MAX_MANIFEST:
                 raise ValidationError('Evaluation history exceeds 32 MiB; select fewer participants')
             path.write_bytes(raw)

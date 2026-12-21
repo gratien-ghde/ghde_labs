@@ -35,6 +35,8 @@
     loading=true;controls();
     try{await fn();}catch(e){feedback(e.message);}finally{loading=false;controls();}
   }
+  const archiveCategories=['workspace','resources','corrections','evaluations','artifacts'];
+  const archiveContents=()=>archiveCategories.filter(c=>$('learning-archive-content-'+c).checked);
   function controls(){
     const locked=loading||busy;
     const archived=scope?.sessions.some(s=>selected.has(s.id)&&s.withdrawn);
@@ -49,6 +51,11 @@
     $('learning-collect').disabled=locked||archived||!scope?.exercises.length||!selected.size||selected.size>100;
     $('learning-archive-export').disabled=locked||!selected.size||selected.size>100;
     $('learning-evaluation-history-export').disabled=$('learning-archive-export').disabled;
+    $('learning-pedagogical-archive-export').disabled=locked||!selected.size||selected.size>100||!archiveContents().length;
+    $('learning-archive-count').textContent=selected.size+' selected';
+    $('learning-archive-group').textContent=scope?.group_id||'—';
+    $('learning-archive-lab').textContent=scope?.lab_id||'—';
+    $('learning-archive-summary').textContent=archiveContents().length+' content categories selected';
     $('learning-archive-file').disabled=locked||!scope;
     $('learning-archive-import').disabled=locked||!scope||!$('learning-archive-file').files.length;
     $('learning-export').disabled=locked||!selected.size||selected.size>100||!scope?.sessions.some(r=>selected.has(r.id)&&r.artifact_count>0);
@@ -766,6 +773,9 @@
     try{await fn();status.textContent='Completed.';}
     catch(e){status.textContent=e.message;throw e;}
   }
+  for(const name of archiveCategories)$('learning-archive-content-'+name).addEventListener('change',()=>{controls();});
+  $('learning-pedagogical-archive-export').addEventListener('click',()=>run(()=>archiveAction(()=>saveDownload(
+    base+'/archive/pedagogical/export','learning-pedagogical-archive-export',{...payload(),contents:archiveContents()},'ghde-pedagogical-archive.zip'))));
   $('learning-archive-export').addEventListener('click',()=>run(()=>archiveAction(()=>saveDownload(base+'/archive/export','learning-archive-export',payload(),'ghde-learning-archive.zip'))));
   $('learning-evaluation-history-export').addEventListener('click',()=>run(()=>archiveAction(()=>saveDownload(base+'/archive/evaluations/export','learning-evaluation-history-export',payload(),'ghde-evaluation-history.json'))));
   $('learning-archive-file').addEventListener('change',()=>{$('learning-archive-status').textContent='';controls();});

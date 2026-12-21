@@ -53,15 +53,34 @@
     </div>
   </div>
   <section class="panel learning-detail-panel" aria-labelledby="learning-archive-title">
-    <div class="panel-heading"><h2 id="learning-archive-title">Learning archive</h2></div>
-    <p class="panel-subtitle">Export selected participants’ evaluation history, collection attempts, events, assessments and artifact files. Restore trusted GHDE archives into matching existing sessions in this group and lab; records are never overwritten.</p>
-    <div class="learning-actions">
-      <button id="learning-archive-export" class="action-button" disabled>Export complete archive ZIP</button>
-      <button id="learning-evaluation-history-export" class="action-button" disabled>Export evaluation history (JSON)</button>
-      <label class="group-search-label">Archive ZIP <input type="file" id="learning-archive-file" accept=".zip,application/zip" disabled></label>
-      <button id="learning-archive-import" class="action-button primary" disabled>Import archive</button>
+    <div class="panel-heading"><h2 id="learning-archive-title">Learning archive</h2><span class="count-pill" id="learning-archive-count">0 selected</span></div>
+    <p class="panel-subtitle">Create a private offline training dossier for the participants checked above.</p>
+    <div class="learning-archive-scope">
+      <div><small>Training group</small><strong id="learning-archive-group">—</strong></div>
+      <div><small>Lab</small><strong id="learning-archive-lab">—</strong></div>
     </div>
-    <p class="panel-subtitle">Evaluation history JSON includes all recorded grades and publication history, without artifact files. Only complete archive ZIPs can be imported here.</p>
+    <fieldset class="learning-archive-options">
+      <legend>Archive content</legend>
+      <label class="learning-archive-option"><input id="learning-archive-content-workspace" type="checkbox" checked><span><strong>Participant workspace</strong><small>Latest stored workspace capture; collect first if needed.</small></span></label>
+      <label class="learning-archive-option"><input id="learning-archive-content-resources" type="checkbox" checked><span><strong>Lab resources</strong><small>Resources captured with the workspace, shared when identical.</small></span></label>
+      <label class="learning-archive-option"><input id="learning-archive-content-corrections" type="checkbox" checked><span><strong>Reference corrections</strong><small>Current private lab reference documents; no publication to participants.</small></span></label>
+      <label class="learning-archive-option"><input id="learning-archive-content-evaluations" type="checkbox" checked><span><strong>Complete evaluation history</strong><small>All evaluators, versions, scores, criteria and feedback. Offline HTML, CSV and JSON.</small></span></label>
+      <label class="learning-archive-option"><input id="learning-archive-content-artifacts" type="checkbox" checked><span><strong>Collected artifacts</strong><small>Historical collection files (including previous workspace/resource captures) and evaluation evidence.</small></span></label>
+    </fieldset>
+    <div class="learning-archive-export-row">
+      <div><strong>Pedagogical archive (.zip)</strong><p id="learning-archive-summary" class="panel-subtitle">5 content categories selected</p><p class="panel-subtitle">Extract the archive and open index.html. No server required.</p></div>
+      <button id="learning-pedagogical-archive-export" class="action-button primary" disabled>Export selected participants</button>
+    </div>
+    <details class="learning-artifacts-collapse">
+      <summary class="learning-subhead">Technical backup / restore</summary>
+      <p class="panel-subtitle">The readable dossier is not a restorable backup. Export a separate complete learning backup (V1 ZIP) to restore records into the same existing session identities. Import trusted backups only.</p>
+      <div class="learning-actions">
+        <button id="learning-archive-export" class="action-button" disabled>Export restoration ZIP</button>
+        <button id="learning-evaluation-history-export" class="action-button" disabled>Export evaluation history (JSON)</button>
+        <label class="group-search-label">Backup ZIP <input type="file" id="learning-archive-file" accept=".zip,application/zip" disabled></label>
+        <button id="learning-archive-import" class="action-button" disabled>Import backup</button>
+      </div>
+    </details>
     <p id="learning-archive-status" role="status" aria-live="polite"></p>
   </section>
   <section id="learning-pedagogical-panel" class="panel learning-detail-panel" hidden>
@@ -109,5 +128,5 @@
 <script src="{{ url_for('static', path='/js/appsec_objectives.js') }}?v=05342" defer></script>
 <script src="{{ url_for('static', path='/js/assignment_dialog.js') }}?v=05342" defer></script>
 <script src="{{ url_for('static', path='/js/evaluation.js') }}?v=053551" defer></script>
-<script src="{{ url_for('static', path='/js/learning.js') }}?v=053551" defer></script>
+<script src="{{ url_for('static', path='/js/learning.js') }}?v=05356" defer></script>
 {% endblock %}

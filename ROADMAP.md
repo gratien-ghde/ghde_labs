@@ -17,7 +17,8 @@ Les sprints sont réalisés progressivement, sans date de livraison imposée. Le
 - [x] 05.3.5.4 — Évaluateur manuel à grille, éditeur/import/export JSON, validation et publication.
 - Hors feuille de route immédiate : évaluation automatique de code, fichiers et configurations.
 - [x] 05.3.5.5 — Plusieurs évaluateurs par lab, affectation individuelle, résultats indépendants.
-- [ ] 05.3.5.6 — Évaluation composite avec pondérations.
+- [x] 05.3.5.6 — Dossier pédagogique hors ligne (HTML, CSV, JSON), archives sélectives.
+- [ ] 05.3.5.7 — Évaluation composite avec pondérations.
 - [ ] 05.4 — Bilans, exports et publication avancée (validation/publication individuelle déjà livrées en 05.3.5.2).
 - [ ] 05.5 — Soumission officielle des travaux.
 
