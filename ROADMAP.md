@@ -6,16 +6,18 @@
 
 Les sprints sont réalisés progressivement, sans date de livraison imposée. Les critères de sécurité de `docs/security/SECURITY.md` restent obligatoires avant toute exposition à des utilisateurs non fiables ou toute commercialisation.
 
-## Baseline 05.3.5.2 — Évaluateur Juice Shop et publication
+## Baseline 05.3.5.5 — Évaluations pratiques
 
 - [x] Actualiser l'architecture et les guides utilisateurs à partir du dépôt.
 - [x] Générer un portail documentaire statique consultable hors ligne.
 - [x] 05.3.4.10 — Lecture directe Juice Shop dans le portail participant, indépendante de la collecte formateur.
 - [x] 05.3.5.1 — Contrat générique d'évaluation, registre, versionnement et persistance.
 - [x] 05.3.5.2 — Évaluateur Juice Shop (difficulté et objectifs affectés).
-- [ ] 05.3.5.3 — Évaluation manuelle, éditeur et import/export de grilles.
-- 05.3.5.4 — Réservé : évaluation automatique de code, fichiers et configurations hors feuille de route immédiate.
-- [ ] 05.3.5.5 — Évaluation composite.
+- [x] 05.3.5.3 — Archives pédagogiques, historique des notes, exclusion des challenges désactivés.
+- [x] 05.3.5.4 — Évaluateur manuel à grille, éditeur/import/export JSON, validation et publication.
+- Hors feuille de route immédiate : évaluation automatique de code, fichiers et configurations.
+- [x] 05.3.5.5 — Plusieurs évaluateurs par lab, affectation individuelle, résultats indépendants.
+- [ ] 05.3.5.6 — Évaluation composite avec pondérations.
 - [ ] 05.4 — Bilans, exports et publication avancée (validation/publication individuelle déjà livrées en 05.3.5.2).
 - [ ] 05.5 — Soumission officielle des travaux.
 

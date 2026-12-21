@@ -170,7 +170,7 @@ Ce score ne s'affiche pas automatiquement dans le portail. Pour des labs autres 
 
 ### 5.1 Définir la notation APPSEC
 
-Le manifeste facultatif `labs/GHDE-APPSEC-001/evaluation.yaml` contient :
+Le format V1, toujours pris en charge, est illustré par cette définition Juice Shop :
 
 ```yaml
 schema_version: 1
@@ -198,7 +198,59 @@ evaluation:
     mode: manual
 ```
 
-Le seul évaluateur enregistré dans ce sprint est juice_shop. Les identifiants de lab, version, exercice et collecteur doivent correspondre à la définition APPSEC. Les méthodes sont weighted_difficulty (1 à 6), equal (tous à 1) ou custom (poids pour chaque niveau entiers de 1 à 1000). passing_threshold est un pourcentage de 0 à 100 ou null. Les paramètres effectifs sont versionnés par le catalogue et l'affectation dans SQLite ; les modifications dashboard ne changent pas le manifeste. Le calcul utilise une preuve officielle et la sélection individuelle. Les futurs évaluateurs manuels ou composites demanderont un adaptateur dédié et leur propre contrat de critères. Pas d’évaluation automatique du code, des fichiers ou configurations dans ce sprint ; les collecteurs d'artefacts restent indépendants.
+Pour juice_shop : Les identifiants de lab, version, exercice et collecteur doivent correspondre à la définition APPSEC. Les méthodes sont weighted_difficulty (1 à 6), equal (tous à 1) ou custom (poids pour chaque niveau entiers de 1 à 1000). passing_threshold est un pourcentage de 0 à 100 ou null. Les paramètres effectifs sont versionnés par le catalogue et l'affectation dans SQLite ; les modifications dashboard ne changent pas le manifeste. Le calcul utilise une preuve officielle et la sélection individuelle. L’évaluateur composite reste à concevoir. Pas d’évaluation automatique du code, des fichiers ou configurations dans ce sprint ; les collecteurs d'artefacts restent indépendants.
+
+### Grille manuelle
+
+Exemple fourni dans `labs/GHDE-OT-001/evaluation.yaml` (à adapter au scénario réel, qui reste en préparation). Chaque critère a un identifiant unique, un titre, une description facultative et un maximum entier entre 1 et 1000. De 1 à 50 critères ; seuil de 0 à 100 ou null.
+
+```yaml
+schema_version: 1
+lab_id: GHDE-OT-001
+lab_version: 0.1.0-draft
+evaluation:
+  id: OT-MANUAL-RUBRIC
+  title: Évaluation pratique
+  evaluator: manual_rubric
+  passing_threshold: 70
+  publication:
+    mode: manual
+  criteria:
+    - id: report
+      title: Rapport et justification
+      description: Évaluer la clarté et la pertinence du livrable.
+      max_points: 30
+```
+
+La grille ne déclenche aucun interpréteur, script ou analyse de fichiers. Le concepteur la définit dans le YAML ; le formateur peut la surcharger depuis le catalogue ou l'affectation. Un lab peut déclarer plusieurs instances d’évaluateurs avec le format V2. Pour réutiliser une grille, exporter/importer ses paramètres JSON depuis la configuration du dashboard ; l'import doit être enregistré pour prendre effet.
+
+### Plusieurs évaluateurs par lab
+
+Le manifeste V2 (exemple avec deux instances manuelles ; voir le fichier APPSEC livré pour l'exemple automatique + manuel) :
+
+```yaml
+schema_version: 2
+lab_id: GHDE-OT-001
+lab_version: 0.1.0-draft
+default_evaluation_ids: [OT-report]
+evaluations:
+  - id: OT-report
+    title: Rapport technique
+    evaluator: manual_rubric
+    passing_threshold: 70
+    publication: {mode: manual}
+    criteria:
+      - {id: report, title: Qualité du rapport, max_points: 30}
+  - id: OT-architecture
+    title: Architecture
+    evaluator: manual_rubric
+    passing_threshold: null
+    publication: {mode: manual}
+    criteria:
+      - {id: diagram, title: Cohérence du schéma, max_points: 20}
+```
+
+De 1 à 20 instances par manifeste. Chaque ID est unique et stable au sein du lab et de sa version ; plusieurs instances peuvent utiliser le même adaptateur. Les instances ont leurs propres règles, critères, seuil et historique. `default_evaluation_ids` est une liste, potentiellement vide. Les affectations sans sélection explicite héritent des valeurs YAML ; une sélection enregistrée ne reçoit pas automatiquement de nouvelles instances. Le format V1 signifie une seule instance sélectionnée par défaut. Ne pas réutiliser un ID historique pour un autre évaluateur.
 
 ## 6. Catalogue livré
 

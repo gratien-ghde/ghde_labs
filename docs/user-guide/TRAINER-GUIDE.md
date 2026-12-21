@@ -101,7 +101,7 @@ Aucun WebGoat Collect actif dans cette version ; les applications WebGoat/WebWol
 ### 9.1 Définir les règles de notation
 
 1. Dans Lab catalog, ouvrir GHDE-APPSEC-001, onglet Evaluation. Le barème par défaut est la difficulté (1 à 6 points), avec un seuil de 70 %. Choisir Equal, Weighted difficulty ou Custom. En Custom, associer un poids entier positif à chaque niveau. Le seuil peut être désactivé.
-2. Dans Groups, vérifier les objectifs affectés à chaque participant. Configure evaluation permet une règle spécifique à cette affectation. Le même bouton est disponible dans Learning. Reset revient aux règles héritées du catalogue. Les personnalisations n'écrasent pas le YAML.
+2. Dans Groups, vérifier les objectifs affectés à chaque participant. Assign evaluators permet de sélectionner les instances puis Configure rules permet une règle spécifique à cette affectation. Le même bouton est disponible dans Learning. Reset revient aux règles héritées du catalogue. Les personnalisations n'écrasent pas le YAML.
 3. En mode accompagné, les règles peuvent évoluer à chaud. En mode autonome, enregistrer une règle individuelle explicite avant le provisionnement (bloquée après NEW) ; le workflow commercial automatisé n'est pas livré.
 
 ### 9.2 Calculer et publier
@@ -114,13 +114,33 @@ Aucun WebGoat Collect actif dans cette version ; les applications WebGoat/WebWol
 
 Exemple : difficulté 1 résolue, difficulté 2 non résolue : 1/3 points = 33,33 %. Un résultat complet peut être exactement 0 %. Un résultat absent est affiché sans note.
 
-### 9.3 Archiver ou supprimer
+### 9.3 Noter manuellement
+
+1. Dans Lab catalog, ouvrir GHDE-OT-001 → Evaluation → Configure evaluation. La grille d'exemple comporte quatre critères totalisant 100 points, seuil 70 %. Modifier Evaluation title, critères, maxima et seuil selon le TP. Import/export rubric JSON permet de réutiliser une grille ; l'import ne l'applique qu'après Save evaluation rules.
+2. Dans Groups → participant → Assign evaluators → Configure rules (ou Learning), personnaliser sa grille si nécessaire. Use lab defaults revient à l'héritage du catalogue. Le champ Evaluation title change le titre de l'instance sans en changer l’identifiant. Les titres historiques sont conservés ; après changement de règles, les anciens brouillons restent consultables mais doivent être évalués de nouveau pour être publiés.
+3. Dans Learning, choisir le groupe et le lab, collecter si nécessaire les travaux par Collect workspace. La session peut ensuite être arrêtée ou détruite, sans retirer l'affectation.
+4. Dans Evaluation, cliquer Grade manually sur un participant. Saisir les points (deux décimales au plus), les commentaires et, facultativement, sélectionner les artefacts correspondants. Une valeur vide signifie non évalué, zéro signifie évalué à zéro. Save draft conserve une version ; Edit draft crée la révision suivante.
+5. Ouvrir Evaluation history → View details. Lorsque tous les critères sont notés, le résultat est calculé en pourcentage : somme des points / somme des maxima × 100. Cliquer Validate result, ajouter le feedback général éventuel, puis Publish result. Seuls les résultats publiés apparaissent au participant.
+6. Les modifications de grilles ou de brouillon n'écrasent pas les évaluations précédentes. Les artefacts associés à une évaluation ne peuvent pas être supprimés. Une preuve n'est pas obligatoire : le formateur peut noter un travail évalué hors ligne.
+
+### 9.4 Affecter plusieurs évaluateurs
+
+Dans APPSEC, Juice Shop est sélectionné par défaut pour conserver le comportement des anciennes sessions. L’évaluateur Manual evaluation est disponible mais non sélectionné par défaut. Dans Group & participants, développer un participant puis Assign evaluators. Cocher les instances souhaitées (ou toutes les décocher), puis Save selection. Configure rules ouvre les paramètres d'une instance. Le bouton Select lab defaults remet les cases à la valeur actuelle du YAML ; enregistrer la sélection.
+
+Dans Learning, le sélecteur Evaluator permet de choisir l'instance du tableau. Le détail du participant présente toutes les cartes d'évaluation et un historique où le titre identifie chaque évaluateur. Noter manuellement le travail même si la session est arrêtée, à condition que l'affectation soit active. Valider et publier chaque résultat séparément. Les notes anciennes restent visibles si l'instance est retirée ; les anciens brouillons de cette instance ne sont plus validables. Une réaffectation nécessite un nouveau brouillon. Une autre instance n'est pas impactée.
+
+En mode autonome, la sélection et les règles doivent être préparées avant provisionnement et restent verrouillées après NEW. Un formateur peut toutefois noter une instance manuelle déjà sélectionnée et configurée. Aucun calcul composite ni connecteur Moodle n'est livré. Une archive pédagogique contient les résultats indépendants et leurs preuves, mais ne reconfigure pas automatiquement les sélections ou les règles actives ; pour sauvegarder ces configurations, sauvegarder SQLite et les manifestes.
+
+### 9.5 Archiver ou supprimer
 
 Dans Learning, sélectionner les participants et utiliser Export complete archive ZIP.
 L’archive contient résultats, transitions, barèmes historiques, feedbacks, tentatives,
 événements, évaluations manuelles et contenus d’artefacts. Import archive restaure
 les données dans les mêmes sessions existantes, sans écrasement ni doublon.
 Les archives ne sont pas signées : n'importer que des sauvegardes de confiance.
+Si un artefact est introuvable ou ne correspond plus à son empreinte, l’export complet est refusé avec son identifiant ; aucun ZIP incomplet n'est produit.
+Export evaluation history (JSON) permet d’exporter toutes les versions des évaluations sélectionnées, commentaires, barèmes, états et transitions, indépendamment des fichiers collectés. Le fichier contient les métadonnées de preuve, mais pas les fichiers eux-mêmes. Il ne peut pas être réimporté comme archive complète.
+Les sections Workspace files, Collected artifacts et Recent operations sont initialement repliées ; cliquer sur le titre pour les ouvrir, comme Attempt history.
 Cette fonction n'est pas une sauvegarde intégrale du runtime ni un transfert
 automatique vers des sessions nouvellement créées.
 

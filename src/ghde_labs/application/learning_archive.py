@@ -14,6 +14,8 @@ from zipfile import ZipFile, ZIP_STORED, BadZipFile
 
 from ..learning.artifacts import _portable_name, _open_file, CHUNK
 from ..learning.evaluation.repository import SCHEMA as EVALUATION_SCHEMA
+from ..learning.evaluation.evaluators.manual import ManualRubricEvaluator, inputs_from_result, referenced_ids
+from ..learning.evaluation.models import exact
 from ..learning.repository import now
 from ..learning.models import StoredArtifact
 from ..validation import ValidationError
@@ -103,10 +105,52 @@ def export_archive(learning, targets):
             with ZipFile(path,'w',compression=ZIP_STORED) as z:
                 z.writestr('manifest.json',raw)
                 for a in artifacts:
-                    learning.artifacts.export(_artifact(a),payload)
+                    try:
+                        learning.artifacts.export(_artifact(a),payload)
+                    except (ValueError,OSError) as exc:
+                        raise ValidationError(
+                            'Complete archive cannot verify artifact '+a['name']+' ('+a['id']+
+                            '). Restore its original bytes or export evaluation history only. '
+                            'No partial archive was produced.') from exc
                     z.write(payload,_blob_name(a['id']))
                     payload.unlink()
         return temp,path,'ghde-learning-archive.zip'
+    except BaseException:
+        temp.cleanup()
+        raise
+
+
+def export_evaluation_history(learning, targets):
+    """Self-contained evaluation metadata report, not a restorable archive."""
+    ids=[t['id'] for t in targets]
+    temp=TemporaryDirectory(prefix='ghde-evaluation-history-')
+    path=Path(temp.name)/'evaluations.json'
+    try:
+        with learning.repository.connect() as db, db:
+            db.execute('BEGIN IMMEDIATE'); _init(db)
+            sessions=[_identity(db,sid) for sid in ids]
+            results=_rows(db,'evaluation_results_v1','session_id',ids)
+            transitions=_rows(db,'evaluation_transitions_v1','result_id',[r['id'] for r in results])
+            if len(results)+len(transitions)>MAX_ROWS:
+                raise ValidationError('Too many evaluation records; select fewer participants')
+            by_result={}
+            for t in transitions:
+                by_result.setdefault(t['result_id'],[]).append(t)
+            records=[]
+            for row in sorted(results,key=lambda r:(r['session_id'],r['evaluation_id'],r['number'])):
+                item=dict(row)
+                for key in ('context','result','evidence'):
+                    raw=item.pop(key+'_json')
+                    item[key]=json.loads(raw) if raw is not None else None
+                item['transitions']=sorted(by_result.get(row['id'],[]),key=lambda t: 0 if t['state']=='validated' else 1)
+                item['state']=item['transitions'][-1]['state'] if item['transitions'] else 'draft'
+                records.append(item)
+            raw=json.dumps({'kind':'ghde-evaluation-history','schema_version':1,'exported_at':now(),
+                'sessions':sessions,'evaluations':records},ensure_ascii=False,allow_nan=False,indent=2).encode('utf-8')
+            if len(raw)>MAX_MANIFEST:
+                raise ValidationError('Evaluation history exceeds 32 MiB; select fewer participants')
+            path.write_bytes(raw)
+        return temp,path,'ghde-evaluation-history.json'
     except BaseException:
         temp.cleanup()
         raise
@@ -207,7 +251,25 @@ def _validate_rows(db,m):
             raise ValidationError('Evaluation context mismatch')
         if not isinstance(result['criteria'],list) or not all(k in result for k in ('status','score_percent','earned_points','max_points','passed','message')):
             raise ValidationError('Invalid archived evaluation result')
-        if r['evidence_json']:
+        if cfg.get('evaluator')=='manual_rubric':
+            evaluator=ManualRubricEvaluator()
+            validated=evaluator.validate(cfg)
+            calculated=evaluator.evaluate(validated,context['plan'],inputs_from_result(result)).json()
+            if calculated!=result or not r['evidence_json']:
+                raise ValidationError('Invalid archived manual result')
+            evidence=json.loads(r['evidence_json'])
+            exact(evidence,('kind','artifacts'))
+            if evidence['kind']!='manual_rubric' or not isinstance(evidence['artifacts'],list):
+                raise ValidationError('Invalid manual evidence')
+            expected=[]
+            for aid in referenced_ids(result):
+                a=artifacts.get(aid)
+                if not a or attempts[a['attempt_id']]['session_id']!=s['id']:
+                    raise ValidationError('Missing or mismatched archived manual evidence')
+                expected.append({'artifact_id':aid,'attempt_id':a['attempt_id'],'name':a['name'],'sha256':a['sha256']})
+            if evidence['artifacts']!=expected:
+                raise ValidationError('Archived manual evidence mismatch')
+        elif r['evidence_json']:
             e=json.loads(r['evidence_json']); a=artifacts.get(e['artifact_id'])
             if not a or a['attempt_id']!=e['attempt_id'] or attempts[a['attempt_id']]['session_id']!=s['id'] or a['sha256']!=e['sha256']:
                 raise ValidationError('Missing or mismatched archived evaluation evidence')
@@ -298,7 +360,9 @@ def delete_artifact(learning,session_id,artifact_id):
             row=db.execute('SELECT f.* FROM learning_artifacts f JOIN learning_attempts a ON a.id=f.attempt_id WHERE f.id=? AND a.session_id=?',(artifact_id,session_id)).fetchone()
             if row is None: raise ValidationError('Artifact does not belong to this session')
             for r in db.execute('SELECT evidence_json FROM evaluation_results_v1 WHERE session_id=? AND evidence_json IS NOT NULL',(session_id,)):
-                if json.loads(r['evidence_json']).get('artifact_id')==artifact_id:
+                evidence=json.loads(r['evidence_json'])
+                if evidence.get('artifact_id')==artifact_id or any(
+                        a.get('artifact_id')==artifact_id for a in evidence.get('artifacts',[])):
                     raise ValidationError('Artifact is pinned to an evaluation; preserve its evidence')
             db.execute('INSERT INTO learning_events VALUES (?,?,?,?,?,?)',
                        (str(uuid4()),row['attempt_id'],'artifact.deleted','trainer_dashboard',

@@ -82,13 +82,20 @@
   async function evaluation(){
     const area=byId('lab-evaluation-summary'),action=byId('lab-evaluation-configure');
     area.replaceChildren();action.disabled=true;
-    const ev=window.GHDEEvaluation,r=await ev.api(ev.labUrl(id));
-    if(!r.supported){area.append(text('p','No evaluation.yaml for this lab.','panel-subtitle'));return;}
-    area.append(text('h3',r.configuration.title),text('p',ev.description(r),'panel-subtitle'));
-    const list=text('dl','', 'detail-properties');
-    for(const [k,v] of Object.entries(r.configuration.scoring.weights))list.append(text('dt','Difficulty '+k),text('dd',v+' points'));
-    area.append(list,text('p','Rule revision '+r.lab_revision+' · Configured in '+(r.source==='yaml'?'evaluation.yaml':'SQLite lab override')+'. Historical evaluations are unchanged.','panel-subtitle'));
-    action.disabled=false;action.onclick=()=>ev.configure(ev.labUrl(id),'Lab evaluation rules',evaluation).catch(error);
+    const ev=window.GHDEEvaluation,data=await ev.api(ev.labUrl(id)+'/instances');
+    if(!data.evaluators.length){area.append(text('p','No evaluation.yaml for this lab.','panel-subtitle'));return;}
+    action.hidden=true;
+    for(const instance of data.evaluators){
+      const r=instance.rule,cfg=r.configuration,card=text('section','', 'rubric-card');
+      card.append(text('h3',cfg.title),text('p',(instance.default_enabled?'Assigned by default':'Optional evaluator')+' · '+ev.description(r),'panel-subtitle'));
+      const list=text('dl','', 'detail-properties');
+      if(cfg.evaluator==='manual_rubric'){
+        for(const c of cfg.criteria)list.append(text('dt',c.title+' · '+c.max_points+' points'),text('dd',c.description||'—'));
+      }else for(const [k,v] of Object.entries(cfg.scoring.weights))list.append(text('dt','Difficulty '+k),text('dd',v+' points'));
+      const button=text('button','Configure evaluation','action-button');button.type='button';
+      button.onclick=()=>ev.configure(ev.labUrl(id,instance.id),cfg.title,evaluation).catch(error);
+      card.append(list,text('p','Rule revision '+r.lab_revision+' · Historical evaluations are unchanged.','panel-subtitle'),button);area.append(card);
+    }
   }
   async function select(tab) {
     activeTab = tab; clearError();

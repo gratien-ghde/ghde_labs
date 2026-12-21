@@ -110,6 +110,12 @@ async def export_archive(request: Request):
     return download(await run_in_threadpool(call, service(request).archive_export, data))
 
 
+@router.post(BASE + '/archive/evaluations/export')
+async def export_evaluation_history(request: Request):
+    data = await body(request, 'learning-evaluation-history-export')
+    return download(await run_in_threadpool(call, service(request).evaluation_history_export, data))
+
+
 @router.post(BASE + '/groups/{group_id}/labs/{lab_id}/archive/import')
 async def import_archive(request: Request, group_id: str, lab_id: str):
     from ...application.learning_archive import MAX_WIRE

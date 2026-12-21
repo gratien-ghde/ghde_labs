@@ -1,5 +1,31 @@
 # Changelog
 
+## Sprint 05.3.5.5.1 — Evaluation title, archive and collapsible sections
+
+- Titre générique de la grille APPSEC, personnalisable dans les règles du lab ou du participant. Les résultats passés gardent leur titre.
+- Raccordement effectif des boutons Export complete archive ZIP et Import archive dans Learning, avec affichage des erreurs.
+- Export JSON indépendant de tout l’historique des évaluations, y compris les brouillons, transitions, barèmes et métadonnées des preuves. Ce JSON n’est pas une archive restaurable.
+- Workspace files, Collected artifacts et Recent operations repliés par défaut et alignés sur Attempt history.
+
+## Sprint 05.3.5.5 — Multi-evaluator assignments
+
+- Manifeste V2 déclaratif, plusieurs instances avec identifiants distincts ; V1 compatible.
+- APPSEC : Juice Shop conservé (actif par défaut) et rapport technique manuel (optionnel).
+- Sélection individuelle révisée et persistée, y compris sélection vide ; règles indépendantes par instance.
+- Learning affiche un sélecteur d'évaluateur et les cartes par participant ; le portail affiche les publications distinctes et les évaluateurs en attente.
+- Désaffecter conserve les anciennes publications, invalide les brouillons non publiés et empêche le recalcul tant que désactivé.
+- Le passage V1 vers V2 conserve le contexte et les barèmes existants quand l'évaluateur reste inchangé.
+- Patch cumulatif incluant 05.3.5.4, sans rebuild Docker.
+
+## Sprint 05.3.5.4 — Manual rubric evaluator
+
+- Adaptateur enregistré `manual_rubric`, grille déclarative par lab, exemple IT/OT.
+- Éditeur catalogue et affectation, seuil facultatif, import/export JSON des grilles.
+- Notation individuelle sans collecteur ni Docker, commentaire par critère, preuves facultatives liées aux artefacts collectés.
+- Brouillons versionnés, note en pourcentage après saisie complète, validation/publication distinctes.
+- Historique participant publié et archive compatible, protection des artefacts référencés.
+- Aucun changement des images, du cycle de vie ou du moteur Juice Shop.
+
 ## Sprint 05.3.5.3 — Learning archives and evaluation history
 
 - Participant: paginated history of published evaluations, feedback and criteria.

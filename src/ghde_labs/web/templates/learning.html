@@ -57,9 +57,12 @@
     <p class="panel-subtitle">Export selected participants’ evaluation history, collection attempts, events, assessments and artifact files. Restore trusted GHDE archives into matching existing sessions in this group and lab; records are never overwritten.</p>
     <div class="learning-actions">
       <button id="learning-archive-export" class="action-button" disabled>Export complete archive ZIP</button>
+      <button id="learning-evaluation-history-export" class="action-button" disabled>Export evaluation history (JSON)</button>
       <label class="group-search-label">Archive ZIP <input type="file" id="learning-archive-file" accept=".zip,application/zip" disabled></label>
       <button id="learning-archive-import" class="action-button primary" disabled>Import archive</button>
     </div>
+    <p class="panel-subtitle">Evaluation history JSON includes all recorded grades and publication history, without artifact files. Only complete archive ZIPs can be imported here.</p>
+    <p id="learning-archive-status" role="status" aria-live="polite"></p>
   </section>
   <section id="learning-pedagogical-panel" class="panel learning-detail-panel" hidden>
     <div class="panel-heading"><h2>Pedagogical progress</h2></div>
@@ -74,7 +77,8 @@
   </section>
   <section id="learning-evaluation-panel" class="panel learning-detail-panel" hidden>
     <div class="panel-heading"><div><h2>Evaluation</h2><p id="learning-evaluation-title" class="panel-subtitle"></p></div><button id="learning-evaluate" class="action-button primary" disabled>Evaluate selected</button></div>
-    <p class="panel-subtitle">Evaluate collects fresh evidence and creates a draft percentage. Validate, then publish each result to the participant. Live progress is not a grade.</p>
+    <label class="group-search-label">Evaluator<select id="learning-evaluator-choice"></select></label>
+    <p id="learning-evaluation-hint" class="panel-subtitle">Evaluate collects fresh evidence and creates a draft percentage. Validate, then publish each result to the participant. Live progress is not a grade.</p>
     <p id="learning-evaluation-error" class="diag-error" role="status"></p>
     <div class="learning-table-wrap"><table class="learning-table">
       <thead><tr><th>Participant</th><th>Latest evaluation</th><th>Published result</th><th>Actions</th></tr></thead>
@@ -95,14 +99,15 @@
     <div class="panel-heading"><h2 id="learning-detail-title">Participant history</h2><span id="learning-detail-state" class="count-pill"></span></div>
     <div id="learning-detail"><p class="panel-subtitle">Select a participant name to see artifacts, attempts, document deliveries and correction release history.</p></div>
   </section>
-  <section class="panel learning-detail-panel">
-    <div class="panel-heading"><h2>Recent operations</h2><button id="learning-ops-refresh" class="action-button">Refresh operations</button></div>
+  <details id="learning-operations-collapse" class="panel learning-detail-panel learning-artifacts-collapse">
+    <summary class="learning-subhead">Recent operations</summary>
+    <div class="detail-actions"><button id="learning-ops-refresh" class="action-button">Refresh operations</button></div>
     <div id="learning-operations" class="learning-operations"></div>
-  </section>
+  </details>
 </div>
 {% include 'assignment_dialog.html' %}
 <script src="{{ url_for('static', path='/js/appsec_objectives.js') }}?v=05342" defer></script>
 <script src="{{ url_for('static', path='/js/assignment_dialog.js') }}?v=05342" defer></script>
-<script src="{{ url_for('static', path='/js/evaluation.js') }}?v=05352" defer></script>
-<script src="{{ url_for('static', path='/js/learning.js') }}?v=05353" defer></script>
+<script src="{{ url_for('static', path='/js/evaluation.js') }}?v=053551" defer></script>
+<script src="{{ url_for('static', path='/js/learning.js') }}?v=053551" defer></script>
 {% endblock %}

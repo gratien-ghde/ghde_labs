@@ -384,3 +384,15 @@ td { color: #b7c3d5; border-top: 1px solid #202c40; padding: 13px 16px; font-siz
 .learning-detail-section .learning-artifacts-collapse{margin-bottom:0}
 .learning-artifact-actions{display:flex;gap:7px;flex-wrap:wrap}
 .learning-danger{color:var(--red);border-color:#714148}
+
+/* Manual rubric forms: bounded scroll, readable criterion cards. */
+.manual-rubric-dialog { width: min(840px, 94vw); max-height: 90vh; overflow-y: auto; }
+.rubric-list { display: grid; gap: 12px; }
+.rubric-card { border: 1px solid var(--border, #334155); border-radius: 8px; padding: 14px; display: grid; gap: 10px; }
+.rubric-card h3, .rubric-card p { margin: 0; }
+.rubric-card input, .rubric-card textarea, .rubric-card select { width: 100%; box-sizing: border-box; }
+.rubric-card select[multiple] { min-height: 4rem; }
+
+.evaluator-selection-row { display:flex!important; align-items:center; gap:10px; }
+.evaluator-selection-row input[type=checkbox] { width:auto; flex:none; }
+.learning-evaluation-section .rubric-card { margin-bottom:10px; }

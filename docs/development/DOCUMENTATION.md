@@ -2,7 +2,7 @@
 
 ## Référence
 
-Documentation et application 05.3.5.2, version Python 0.3.0.dev0. Baseline 05.3.4.10 actualisée pour le contrat d’évaluation, Juice Shop et la publication. Le contenu décrit le code, les manifestes, les schémas, routes, modules, templates, scripts et tests de la version livrée. La recette réelle sur votre PC et la validation LAN/production restent distinctes. Les ADR antérieurs sont historiques. Les nouvelles tables SQLite sont additives ; aucune modification des images Docker.
+Documentation et application 05.3.5.5, version Python 0.3.0.dev0. Baseline 05.3.4.10 actualisée pour le contrat d’évaluation, Juice Shop et la publication. Le contenu décrit le code, les manifestes, les schémas, routes, modules, templates, scripts et tests de la version livrée. La recette réelle sur votre PC et la validation LAN/production restent distinctes. Les ADR antérieurs sont historiques. Les nouvelles tables SQLite sont additives ; aucune modification des images Docker.
 
 ## Lire / mettre à jour
 

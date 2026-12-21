@@ -1,9 +1,11 @@
-schema_version: 1
+schema_version: 2
 lab_id: GHDE-APPSEC-001
 lab_version: 0.1.0-draft
 
-evaluation:
-  id: appsec-evaluation
+default_evaluation_ids: [appsec-evaluation]
+
+evaluations:
+- id: appsec-evaluation
   title: Application Security — Juice Shop
   evaluator: juice_shop
   exercise_id: APPSEC-JUICE-ASSIGNED
@@ -21,3 +23,27 @@ evaluation:
   passing_threshold: 70
   publication:
     mode: manual
+
+- id: appsec-report
+  title: Manual evaluation
+  evaluator: manual_rubric
+  passing_threshold: 70
+  publication:
+    mode: manual
+  criteria:
+    - id: findings
+      title: Analyse et compréhension des constats
+      max_points: 30
+      description: Précision, pertinence et justification des observations réalisées dans le lab.
+    - id: recommendations
+      title: Recommandations de correction
+      max_points: 30
+      description: Cohérence et priorisation des mesures proposées.
+    - id: evidence
+      title: Traçabilité des preuves
+      max_points: 25
+      description: Qualité des éléments documentés et des vérifications.
+    - id: report
+      title: Qualité du rapport
+      max_points: 15
+      description: Structure, clarté et complétude du livrable.

@@ -254,6 +254,10 @@ class LearningManagement:
         with self.learning.sessions.operation_lock():
             return export_archive(self.learning, self._targets(data))
 
+    def evaluation_history_export(self, data):
+        from .learning_archive import export_evaluation_history
+        return export_evaluation_history(self.learning, self._targets(data))
+
     def archive_import(self, path, group_id, lab_id):
         from .learning_archive import import_archive
         self._scope(group_id, lab_id)

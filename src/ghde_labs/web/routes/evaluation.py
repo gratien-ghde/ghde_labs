@@ -14,30 +14,30 @@ def engine(request):
 
 
 @router.get(BASE+'/labs/{lab_id}')
-def lab(request:Request,lab_id:str):
-    return call(engine(request).lab,lab_id)
+def lab(request:Request,lab_id:str,evaluation_id:str|None=None):
+    return call(engine(request).lab,lab_id,evaluation_id)
 
 
 @router.post(BASE+'/labs/{lab_id}')
-async def configure_lab(request:Request,lab_id:str):
+async def configure_lab(request:Request,lab_id:str,evaluation_id:str|None=None):
     data=await body(request,'evaluation-configure')
-    return await run_in_threadpool(call,engine(request).configure_lab,lab_id,data)
+    return await run_in_threadpool(call,engine(request).configure_lab,lab_id,data,evaluation_id)
 
 
 @router.get(BASE+'/sessions/{session_id}/configuration')
-def session_rule(request:Request,session_id:str):
-    return call(engine(request).session_rule,session_id)
+def session_rule(request:Request,session_id:str,evaluation_id:str|None=None):
+    return call(engine(request).session_rule,session_id,evaluation_id)
 
 
 @router.post(BASE+'/sessions/{session_id}/configuration')
-async def configure_session(request:Request,session_id:str):
+async def configure_session(request:Request,session_id:str,evaluation_id:str|None=None):
     data=await body(request,'evaluation-configure')
-    return await run_in_threadpool(call,engine(request).configure_session,session_id,data)
+    return await run_in_threadpool(call,engine(request).configure_session,session_id,data,evaluation_id)
 
 
 @router.get(BASE+'/groups/{group_id}/labs/{lab_id}')
-def scope(request:Request,group_id:str,lab_id:str):
-    return call(engine(request).scope,group_id,lab_id)
+def scope(request:Request,group_id:str,lab_id:str,evaluation_id:str|None=None):
+    return call(engine(request).scope,group_id,lab_id,evaluation_id)
 
 
 @router.get(BASE+'/sessions/{session_id}/results')
@@ -64,3 +64,29 @@ async def transition(request:Request,session_id:str,result_id:str,action:str):
     if state is None:raise HTTPException(404,'Unknown evaluation action')
     data=await body(request,'evaluation-'+action)
     return await run_in_threadpool(call,engine(request).transition,session_id,result_id,state,data)
+
+
+@router.get(BASE+'/sessions/{session_id}/manual-results')
+def manual_form(request:Request,session_id:str,evaluation_id:str|None=None):
+    return call(engine(request).manual_form,session_id,evaluation_id)
+
+
+@router.post(BASE+'/sessions/{session_id}/manual-results')
+async def save_manual(request:Request,session_id:str,evaluation_id:str|None=None):
+    data=await body(request,'evaluation-manual-save')
+    return await run_in_threadpool(call,engine(request).save_manual,session_id,data,evaluation_id)
+
+@router.get(BASE+'/labs/{lab_id}/instances')
+def lab_instances(request:Request,lab_id:str):
+    return call(engine(request).lab_instances,lab_id)
+
+
+@router.get(BASE+'/sessions/{session_id}/selection')
+def selection(request:Request,session_id:str):
+    return call(engine(request).session_selection,session_id)
+
+
+@router.post(BASE+'/sessions/{session_id}/selection')
+async def configure_selection(request:Request,session_id:str):
+    data=await body(request,'evaluation-selection')
+    return await run_in_threadpool(call,engine(request).configure_selection,session_id,data)

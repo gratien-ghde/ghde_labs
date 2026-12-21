@@ -42,11 +42,22 @@ Les règles sont héritées du YAML, puis éventuellement surchargées par le fo
 
 États distincts : résultat draft, validated (feedback facultatif), published. Le formateur déclenche le calcul sur un ou plusieurs participants, valide et publie individuellement. Le portail ne reçoit que la dernière version publiée de sa propre session. Une note ne certifie pas l'intégrité de l'application volontairement vulnérable ; elle reflète une observation normalisée du runtime, dans un environnement de formation maîtrisé.
 
+### Grille manuelle (05.3.5.4)
+
+Le registre sélectionne `manual_rubric` pour une définition déclarative indépendante du collecteur. Le formateur saisit les points et commentaires de chaque critère. Le moteur valide les valeurs, distingue null de zéro, calcule le pourcentage côté serveur et fige le barème et la saisie dans chaque révision. Les identifiants d'artefacts sont facultatifs, exclusivement rattachés à la session notée ; les métadonnées et empreintes des contenus sont conservées et revérifiées à la validation/publication. Un changement de grille ou un brouillon plus récent rend l'ancienne version non publiable. Une nouvelle collecte ne rend pas obsolète une preuve manuelle explicitement choisie.
+
+Le moteur réutilise les tables de résultats, de règles et de transitions ; aucune migration destructive. La notation des sessions arrêtées ou détruites est possible sans Docker, si l'affectation reste active. Les archives restaurent les résultats historiques et les blobs référencés. Les règles modifiables restent dans SQLite ou dans le YAML ; un export/import JSON séparé permet de réutiliser les grilles entre labs compatibles.
+
+### Instances multiples (05.3.5.5)
+
+`EvaluationCatalog.definitions` normalise les manifestes V1 et V2 en instances indépendantes. Le hash de chaque instance est calculé sur sa projection canonique V1 : l'ajout d'un autre évaluateur ne modifie pas les règles existantes. La sélection individuelle est conservée dans `evaluation_selection_revisions_v1` avec une révision par instance ; les changements n'invalident que les brouillons de l'instance affectée. Une sélection explicite ne reçoit pas automatiquement de nouvelles instances. Une instance non affectée ne peut être évaluée ni publiée. Les résultats publiés restent historiques. Les versions et références de preuves sont cloisonnées par session et identifiant d'évaluation.
+
+Le portail renvoie `published_evaluations` (dernier résultat publié de chaque instance) et conserve le champ historique `published` pour la compatibilité. Les résultats ne sont pas agrégés ; l'export vers un LMS n'est pas implémenté.
+
 ## 5. Prochains travaux (prévision, pas implémenté)
 
-- 05.3.5.3 : notation manuelle à grille configurable, administration et import/export.
-- 05.3.5.4 réservé : évaluateurs automatiques de code, fichiers et configurations retirés de la feuille de route immédiate.
-- 05.3.5.5 : évaluateur composite.
+- Évaluateurs automatiques de code, fichiers et configurations : retirés de la feuille de route immédiate.
+- 05.3.5.6 : évaluateur composite.
 - 05.4/05.5 : bilans, exports, publication avancée, soumission des livrables.
 - 06 : scénario et évaluateurs spécifiques IT/OT à concevoir selon le contenu pédagogique.
 - 08 : connecteur Moodle optionnel, synchronisation d'une note pratique publiée.

@@ -1,0 +1,89 @@
+"""Instructor-entered rubric; no execution or automatic analysis of artifacts."""
+from decimal import Decimal
+from ..models import EvaluationResult, exact, identifier, threshold
+from ....validation import ValidationError
+
+
+class ManualRubricEvaluator:
+    version = '1'
+
+    def validate(self, config):
+        return {**config, **self.settings({k:config[k] for k in ('criteria','passing_threshold')})}
+
+    def settings(self, settings):
+        exact(settings, ('criteria','passing_threshold','title') if isinstance(settings,dict) and 'title' in settings else ('criteria','passing_threshold'))
+        custom={}
+        if 'title' in settings:
+            title=settings['title']
+            if not isinstance(title,str) or not 1<=len(title.strip())<=200 or len(title)>200:
+                raise ValidationError('Evaluation title must contain 1–200 characters')
+            custom['title']=title.strip()
+        criteria=settings['criteria']
+        if not isinstance(criteria,list) or not 1<=len(criteria)<=50:
+            raise ValidationError('Rubric must contain 1–50 criteria')
+        seen=set(); result=[]
+        for c in criteria:
+            if not isinstance(c,dict):raise ValidationError('Invalid rubric criterion')
+            c={'description':'',**c}
+            exact(c, ('id','title','description','max_points'))
+            key=identifier(c['id'])
+            if key in seen:raise ValidationError('Duplicate rubric criterion')
+            seen.add(key)
+            if not isinstance(c['title'],str) or not 1<=len(c['title'].strip())<=200:
+                raise ValidationError('Criterion title must contain 1–200 characters')
+            if not isinstance(c['description'],str) or len(c['description'])>2000:
+                raise ValidationError('Criterion description must contain at most 2000 characters')
+            if type(c['max_points']) is not int or not 1<=c['max_points']<=1000:
+                raise ValidationError('Criterion maximum must be an integer from 1 to 1000')
+            result.append(c)
+        return {'criteria':result,'passing_threshold':threshold(settings['passing_threshold']),**custom}
+
+    def plan(self, learning, db, row, config, definition=None):
+        return {'mode':'instructor_led','kind':'manual_rubric'}
+
+    def observe(self, learning, attempt, collector_id):
+        raise ValidationError('Manual evaluation does not collect observations')
+
+    def evaluate(self, config, plan, observation):
+        if not isinstance(observation,list) or len(observation)!=len(config['criteria']):
+            raise ValidationError('Submit every rubric criterion exactly once')
+        entries={}
+        for item in observation:
+            exact(item, ('id','points','comment','artifact_ids'))
+            key=identifier(item['id'])
+            if key in entries:raise ValidationError('Duplicate scored criterion')
+            entries[key]=item
+        earned=Decimal(0); maximum=0; criteria=[]; incomplete=False
+        for c in config['criteria']:
+            if c['id'] not in entries:raise ValidationError('Unknown or missing criterion')
+            item=entries[c['id']]; points=item['points']; comment=item['comment']; refs=item['artifact_ids']
+            if not isinstance(comment,str) or len(comment)>2000:
+                raise ValidationError('Criterion comment must contain at most 2000 characters')
+            if not isinstance(refs,list) or len(refs)>10:
+                raise ValidationError('Select at most 10 artifacts per criterion')
+            refs=[identifier(v) for v in refs]
+            if len(set(refs))!=len(refs):raise ValidationError('Duplicate artifact reference')
+            if points is None:incomplete=True
+            else:
+                if type(points) not in (int,float) or not 0<=points<=c['max_points']:
+                    raise ValidationError('Points must be within the criterion maximum')
+                number=Decimal(str(points))
+                if number!=number.quantize(Decimal('0.01')):
+                    raise ValidationError('Use at most two decimal places')
+                earned+=number
+            maximum+=c['max_points']
+            criteria.append({**c,'earned_points':points,'comment':comment,'artifact_ids':refs,
+                             'state':'not_assessed' if points is None else 'assessed','excluded':False})
+        if incomplete:
+            return EvaluationResult.unavailable('incomplete','Complete every criterion before validation (zero is a valid score).',criteria)
+        return EvaluationResult.complete(float(earned),maximum,config['passing_threshold'],criteria)
+
+
+def inputs_from_result(result):
+    return [{'id':c['id'],'points':c['earned_points'],'comment':c['comment'],'artifact_ids':c['artifact_ids']} for c in result['criteria']]
+
+
+def referenced_ids(result):
+    ids=set(v for c in result['criteria'] for v in c['artifact_ids'])
+    if len(ids)>100:raise ValidationError('Select at most 100 distinct artifacts')
+    return sorted(ids)

@@ -306,6 +306,8 @@ class EvaluationTests(unittest.TestCase):
         rows=self.scope()
         selection={'group_id':'group1','lab_id':LAB,'targets':[{'session_id':self.s['other'],'context_token':rows['p1']['context_token']}]}
         self.assertEqual(self.post_eval('/evaluate','run',selection).status_code,422)
+        self.assertEqual(self.client.get(BASE+'/labs/GHDE-OT-001').json()['configuration']['evaluator'],'manual_rubric')
+        (self.root/'labs/GHDE-OT-001/evaluation.yaml').unlink()
         self.assertEqual(self.client.get(BASE+'/labs/GHDE-OT-001').json(),{'supported':False})
         self.assertEqual(self.client.get('/learning').status_code,200)
 

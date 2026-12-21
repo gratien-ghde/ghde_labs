@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Manuel administrateur et formateur GHDE-Labs · 05.3.5.3</title><style>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Manuel administrateur et formateur GHDE-Labs · 05.3.5.5</title><style>
 :root{color-scheme:light;--ink:#172b42;--muted:#52677b;--line:#d8e2eb;--nav:#112337;--accent:#1c5fb0;--paper:#fff;--bg:#edf2f7}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:14px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,Segoe UI,sans-serif}
 aside{position:fixed;inset:0 auto 0 0;width:282px;overflow:auto;background:var(--nav);color:#e6f0fa;padding:24px 18px;z-index:2}
@@ -28,16 +28,16 @@ footer{max-width:1050px;color:var(--muted);margin:12px auto;font-size:13px}
 @media print{aside,.copy,.back{display:none}main{margin:0;padding:0}.hero{background:white;color:black;border-bottom:1px solid #999}.hero h1,.hero p{color:black}article{border:0;padding:12px;break-before:page}pre{background:#eee;color:black;white-space:pre-wrap}a{color:black}}
 
 .subnav{padding-left:22px;font-size:12px}</style></head>
-<body><aside><div class="brand">GHDE-Labs</div><div class="version">Documentation · 05.3.5.3<br>Baseline fonctionnelle 05.3.5.3</div>
+<body><aside><div class="brand">GHDE-Labs</div><div class="version">Documentation · 05.3.5.5<br>Baseline fonctionnelle 05.3.5.5</div>
 <a href="index.html">← Accueil de la documentation</a><label for="query">Rechercher dans ce manuel</label><input id="query" type="search" placeholder="Rechercher une rubrique"><div id="results" role="status" hidden></div><nav aria-label="Sommaire"><h2>Administration et exploitation</h2><a href="#doc-docs-user-guide-installation">Installation et démarrage</a><a href="#doc-docs-user-guide-trainer-guide">Manuel formateur</a><a href="#doc-docs-user-guide-maintenance">Maintenance et sauvegarde</a><a href="#doc-docs-user-guide-troubleshooting">Diagnostic et recette</a></nav></aside>
 <main id="top"><header class="hero"><h1>Manuel administrateur et formateur GHDE-Labs</h1><p>Installation, exploitation du dashboard, animation pédagogique, sauvegarde et diagnostic. Référence : 18 décembre 2026.</p></header>
 <article id="doc-docs-user-guide-installation" data-label="Installation et démarrage"><p class="label">docs/user-guide/INSTALLATION.md</p><h1
 id="doc-docs-user-guide-installation-installation-et-démarrage">Installation
 et démarrage</h1>
-<p>Ce guide concerne la version 05.3.5.2 (socle d’évaluation et Juice
-Shop). Toutes les commandes Windows sont à lancer dans PowerShell depuis
-la racine du projet. Les commandes Docker supposent un moteur Linux
-disponible dans Docker Desktop. Aucun Moodle n'est nécessaire.</p>
+<p>Ce guide concerne la version 05.3.5.5 (évaluation Juice Shop et
+manuelle). Toutes les commandes Windows sont à lancer dans PowerShell
+depuis la racine du projet. Les commandes Docker supposent un moteur
+Linux disponible dans Docker Desktop. Aucun Moodle n'est nécessaire.</p>
 <h2 id="doc-docs-user-guide-installation-1-prérequis">1. Prérequis</h2>
 <ul>
 <li>Python &gt;= 3.10 (métadonnées pyproject.toml ; choisir un Python
@@ -530,10 +530,10 @@ barème par défaut est la difficulté (1 à 6 points), avec un seuil de 70
 %. Choisir Equal, Weighted difficulty ou Custom. En Custom, associer un
 poids entier positif à chaque niveau. Le seuil peut être désactivé.</li>
 <li>Dans Groups, vérifier les objectifs affectés à chaque participant.
-Configure evaluation permet une règle spécifique à cette affectation. Le
-même bouton est disponible dans Learning. Reset revient aux règles
-héritées du catalogue. Les personnalisations n'écrasent pas le
-YAML.</li>
+Assign evaluators permet de sélectionner les instances puis Configure
+rules permet une règle spécifique à cette affectation. Le même bouton
+est disponible dans Learning. Reset revient aux règles héritées du
+catalogue. Les personnalisations n'écrasent pas le YAML.</li>
 <li>En mode accompagné, les règles peuvent évoluer à chaud. En mode
 autonome, enregistrer une règle individuelle explicite avant le
 provisionnement (bloquée après NEW) ; le workflow commercial automatisé
@@ -567,14 +567,84 @@ disponible.</li>
 <p>Exemple : difficulté 1 résolue, difficulté 2 non résolue : 1/3 points
 = 33,33 %. Un résultat complet peut être exactement 0 %. Un résultat
 absent est affiché sans note.</p>
-<h3 id="doc-docs-user-guide-trainer-guide-93-archiver-ou-supprimer">9.3
+<h3 id="doc-docs-user-guide-trainer-guide-93-noter-manuellement">9.3
+Noter manuellement</h3>
+<ol type="1">
+<li>Dans Lab catalog, ouvrir GHDE-OT-001 → Evaluation → Configure
+evaluation. La grille d'exemple comporte quatre critères totalisant 100
+points, seuil 70 %. Modifier Evaluation title, critères, maxima et seuil
+selon le TP. Import/export rubric JSON permet de réutiliser une grille ;
+l'import ne l'applique qu'après Save evaluation rules.</li>
+<li>Dans Groups → participant → Assign evaluators → Configure rules (ou
+Learning), personnaliser sa grille si nécessaire. Use lab defaults
+revient à l'héritage du catalogue. Le champ Evaluation title change le
+titre de l'instance sans en changer l’identifiant. Les titres
+historiques sont conservés ; après changement de règles, les anciens
+brouillons restent consultables mais doivent être évalués de nouveau
+pour être publiés.</li>
+<li>Dans Learning, choisir le groupe et le lab, collecter si nécessaire
+les travaux par Collect workspace. La session peut ensuite être arrêtée
+ou détruite, sans retirer l'affectation.</li>
+<li>Dans Evaluation, cliquer Grade manually sur un participant. Saisir
+les points (deux décimales au plus), les commentaires et,
+facultativement, sélectionner les artefacts correspondants. Une valeur
+vide signifie non évalué, zéro signifie évalué à zéro. Save draft
+conserve une version ; Edit draft crée la révision suivante.</li>
+<li>Ouvrir Evaluation history → View details. Lorsque tous les critères
+sont notés, le résultat est calculé en pourcentage : somme des points /
+somme des maxima × 100. Cliquer Validate result, ajouter le feedback
+général éventuel, puis Publish result. Seuls les résultats publiés
+apparaissent au participant.</li>
+<li>Les modifications de grilles ou de brouillon n'écrasent pas les
+évaluations précédentes. Les artefacts associés à une évaluation ne
+peuvent pas être supprimés. Une preuve n'est pas obligatoire : le
+formateur peut noter un travail évalué hors ligne.</li>
+</ol>
+<h3
+id="doc-docs-user-guide-trainer-guide-94-affecter-plusieurs-évaluateurs">9.4
+Affecter plusieurs évaluateurs</h3>
+<p>Dans APPSEC, Juice Shop est sélectionné par défaut pour conserver le
+comportement des anciennes sessions. L’évaluateur Manual evaluation est
+disponible mais non sélectionné par défaut. Dans Group &amp;
+participants, développer un participant puis Assign evaluators. Cocher
+les instances souhaitées (ou toutes les décocher), puis Save selection.
+Configure rules ouvre les paramètres d'une instance. Le bouton Select
+lab defaults remet les cases à la valeur actuelle du YAML ; enregistrer
+la sélection.</p>
+<p>Dans Learning, le sélecteur Evaluator permet de choisir l'instance du
+tableau. Le détail du participant présente toutes les cartes
+d'évaluation et un historique où le titre identifie chaque évaluateur.
+Noter manuellement le travail même si la session est arrêtée, à
+condition que l'affectation soit active. Valider et publier chaque
+résultat séparément. Les notes anciennes restent visibles si l'instance
+est retirée ; les anciens brouillons de cette instance ne sont plus
+validables. Une réaffectation nécessite un nouveau brouillon. Une autre
+instance n'est pas impactée.</p>
+<p>En mode autonome, la sélection et les règles doivent être préparées
+avant provisionnement et restent verrouillées après NEW. Un formateur
+peut toutefois noter une instance manuelle déjà sélectionnée et
+configurée. Aucun calcul composite ni connecteur Moodle n'est livré. Une
+archive pédagogique contient les résultats indépendants et leurs
+preuves, mais ne reconfigure pas automatiquement les sélections ou les
+règles actives ; pour sauvegarder ces configurations, sauvegarder SQLite
+et les manifestes.</p>
+<h3 id="doc-docs-user-guide-trainer-guide-95-archiver-ou-supprimer">9.5
 Archiver ou supprimer</h3>
 <p>Dans Learning, sélectionner les participants et utiliser Export
 complete archive ZIP. L’archive contient résultats, transitions, barèmes
 historiques, feedbacks, tentatives, événements, évaluations manuelles et
 contenus d’artefacts. Import archive restaure les données dans les mêmes
 sessions existantes, sans écrasement ni doublon. Les archives ne sont
-pas signées : n'importer que des sauvegardes de confiance. Cette
+pas signées : n'importer que des sauvegardes de confiance. Si un
+artefact est introuvable ou ne correspond plus à son empreinte, l’export
+complet est refusé avec son identifiant ; aucun ZIP incomplet n'est
+produit. Export evaluation history (JSON) permet d’exporter toutes les
+versions des évaluations sélectionnées, commentaires, barèmes, états et
+transitions, indépendamment des fichiers collectés. Le fichier contient
+les métadonnées de preuve, mais pas les fichiers eux-mêmes. Il ne peut
+pas être réimporté comme archive complète. Les sections Workspace files,
+Collected artifacts et Recent operations sont initialement repliées ;
+cliquer sur le titre pour les ouvrir, comme Attempt history. Cette
 fonction n'est pas une sauvegarde intégrale du runtime ni un transfert
 automatique vers des sessions nouvellement créées.</p>
 <p>Dans Collected artifacts, Delete supprime un artefact après
@@ -977,7 +1047,7 @@ nouvelle version est publiée, puis Actualiser dans Mon évaluation.
 Actualiser la progression seule ne modifie pas une note publiée.</li>
 </ul>
 <a class="back" href="#top">↑ Retour au début</a></article>
-<footer>GHDE Formation · Documentation locale · 05.3.5.3</footer></main>
+<footer>GHDE Formation · Documentation locale · 05.3.5.5</footer></main>
 <script>
 const query=document.getElementById('query'),results=document.getElementById('results');
 const entries=[...document.querySelectorAll('article')].flatMap(a=>{

@@ -2,6 +2,7 @@
 from ...application.group_management import GroupConflict, GroupNotFound
 from ...storage import SessionRepository
 from ...validation import CatalogManager, ParticipantManager
+from ...learning.evaluation.catalog import EvaluationCatalog
 from ...learning.appsec import AppsecStore, LAB
 from ...learning import assignments as teaching
 from .messaging import has_history
@@ -14,6 +15,7 @@ class SQLiteGroupAdapter:
         self.repo = SessionRepository(root / 'runtime/ghde-labs.sqlite3')
         self.catalog = CatalogManager(root)
         self.parser = ParticipantManager(root)
+        self.evaluations = EvaluationCatalog(root)
 
     @staticmethod
     def _group(db, group_id, include_archived=False):
@@ -69,7 +71,13 @@ class SQLiteGroupAdapter:
             scopes=AppsecStore.session_map(db,[s for s in sessions if s['lab_id']==LAB])
             metadata=teaching.current_map(db,[s for s in sessions if s['lab_id'] in teaching.SCHEMAS])
             removal=self._removal_rows(db,group_id)
+            # Resolve once per lab, without making group management depend on valid grading rules.
+            supported={}
+            for lab_id in {s['lab_id'] for s in sessions}:
+                try:supported[lab_id]=self.evaluations.get(lab_id) is not None
+                except (ValueError,OSError):supported[lab_id]=False
             for s in sessions:
+                s['evaluation_supported']=supported[s['lab_id']]
                 if s['lab_id']==LAB:
                     s['appsec']=scopes[s['id']]
                 if s['id'] in metadata:

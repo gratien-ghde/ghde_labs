@@ -28,6 +28,11 @@ SCHEMA = (
     """CREATE TABLE IF NOT EXISTS evaluation_archive_origin_v1 (
         result_id TEXT PRIMARY KEY REFERENCES evaluation_results_v1(id) ON DELETE RESTRICT,
         imported_at TEXT NOT NULL)""",
+    """CREATE TABLE IF NOT EXISTS evaluation_selection_revisions_v1 (
+        session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE RESTRICT,
+        evaluation_id TEXT NOT NULL, revision INTEGER NOT NULL CHECK(revision>=0),
+        enabled INTEGER NOT NULL CHECK(enabled IN (0,1)), created_at TEXT NOT NULL,
+        PRIMARY KEY(session_id,evaluation_id,revision))""",
     """CREATE INDEX IF NOT EXISTS evaluation_results_session_v1
         ON evaluation_results_v1(session_id,evaluation_id,number)""",
 )
@@ -77,6 +82,18 @@ class SQLiteEvaluationStore:
              None if settings is None else canonical_json(settings),manifest['manifest_sha256'],now()))
 
     @staticmethod
+    def selections(db,sid):
+        rows=db.execute("""SELECT a.* FROM evaluation_selection_revisions_v1 a
+            WHERE session_id=? AND revision=(SELECT MAX(b.revision) FROM evaluation_selection_revisions_v1 b
+            WHERE b.session_id=a.session_id AND b.evaluation_id=a.evaluation_id)""",(sid,))
+        return {r['evaluation_id']:{'enabled':bool(r['enabled']),'revision':r['revision']} for r in rows}
+
+    @staticmethod
+    def append_selection(db,sid,eid,revision,enabled):
+        db.execute('INSERT INTO evaluation_selection_revisions_v1 VALUES (?,?,?,?,?)',
+                   (sid,eid,revision,int(enabled),now()))
+
+    @staticmethod
     def decode(row):
         if row is None:return None
         r=dict(row)
@@ -107,11 +124,19 @@ class SQLiteEvaluationStore:
         return self.decode(db.execute(SELECT+' WHERE r.session_id=? AND r.evaluation_id=? ORDER BY number DESC LIMIT 1',
                                       (sid,eid)).fetchone())
 
-    def published(self,db,sid):
+    def published(self,db,sid,eid=None):
         # The latest published version remains visible when subsequent drafts fail.
-        return self.decode(db.execute(SELECT+''' WHERE r.session_id=? AND EXISTS(
-            SELECT 1 FROM evaluation_transitions_v1 t WHERE t.result_id=r.id AND t.state='published')
-            ORDER BY published_at DESC,r.number DESC LIMIT 1''',(sid,)).fetchone())
+        condition='' if eid is None else ' AND r.evaluation_id=?'
+        args=(sid,) if eid is None else (sid,eid)
+        return self.decode(db.execute(SELECT+""" WHERE r.session_id=? AND EXISTS(
+            SELECT 1 FROM evaluation_transitions_v1 t WHERE t.result_id=r.id AND t.state='published')"""+condition+
+            ' ORDER BY published_at DESC,r.number DESC,r.id DESC LIMIT 1',args).fetchone())
+
+    def published_all(self,db,sid):
+        rows=db.execute("""SELECT DISTINCT r.evaluation_id FROM evaluation_results_v1 r
+            JOIN evaluation_transitions_v1 t ON t.result_id=r.id AND t.state='published'
+            WHERE r.session_id=? ORDER BY r.evaluation_id""",(sid,))
+        return [self.published(db,sid,r[0]) for r in rows]
 
     def published_history(self,db,sid,limit=51,offset=0):
         return [self.decode(r) for r in db.execute(SELECT+""" WHERE r.session_id=? AND EXISTS(

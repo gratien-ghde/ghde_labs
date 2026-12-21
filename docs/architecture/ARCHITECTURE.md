@@ -1,10 +1,10 @@
 # Architecture GHDE-Labs — état de référence
 
-Référence applicative : **Sprint 05.3.5.2**, package `0.3.0.dev0`. Socle d’évaluation et premier adaptateur Juice Shop, sur la baseline de progression directe 05.3.4.10.
+Référence applicative : **Sprint 05.3.5.5**, package `0.3.0.dev0`. Évaluateurs Juice Shop et manuel, archives pédagogiques et historique des publications.
 
 ## 1. Objet et frontière du produit
 
-GHDE-Labs orchestre des environnements de TP individuels, leur accès par navigateur et la collecte de preuves pédagogiques. Le formateur gère des groupes, des affectations participant/lab et les opérations sur les environnements. La plateforme n'est pas un LMS généraliste. Elle calcule des résultats pratiques via des évaluateurs spécifiques ; le seul adaptateur livré est Juice Shop. Elle doit fonctionner sans Moodle en présentiel ; le futur connecteur LMS ne doit pas imposer une réécriture des labs.
+GHDE-Labs orchestre des environnements de TP individuels, leur accès par navigateur et la collecte de preuves pédagogiques. Le formateur gère des groupes, des affectations participant/lab et les opérations sur les environnements. La plateforme n'est pas un LMS généraliste. Elle calcule des résultats pratiques via des évaluateurs spécifiques ; les adaptateurs livrés sont Juice Shop et la grille manuelle. Elle doit fonctionner sans Moodle en présentiel ; le futur connecteur LMS ne doit pas imposer une réécriture des labs.
 
 ![Architecture logique actuelle](../diagrams/architecture.png)
 

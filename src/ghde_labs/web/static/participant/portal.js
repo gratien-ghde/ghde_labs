@@ -143,8 +143,13 @@
       root.replaceChildren();
       const p=data.published;
       panel.hidden=false;
-      if(!p){$('evaluation-status').textContent='Aucun résultat publié par le formateur.';return;}
-      $('evaluation-status').textContent='Résultat publié le '+new Date(p.published_at).toLocaleString()+' · Évaluation n° '+p.version;
+      const pending=(data.assigned_evaluators||[]).filter(a=>!(data.published_evaluations||[]).some(r=>r.evaluation_id===a.evaluation_id));
+      function showPending(){for(const a of pending){
+        const card=node('div',undefined,'progress-details');card.append(node('strong',a.title),node('p','En attente d’un résultat publié','muted'));root.append(card);
+      }}
+      if(!p){$('evaluation-status').textContent='Aucun résultat publié par le formateur.';showPending();return;}
+      const latest=data.published_evaluations||[p],currentKeys=new Set(latest.map(x=>JSON.stringify([x.evaluation_id,x.version,x.published_at])));
+      $('evaluation-status').textContent=latest.length>1?latest.length+' évaluations publiées':'Résultat publié le '+new Date(p.published_at).toLocaleString()+' · Évaluation n° '+p.version;
       function renderResult(p,target){
       const metrics=node('div',undefined,'progress-metrics'),score=node('div',undefined,'progress-stat is-solved'),points=node('div',undefined,'progress-stat');
       const pct=n=>Number(n).toLocaleString('fr-FR',{maximumFractionDigits:2})+' %';
@@ -156,11 +161,17 @@
       const details=node('details',undefined,'progress-details'),list=node('ul',undefined,'challenge-list');
       details.append(node('summary','Détail des critères ('+p.criteria.length+')'));
       for(const c of p.criteria){
-        const li=node('li',undefined,'challenge-row');li.append(node('strong',c.title),node('span',c.excluded?'Exclu du barème (désactivé)':(c.earned_points??'—')+' / '+(c.max_points??'—')+' points','muted'));list.append(li);
+        const li=node('li',undefined,'challenge-row');li.append(node('strong',c.title),node('span',c.excluded?'Exclu du barème (désactivé)':(c.earned_points??'—')+' / '+(c.max_points??'—')+' points','muted'));if(c.comment)li.append(node('p',c.comment,'muted'));list.append(li);
       }
       details.append(list);target.append(details);
       }
-      renderResult(p,root);
+      if(latest.length===1){if(latest[0].assigned===false)root.append(node('p','Évaluateur retiré — résultat historique','muted'));renderResult(latest[0],root);}
+      else for(const entry of latest){
+        const card=node('section',undefined,'progress-details');
+        card.append(node('h3',entry.title),node('p','Évaluation n° '+entry.version+' · '+new Date(entry.published_at).toLocaleString()+(entry.assigned===false?' · Historique (évaluateur retiré)':''),'muted'));
+        renderResult(entry,card);root.append(card);
+      }
+      showPending();
       const older=node('details',undefined,'progress-details');
       older.append(node('summary','Historique des évaluations publiées'));
       const items=node('div'),loadMore=node('button','Afficher les évaluations précédentes');
@@ -169,14 +180,15 @@
       let offset=0;
       function appendHistory(page,first){
         const records=page.history||[];
-        for(const entry of (first?records.slice(1):records)){
+        const old=data.published_evaluations?records.filter(entry=>!currentKeys.has(JSON.stringify([entry.evaluation_id,entry.version,entry.published_at]))):(first?records.slice(1):records);
+        for(const entry of old){
           const card=node('details',undefined,'progress-details');
-          card.append(node('summary','Évaluation n° '+entry.version+' · '+Number(entry.score_percent).toLocaleString('fr-FR')+' % · '+new Date(entry.published_at).toLocaleString()));
+          card.append(node('summary',(data.published_evaluations?entry.title+' · ':'')+'Évaluation n° '+entry.version+' · '+Number(entry.score_percent).toLocaleString('fr-FR')+' % · '+new Date(entry.published_at).toLocaleString()));
           renderResult(entry,card);items.append(card);
         }
         offset+=records.length;
         loadMore.hidden=!page.has_more;
-        if(first&&records.length<=1&&!page.has_more)items.append(node('p','Aucun résultat antérieur publié.','muted'));
+        if(first&&!old.length&&!page.has_more)items.append(node('p','Aucun résultat antérieur publié.','muted'));
       }
       appendHistory(data,true);
       loadMore.onclick=async()=>{

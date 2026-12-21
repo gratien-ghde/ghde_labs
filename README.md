@@ -1,6 +1,6 @@
 # GHDE-Labs
 
-**Package :** 0.3.0.dev0 • **Référence fonctionnelle :** Sprint 05.3.5.2 • **Documentation :** 05.3.5.2 (21 décembre 2026).
+**Package :** 0.3.0.dev0 • **Référence fonctionnelle :** Sprint 05.3.5.5 • **Documentation :** 05.3.5.5 (21 décembre 2026).
 
 Plateforme de travaux pratiques de GHDE Formation : catalogue, environnements Docker individuels, portail participant, espace de travail, collecte des livrables et progression pédagogique. Fonctionne indépendamment de Moodle. Prototype local/formation maîtrisée ; **non destiné à une exposition publique**.
 
@@ -75,3 +75,16 @@ La commande Node est facultative. Pour les vérifications Docker/navigateur, sui
 ## Données
 
 Ne pas versionner runtime, la DB, les artefacts, les clés ni les invitations. Les sessions Docker sont distinctes de la persistance pédagogique. Collecter/exporter avant toute recréation/destruction. Voir [Maintenance](docs/user-guide/MAINTENANCE.md).
+
+### Évaluation manuelle (05.3.5.4)
+
+La grille exemple de GHDE-OT-001 est définie dans `labs/GHDE-OT-001/evaluation.yaml`. Dans le catalogue ou par participant, modifier les critères, maxima et seuil, importer/exporter une grille JSON. Dans Learning, ouvrir Grade manually, saisir les points et commentaires, associer éventuellement des artefacts collectés, enregistrer le brouillon puis Validate result et Publish result. Le moteur ne lance aucun collecteur et ne requiert pas une session RUNNING. Les archives conservent les résultats et preuves ; les brouillons restent privés. Voir [installation du sprint](INSTALL-SPRINT-05.3.5.4.md).
+
+
+### Plusieurs évaluateurs par lab (05.3.5.5)
+
+Le manifeste V2 déclare une liste `evaluations` et les identifiants sélectionnés par défaut dans `default_evaluation_ids`. Les anciens manifestes V1 restent valides. APPSEC propose Juice Shop (défaut conservé) et une évaluation manuelle générique. Dans Groups & participants ou Learning, **Assign evaluators** permet de choisir aucun, un ou plusieurs évaluateurs pour une affectation ; configurer chaque barème séparément. Retirer un évaluateur préserve les résultats historiques. Le portail présente la dernière publication de chaque instance et son historique. Il n'y a pas encore de note composite.
+
+### Titre, archives et sections repliables (05.3.5.5.1)
+
+Le champ Evaluation title personnalise la grille manuelle dans le catalogue ou par participant. Learning permet d’exporter/réimporter une archive ZIP complète et d’exporter séparément les historiques d’évaluation en JSON. Les sections Workspace files, Collected artifacts et Recent operations sont repliables. Voir [installation et recette](INSTALL-SPRINT-05.3.5.5.1.md).

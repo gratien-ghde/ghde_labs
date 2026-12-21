@@ -27,7 +27,7 @@
 | `learning/repository.py`, `artifacts.py` | Stockage pédagogique | SQLiteLearningStore, FilesystemArtifactStore |
 | `learning/collectors.py`, `progress.py` | Collecte | CollectionEngine, normalisation des challenges |
 | `learning/assignments.py`, `appsec.py` | Configuration affectée | registre de schémas, révisions et projection des objectifs |
-| `learning/evaluation/` | Contrat d’évaluation, registre, règles et résultats | EvaluationEngine, EvaluationCatalog, SQLiteEvaluationStore, JuiceShopEvaluator |
+| `learning/evaluation/` | Contrat d’évaluation, registre, règles et résultats | EvaluationEngine, EvaluationCatalog, SQLiteEvaluationStore, JuiceShopEvaluator, ManualRubricEvaluator |
 | `learning/workspace.py`, `exchange.py`, `corrections.py` | Flux documentaires | snapshot normalisé, remise de documents, diffusion de corrigés |
 | `learning/webgoat*.py` | Ancien collecteur | code conservé ; collecte active WebGoat retirée |
 | `integrations/contracts.py` | Contrats futurs | ExternalIdentityRef, ExternalActivityRef, LearningResultRef |
@@ -48,7 +48,7 @@ Les deux processus utilisent le même répertoire racine. Le portail construit s
 | lab.yaml | labs/<ID>/lab.yaml | Identité, version, runtime, services, accès |
 | compose.yaml | labs/<ID>/compose.yaml | Services, ports, limites, volumes |
 | learning.yaml | labs/<ID>/learning.yaml | Exercices et collecteurs |
-| evaluation.yaml | labs/GHDE-APPSEC-001/evaluation.yaml | Évaluateur, barème par défaut et seuil ; facultatif pour les autres labs |
+| evaluation.yaml | labs/GHDE-APPSEC-001/evaluation.yaml, labs/GHDE-OT-001/evaluation.yaml | Évaluateur, barème ou critères et seuil ; facultatif par lab |
 | participants.example.json | config/ | Import de groupe (exemple, pas DB) |
 | deployment*.yaml | config/ | Adresse de publication et listener |
 | schemas/*.schema.json | schemas/ | Validation des manifestes |

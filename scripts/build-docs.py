@@ -208,13 +208,13 @@ def build(regenerate_diagrams: bool = False):
         description = html.escape(manual["description"])
         home = "" if filename == "participant.html" else '<a href="index.html">← Accueil de la documentation</a>'
         page = f"""<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} · 05.3.5.3</title><style>{CSS}
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} · 05.3.5.5</title><style>{CSS}
 .subnav{{padding-left:22px;font-size:12px}}</style></head>
-<body><aside><div class="brand">GHDE-Labs</div><div class="version">Documentation · 05.3.5.3<br>Baseline fonctionnelle 05.3.5.3</div>
+<body><aside><div class="brand">GHDE-Labs</div><div class="version">Documentation · 05.3.5.5<br>Baseline fonctionnelle 05.3.5.5</div>
 {home}<label for="query">Rechercher dans ce manuel</label><input id="query" type="search" placeholder="Rechercher une rubrique"><div id="results" role="status" hidden></div><nav aria-label="Sommaire">{''.join(nav)}</nav></aside>
 <main id="top"><header class="hero"><h1>{title}</h1><p>{description} Référence : 18 décembre 2026.</p></header>
 {''.join(articles)}
-<footer>GHDE Formation · Documentation locale · 05.3.5.3</footer></main>
+<footer>GHDE Formation · Documentation locale · 05.3.5.5</footer></main>
 <script>{SCRIPT}</script></body></html>"""
         dest = dest_dir / filename
         dest.write_text(page, encoding="utf-8", newline="\n")
@@ -234,7 +234,7 @@ main{{margin:0 auto;max-width:1120px;padding:36px 22px}}.manual-grid{{display:gr
 .manual{{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:11px;padding:24px;color:var(--ink);text-decoration:none}}
 .manual:hover{{border-color:var(--accent);box-shadow:0 6px 20px #163b6614}}
 .manual h2{{font-size:21px;line-height:1.28;margin:10px 0;color:#113c69}}.manual p{{margin:8px 0 24px;color:var(--muted)}}.manual small{{color:var(--muted)}}.manual strong{{color:var(--accent);margin-top:auto}}
-</style></head><body><main><header class="hero"><h1>Documentation GHDE-Labs</h1><p>Choisissez le manuel correspondant à votre rôle · 05.3.5.3.</p></header>
+</style></head><body><main><header class="hero"><h1>Documentation GHDE-Labs</h1><p>Choisissez le manuel correspondant à votre rôle · 05.3.5.5.</p></header>
 <section class="manual-grid" aria-label="Manuels">{''.join(cards)}</section><footer>GHDE Formation · Les trois manuels sont consultables hors ligne.</footer></main></body></html>"""
     (dest_dir / "index.html").write_text(index, encoding="utf-8", newline="\n")
     print("Generated docs/html/index.html (directory of manuals)")

@@ -67,3 +67,11 @@ PK = clé primaire ; FK = clé étrangère. Les relations fonctionnelles ne sont
 Une destruction Docker ne supprime pas les tentatives, blobs, messages ni l'affectation. Une archive de groupe ou membre préserve les données liées ; ce n'est pas une purge RGPD. Aucun mécanisme complet de rétention, archivage externe ou suppression sur demande n'est livré. La sauvegarde doit prendre ensemble métadonnées et blobs. DB et artefacts contiennent des données personnelles et des travaux : protéger accès et rétention.
 
 Sources : `storage.py`, `learning/repository.py`, `learning/artifacts.py`, `learning/assignments.py`, `learning/appsec.py`, `infrastructure/adapters/participant_access.py`, `infrastructure/adapters/messaging.py`.
+
+### Évaluateur manuel
+
+Les révisions de grille et résultats restent dans les tables evaluation_*_v1. Les critères du résultat contiennent earned_points (null = non évalué), comment et artifact_ids. evidence_json porte kind=manual_rubric et une liste de références avec id, nom, tentative et SHA-256 ; une liste vide est valide. Les preuves restent protégées contre la suppression tant qu’un résultat les référence, même un brouillon.
+
+### Sélection des évaluateurs
+
+`evaluation_selection_revisions_v1` : clé (session_id, evaluation_id, revision), état enabled et date. Une modification ajoute une révision de l’instance sans écraser ses barèmes ni notes. L’archive pédagogique conserve les résultats et leurs contextes historiques ; une sauvegarde SQLite reste nécessaire pour restaurer les sélections/règles actives.

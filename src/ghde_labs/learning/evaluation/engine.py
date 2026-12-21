@@ -4,10 +4,15 @@ from .catalog import EvaluationCatalog
 from .models import EvaluationResult, digest, exact, identifier
 from .registry import adapter
 from .repository import SQLiteEvaluationStore
+from .evaluators.manual import inputs_from_result, referenced_ids
+from ..models import StoredArtifact
+from .. import assignments
+from tempfile import TemporaryDirectory
+from pathlib import Path
 
 
 def settings_of(config):
-    return {k:config[k] for k in ('scoring','passing_threshold')}
+    return {k:config[k] for k in (('criteria','passing_threshold') if config['evaluator']=='manual_rubric' else ('scoring','passing_threshold'))}
 
 
 def summary(record, context=None):
@@ -27,8 +32,8 @@ class EvaluationEngine:
         self.store=SQLiteEvaluationStore(learning.sessions)
         self.collection_factory=collection_factory
 
-    def _manifest(self,lab_id):
-        manifest=self.catalog.get(lab_id)
+    def _manifest(self,lab_id,evaluation_id=None):
+        manifest=self.catalog.get(lab_id,evaluation_id)
         if manifest is None:raise ValidationError('No evaluation declared for this lab')
         return manifest
 
@@ -47,22 +52,81 @@ class EvaluationEngine:
               'session_revision':session['revision'] if session else None}
         return {**rule,'token':digest(rule)}
 
-    def lab(self,lab_id):
-        manifest=self.catalog.get(lab_id)
+    def lab(self,lab_id,evaluation_id=None):
+        manifest=self.catalog.get(lab_id,evaluation_id)
         if manifest is None:return {'supported':False}
         with self.store.transaction() as db:
             rule=self._rule(db,manifest)
         return {'supported':True,**rule,'editable':True}
 
-    def configure_lab(self,lab_id,data):
+    def configure_lab(self,lab_id,data,evaluation_id=None):
         exact(data,('expected_token','settings'))
-        manifest=self._manifest(lab_id)
+        manifest=self._manifest(lab_id,evaluation_id)
         with self.store.transaction() as db:
             old=self._rule(db,manifest)
             if data['expected_token']!=old['token']:raise ValidationError('Evaluation rules changed; refresh')
             settings=None if data['settings'] is None else adapter(manifest['evaluation']['evaluator']).settings(data['settings'])
             self.store.append_rule(db,'lab',lab_id,manifest,settings)
             return {'supported':True,**self._rule(db,manifest),'editable':True}
+
+    def _selection(self,db,row,manifest):
+        eid=manifest['evaluation']['id']
+        saved=self.store.selections(db,row['id'])
+        return saved.get(eid,{'enabled':manifest['default_enabled'] and not saved,'revision':0})
+
+    @staticmethod
+    def _mode(db,row):
+        return assignments.current(db,row)['mode'] if row['lab_id'] in assignments.SCHEMAS else 'instructor_led'
+
+    def _selection_view(self,db,row,manifests):
+        saved=self.store.selections(db,row['id'])
+        choices=[]
+        for m in manifests:
+            c=m['evaluation'];eid=c['id']
+            status=saved.get(eid,{'enabled':m['default_enabled'] and not saved,'revision':0})
+            choices.append({'id':eid,'title':self._rule(db,m,row)['configuration']['title'],'evaluator':c['evaluator'],'default_enabled':m['default_enabled'],
+                            'enabled':status['enabled'],'revision':status['revision']})
+        mode=self._mode(db,row)
+        editable=(not self.store.withdrawn(db,row['id']) and row['state'] not in
+                  ('PROVISIONING','RESETTING','DESTROYING','EXPIRED') and
+                  (mode!='autonomous' or row['state']=='NEW') and
+                  all(m['lab_version']==row['lab_version'] for m in manifests))
+        stat={'lab_id':row['lab_id'],'lab_version':row['lab_version'],'evaluators':choices,'mode':mode}
+        return {**stat,'token':digest({**stat,'evaluators':[{k:v for k,v in c.items() if k!='title'} for c in choices]}),'editable':editable}
+
+    def lab_instances(self,lid):
+        manifests,_=self.catalog.definitions(lid)
+        with self.store.transaction() as db:
+            return {'evaluators':[{'id':m['evaluation']['id'],'title':self._rule(db,m)['configuration']['title'],
+                'evaluator':m['evaluation']['evaluator'],'default_enabled':m['default_enabled'],
+                'rule':{'supported':True,**self._rule(db,m),'editable':True}} for m in manifests]}
+
+    def session_selection(self,sid):
+        with self.store.transaction() as db:
+            row=self.store.session(db,sid)
+            manifests,_=self.catalog.definitions(row['lab_id'])
+            return self._selection_view(db,row,manifests)
+
+    def configure_selection(self,sid,data):
+        exact(data,('expected_token','evaluation_ids'))
+        ids=data['evaluation_ids']
+        if not isinstance(ids,list) or len(ids)>20:raise ValidationError('Invalid evaluation selection')
+        ids=[identifier(eid) for eid in ids]
+        if len(set(ids))!=len(ids):raise ValidationError('Duplicate evaluation ID')
+        with self.store.transaction() as db:
+            row=self.store.session(db,sid)
+            manifests,_=self.catalog.definitions(row['lab_id'])
+            old=self._selection_view(db,row,manifests)
+            if not old['editable']:raise ValidationError('Evaluation selection is locked or withdrawn')
+            if data['expected_token']!=old['token']:raise ValidationError('Evaluation selection changed; refresh')
+            if not set(ids)<={c['id'] for c in old['evaluators']}:raise ValidationError('Unknown evaluation ID for this lab')
+            saved=self.store.selections(db,sid)
+            for c in old['evaluators']:
+                eid=c['id'];enabled=eid in ids
+                # Preserve the context of untouched evaluators, including V1 drafts.
+                if eid not in saved or enabled!=c['enabled']:
+                    self.store.append_selection(db,sid,eid,c['revision']+int(enabled!=c['enabled']),enabled)
+            return self._selection_view(db,row,manifests)
 
     def _context(self,db,row,manifest,definition=None):
         if row['lab_version']!=manifest['lab_version']:
@@ -71,7 +135,10 @@ class EvaluationEngine:
         cfg=rule['configuration']
         plan=adapter(cfg['evaluator']).plan(self.learning,db,row,cfg,definition)
         withdrawn=self.store.withdrawn(db,row['id'])
-        locked=plan.get('mode')=='autonomous' and row['state']!='NEW'
+        mode=self._mode(db,row) if cfg['evaluator']=='manual_rubric' else plan.get('mode')
+        if cfg['evaluator']=='manual_rubric' and mode=='autonomous':
+            plan={**plan,'mode':'autonomous'}
+        locked=mode=='autonomous' and row['state']!='NEW'
         editable=not withdrawn and row['state'] not in ('DESTROYING','EXPIRED') and not locked
         error=None
         if plan.get('mode')=='autonomous':
@@ -81,24 +148,31 @@ class EvaluationEngine:
             override=self.store.rule(db,'session',row['id'],manifest)
             if override['settings'] is None or override['manifest_sha256']!=manifest['manifest_sha256']:
                 error='Autonomous evaluation requires a participant rule saved before provisioning, under this manifest version.'
+        if cfg['evaluator']=='manual_rubric' and row['state'] in ('PROVISIONING','RESETTING','DESTROYING','EXPIRED'):
+            editable=False;error='Session lifecycle in progress or expired.'
+        activation=self._selection(db,row,manifest)
+        if locked and not manifest['legacy_primary'] and cfg['id'] not in self.store.selections(db,row['id']):
+            error='Autonomous evaluation requires explicit evaluator selection before provisioning.'
+        if not activation['enabled']:error='This evaluator is not assigned to the participant.'
         if withdrawn:error='Withdrawn assignments are read-only.'
         context={'rule':rule,'plan':plan}
+        if activation['revision']:context['activation_revision']=activation['revision']
         context['token']=digest(context)
         return context,editable,error
 
-    def session_rule(self,sid):
+    def session_rule(self,sid,evaluation_id=None):
         with self.store.transaction() as db:
             row=self.store.session(db,sid)
-            manifest=self.catalog.get(row['lab_id'])
+            manifest=self.catalog.get(row['lab_id'],evaluation_id)
             if manifest is None:return {'supported':False}
             context,editable,error=self._context(db,row,manifest)
             return {'supported':True,**context['rule'],'editable':editable,'error':error,
                     'context_token':context['token'],'mode':context['plan'].get('mode')}
 
-    def configure_session(self,sid,data):
+    def configure_session(self,sid,data,evaluation_id=None):
         exact(data,('expected_token','settings'))
         with self.store.transaction() as db:
-            row=self.store.session(db,sid);manifest=self._manifest(row['lab_id'])
+            row=self.store.session(db,sid);manifest=self._manifest(row['lab_id'],evaluation_id)
             context,editable,error=self._context(db,row,manifest)
             if not editable:raise ValidationError('Evaluation configuration is locked or withdrawn')
             if data['expected_token']!=context['rule']['token']:raise ValidationError('Evaluation rules changed; refresh')
@@ -108,42 +182,63 @@ class EvaluationEngine:
             return {'supported':True,**context['rule'],'editable':editable,'error':error,
                     'context_token':context['token'],'mode':context['plan'].get('mode')}
 
-    def scope(self,gid,lid):
-        manifest=self.catalog.get(lid)
+    def scope(self,gid,lid,evaluation_id=None):
+        manifests,_=self.catalog.definitions(lid)
         rows=self.learning.repository.dashboard_sessions(gid,lid)
         if not rows:raise ValidationError('No sessions for this group and lab')
-        if manifest is None:return {'supported':False}
-        result=[]
-        definition=self.learning.definition(lid)
+        if not manifests:return {'supported':False,'evaluations':[]}
+        views=[];definition=None;definition_error=None
+        if any(m['evaluation']['evaluator']!='manual_rubric' for m in manifests):
+            try:definition=self.learning.definition(lid)
+            except (ValueError,OSError) as exc:definition_error=str(exc)
         with self.store.transaction() as db:
-            for item in rows:
-                row=self.store.session(db,item['id'])
-                ctx=None;editable=False;error=None
-                try:ctx,editable,error=self._context(db,row,manifest,definition)
-                except (ValueError,OSError) as exc:error=str(exc)
-                latest=self.store.latest(db,row['id'],manifest['evaluation']['id'])
-                result.append({'session_id':row['id'],'participant_id':row['participant_id'],
-                    'display_name':item['display_name'],'session_state':row['state'],'withdrawn':bool(item.get('withdrawn')),
-                    'configuration':ctx['rule'] if ctx else None,'context_token':ctx['token'] if ctx else None,
-                    'editable':editable,'error':error,'latest':summary(latest,ctx),
-                    'published':summary(self.store.published(db,row['id']),ctx)})
-        return {'supported':True,'participants':result,'title':manifest['evaluation']['title']}
+            for manifest in manifests:
+                cfg=manifest['evaluation'];eid=cfg['id'];result=[]
+                for item in rows:
+                    row=self.store.session(db,item['id'])
+                    ctx=None;editable=False;error=None
+                    active=self._selection(db,row,manifest)['enabled']
+                    try:
+                        if cfg['evaluator']!='manual_rubric' and definition_error:
+                            raise ValidationError(definition_error)
+                        ctx,editable,error=self._context(db,row,manifest,definition)
+                    except (ValueError,OSError) as exc:error=str(exc)
+                    latest=self.store.latest(db,row['id'],eid)
+                    result.append({'session_id':row['id'],'participant_id':row['participant_id'],
+                        'display_name':item['display_name'],'session_state':row['state'],'withdrawn':bool(item.get('withdrawn')),
+                        'evaluation_id':eid,'evaluator_title':ctx['rule']['configuration']['title'] if ctx else cfg['title'],'enabled':active,
+                        'configuration':ctx['rule'] if ctx else None,'context_token':ctx['token'] if ctx else None,
+                        'editable':editable,'error':error,'latest':summary(latest,ctx if active else None),
+                        'published':summary(self.store.published(db,row['id'],eid),ctx if active else None)})
+                views.append({'supported':True,'participants':result,'title':self._rule(db,manifest)['configuration']['title'],
+                              'evaluation_id':eid,'evaluator':cfg['evaluator']})
+        view=views[0] if evaluation_id is None else next((v for v in views if v['evaluation_id']==evaluation_id),None)
+        if view is None:raise ValidationError('Unknown evaluation ID for this lab')
+        return {**view,'evaluations':views}
 
     def history(self,sid,offset=0):
         if type(offset) is not int or not 0<=offset<=1000000:raise ValidationError('Invalid history offset')
         with self.store.transaction() as db:
-            row=self.store.session(db,sid);ctx=None
-            try:
-                manifest=self.catalog.get(row['lab_id'])
-                if manifest:ctx,_,_=self._context(db,row,manifest)
-            except (ValueError,OSError):pass
+            row=self.store.session(db,sid)
             records=self.store.history(db,sid,51,offset)
-            return {'results':[summary(r,ctx) for r in records[:50]],'has_more':len(records)>50}
+            contexts={}
+            for rec in records[:50]:
+                eid=rec['evaluation_id']
+                if eid not in contexts:
+                    contexts[eid]=None
+                    try:
+                        ctx,_,error=self._context(db,row,self._manifest(row['lab_id'],eid))
+                        if not error:contexts[eid]=ctx
+                    except (ValueError,OSError):pass
+            return {'results':[summary(r,contexts[r['evaluation_id']]) for r in records[:50]],'has_more':len(records)>50}
 
     def _fresh_evidence(self,db,sid,record):
         evidence=record['evidence']
         if not evidence:return False
         config=record['context']['rule']['configuration']
+        if config['evaluator']=='manual_rubric':
+            try:return evidence==self._manual_evidence(db,sid,record['result'])
+            except (ValueError,OSError,KeyError,TypeError):return False
         latest=self.store.latest_evidence(db,sid,config)
         if latest is None or any(evidence.get(k)!=v for k,v in latest.items()):return False
         # A stopped/destroyed session may be graded offline from its pinned
@@ -170,7 +265,7 @@ class EvaluationEngine:
             context_error=None
             try:
                 row=self.store.session(db,sid)
-                current_context,_,context_error=self._context(db,row,self._manifest(row['lab_id']))
+                current_context,_,context_error=self._context(db,row,self._manifest(row['lab_id'],record['evaluation_id']))
             except (ValueError,OSError) as exc:context_error=str(exc)
             is_current=current_context is not None and current_context['token']==record['context']['token']
             latest=self.store.latest(db,sid,record['evaluation_id'])
@@ -194,13 +289,77 @@ class EvaluationEngine:
             return {**record,'current':is_current,'ready_for_transition':reason is None,
                     'transition_block_reason':reason}
 
+    def _manual_evidence(self,db,sid,result,verify=False):
+        artifacts=[]
+        with TemporaryDirectory(prefix='ghde-rubric-') as tmp:
+            for aid in referenced_ids(result):
+                row=db.execute("""SELECT f.* FROM learning_artifacts f
+                    JOIN learning_attempts a ON a.id=f.attempt_id
+                    WHERE f.id=? AND a.session_id=?""",(aid,sid)).fetchone()
+                if row is None:raise ValidationError('Artifact does not belong to this session or no longer exists')
+                if verify:
+                    stored=StoredArtifact(**{k:row[k] for k in ('id','name','kind','media_type','sha256','size_bytes','source_bytes','entry_count')})
+                    dest=Path(tmp)/'verified'
+                    self.learning.artifacts.export(stored,dest)
+                    dest.unlink()
+                artifacts.append({'artifact_id':aid,'attempt_id':row['attempt_id'],'name':row['name'],'sha256':row['sha256']})
+        return {'kind':'manual_rubric','artifacts':artifacts}
+
+    def manual_form(self,sid,evaluation_id=None):
+        with self.learning.repository.connect():pass
+        with self.store.transaction() as db:
+            row=self.store.session(db,sid)
+            ctx,editable,error=self._context(db,row,self._manifest(row['lab_id'],evaluation_id))
+            cfg=ctx['rule']['configuration']
+            if cfg['evaluator']!='manual_rubric':raise ValidationError('Not a manual rubric')
+            if error:raise ValidationError(error)
+            latest=self.store.latest(db,sid,cfg['id'])
+            draft=None
+            if latest and latest['state']=='draft' and latest['context']['token']==ctx['token'] and not db.execute(
+                    'SELECT 1 FROM evaluation_archive_origin_v1 WHERE result_id=?',(latest['id'],)).fetchone():
+                draft=latest['result']['criteria']
+            artifacts=[dict(a) for a in db.execute("""SELECT f.id,f.name,f.attempt_id,f.created_at
+                FROM learning_artifacts f JOIN learning_attempts a ON a.id=f.attempt_id
+                WHERE a.session_id=? ORDER BY f.created_at DESC,f.id LIMIT 501""",(sid,))]
+            # Preserve references on a resumed draft even when older than the display limit.
+            choices=artifacts[:500]
+            if draft:
+                existing={a['id'] for a in choices}
+                for aid in referenced_ids({'criteria':draft}):
+                    if aid not in existing:
+                        a=db.execute("""SELECT f.id,f.name,f.attempt_id,f.created_at FROM learning_artifacts f
+                            JOIN learning_attempts a ON a.id=f.attempt_id WHERE f.id=? AND a.session_id=?""",(aid,sid)).fetchone()
+                        if a:choices.append(dict(a))
+            return {'configuration':cfg,'context_token':ctx['token'],
+                    'expected_result_id':latest['id'] if latest else None,'draft':draft,
+                    'artifacts':choices,'truncated':len(artifacts)>500}
+
+    def save_manual(self,sid,data,evaluation_id=None):
+        exact(data,('context_token','expected_result_id','scores'))
+        with self.learning.repository.connect():pass
+        with self.learning.sessions.operation_lock(),self.store.transaction() as db:
+            row=self.store.session(db,sid)
+            ctx,editable,error=self._context(db,row,self._manifest(row['lab_id'],evaluation_id))
+            cfg=ctx['rule']['configuration']
+            if cfg['evaluator']!='manual_rubric':raise ValidationError('Not a manual rubric')
+            if error:raise ValidationError(error)
+            if data['context_token']!=ctx['token']:raise ValidationError('Rubric changed; refresh')
+            latest=self.store.latest(db,sid,cfg['id'])
+            if data['expected_result_id']!=(latest['id'] if latest else None):
+                raise ValidationError('A newer evaluation exists; reopen grading')
+            result=adapter('manual_rubric').evaluate(cfg,ctx['plan'],data['scores']).json()
+            evidence=self._manual_evidence(db,sid,result,verify=True)
+            return self.store.append_result(db,sid,ctx,result,evidence)
+
     def check_targets(self,data):
-        exact(data,('group_id','lab_id','targets'))
+        exact(data,('group_id','lab_id','targets','evaluation_id') if isinstance(data,dict) and 'evaluation_id' in data else ('group_id','lab_id','targets'))
         gid,lid=data['group_id'],data['lab_id']
         if not isinstance(gid,str) or not isinstance(lid,str):raise ValidationError('Select a group and lab')
         items=data['targets']
         if not isinstance(items,list) or not 1<=len(items)<=100:raise ValidationError('Select 1–100 participants')
-        manifest=self._manifest(lid);seen=set()
+        manifest=self._manifest(lid,data.get('evaluation_id'));seen=set()
+        if manifest['evaluation']['evaluator']=='manual_rubric':
+            raise ValidationError('Manual rubric requires individual grading')
         definition=self.learning.definition(lid)
         with self.store.transaction() as db:
             for target in items:
@@ -223,7 +382,7 @@ class EvaluationEngine:
             row=self.learning.sessions.get_session(sid)
             result={'session_id':sid,'participant_id':row.participant_id,'status':'failed'}
             try:
-                record=self._evaluate_one(sid,item['context_token'])
+                record=self._evaluate_one(sid,item['context_token'],data.get('evaluation_id'))
                 result.update(result_id=record['id'],status=record['result']['status'],score_percent=record['result']['score_percent'])
             except (ValueError,OSError) as exc:result['error']=str(exc)[:1000]
             log(f"{row.participant_id}: {result['status']}")
@@ -231,15 +390,16 @@ class EvaluationEngine:
         complete=sum(r['status']=='complete' for r in targets)
         return {'status':'evaluated' if complete==len(targets) else 'partial' if complete else 'unavailable','targets':targets}
 
-    def _evaluate_one(self,sid,token):
+    def _evaluate_one(self,sid,token,evaluation_id=None):
         # Use the same lock as Docker lifecycle and evidence capture; the public
         # collect method still acquires its own lock for existing callers.
         with self.learning.sessions.operation_lock():
             with self.store.transaction() as db:
-                row=self.store.session(db,sid);manifest=self._manifest(row['lab_id'])
+                row=self.store.session(db,sid);manifest=self._manifest(row['lab_id'],evaluation_id)
                 context,_,error=self._context(db,row,manifest)
                 if error or context['token']!=token:raise ValidationError(error or 'Evaluation configuration changed')
             config=context['rule']['configuration'];plan=context['plan'];evaluator=adapter(config['evaluator'])
+            if config['evaluator']=='manual_rubric':raise ValidationError('Manual rubric requires individual grading')
             evidence=None
             if plan.get('selection',{}).get('mode')=='none':
                 result=EvaluationResult.unavailable('not_assigned','No assigned objectives')
@@ -259,7 +419,7 @@ class EvaluationEngine:
                     evidence=None
                     result=EvaluationResult.unavailable('unavailable',str(exc)[:500])
             with self.store.transaction() as db:
-                current_row=self.store.session(db,sid);current_manifest=self._manifest(current_row['lab_id'])
+                current_row=self.store.session(db,sid);current_manifest=self._manifest(current_row['lab_id'],config['id'])
                 current_context,_,error=self._context(db,current_row,current_manifest)
                 if error or context['token']!=current_context['token']:
                     raise ValidationError('Evaluation configuration changed during collection; evaluate again')
@@ -283,12 +443,13 @@ class EvaluationEngine:
             raise ValidationError('Incomplete evaluation cannot be validated or published')
         config=record['context']['rule']['configuration'];evidence=record['evidence']
         with self.learning.sessions.operation_lock():
-            attempt=self.learning.detail(evidence['attempt_id'])
-            if attempt['session_id']!=sid:raise ValidationError('Evidence session mismatch')
-            _,verified=adapter(config['evaluator']).observe(self.learning,attempt,config['collector_id'])
-            if verified!=evidence:raise ValidationError('Evaluation evidence changed; reassess')
+            if config['evaluator']!='manual_rubric':
+                attempt=self.learning.detail(evidence['attempt_id'])
+                if attempt['session_id']!=sid:raise ValidationError('Evidence session mismatch')
+                _,verified=adapter(config['evaluator']).observe(self.learning,attempt,config['collector_id'])
+                if verified!=evidence:raise ValidationError('Evaluation evidence changed; reassess')
             with self.store.transaction() as db:
-                row=self.store.session(db,sid);ctx,_,error=self._context(db,row,self._manifest(row['lab_id']))
+                row=self.store.session(db,sid);ctx,_,error=self._context(db,row,self._manifest(row['lab_id'],record['evaluation_id']))
                 record=self.store.detail(db,sid,rid)
                 latest=self.store.latest(db,sid,record['evaluation_id'])
                 if db.execute('SELECT 1 FROM evaluation_archive_origin_v1 WHERE result_id=?',(rid,)).fetchone():
@@ -299,6 +460,11 @@ class EvaluationEngine:
                     raise ValidationError('Evidence or deployment changed; evaluate again')
                 if record['state']!=('draft' if state=='validated' else 'validated'):
                     raise ValidationError('Invalid evaluation state transition')
+                if config['evaluator']=='manual_rubric':
+                    verified=self._manual_evidence(db,sid,record['result'],verify=True)
+                    calculated=adapter('manual_rubric').evaluate(config,ctx['plan'],inputs_from_result(record['result'])).json()
+                    if verified!=record['evidence'] or calculated!=record['result']:
+                        raise ValidationError('Manual evaluation or evidence changed; reassess')
                 self.store.transition(db,rid,state,feedback)
                 return self.store.detail(db,sid,rid)
 
@@ -306,11 +472,11 @@ class EvaluationEngine:
     def _participant_result(record):
         result=record['result'];cfg=record['context']['rule']['configuration']
         return {
-            'title':cfg['title'],'version':record['number'],'published_at':record['published_at'],
+            'evaluation_id':record['evaluation_id'],'title':cfg['title'],'version':record['number'],'published_at':record['published_at'],
             'score_percent':result['score_percent'],'earned_points':result['earned_points'],
             'max_points':result['max_points'],'passing_threshold':cfg['passing_threshold'],
             'passed':result['passed'],'feedback':record['feedback'],
-            'criteria':[{k:c[k] for k in ('title','state','earned_points','max_points','excluded')} for c in result['criteria']]}
+            'criteria':[{**{k:c[k] for k in ('title','state','earned_points','max_points','excluded')}, **({'comment':c['comment']} if cfg['evaluator']=='manual_rubric' else {})} for c in result['criteria']]}
 
     def participant(self,row,offset=0):
         # Published results only; never include host IDs, evidence, rules or drafts.
@@ -320,7 +486,19 @@ class EvaluationEngine:
         with self.store.transaction() as db:
             records=self.store.published_history(db,sid,51,offset)
             latest=self.store.published(db,sid)
+            published_all=self.store.published_all(db,sid)
+            # Even deassigned evaluators keep their published results; mark as historical.
+            active={};assigned=[]
+            try:
+                session=self.store.session(db,sid)
+                manifests,_=self.catalog.definitions(session['lab_id'])
+                active={m['evaluation']['id']:self._selection(db,session,m)['enabled'] for m in manifests}
+                assigned=[{'evaluation_id':m['evaluation']['id'],'title':self._rule(db,m,session)['configuration']['title']}
+                          for m in manifests if active[m['evaluation']['id']]]
+            except (ValueError,OSError):pass
             return {'session_id':sid,
                     'published':self._participant_result(latest) if latest else None,
+                    'assigned_evaluators':assigned,
+                    'published_evaluations':[{**self._participant_result(r),'assigned':active.get(r['evaluation_id'],False)} for r in published_all],
                     'history':[self._participant_result(r) for r in records[:50]],
                     'has_more':len(records)>50}
