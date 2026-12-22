@@ -7,7 +7,7 @@
   let groups=[], group=null, labs=[], scope=null, corrections=[], selected=new Set(), files=new Set();
   let progress=null,pedagogy=null,evaluation=null,evaluationHistory=null,composite=null,grades=null;
   const ev=window.GHDEEvaluation;
-  const workspaceExpanded=new Map(),artifactExpanded=new Map(),attemptExpanded=new Map(),correctionExpanded=new Map(),deliveryExpanded=new Map();
+  const workspaceExpanded=new Map(),attemptExpanded=new Map(),correctionExpanded=new Map(),deliveryExpanded=new Map();
   const challengeDetails=new WeakMap(),evaluationExpanded=new Map(),evaluationHistoryOpen=new Map();
   const PROVIDERS={'juice-shop':{label:'Juice Shop',unit:'challenges',exercise:'APPSEC-JUICE-ASSIGNED'}};
   let detailId=null, detail=null, busy=false, loading=false, activeOperation=null, pollTimer=null;
@@ -23,6 +23,7 @@
   const pageFromHash=()=>{const name=window.location.hash.slice(1);return Object.hasOwn(learningPages,name)?name:'requests';};
   let learningView=pageFromHash(),artifactView='workspace',requestFilter='open';
   const evaluatorSelection=new Map();
+  let collectedList=null;
   function applyLearningView(){
     $('learning-page-title').textContent=learningPages[learningView][0];
     $('learning-page-subtitle').textContent=learningPages[learningView][1];
@@ -42,15 +43,18 @@
     $('learning-progress-empty').hidden=!!detailId||!($('learning-composite-panel').hidden&&$('learning-pedagogical-panel').hidden&&$('learning-progress-panel').hidden);
     $('learning-evaluation-empty').hidden=!($('learning-grade-panel').hidden&&$('learning-evaluation-panel').hidden&&$('learning-group-collection').hidden);
     $('learning-detail-back').hidden=!detailId;
-    const detailVisible=(learningView==='progress'&&!!detailId)||(learningView==='evaluation'&&!!detailId)||(learningView==='artifacts'&&artifactView!=='operations');
+    const collected=learningView==='artifacts'&&artifactView==='collected';
+    $('learning-participant-label').textContent=collected?'Participant filter':'Participant detail';
+    const detailVisible=(learningView==='progress'&&!!detailId)||(learningView==='evaluation'&&!!detailId)||(learningView==='artifacts'&&artifactView!=='operations'&&(!collected||!!detailId));
     $('learning-detail-panel').hidden=!detailVisible;
-    const detailLabel=learningView==='progress'?'Participant progress':learningView==='evaluation'?'Participant evaluation':'Participant files and history';
+    const detailLabel=learningView==='progress'?'Participant progress':learningView==='evaluation'?'Participant evaluation':collected?'Participant attempt history':'Participant files and history';
     const row=scope?.sessions.find(s=>s.id===detailId);
     $('learning-detail-title').textContent=detailLabel+(row?' — '+row.display_name:'');
     for(const node of $('learning-detail').querySelectorAll('[data-learning-detail-view]')){
       node.hidden=node.dataset.learningDetailView!==learningView||
         (learningView==='artifacts'&&node.dataset.learningDetailArtifact!==artifactView);
     }
+    if(collected)syncCollectedArtifacts();
   }
   function navigateLearning(view){
     if(!Object.hasOwn(learningPages,view))return;
@@ -128,6 +132,13 @@
     $('learning-evaluate').disabled=evaluation?.evaluator==='manual_rubric'||locked||!targets.length||targets.length!==selected.size||targets.length>100||targets.some(r=>r.enabled===false||r.error||!r.context_token);
     document.querySelectorAll('#learning-evaluation-rows button,#learning-composite-rows button,#learning-grade-rows button').forEach(n=>{n.disabled=locked||n.dataset.unavailable==='true';});
     $('learning-selection-count').textContent=selected.size+' selected';
+    const pageData=collectedList?.data;
+    const listLocked=locked||!scope||!!collectedList?.loading;
+    $('learning-artifact-refresh').disabled=listLocked;
+    $('learning-artifact-show-all').disabled=locked||!detailId;
+    $('learning-artifact-prev').disabled=listLocked||!pageData||pageData.page<=1;
+    $('learning-artifact-next').disabled=listLocked||!pageData||pageData.page>=pageData.pages;
+    document.querySelectorAll('#learning-artifact-list button').forEach(n=>{n.disabled=locked;});
   }
   function metrics(){
     const root=$('learning-metrics');root.replaceChildren();
@@ -743,7 +754,7 @@
     detailId=sid||null;
     if(sid&&eid)evaluatorSelection.set(sid,eid);
     await loadDetail();renderPedagogy();
-    if(detailId&&!$('learning-detail-panel').hidden){
+    if(detailId&&!$('learning-detail-panel').hidden&&!(learningView==='artifacts'&&artifactView==='collected')){
       const target=learningView==='evaluation'&&eid?$(evaluatorCardId(sid,eid)):null;
       (target||$('learning-detail-title')).scrollIntoView({block:'start',behavior:'smooth'});
     }
@@ -790,6 +801,66 @@
       const line=el('div',undefined,'learning-result-line');
       line.append(el('strong',f.name),document.createTextNode(' · '+bytes(f.size)));
       root.append(line);
+    }
+    controls();
+  }
+  // The list is independent of Action targets. One metadata page from the
+  // selected group/lab, optionally filtered by the shared participant selector.
+  function syncCollectedArtifacts(){
+    const sid=detailId||null;
+    if(!scope){
+      collectedList=null;
+      renderCollectedArtifacts();
+      return;
+    }
+    if(collectedList?.scope!==scope||collectedList.sid!==sid)void loadCollectedArtifacts(1);
+    else renderCollectedArtifacts();
+  }
+  async function loadCollectedArtifacts(page=1){
+    if(!scope){collectedList=null;renderCollectedArtifacts();return;}
+    const state={scope,sid:detailId||null,loading:true,data:null,error:''};
+    collectedList=state;renderCollectedArtifacts();
+    const query='?page='+page+(state.sid?'&session_id='+enc(state.sid):'');
+    try{
+      const data=await api(scopedPath()+'/artifacts'+query);
+      if(collectedList!==state||scope!==state.scope||(detailId||null)!==state.sid)return;
+      state.data=data;
+    }catch(e){if(collectedList!==state||scope!==state.scope||(detailId||null)!==state.sid)return;state.error=e.message;}
+    finally{
+      if(collectedList===state&&scope===state.scope&&(detailId||null)===state.sid){state.loading=false;renderCollectedArtifacts();}
+    }
+  }
+  function renderCollectedArtifacts(){
+    const root=$('learning-artifact-list'),status=$('learning-artifact-list-status');
+    const state=collectedList,data=state?.data;
+    root.replaceChildren();
+    $('learning-artifact-show-all').hidden=!detailId;
+    $('learning-artifact-list-count').textContent=data?data.total+' artifact'+(data.total===1?'':'s'):'—';
+    $('learning-artifact-pagination').hidden=!data||data.pages<=1;
+    $('learning-artifact-page').textContent=data?'Page '+data.page+' of '+data.pages:'';
+    const owner=scope?.sessions.find(s=>s.id===detailId);
+    const filter=owner?owner.display_name+' ('+owner.participant_id+')':'All participants';
+    status.textContent=!scope?'Select a group and lab.':state?.loading?'Loading stored artifacts…':state?.error?'Unable to load artifacts: '+state.error+' — Refresh list to retry.':!data?'Select Collected artifacts to load stored files.':!data.total?filter+' · No stored artifacts.':filter+' · '+data.total+' stored artifact'+(data.total===1?'':'s')+' · Newest first';
+    for(const a of data?.artifacts||[]){
+      const sid=a.session_id;
+      const filename=a.name+(a.kind==='directory'?'.zip':'');
+      const line=el('div',undefined,'learning-artifact-row learning-artifact-list-row');
+      const name=el('div');name.append(el('strong',filename),el('small',a.exercise_id+' · attempt '+a.attempt_number+' · '+(a.label||a.source)));
+      const identity=el('div',undefined,'learning-artifact-owner');
+      if(scope.sessions.some(s=>s.id===sid)){
+        const link=button(a.display_name,()=>openParticipant(sid));link.className='learning-name';identity.append(link);
+      }else identity.append(el('strong',a.display_name));
+      identity.append(el('small',a.participant_id+(a.withdrawn?' · WITHDRAWN':'')));
+      const meta=el('div');meta.append(el('small',bytes(a.size_bytes)),el('small',date(a.created_at)));
+      const actions=el('div',undefined,'learning-artifact-actions');
+      actions.append(button('Download',()=>saveDownload(sessionPath(sid)+'/artifacts/'+enc(a.id)+'/download',null,null,filename)));
+      const remove=button('Delete',async()=>{
+        if(!confirm('Permanently delete '+a.name+' for '+a.display_name+' ('+a.participant_id+')? Collection history will remain. Evidence pinned to an evaluation cannot be deleted.'))return;
+        await api(sessionPath(sid)+'/artifacts/'+enc(a.id)+'/delete','learning-artifact-delete',{confirmed:true});
+        await loadScope(true);feedback('Artifact deleted.');
+      });
+      remove.className='action-button learning-danger';actions.append(remove);
+      line.append(name,identity,meta,actions);root.append(line);
     }
     controls();
   }
@@ -840,29 +911,6 @@
       workspaceSection.append(latest);
       if(['ready','empty'].includes(snapshot.status))workspaceSection.append(button('Download latest workspace ZIP',()=>saveDownload(base+'/workspaces/export','learning-workspace-export',
         {group_id:scope.group_id,lab_id:scope.lab_id,session_ids:[sid]},'workspace-'+row.participant_id+'.zip')));
-    }
-    const artifactSection=el('details',undefined,'learning-artifacts-collapse');
-    const artifactSid=detailId;
-    artifactSection.open=artifactExpanded.get(artifactSid)===true;
-    artifactSection.append(el('summary','Collected artifacts ('+detail.artifacts.length+')','learning-subhead'));
-    artifactSection.addEventListener('toggle',()=>artifactExpanded.set(artifactSid,artifactSection.open));
-    artifactSection.dataset.learningDetailView='artifacts';artifactSection.dataset.learningDetailArtifact='collected';
-    root.append(artifactSection);
-    if(!detail.artifacts.length)artifactSection.append(el('p','No stored artifacts yet.','panel-subtitle'));
-    for(const a of [...detail.artifacts].sort((a,b)=>b.created_at.localeCompare(a.created_at)||b.attempt_number-a.attempt_number)){
-      const line=el('div',undefined,'learning-artifact-row'),name=el('div');
-      name.append(el('strong',a.name+(a.kind==='directory'?'.zip':'')),el('small',a.exercise_id+' · attempt '+a.attempt_number+' · '+(a.label||a.source)));
-      const meta=el('div');meta.append(el('small',bytes(a.size_bytes)),el('small',date(a.created_at)));
-      const sid=detailId;
-      const actions=el('div',undefined,'learning-artifact-actions');
-      actions.append(button('Download',()=>saveDownload(sessionPath(sid)+'/artifacts/'+enc(a.id)+'/download',null,null,a.name+(a.kind==='directory'?'.zip':''))));
-      const remove=button('Delete',async()=>{
-        if(!confirm('Permanently delete '+a.name+'? Collection history will remain. Evidence pinned to an evaluation cannot be deleted.'))return;
-        await api(sessionPath(sid)+'/artifacts/'+enc(a.id)+'/delete','learning-artifact-delete',{confirmed:true});
-        await loadScope(true);feedback('Artifact deleted.');
-      });
-      remove.className='action-button learning-danger';actions.append(remove);
-      line.append(name,meta,actions);artifactSection.append(line);
     }
     const attemptSection=el('details',undefined,'learning-artifacts-collapse learning-attempts-collapse');
     attemptSection.open=attemptExpanded.get(sid)===true;
@@ -1138,6 +1186,10 @@
   });
   $('learning-participant').addEventListener('change',()=>run(()=>openParticipant($('learning-participant').value)));
   $('learning-detail-back').addEventListener('click',()=>run(()=>openParticipant(null)));
+  $('learning-artifact-show-all').addEventListener('click',()=>run(()=>openParticipant(null)));
+  $('learning-artifact-refresh').addEventListener('click',()=>run(()=>loadCollectedArtifacts(collectedList?.data?.page||1)));
+  $('learning-artifact-prev').addEventListener('click',()=>run(()=>loadCollectedArtifacts(Math.max(1,(collectedList?.data?.page||1)-1))));
+  $('learning-artifact-next').addEventListener('click',()=>run(()=>loadCollectedArtifacts((collectedList?.data?.page||1)+1)));
   $('learning-target-current').addEventListener('click',()=>{
     if(loading||busy||!scope?.sessions.some(s=>s.id===detailId&&!s.withdrawn))return;
     selected=new Set([detailId]);renderSessions();

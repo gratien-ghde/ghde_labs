@@ -62,6 +62,11 @@ def overview(request: Request, group_id: str, lab_id: str):
     return call(service(request).overview, group_id, lab_id)
 
 
+@router.get(BASE + '/groups/{group_id}/labs/{lab_id}/artifacts')
+def artifacts(request: Request, group_id: str, lab_id: str, session_id: str | None = None, page: int = 1):
+    return call(service(request).artifacts, group_id, lab_id, session_id, page)
+
+
 @router.get(BASE + '/groups/{group_id}/labs/{lab_id}/corrections')
 def corrections(request: Request, group_id: str, lab_id: str):
     return call(service(request).correction_files, group_id, lab_id)

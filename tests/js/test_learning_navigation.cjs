@@ -26,7 +26,8 @@ const document={querySelectorAll:s=>selectors[s]||[]};
 const chosen=new Set(['s2']);
 const scope={group_id:'g',lab_id:'l',sessions:[{id:'s1',display_name:'Alice'},{id:'s2',display_name:'Bob'}]};
 const window={location:{hash:'#progress'},scrollTo(){}};
-const context=vm.createContext({document,window,$,scope,detailId:'s1',selected:chosen});
+let listSyncs=0;
+const context=vm.createContext({document,window,$,scope,syncCollectedArtifacts:()=>{listSyncs++;},detailId:'s1',selected:chosen});
 vm.runInContext(src.slice(start,end)+'\nfunction switchArtifact(name){artifactView=name;applyLearningView();}\nfunction switchReq(name){requestFilter=name;applyLearningView();}\napplyLearningView();',context);
 function visible(list){return list.filter(n=>!n.hidden);}
 assert.equal(visible(views).length,1);assert.equal(visible(views)[0].dataset.learningView,'progress');
@@ -50,6 +51,12 @@ for(const v of art){
   assert.equal($('learning-exercise-control').hidden,v!=='collected');
   assert.equal(visible(details).length,1);assert.equal(visible(details)[0].dataset.learningDetailArtifact,v);
 }
+context.switchArtifact('collected');context.detailId=null;context.applyLearningView();
+assert.equal($('learning-detail-panel').hidden,true);
+assert.equal(visible(artifacts)[0].dataset.learningArtifactView,'collected');
+assert.equal($('learning-participant-label').textContent,'Participant filter');
+assert(listSyncs>0);assert.deepEqual([...chosen],['s2']);
+context.detailId='s1';context.applyLearningView();
 context.navigateLearning('requests');
 for(const v of ['open','closed','all']){
   context.switchReq(v);

@@ -353,10 +353,10 @@ les cartes par évaluateur et leurs historiques.</td>
 </tr>
 <tr class="even">
 <td>Artifacts</td>
-<td>Workspace (nouvelle capture et ZIP), Collected artifacts (collecte
-d'exercice, téléchargements, suppression et tentatives), Documents &amp;
-corrections (envoi, publication, historiques) et Operations
-(suivi).</td>
+<td>Workspace (nouvelle capture et ZIP), Collected artifacts (liste
+globale filtrable, collecte d'exercice, téléchargements, suppression et
+tentatives), Documents &amp; corrections (envoi, publication,
+historiques) et Operations (suivi).</td>
 </tr>
 <tr class="odd">
 <td>Archives</td>
@@ -500,8 +500,9 @@ participants dans Action targets. Ne pas confondre cliquer sur un nom
 choisi</td>
 </tr>
 <tr class="even">
-<td>Download all artifacts</td>
-<td>Export des artefacts historiques par exercice/tentative</td>
+<td>Download artifacts of checked participants</td>
+<td>Export des artefacts historiques des participants cochés par
+exercice/tentative</td>
 </tr>
 <tr class="odd">
 <td>Download progress JSON</td>
@@ -509,7 +510,8 @@ choisi</td>
 </tr>
 <tr class="even">
 <td>Download individuel</td>
-<td>Un artefact dans Participant history</td>
+<td>Un artefact dans la liste Collected artifacts, sans cocher de
+cible</td>
 </tr>
 </tbody>
 </table></div>
@@ -528,9 +530,16 @@ personne.</li>
 déclenche pas une collecte live. Si la dernière capture n'est pas
 complète, corriger la cause et recollecter ; ne pas supposer que le ZIP
 comprend le travail le plus récent.</li>
-<li>Les sections Artifacts, Attempt history, Correction release history
-et Document delivery history sont repliables ; Files est replié par
-défaut. Les anciens artefacts restent disponibles.</li>
+<li>Dans Collected artifacts, la liste affiche les artefacts de tous les
+participants si Participant filter est sur All participants. Cliquer sur
+un nom ou utiliser le filtre pour ouvrir uniquement ses artefacts et son
+historique des tentatives. Show all participants rétablit la liste
+globale, sans modifier Action targets. La liste est paginée à 50
+artefacts, du plus récent au plus ancien ; Refresh list actualise les
+données stockées, sans collecte. Chaque ligne propose Download et Delete
+(confirmation et protections des preuves d’évaluation inchangées).
+Attempt history, Correction release history et Document delivery history
+restent repliables ; Files est replié par défaut.</li>
 </ol>
 <p>Collect workspace inclut les sous-dossiers exercises, projects,
 exchange, livrable et /opt/ressources, pas les corrections privées de

@@ -23,7 +23,7 @@ Le menu Learning comporte cinq sous-menus, sans changement des règles métier n
 | Eval requests | File globale, filtres Open / Closed / All, accès à l’évaluation et suivi des demandes. Le badge rouge compte les demandes ouvertes. |
 | Progress | Progression composite du groupe et du participant, poids de progression, observations du fournisseur et export JSON. Les observations détaillées sont repliables. |
 | Evaluation | Notes composites, choix et affectation des évaluateurs, collecte des objectifs affectés, configuration, notation et publication. Choisir All participants pour les opérations de groupe ; choisir un participant pour les cartes par évaluateur et leurs historiques. |
-| Artifacts | Workspace (nouvelle capture et ZIP), Collected artifacts (collecte d'exercice, téléchargements, suppression et tentatives), Documents & corrections (envoi, publication, historiques) et Operations (suivi). |
+| Artifacts | Workspace (nouvelle capture et ZIP), Collected artifacts (liste globale filtrable, collecte d'exercice, téléchargements, suppression et tentatives), Documents & corrections (envoi, publication, historiques) et Operations (suivi). |
 | Archives | Dossier pédagogique lisible, historique des évaluations JSON, backup et restauration techniques. |
 
 Le contexte Training group / Lab / Participant detail reste commun lors du changement de sous-menu. **Participant detail** désigne le participant consulté ; **Action targets** contient la sélection de sessions utilisée pour les actions collectives et les exports. Les deux sont indépendants. Développer Action targets pour cocher un ou plusieurs participants ou utiliser Select current participant, Select all ou Clear. Sélectionner All participants pour retrouver la vue de groupe sans effacer les cibles cochées. Le changement de groupe ou de lab réinitialise les cibles comme auparavant. Les sous-menus ne changent aucune session, donnée ni note.
@@ -80,9 +80,9 @@ Dans Learning → Artifacts, sélectionner Training group, Lab puis participants
 | Collect workspace | Nouvelle capture standard workspace + ressources du lab |
 | Download workspace ZIP | Dernière capture complète ; structure workspace/ et ressources/ |
 | Collect exercise | Nouvelle tentative, uniquement collecteurs déclarés de l'exercice choisi |
-| Download all artifacts | Export des artefacts historiques par exercice/tentative |
+| Download artifacts of checked participants | Export des artefacts historiques des participants cochés par exercice/tentative |
 | Download progress JSON | Données d'observation de progression, pas le workspace |
-| Download individuel | Un artefact dans Participant history |
+| Download individuel | Un artefact dans la liste Collected artifacts, sans cocher de cible |
 
 Procédure de contrôle :
 
@@ -91,7 +91,7 @@ Procédure de contrôle :
 3. Cliquer sur le nom p1. Vérifier la date, le nombre de fichiers et développer Files dans Participant history.
 4. Download workspace ZIP. Vérifier les fichiers et manifest.json. Pour plusieurs participants, le ZIP contient une racine participant-<id> par personne.
 5. Si un résultat paraît ancien, actualiser la collecte. Un ZIP ne déclenche pas une collecte live. Si la dernière capture n'est pas complète, corriger la cause et recollecter ; ne pas supposer que le ZIP comprend le travail le plus récent.
-6. Les sections Artifacts, Attempt history, Correction release history et Document delivery history sont repliables ; Files est replié par défaut. Les anciens artefacts restent disponibles.
+6. Dans Collected artifacts, la liste affiche les artefacts de tous les participants si Participant filter est sur All participants. Cliquer sur un nom ou utiliser le filtre pour ouvrir uniquement ses artefacts et son historique des tentatives. Show all participants rétablit la liste globale, sans modifier Action targets. La liste est paginée à 50 artefacts, du plus récent au plus ancien ; Refresh list actualise les données stockées, sans collecte. Chaque ligne propose Download et Delete (confirmation et protections des preuves d’évaluation inchangées). Attempt history, Correction release history et Document delivery history restent repliables ; Files est replié par défaut.
 
 Collect workspace inclut les sous-dossiers exercises, projects, exchange, livrable et /opt/ressources, pas les corrections privées de l'hôte. Les dossiers vides peuvent légitimement apparaître. Le nombre de fichiers doit correspondre au conteneur cible. Collecte fichier/répertoire possible sur RUNNING/STOPPED ; ne pas destroy avant collecte. Collecte Juice Shop exige RUNNING.
 

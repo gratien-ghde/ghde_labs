@@ -119,6 +119,13 @@ class LearningManagement:
         return {'group_id': group_id, 'lab_id': lab_id, 'sessions': rows,
                 'exercises': exercises, 'manifest_sha256': digest, 'definition_error': definition_error}
 
+    def artifacts(self, group_id, lab_id, session_id=None, page=1):
+        rows = self._scope(group_id, lab_id)
+        if session_id is not None and not any(row['id'] == session_id for row in rows):
+            raise ValidationError('Selected session must belong to this group and lab')
+        return {'group_id':group_id,'lab_id':lab_id,'session_id':session_id,
+                **self.repository.dashboard_artifacts(group_id, lab_id, session_id, page)}
+
     def progress(self, group_id, lab_id, exercise_id):
         from .progress_management import progress_view
         return progress_view(self.learning, group_id, lab_id, exercise_id, self._scope(group_id, lab_id))

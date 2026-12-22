@@ -11,7 +11,7 @@
     <section class="panel learning-filters" aria-label="Training scope">
       <label class="group-search-label">Training group<select id="learning-group" disabled></select></label>
       <label class="group-search-label">Lab<select id="learning-lab" disabled></select></label>
-      <label class="group-search-label">Participant detail<select id="learning-participant" disabled><option value="">All participants</option></select></label>
+      <label class="group-search-label"><span id="learning-participant-label">Participant detail</span><select id="learning-participant" disabled><option value="">All participants</option></select></label>
       <label id="learning-exercise-control" class="group-search-label" hidden>Exercise / collector<select id="learning-exercise" disabled></select></label>
     </section>
     <details class="panel learning-targets" id="learning-targets">
@@ -125,7 +125,17 @@
     <p class="panel-subtitle">Collect the selected exercise for checked participants. Historical artifacts and attempts remain separate from the latest workspace ZIP.</p>
     <div class="learning-actions">
       <button id="learning-collect" class="action-button primary" disabled>Collect exercise</button>
-      <button id="learning-export" class="action-button" disabled>Download all artifacts</button>
+      <button id="learning-export" class="action-button" disabled>Download artifacts of checked participants</button>
+    </div>
+  </section>
+  <section id="learning-artifact-browser" class="panel learning-detail-panel" aria-labelledby="learning-artifact-list-title">
+    <div class="panel-heading"><h2 id="learning-artifact-list-title">Collected artifacts</h2><div class="detail-actions"><span id="learning-artifact-list-count" class="count-pill">—</span><button type="button" id="learning-artifact-show-all" class="action-button" hidden>Show all participants</button><button type="button" id="learning-artifact-refresh" class="action-button">Refresh list</button></div></div>
+    <p id="learning-artifact-list-status" class="panel-subtitle" role="status" aria-live="polite">Select a group and lab.</p>
+    <div id="learning-artifact-list" class="learning-artifact-list" aria-label="Stored artifacts"></div>
+    <div id="learning-artifact-pagination" class="learning-actions learning-artifact-pagination" hidden>
+      <button type="button" id="learning-artifact-prev" class="action-button" disabled>Previous</button>
+      <span id="learning-artifact-page" class="panel-subtitle"></span>
+      <button type="button" id="learning-artifact-next" class="action-button" disabled>Next</button>
     </div>
   </section>
 
@@ -205,5 +215,5 @@
 <script src="{{ url_for('static', path='/js/appsec_objectives.js') }}?v=05342" defer></script>
 <script src="{{ url_for('static', path='/js/assignment_dialog.js') }}?v=05342" defer></script>
 <script src="{{ url_for('static', path='/js/evaluation.js') }}?v=05363" defer></script>
-<script src="{{ url_for('static', path='/js/learning.js') }}?v=053641" defer></script>
+<script src="{{ url_for('static', path='/js/learning.js') }}?v=053642" defer></script>
 {% endblock %}

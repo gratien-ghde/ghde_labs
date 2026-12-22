@@ -152,6 +152,40 @@ class LearningDashboardTests(unittest.TestCase):
         with ZipFile(io.BytesIO(r.content)) as z:
             self.assertEqual(z.read('livrable/report.txt'),b'p1')
 
+    def test_group_artifact_browser_filter_pagination_and_delete(self):
+        self.collect('p1','p2')
+        sample=self.root/'submission.txt';sample.write_text('training evidence',encoding='utf-8')
+        # Many snapshots in one session, plus an artifact belonging to another group.
+        one=self.learning.start_attempt(self.s['p1'],'APPSEC-WORKSPACE-DEMO')
+        for _ in range(49):self.learning.add_artifact(one['id'],sample)
+        other=self.learning.start_attempt(self.s['other'],'APPSEC-WORKSPACE-DEMO')
+        self.learning.add_artifact(other['id'],sample)
+        path=self.scope_path+'/artifacts'
+        with patch.object(self.runtime,'capture',side_effect=AssertionError('list must not collect')):
+            first=self.client.get(path);self.assertEqual(first.status_code,200,first.text)
+            first=first.json();last=self.client.get(path,params={'page':2}).json()
+            self.assertEqual((first['total'],first['page'],first['pages'],len(first['artifacts'])),(51,1,2,50))
+            self.assertEqual((last['page'],len(last['artifacts'])),(2,1))
+            records=first['artifacts']+last['artifacts']
+            self.assertEqual(len({a['id'] for a in records}),51)
+            self.assertEqual({a['participant_id'] for a in records},{'p1','p2'})
+            self.assertEqual({a['display_name'] for a in records},{'P1','P2'})
+            self.assertEqual(self.client.get(path,params={'page':999}).json()['page'],2)
+            self.assertEqual(self.client.get(path,params={'page':0}).status_code,422)
+            self.assertEqual(self.client.get(path,params={'session_id':self.s['other']}).status_code,422)
+            empty=self.client.get(path,params={'session_id':self.s['p3']}).json()
+            self.assertEqual((empty['total'],empty['artifacts']),(0,[]))
+            scoped=self.client.get(path,params={'session_id':self.s['p2']}).json()
+            self.assertEqual(scoped['total'],1)
+            artifact=scoped['artifacts'][0];self.assertEqual(artifact['session_id'],self.s['p2'])
+        aid=artifact['id'];sid=artifact['session_id']
+        self.assertEqual(self.client.get(BASE+'/sessions/'+sid+'/artifacts/'+aid+'/download').status_code,200)
+        self.assertEqual(self.post('/sessions/'+self.s['p1']+'/artifacts/'+aid+'/delete','learning-artifact-delete',{'confirmed':True}).status_code,422)
+        self.assertEqual(self.post('/sessions/'+sid+'/artifacts/'+aid+'/delete','learning-artifact-delete',{'confirmed':True}).status_code,200)
+        self.assertEqual(self.client.get(path).json()['total'],50)
+        self.assertEqual(self.client.get(path,params={'session_id':sid}).json()['total'],0)
+        self.assertEqual(len(self.learning.list_attempts(sid)),1)
+
     def test_selected_bundle_manifest_and_isolation(self):
         self.collect('p1','p2')
         r=self.post('/export','learning-export',self.selection('p1','p2'))
@@ -208,6 +242,7 @@ class LearningDashboardTests(unittest.TestCase):
         with TestClient(create_participant_app(svc),base_url='http://localhost:8766') as participant:
             self.assertEqual(participant.get('/learning').status_code,404)
             self.assertEqual(participant.get(self.scope_path).status_code,404)
+            self.assertEqual(participant.get(self.scope_path+'/artifacts').status_code,404)
 
 
 class LanEncodingTests(unittest.TestCase):

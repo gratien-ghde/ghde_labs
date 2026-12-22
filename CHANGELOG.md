@@ -1,5 +1,10 @@
 # Changelog
 
+## Sprint 05.3.6.4.2 — Liste globale des artefacts
+
+- Learning / Artifacts / Collected artifacts : affichage immédiat des artefacts du groupe et du lab, sans sélection obligatoire d’un participant. Filtre partagé, identité sur chaque ligne et pagination de 50 entrées ; historique des tentatives conservé pour le participant consulté.
+- Nouvel endpoint privé de lecture des métadonnées, chargé à la demande. Les cibles d’action restent indépendantes du filtre ; téléchargements, suppression et protection des preuves utilisent les commandes existantes. Aucune migration ou modification de conteneur.
+
 ## Sprint 05.3.6.4.1 — Visibilité des évaluateurs
 
 - Learning / Evaluation : toutes les cartes d’évaluation sont visibles en même temps, y compris une évaluation manuelle sans résultat. Les boutons d’accès direct font défiler la page sans masquer les autres cartes.
