@@ -210,7 +210,7 @@ def build(regenerate_diagrams: bool = False):
         page = f"""<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} · 05.3.5.5</title><style>{CSS}
 .subnav{{padding-left:22px;font-size:12px}}</style></head>
-<body><aside><div class="brand">GHDE-Labs</div><div class="version">Documentation · 05.3.5.5<br>Baseline fonctionnelle 05.3.5.5</div>
+<body><aside><div class="brand">GHDE-Labs</div><div class="version">Documentation · 05.3.5.8<br>Baseline fonctionnelle 05.3.5.8</div>
 {home}<label for="query">Rechercher dans ce manuel</label><input id="query" type="search" placeholder="Rechercher une rubrique"><div id="results" role="status" hidden></div><nav aria-label="Sommaire">{''.join(nav)}</nav></aside>
 <main id="top"><header class="hero"><h1>{title}</h1><p>{description} Référence : 18 décembre 2026.</p></header>
 {''.join(articles)}

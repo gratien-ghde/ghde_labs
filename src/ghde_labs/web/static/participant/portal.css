@@ -113,3 +113,10 @@ footer { text-align: center; color: #8395b0; font-size: 12px; margin: 40px 0; }
   .progress-heading button { width: 100%; }
   .challenge-row { flex-wrap: wrap; }
 }
+
+/* Per-evaluator completion cards keep their headings, meters and counts together. */
+.composite-progress-card { padding: 12px; margin: 12px 0 0; }
+.composite-progress-card .progress-stat { background: transparent; border: 0; padding: 0; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
+.composite-progress-card .progress-stat span { font-weight: 600; }
+.composite-progress-card progress { margin-top: 10px; }
+.composite-progress-card small { display: block; margin-top: 6px; }

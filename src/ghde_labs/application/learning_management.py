@@ -45,6 +45,8 @@ class LearningManagement:
         self.delivery_factory = delivery_factory
         from ..learning.evaluation.engine import EvaluationEngine
         self.evaluation = EvaluationEngine(learning, collection_factory)
+        from .composite_progress import CompositeProgressEngine
+        self.composite = CompositeProgressEngine(learning)
 
     def refresh_juice_catalogue(self):
         return self.collection_factory().refresh_juice_catalogue()
@@ -52,6 +54,13 @@ class LearningManagement:
     def pedagogical_progress(self, group_id, lab_id):
         from .progress_management import pedagogical_view
         return pedagogical_view(self.learning,group_id,lab_id,self._scope(group_id,lab_id))
+
+    def composite_progress(self, group_id, lab_id):
+        rows=self._scope(group_id,lab_id)
+        return {'group_id':group_id,'lab_id':lab_id,'participants':[
+            {**self.composite.view(row['id']),'participant_id':row['participant_id'],
+             'display_name':row['display_name'],'withdrawn':bool(row.get('withdrawn'))}
+            for row in rows]}
 
     def _scope(self, group_id, lab_id):
         rows = self.repository.dashboard_sessions(group_id, lab_id)

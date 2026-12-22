@@ -27,7 +27,7 @@ Le nom visible du participant appartient à son identité globale ; un changemen
 
 ## 3. Personnaliser APPSEC
 
-La liste des labs et la configuration pédagogique sont séparées. Sans personnalisation : tous les objectifs Juice Shop/WebGoat. Dans le participant, choisir Configure lab pour APPSEC. Dans Learning, ouvrir également le participant puis Configure lab.
+La liste des labs et la configuration pédagogique sont séparées. Sans personnalisation : tous les objectifs Juice Shop/WebGoat. Dans le participant, choisir Configure lab pour APPSEC. Dans Learning, ouvrir le participant, puis Evaluation → Application Security — Juice Shop → Configure challenges. Cette commande ouvre le même dialogue d’affectation que Configure lab dans Groups.
 
 - All : tous les objectifs disponibles ; Selected objectives : uniquement les clés cochées ; None : aucun objectif suivi.
 - Load challenge catalogue (ou Refresh challenge catalogue) : le catalogue peut provenir de l'image locale ou d'une session APPSEC RUNNING. Si seuls les exemples s'affichent, charger le catalogue réel. Rechercher par nom/catégorie/clé ; sélectionner les entrées, puis Save selection.
@@ -91,7 +91,7 @@ Placer le corrigé de référence dans labs/<ID>/correction sur l'hôte. Il n'es
 
 1. Laisser les sessions APPSEC RUNNING. Dans Learning choisir groupe et lab.
 2. Pedagogical progress : cocher le(s) participant(s), Collect Juice Shop. Il est également possible de collecter l'exercice APPSEC-JUICE-ASSIGNED.
-3. Vérifier les états et le timestamp. View challenges / Hide challenges alterne avec un seul bouton.
+3. Pour un participant précis, ouvrir Participant history → Evaluation → carte Juice Shop. Collect Juice Shop est limité à ce participant ; Show challenges / Hide challenges alterne avec un seul bouton dans cette carte. Vérifier les états et le timestamp.
 4. Lire solved/available, ainsi que missing, disabled et unknown. Ce sont des observations, pas un score sur 20.
 5. Si definition_changed, reconfigurer si nécessaire puis recollecter. Si catalogue incomplet, rafraîchir la référence et vérifier la version Docker.
 6. Download progress JSON si besoin hors ligne. Le participant peut actualiser sa progression directement sur son instance RUNNING. Cette lecture ne crée pas de tentative ni d'artefact ; la collecte formateur reste nécessaire pour enregistrer une observation officielle.
@@ -101,14 +101,14 @@ Aucun WebGoat Collect actif dans cette version ; les applications WebGoat/WebWol
 ### 9.1 Définir les règles de notation
 
 1. Dans Lab catalog, ouvrir GHDE-APPSEC-001, onglet Evaluation. Le barème par défaut est la difficulté (1 à 6 points), avec un seuil de 70 %. Choisir Equal, Weighted difficulty ou Custom. En Custom, associer un poids entier positif à chaque niveau. Le seuil peut être désactivé.
-2. Dans Groups, vérifier les objectifs affectés à chaque participant. Assign evaluators permet de sélectionner les instances puis Configure rules permet une règle spécifique à cette affectation. Le même bouton est disponible dans Learning. Reset revient aux règles héritées du catalogue. Les personnalisations n'écrasent pas le YAML.
+2. Dans Groups, vérifier les objectifs affectés à chaque participant. Assign evaluators permet de sélectionner les instances puis Configure rules permet une règle spécifique à cette affectation. Dans Learning, utiliser Configure evaluation dans la carte de l’évaluateur concerné ; Configure challenges ne change que l’affectation des objectifs. Reset revient aux règles héritées du catalogue. Les personnalisations n'écrasent pas le YAML.
 3. En mode accompagné, les règles peuvent évoluer à chaud. En mode autonome, enregistrer une règle individuelle explicite avant le provisionnement (bloquée après NEW) ; le workflow commercial automatisé n'est pas livré.
 
 ### 9.2 Calculer et publier
 
 1. Dans Learning, sélectionner le groupe et le lab APPSEC. Dans Evaluation, choisir les participants et Evaluate selected ou Evaluate sur la ligne individuelle. La session doit être RUNNING pour une collecte récente.
 2. Le service collecte puis calcule un brouillon ; une collecte échouée donne un résultat indisponible, pas zéro. Les challenges manquants (missing) ou inconnus (unknown) bloquent la note. Les challenges désactivés (disabled) sont exclus du barème dans tous les modes ; un barème vide ne donne aucune note.
-3. Results ouvre le participant ; Evaluation history et View details montrent le résultat, ses points, le seuil, les critères et la preuve. Saisir éventuellement un retour et cliquer Validate result.
+3. Results ouvre le participant ; déplier Evaluation history dans la carte Juice Shop puis View details pour consulter le résultat, ses points, le seuil, les critères et la preuve. Saisir éventuellement un retour et cliquer Validate result.
 4. Cliquer Publish result et confirmer. La note et le feedback deviennent visibles dans Mon évaluation du portail de ce participant. La progression directe reste indépendante.
 5. Pour changer le barème ou reprendre une collecte, relancer Evaluate, puis valider et publier la nouvelle version. Une version publiée antérieure reste conservée et visible dans l’historique du participant ; une preuve devenue obsolète ou une règle modifiée exige une nouvelle évaluation avant publication. La publication en lot n'est pas encore disponible.
 
@@ -119,7 +119,7 @@ Exemple : difficulté 1 résolue, difficulté 2 non résolue : 1/3 points = 33,3
 1. Dans Lab catalog, ouvrir GHDE-OT-001 → Evaluation → Configure evaluation. La grille d'exemple comporte quatre critères totalisant 100 points, seuil 70 %. Modifier Evaluation title, critères, maxima et seuil selon le TP. Import/export rubric JSON permet de réutiliser une grille ; l'import ne l'applique qu'après Save evaluation rules.
 2. Dans Groups → participant → Assign evaluators → Configure rules (ou Learning), personnaliser sa grille si nécessaire. Use lab defaults revient à l'héritage du catalogue. Le champ Evaluation title change le titre de l'instance sans en changer l’identifiant. Les titres historiques sont conservés ; après changement de règles, les anciens brouillons restent consultables mais doivent être évalués de nouveau pour être publiés.
 3. Dans Learning, choisir le groupe et le lab, collecter si nécessaire les travaux par Collect workspace. La session peut ensuite être arrêtée ou détruite, sans retirer l'affectation.
-4. Dans Evaluation, cliquer Grade manually sur un participant. Saisir les points (deux décimales au plus), les commentaires et, facultativement, sélectionner les artefacts correspondants. Une valeur vide signifie non évalué, zéro signifie évalué à zéro. Save draft conserve une version ; Edit draft crée la révision suivante.
+4. Dans Evaluation, cliquer Grade manually sur un participant. Cocher **Criterion assessed** uniquement pour les critères réellement évalués, saisir les points (deux décimales au plus), les commentaires et, facultativement, sélectionner les artefacts correspondants. Décoché signifie non évalué ; coché avec zéro signifie évalué à zéro. Une case cochée exige des points. Le compteur de progression affiche les critères traités ; la note finale reste indéterminée tant que la grille n’est pas complète. Save draft conserve une version ; Edit draft crée la révision suivante.
 5. Ouvrir Evaluation history → View details. Lorsque tous les critères sont notés, le résultat est calculé en pourcentage : somme des points / somme des maxima × 100. Cliquer Validate result, ajouter le feedback général éventuel, puis Publish result. Seuls les résultats publiés apparaissent au participant.
 6. Les modifications de grilles ou de brouillon n'écrasent pas les évaluations précédentes. Les artefacts associés à une évaluation ne peuvent pas être supprimés. Une preuve n'est pas obligatoire : le formateur peut noter un travail évalué hors ligne.
 
@@ -158,3 +158,32 @@ Messages texte jusqu'à 2 000 caractères, rafraîchissement périodique d'envir
 ## 11. Fin de formation et retrait
 
 Collecter et vérifier chaque participant, exporter workspace et progression, publier les feedbacks si prévu, révoquer les invitations, détruire les environnements. Remove lab est utilisable après destruction des ressources et permet un retrait restaurable. Remove participant / Delete group exigent que les sessions soient détruites ; les historiques existants peuvent être archivés. Ne pas confondre suppression logique et purge de données. Voir [maintenance](MAINTENANCE.md).
+
+## Progression par évaluateur et globale
+
+Dans **Learning**, choisir le groupe et le lab. La section **Composite progress** affiche chaque évaluateur affecté, son taux de réalisation, son poids et la progression globale. La même synthèse figure dans le détail du participant.
+
+- Juice Shop : challenges résolus / disponibles dans le dernier relevé valide. Collect Juice Shop ou Evaluate actualise le relevé enregistré. Les challenges désactivés sont exclus. Les objectifs introuvables/non vérifiés signalent un relevé partiel.
+- Manuel : critères évalués / critères attendus (un critère noté zéro est évalué). Une grille sans brouillon débute à 0 %. Un changement de contexte rend l'ancien brouillon non applicable au calcul.
+- **Configure weights** : saisir des poids entiers relatifs de 0 à 1000. Un poids zéro exclut cet évaluateur de l'agrégat tout en conservant sa progression individuelle. Les poids ne modifient jamais la notation. **Equal weights** rétablit l'égalité ; après une modification de la sélection, les poids repartent à égalité.
+- Si une mesure pondérée manque, la progression globale reste indéterminée ; si un relevé est partiel, la progression affichée reste signalée comme partielle.
+
+Le portail actualise les mesures Juice Shop par le mécanisme direct existant, sans enregistrement officiel. Le suivi manuel ne divulgue ni note ni commentaires avant publication. Dans Learning archive, cocher **Evaluations** pour inclure la synthèse de progression dans le rapport HTML et dans `evaluations/progress.json`. L'archive représente l'instant de l'export, pas une série temporelle de progression.
+
+## Publier une évaluation manuelle partielle (05.3.5.7.3)
+
+Dans Learning, ouvrir les détails du dernier brouillon via Evaluation history. Si au moins un critère est évalué et un autre non évalué, la note provisoire apparaît avec **Publish partial result**. Renseigner un feedback général facultatif, cliquer et confirmer. La publication ne détermine ni réussite ni note finale et ne modifie pas les points existants. Un brouillon actuel enregistré avec la version précédente peut être publié via ce bouton sans être recréé.
+
+**Continue evaluation** reprend ensuite une publication partielle actuelle (hors archive importée) : points, états, commentaires et références d'artefacts. Sauvegarder produit toujours un nouveau brouillon distinct. Les anciennes publications restent consultables. Pour retirer un critère de l'affectation, ouvrir **Configure evaluation** au niveau du participant et enregistrer la grille modifiée. Le nouveau contexte requiert une nouvelle saisie des notes ; les anciennes publications conservent leur barème initial. Un critère de la grille simplement non évalué demeure en attente.
+
+Exemple : deux critères à 25/30 et 30/40, troisième à 30 points en attente. Progression : 2/3 (66,67 %), note provisoire : 55/100 (55 %). Les 30 points du critère en attente restent au dénominateur, mais aucune note zéro n’est enregistrée pour ce critère. Le participant voit les trois critères et leurs états. Si le troisième est retiré de la configuration du participant, ressaisir les deux notes dans la nouvelle grille : progression 2/2 (100 %), note finale 78,57 %. S'il reste affecté et est évalué à zéro, le maximum reste 100 et la note finale est 55 %. Valider puis cliquer **Publish final result**.
+
+Les archives distinguent les scores provisoires et définitifs. Le calcul du provisoire utilise le barème complet de la révision enregistrée, y compris pour les publications partielles déjà existantes ; leurs points saisis et les notes finales ne changent pas. La remontée Moodle n'est pas encore implémentée ; seuls les résultats finaux publiés seront éligibles.
+
+## Organisation des évaluateurs (05.3.5.8)
+
+Dans Participant history, le bloc **Composite progress** précède **Evaluation**. Chaque carte d’évaluateur contient ses actions et son historique propre. Juice Shop présente les objectifs affectés, la collecte et son détail, le dernier brouillon et le résultat publié ; une grille manuelle présente la progression des critères et les commandes de notation. Les résultats restent distincts de la progression.
+
+Les historiques sont repliés par défaut et s’ouvrent automatiquement sur un brouillon enregistré ou un résultat en cours de validation/publication. **Load older results (all evaluators)** charge la page suivante du participant et répartit les résultats dans les bonnes cartes, y compris les évaluateurs retirés du catalogue. Ce bouton n’apparaît que lorsqu’une page suivante existe. L’absence de résultat dans une page partielle ne signifie pas l’absence d’historique.
+
+Les actions de groupe restent dans Pedagogical progress et Evaluation. Si l’évaluation est indisponible, la collecte et la configuration des objectifs restent accessibles dans une carte Juice Shop dédiée. Les restrictions d’une affectation verrouillée ou retirée restent applicables.

@@ -55,6 +55,8 @@ def config(r):
 
 def score(r):
     value=r['result']['score_percent']
+    if value is None and r.get('provisional'):
+        return f"{r['provisional']['score_percent']:g} % (provisoire)"
     return '—' if value is None else f'{value:g} %'
 
 
@@ -97,7 +99,7 @@ def evaluation_section(records, artifact_paths):
             out.append('<details><summary>'+esc(cfg['title'])+' · #'+str(r['number'])+' · '+esc(score(r))+' · '+esc(r['state'])+'</summary>')
             out.append(plain_table(['Propriété','Valeur'],[
                 ('Identifiant',r['id']),('Évaluateur',cfg['evaluator']),('Date (UTC)',r['created_at']),
-                ('État du calcul',result['status']),('Résultat',score(r)),('Points',str(result['earned_points'] if result['earned_points'] is not None else '—')+' / '+str(result['max_points'] if result['max_points'] is not None else '—')),
+                ('État du calcul',result['status']),('Type de publication',r.get('publication_kind')),('Résultat',score(r)),('Points',str(result['earned_points'] if result['earned_points'] is not None else '—')+' / '+str(result['max_points'] if result['max_points'] is not None else '—')),('Points provisoires (barème total)',str(r['provisional']['earned_points'])+' / '+str(r['provisional']['max_points']) if r.get('provisional') else None),
                 ('Seuil (%)',cfg.get('passing_threshold')),('Décision',status_pass(r)),('Méthode',cfg.get('scoring',{}).get('method','Grille manuelle' if cfg['evaluator']=='manual_rubric' else cfg['evaluator'])),
                 ('Message',result.get('message')),('Validation (UTC)',transition_date(r,'validated')),('Publication (UTC)',transition_date(r,'published'))]))
             rows=[]
@@ -135,14 +137,14 @@ def csv_text(headers, rows):
     return out.getvalue().encode('utf-8-sig')
 
 
-RESULT_HEADERS=['Participant','Session','Evaluation ID','Titre','Version','État','Calcul','Score (%)','Points','Maximum','Seuil (%)','Décision','Créé (UTC)','Validé (UTC)','Publié (UTC)','Feedback validation','Message','Result ID']
+RESULT_HEADERS=['Participant','Session','Evaluation ID','Titre','Version','État','Calcul','Score (%)','Points','Maximum','Seuil (%)','Décision','Créé (UTC)','Validé (UTC)','Publié (UTC)','Feedback validation','Message','Result ID','Type de publication','Score provisoire (%)','Points provisoires','Maximum provisoire']
 CRITERIA_HEADERS=['Participant','Session','Evaluation ID','Version','Critère ID','Critère','Description','Difficulté','État','Points','Maximum','Exclu','Commentaire','Artefacts','Result ID']
 
 
 def result_rows(participant, records):
     for r in records:
         v=r['result'];cfg=config(r)
-        yield [participant,r['session_id'],r['evaluation_id'],cfg['title'],r['number'],r['state'],v['status'],v['score_percent'],v['earned_points'],v['max_points'],cfg.get('passing_threshold'),status_pass(r),r['created_at'],transition_date(r,'validated'),transition_date(r,'published'),next((t['feedback'] for t in r['transitions'] if t['state']=='validated'),''),v.get('message'),r['id']]
+        yield [participant,r['session_id'],r['evaluation_id'],cfg['title'],r['number'],r['state'],v['status'],v['score_percent'],v['earned_points'],v['max_points'],cfg.get('passing_threshold'),status_pass(r),r['created_at'],transition_date(r,'validated'),transition_date(r,'published'),next((t['feedback'] for t in r['transitions'] if t['state']=='validated'),''),v.get('message'),r['id'],r.get('publication_kind'),(r.get('provisional') or {}).get('score_percent'),(r.get('provisional') or {}).get('earned_points'),(r.get('provisional') or {}).get('max_points')]
 
 
 def criterion_rows(participant, records):

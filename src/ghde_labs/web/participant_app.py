@@ -119,6 +119,24 @@ def create_participant_app(access):
         except AccessDenied as exc:
             raise HTTPException(401, 'Invitation or valid access required for this session') from exc
 
+    @app.get(SCOPED + '/api/composite-progress')
+    def composite_progress(request: Request, session_id: str):
+        checked_scope(session_id)
+        try:
+            return access.composite_progress(request.cookies.get(COOKIE), session_id)
+        except AccessDenied as exc:
+            raise HTTPException(401, 'Invitation or valid access required for this session') from exc
+
+    @app.post(SCOPED + '/api/composite-progress/refresh')
+    async def refresh_composite_progress(request: Request, session_id: str):
+        checked_scope(session_id)
+        data=await body(request, 'participant-composite-progress-refresh')
+        if data:raise HTTPException(422, 'Progress refresh accepts no parameters')
+        try:
+            return await run_in_threadpool(access.composite_progress,request.cookies.get(COOKIE),session_id,refresh=True)
+        except AccessDenied as exc:
+            raise HTTPException(401, 'Invitation or valid access required for this session') from exc
+
     @app.get(SCOPED + '/api/evaluation')
     def evaluation(request: Request, session_id: str, offset: int = 0):
         checked_scope(session_id)

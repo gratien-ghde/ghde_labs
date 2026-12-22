@@ -28,7 +28,7 @@ footer{max-width:1050px;color:var(--muted);margin:12px auto;font-size:13px}
 @media print{aside,.copy,.back{display:none}main{margin:0;padding:0}.hero{background:white;color:black;border-bottom:1px solid #999}.hero h1,.hero p{color:black}article{border:0;padding:12px;break-before:page}pre{background:#eee;color:black;white-space:pre-wrap}a{color:black}}
 
 .subnav{padding-left:22px;font-size:12px}</style></head>
-<body><aside><div class="brand">GHDE-Labs</div><div class="version">Documentation · 05.3.5.5<br>Baseline fonctionnelle 05.3.5.5</div>
+<body><aside><div class="brand">GHDE-Labs</div><div class="version">Documentation · 05.3.5.8<br>Baseline fonctionnelle 05.3.5.8</div>
 <a href="index.html">← Accueil de la documentation</a><label for="query">Rechercher dans ce manuel</label><input id="query" type="search" placeholder="Rechercher une rubrique"><div id="results" role="status" hidden></div><nav aria-label="Sommaire"><h2>Architecture</h2><a href="#doc-docs-architecture-architecture">Architecture générale</a><a href="#doc-docs-architecture-components">Composants</a><a href="#doc-docs-architecture-data-model">Modèle de données</a><a href="#doc-docs-architecture-session-contract">Cycle de vie</a><a href="#doc-docs-architecture-network-architecture">Réseau et accès</a><a href="#doc-docs-architecture-extensibility">Pédagogie et extensibilité</a><a href="#doc-docs-architecture-interfaces">CLI et API</a><a href="#doc-docs-security-security">Sécurité</a><h2>Conception et évolution</h2><a href="#doc-docs-user-guide-lab-design-guide">Conception de labs</a><a href="#doc-docs-development-documentation">Maintenance documentaire</a><a href="#doc-roadmap">Roadmap</a><a href="#doc-changelog">Changelog</a><h2>Décisions historiques</h2><a href="#doc-docs-architecture-adr-0001">ADR-0001</a><a href="#doc-docs-architecture-adr-0002">ADR-0002</a><a href="#doc-docs-architecture-adr-0003">ADR-0003</a><a href="#doc-docs-architecture-adr-0004">ADR-0004</a></nav></aside>
 <main id="top"><header class="hero"><h1>Architecture technique GHDE-Labs</h1><p>Composants, données, réseau, cycle de vie, conception des labs et extensibilité. Référence : 18 décembre 2026.</p></header>
 <article id="doc-docs-architecture-architecture" data-label="Architecture générale"><p class="label">docs/architecture/ARCHITECTURE.md</p><h1
@@ -1294,6 +1294,79 @@ non compressées et 100 000 entrées, avec plafond de 32 Mio par
 rapport/métadonnées. En cas d’échec, aucun ZIP partiel n’est retourné.
 Le contrat d’évaluation et la future intégration Moodle restent
 découplés du service de rapport.</p>
+<h2
+id="doc-docs-architecture-extensibility-progression-composite-05357">Progression
+composite (05.3.5.7)</h2>
+<p>Le composant d'application <code>CompositeProgressEngine</code>
+utilise le registre de stratégies de progression, indépendant des
+stratégies de notation. Les adaptateurs produisent un nombre réalisé, un
+total, un état et un horodatage ; la composition calcule une moyenne
+pondérée des fractions non arrondies. Aucun score n'entre dans le
+calcul. Les futures évaluations pourront fournir leur propre stratégie
+sans modifier le calcul transversal. Les stratégies non prises en charge
+retournent un état indisponible, jamais un zéro inventé.</p>
+<p>La vue formateur et l'export utilisent les observations vérifiées
+enregistrées ; le portail peut réutiliser la lecture directe autorisée
+existante, sous les mêmes restrictions et sans créer de tentative ni
+d'artefact. Les résultats manuels sont projetés en simples comptes, sans
+points, commentaires, ni identifiants de preuve. Le service s'assure que
+le contexte reste le même après la lecture. Le futur connecteur Moodle
+pourra consommer le contrat de note publié séparément ; un taux
+d'avancement ne doit pas être transmis comme note.</p>
+<p>Les poids de progression sont des révisions dans
+<code>progression_weight_revisions_v1</code>, liées à la session et à
+l'empreinte de sélection des évaluateurs. Une nouvelle sélection
+invalide la pondération précédente ; une nouvelle sauvegarde utilise une
+vérification optimiste du token. Les poids sont conservés dans la base
+et la progression instantanée dans l'archive pédagogique, sans
+modification du format technique V1 de restauration.</p>
+<h2
+id="doc-docs-architecture-extensibility-publication-intermédiaire-053573">Publication
+intermédiaire (05.3.5.7.3)</h2>
+<p>Les calculs manuels immuables conservent les statuts historiques
+<code>incomplete</code> et <code>complete</code> : un résultat incomplet
+ne dispose jamais de <code>score_percent</code>,
+<code>earned_points</code>, <code>max_points</code> ou
+<code>passed</code> définitifs. La projection indépendante
+<code>provisional</code> (somme des points acquis sur les critères
+évalués, divisée par la somme des maxima de tous les critères de la
+grille enregistrée) fournit un pourcentage et des points intermédiaires.
+Le champ <code>publication_kind</code> distingue <code>partial</code> et
+<code>final</code> sur les publications. L'API
+<code>publish-partial</code> exige une confirmation explicite, un
+brouillon actuel, au moins un critère évalué et un en attente, une
+preuve vérifiée et une affectation valide ; elle enregistre la
+validation intermédiaire et la publication dans une seule transaction.
+Les actions finales existantes refusent un résultat incomplet.</p>
+<p>La reprise d'une publication partielle actuelle crée une nouvelle
+révision à la sauvegarde. La grille affectée reste l'unique source de
+vérité, sans exclusion au niveau de la saisie manuelle. Le retrait d'un
+critère passe par une révision de la configuration du participant et
+déclenche un nouveau contexte ; les résultats historiques demeurent
+immuables. Depuis 05.3.5.7.3, la projection des anciens résultats
+provisoires utilise également le barème complet de leur grille
+enregistrée, sans écraser les données ni recalculer les notes finales.
+Le contrat existant et les anciens résultats restent compatibles ; la
+sauvegarde technique V1 est identique structurellement mais nécessite
+cette version ou une version ultérieure pour restaurer les nouvelles
+publications intermédiaires. Le futur export LMS sélectionnera
+exclusivement les résultats <code>publication_kind=final</code> avec
+score final publié ; le provisoire ne doit jamais être converti en note
+Moodle.</p>
+<h2
+id="doc-docs-architecture-extensibility-cartes-dévaluateurs-du-dashboard-05358">Cartes
+d’évaluateurs du dashboard (05.3.5.8)</h2>
+<p>Le rendu de Participant history associe la progression composite, les
+règles de notation et les résultats via l’identifiant stable de
+l’évaluateur. Les actions d’affectation et de collecte Juice Shop
+restent basées sur le contexte de session et la révision pédagogique ;
+elles sont placées dans la carte de l’adaptateur <code>juice_shop</code>
+sans fusion des domaines. Une carte de secours rend ces actions
+accessibles en l’absence de définition ou de réponse d’évaluation.
+L’historique global de session conserve sa pagination existante ; ses
+résultats sont distribués côté interface dans les cartes
+correspondantes, y compris les évaluateurs historiques. Aucun changement
+d’API ou de stockage.</p>
 <a class="back" href="#top">↑ Retour au début</a></article><article id="doc-docs-architecture-interfaces" data-label="CLI et API"><p class="label">docs/architecture/INTERFACES.md</p><h1
 id="doc-docs-architecture-interfaces-interfaces-opérateur-et-http">Interfaces
 opérateur et HTTP</h1>
@@ -2858,8 +2931,11 @@ indépendants.</label></li>
 <li><label><input type="checkbox" checked="" />05.3.5.6 — Dossier
 pédagogique hors ligne (HTML, CSV, JSON), archives
 sélectives.</label></li>
-<li><label><input type="checkbox" />05.3.5.7 — Évaluation composite avec
-pondérations.</label></li>
+<li><label><input type="checkbox" checked="" />05.3.5.7 — Progression
+individuelle et composite avec pondérations indépendantes des
+notes.</label></li>
+<li><label><input type="checkbox" />05.3.5.8 — Évaluation composite avec
+pondérations et publication.</label></li>
 <li><label><input type="checkbox" />05.4 — Bilans, exports et
 publication avancée (validation/publication individuelle déjà livrées en
 05.3.5.2).</label></li>
@@ -3154,6 +3230,93 @@ network with two devices and controlled containment checks.</label></li>
 persistence of educational results across reprovision.</li>
 </ul>
 <a class="back" href="#top">↑ Retour au début</a></article><article id="doc-changelog" data-label="Changelog"><p class="label">CHANGELOG.md</p><h1 id="doc-changelog-changelog">Changelog</h1>
+<h2
+id="doc-changelog-sprint-05358--cartes-des-évaluateurs-dans-learning">Sprint
+05.3.5.8 — Cartes des évaluateurs dans Learning</h2>
+<ul>
+<li>Sous Participant history, Composite progress précède Evaluation.
+Chaque évaluateur regroupe ses commandes, son résultat et son historique
+repliable.</li>
+<li>Juice Shop intègre Show / Hide challenges, Collect Juice Shop et
+Configure challenges dans sa carte, distinctement de Configure
+evaluation. L’affectation des objectifs utilise toujours le dialogue
+partagé et la vérification de révision existante.</li>
+<li>Progression manuelle, résultats provisoires et historique par
+évaluateur restent consultables ; les pages anciennes sont réparties par
+identifiant stable. Une seule continuation charge les résultats plus
+anciens de tous les évaluateurs. Les résultats d’un évaluateur
+historique restent accessibles.</li>
+<li>Les actions collectives restent disponibles. Aucun changement de
+modèle, d’API, de calcul, de Docker ou de base de données.</li>
+</ul>
+<h2
+id="doc-changelog-sprint-053573--note-provisoire-représentative">Sprint
+05.3.5.7.3 — Note provisoire représentative</h2>
+<ul>
+<li>La note manuelle provisoire rapporte les points acquis au barème
+total affecté (10/100 = 10 %), avec les critères en attente conservés
+sans note. La progression et la décision finale restent distinctes.</li>
+<li>Le portail déplie les critères d’une publication intermédiaire et
+présente explicitement les états évalué/non évalué, les points et le
+nombre de critères évalués.</li>
+<li>Les historiques et archives utilisent le barème original complet
+pour les mesures provisoires, y compris celles des anciennes
+publications intermédiaires. Aucun changement des points enregistrés ni
+des notes finales.</li>
+</ul>
+<h2
+id="doc-changelog-sprint-053572--publications-intermédiaires-version-simplifiée">Sprint
+05.3.5.7.2 — Publications intermédiaires (version simplifiée)</h2>
+<ul>
+<li>Publication partielle explicite d'une grille manuelle actuelle,
+lorsqu'au moins un critère est évalué et un autre reste en attente.
+Points provisoires calculés sur les seuls critères évalués ; aucun score
+définitif ni décision de réussite.</li>
+<li>Reprise d'une publication partielle en nouveau brouillon ;
+historique et preuves conservés. Une grille terminée suit toujours
+Validate result puis Publish final result.</li>
+<li>La grille affectée au participant est l'unique source de vérité pour
+le barème et la progression. Retirer un critère uniquement via Configure
+evaluation crée une version de grille distincte ; aucune exclusion dans
+la saisie.</li>
+<li>Portail et archives HTML/CSV/JSON distinguent les résultats
+provisoires et définitifs. Sauvegarde/restauration V1 conservée, avec
+validation des nouvelles publications par cette version. Le futur
+connecteur Moodle doit sélectionner uniquement les publications
+finales.</li>
+<li>Aucune migration SQLite, modification Docker ou réaffectation
+nécessaire. Les anciennes grilles incomplètes peuvent être publiées
+partiellement si elles sont encore actuelles.</li>
+</ul>
+<h2 id="doc-changelog-sprint-053571--brouillon-manuel-partiel">Sprint
+05.3.5.7.1 — Brouillon manuel partiel</h2>
+<ul>
+<li>Case explicite <code>Criterion assessed</code> par critère : décoché
+= non évalué, coché = points requis (zéro accepté).</li>
+<li>Progression de saisie visible en nombre de critères et en
+pourcentage ; sauvegarde partielle et reprise de brouillon.</li>
+<li>Aucun changement du contrat API, du barème, de la publication ou du
+schéma de données.</li>
+<li>Les anciennes valeurs zéro restent évaluées. Décocher les critères
+non traités et sauvegarder une nouvelle révision pour rectifier la
+progression.</li>
+</ul>
+<h2
+id="doc-changelog-sprint-05357--progression-par-évaluateur-et-composite">Sprint
+05.3.5.7 — Progression par évaluateur et composite</h2>
+<ul>
+<li>Moteur de progression distinct des notes : challenges disponibles
+résolus et critères manuels évalués, y compris avec zéro point.</li>
+<li>Pondérations relatives versionnées par affectation (égalité par
+défaut) ; configuration verrouillée selon les règles d'affectation.</li>
+<li>Learning et portail participant affichent progression individuelle
+et globale ; le bouton d'actualisation réutilise la lecture directe
+existante.</li>
+<li>Archive pédagogique : synthèse HTML par groupe et participant, et
+fichier <code>evaluations/progress.json</code> par participant.</li>
+<li>Note composite, intégration Moodle et automatisation commerciale non
+livrées. Aucun changement Docker.</li>
+</ul>
 <h2
 id="doc-changelog-sprint-05356--pedagogical-archive--reporting">Sprint
 05.3.5.6 — Pedagogical Archive &amp; Reporting</h2>

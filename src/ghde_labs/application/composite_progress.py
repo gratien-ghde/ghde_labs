@@ -1,0 +1,174 @@
+"""Per-evaluator progress and weighted completion, independent of scores.
+
+Trusted stored observations or an existing authorised participant refresh only.
+No grading, publication, new runtime operations or client-supplied observations.
+"""
+from decimal import Decimal, ROUND_HALF_UP
+from ..learning.evaluation.engine import EvaluationEngine
+from ..learning.evaluation.models import digest, exact
+from ..learning.manifest import canonical_json
+from ..learning.repository import now
+from ..validation import ValidationError
+from .participant_progress import participant_progress
+import json
+
+SCHEMA = """CREATE TABLE IF NOT EXISTS progression_weight_revisions_v1 (
+    session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE RESTRICT,
+    revision INTEGER NOT NULL CHECK(revision>0), selection_token TEXT NOT NULL,
+    weights_json TEXT, created_at TEXT NOT NULL,
+    PRIMARY KEY(session_id,revision))"""
+
+
+def percent(n,d):
+    if not d:return None
+    return float((Decimal(n)*100/Decimal(d)).quantize(Decimal('0.01'),rounding=ROUND_HALF_UP))
+
+
+def measured(completed,total,status='ready',**extra):
+    return {'completed':completed,'total':total,'percent':percent(completed,total) if total else None,
+            'status':status,**extra}
+
+
+def unknown(status='unavailable',**extra):
+    return {'completed':None,'total':None,'percent':None,'status':status,**extra}
+
+
+def manual_progress(ctx,record):
+    criteria=ctx['rule']['configuration']['criteria']
+    if not criteria:return unknown('not_applicable')
+    if not record:
+        return measured(0,len(criteria),'not_started',unit='criteria',observed_at=None)
+    if record['context']['token']!=ctx['token']:
+        return measured(0,len(criteria),'definition_changed',unit='criteria',observed_at=None)
+    expected={c['id'] for c in criteria}
+    actual=record['result']['criteria']
+    if {c['id'] for c in actual}!=expected or len(actual)!=len(expected):
+        return unknown('unavailable',unit='criteria',observed_at=None)
+    completed=sum(c.get('state')=='assessed' and c.get('earned_points') is not None for c in actual)
+    return measured(completed,len(criteria),unit='criteria',observed_at=record['created_at'])
+
+
+def juice_progress(observation):
+    if not observation or observation.get('status')!='collected':
+        return unknown((observation or {}).get('status','unavailable'),unit='challenges',observed_at=None)
+    s=observation.get('summary',{})
+    total=s.get('available_count');solved=s.get('solved')
+    if type(total) is not int or type(solved) is not int or not 0<=solved<=total:
+        return unknown('unavailable',unit='challenges',observed_at=None)
+    status='partial' if s.get('missing',0) or s.get('unknown',0) else 'ready'
+    extra={'unit':'challenges','observed_at':observation.get('observed_at'),
+           'source':observation.get('source','stored'),
+           'excluded':{k:s.get(k,0) for k in ('disabled','missing','unknown')}}
+    if not total:return unknown('not_applicable' if not (s.get('missing') or s.get('unknown')) else 'unavailable',**extra)
+    return measured(solved,total,status,**extra)
+
+
+# Only registered pedagogical progress strategies participate. Future adapters
+# supply counts, not evaluation scores or arbitrary commands.
+STRATEGIES={'manual_rubric':manual_progress,'juice_shop':juice_progress}
+
+
+def aggregate(components):
+    total=sum(c['weight'] for c in components)
+    weighted=[c for c in components if c['weight']>0]
+    if not weighted:return {'percent':None,'status':'not_assigned','complete':False}
+    if any(c['percent'] is None for c in weighted):
+        return {'percent':None,'status':'incomplete','complete':False}
+    value=sum(Decimal(c['completed'])*100*Decimal(c['weight'])/Decimal(c['total']) for c in weighted)/Decimal(total)
+    partial=any(c['status']=='partial' for c in weighted)
+    return {'percent':float(value.quantize(Decimal('0.01'),rounding=ROUND_HALF_UP)),
+            'status':'partial' if partial else 'ready',
+            'complete':not partial and all(c['completed']==c['total'] for c in weighted)}
+
+
+class CompositeProgressEngine:
+    def __init__(self,learning):
+        self.learning=learning
+        self.evaluation=EvaluationEngine(learning)
+        self.store=self.evaluation.store
+
+    def _configuration(self,db,row,manifests):
+        db.execute(SCHEMA)
+        selection=self.evaluation._selection_view(db,row,manifests)
+        active=[c for c in selection['evaluators'] if c['enabled']]
+        ids={c['id'] for c in active}
+        saved=db.execute('SELECT * FROM progression_weight_revisions_v1 WHERE session_id=? ORDER BY revision DESC LIMIT 1',(row['id'],)).fetchone()
+        revision=saved['revision'] if saved else 0
+        custom=json.loads(saved['weights_json']) if saved and saved['weights_json'] else None
+        valid=custom is not None and saved['selection_token']==selection['token'] and set(custom)==ids
+        weights=custom if valid else {eid:1 for eid in ids}
+        source='custom' if valid else 'selection_changed' if custom is not None else 'equal'
+        total=sum(weights.values())
+        choices=[{**{k:c[k] for k in ('id','title','evaluator')},'weight':weights[c['id']],
+                  'weight_percent':percent(weights[c['id']],total)} for c in active]
+        return {'session_id':row['id'],'editable':selection['editable'],
+                'token':digest({'selection':selection['token'],'revision':revision}),
+                'selection_token':selection['token'],'revision':revision,'source':source,'evaluators':choices}
+
+    def configuration(self,sid):
+        with self.store.transaction() as db:
+            row=self.store.session(db,sid)
+            manifests,_=self.evaluation.catalog.definitions(row['lab_id'])
+            return self._configuration(db,row,manifests)
+
+    def configure(self,sid,data):
+        exact(data,('expected_token','weights'))
+        with self.learning.sessions.operation_lock(),self.store.transaction() as db:
+            row=self.store.session(db,sid)
+            manifests,_=self.evaluation.catalog.definitions(row['lab_id'])
+            old=self._configuration(db,row,manifests)
+            if not old['editable']:raise ValidationError('Progression weights are locked or withdrawn')
+            if data['expected_token']!=old['token']:raise ValidationError('Progression configuration changed; refresh')
+            weights=data['weights']
+            if weights is not None:
+                exact(weights,{c['id'] for c in old['evaluators']})
+                if not weights or any(type(v) is not int or not 0<=v<=1000 for v in weights.values()) or not any(weights.values()):
+                    raise ValidationError('Use integer weights 0–1000, with at least one positive weight')
+            db.execute('INSERT INTO progression_weight_revisions_v1 VALUES (?,?,?,?,?)',
+                       (sid,old['revision']+1,old['selection_token'],None if weights is None else canonical_json(weights),now()))
+            return self._configuration(db,row,manifests)
+
+    def _snapshot(self,sid):
+        with self.store.transaction() as db:
+            row=self.store.session(db,sid)
+            manifests,_=self.evaluation.catalog.definitions(row['lab_id'])
+            config=self._configuration(db,row,manifests)
+            by_id={m['evaluation']['id']:m for m in manifests}
+            states=[]
+            for c in config['evaluators']:
+                eid=c['id'];kind=c['evaluator']
+                try:
+                    ctx,_,error=self.evaluation._context(db,row,by_id[eid])
+                    if error and error!='Withdrawn assignments are read-only.':raise ValidationError(error)
+                    if kind=='manual_rubric':
+                        progress=STRATEGIES[kind](ctx,self.store.latest(db,sid,eid))
+                    else:progress=None if kind=='juice_shop' else unknown('not_supported')
+                    states.append((c,ctx['token'],progress))
+                except (ValueError,OSError,KeyError,TypeError):
+                    states.append((c,None,unknown('unavailable')))
+            return row,config,states
+
+    def view(self,sid,observer=None,*,include_observation=False):
+        # The first snapshot selects whether a trusted automatic observation is
+        # needed. Never hold the SQLite write transaction over its read.
+        row,config,states=self._snapshot(sid)
+        automatic={c['id']:token for c,token,p in states if c['evaluator']=='juice_shop' and token and p is None}
+        observation=None
+        if automatic:
+            observer=observer or (lambda r:participant_progress(self.learning,r))
+            observation=observer({**row,'session_id':sid,'display_name':row['participant_id']})
+            # Re-read manual progress/weights after the observation; discard any
+            # automatic result whose evaluator context changed while reading.
+            row,config,states=self._snapshot(sid)
+        components=[]
+        for c,token,p in states:
+            if p is None:
+                p=STRATEGIES['juice_shop'](observation) if automatic.get(c['id'])==token and token else unknown('definition_changed',unit='challenges')
+            components.append({**c,**p})
+        result={'session_id':sid,'supported':bool(components),'weights_source':config['source'],
+                'components':components,'editable':config['editable'],'global':aggregate(components),'calculated_at':now()}
+        # Raw legacy challenge view remains scoped and optional, never part of
+        # archived/administrative composite or of a manual grading response.
+        if include_observation and observation and any(c['evaluator']=='juice_shop' and automatic.get(c['id'])==token and token for c,token,p in states):
+            result['observation']=observation
+        return result

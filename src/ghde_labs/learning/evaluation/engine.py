@@ -4,7 +4,7 @@ from .catalog import EvaluationCatalog
 from .models import EvaluationResult, digest, exact, identifier
 from .registry import adapter
 from .repository import SQLiteEvaluationStore
-from .evaluators.manual import inputs_from_result, referenced_ids
+from .evaluators.manual import inputs_from_result, referenced_ids, provisional_score
 from ..models import StoredArtifact
 from .. import assignments
 from tempfile import TemporaryDirectory
@@ -15,6 +15,10 @@ def settings_of(config):
     return {k:config[k] for k in (('criteria','passing_threshold') if config['evaluator']=='manual_rubric' else ('scoring','passing_threshold'))}
 
 
+def provisional(record):
+    return provisional_score(record['result']) if record['context']['rule']['configuration']['evaluator']=='manual_rubric' else None
+
+
 def summary(record, context=None):
     if record is None:return None
     r=record['result']
@@ -22,7 +26,8 @@ def summary(record, context=None):
             **{k:r[k] for k in ('status','earned_points','max_points','score_percent','passed','message')},
             'title':record['context']['rule']['configuration']['title'],
             'passing_threshold':record['context']['rule']['configuration']['passing_threshold'],
-            'current':context is not None and record['context']['token']==context['token']}
+            'current':context is not None and record['context']['token']==context['token'],
+            'provisional':provisional(record),'publication_kind':('partial' if provisional(record) else 'final') if record['state']=='published' else None}
 
 
 class EvaluationEngine:
@@ -274,8 +279,6 @@ class EvaluationEngine:
                 reason='This result has already been published.'
             elif db.execute('SELECT 1 FROM evaluation_archive_origin_v1 WHERE result_id=?',(rid,)).fetchone():
                 reason='Imported historical evaluation; evaluate again before validation or publication.'
-            elif record['result']['status']!='complete':
-                reason=record['result'].get('message') or 'Incomplete evaluation. Evaluate again.'
             elif self.store.withdrawn(db,sid):
                 reason='This lab assignment has been withdrawn.'
             elif context_error:
@@ -286,7 +289,13 @@ class EvaluationEngine:
                 reason='A newer evaluation exists. Open the latest result.'
             elif not self._fresh_evidence(db,sid,record):
                 reason='Evidence or deployment changed. Evaluate again.'
+            interim=provisional(record)
+            partial_ready=reason is None and interim is not None and record['state']=='draft'
+            if reason is None and record['result']['status']!='complete':
+                reason=record['result'].get('message') or 'Incomplete evaluation. Evaluate again.'
             return {**record,'current':is_current,'ready_for_transition':reason is None,
+                    'ready_for_partial_publication':partial_ready,'provisional':interim,
+                    'publication_kind':('partial' if interim else 'final') if record['state']=='published' else None,
                     'transition_block_reason':reason}
 
     def _manual_evidence(self,db,sid,result,verify=False):
@@ -315,7 +324,7 @@ class EvaluationEngine:
             if error:raise ValidationError(error)
             latest=self.store.latest(db,sid,cfg['id'])
             draft=None
-            if latest and latest['state']=='draft' and latest['context']['token']==ctx['token'] and not db.execute(
+            if latest and (latest['state']=='draft' or (latest['state']=='published' and provisional(latest) is not None)) and latest['context']['token']==ctx['token'] and not db.execute(
                     'SELECT 1 FROM evaluation_archive_origin_v1 WHERE result_id=?',(latest['id'],)).fetchone():
                 draft=latest['result']['criteria']
             artifacts=[dict(a) for a in db.execute("""SELECT f.id,f.name,f.attempt_id,f.created_at
@@ -430,8 +439,9 @@ class EvaluationEngine:
                 return self.store.append_result(db,sid,context,result.json(),evidence)
 
     def transition(self,sid,rid,state,data):
-        if state=='validated':
-            exact(data,('feedback',)); feedback=data['feedback']
+        if state in ('validated','partial_published'):
+            exact(data,('feedback','confirmed') if state=='partial_published' else ('feedback',)); feedback=data['feedback']
+            if state=='partial_published' and data['confirmed'] is not True:raise ValidationError('Explicit partial publication confirmation required')
             if not isinstance(feedback,str) or len(feedback)>10000:raise ValidationError('Feedback must be text of at most 10000 characters')
         elif state=='published':
             exact(data,('confirmed',));feedback=''
@@ -439,7 +449,11 @@ class EvaluationEngine:
         else:raise ValidationError('Invalid evaluation transition')
         # Re-read the immutable evidence/hash before authorizing a transition.
         record=self.detail(sid,rid)
-        if record['result']['status']!='complete' or not record['evidence']:
+        partial=state=='partial_published'
+        if partial:
+            if not record['ready_for_partial_publication'] or not record['evidence']:
+                raise ValidationError('Partial publication requires a current manual draft with assessed and pending criteria')
+        elif record['result']['status']!='complete' or not record['evidence']:
             raise ValidationError('Incomplete evaluation cannot be validated or published')
         config=record['context']['rule']['configuration'];evidence=record['evidence']
         with self.learning.sessions.operation_lock():
@@ -458,14 +472,20 @@ class EvaluationEngine:
                     raise ValidationError('Evaluation is historical or configuration changed; evaluate again')
                 if not self._fresh_evidence(db,sid,record):
                     raise ValidationError('Evidence or deployment changed; evaluate again')
-                if record['state']!=('draft' if state=='validated' else 'validated'):
+                if record['state']!=('draft' if state in ('validated','partial_published') else 'validated'):
                     raise ValidationError('Invalid evaluation state transition')
                 if config['evaluator']=='manual_rubric':
                     verified=self._manual_evidence(db,sid,record['result'],verify=True)
                     calculated=adapter('manual_rubric').evaluate(config,ctx['plan'],inputs_from_result(record['result'])).json()
                     if verified!=record['evidence'] or calculated!=record['result']:
                         raise ValidationError('Manual evaluation or evidence changed; reassess')
-                self.store.transition(db,rid,state,feedback)
+                if partial:
+                    # Atomically publish the intermediate measurement. The stored
+                    # incomplete result remains immutable with no final score.
+                    if provisional(record) is None:raise ValidationError('No intermediate score available')
+                    self.store.transition(db,rid,'validated',feedback)
+                    self.store.transition(db,rid,'published')
+                else:self.store.transition(db,rid,state,feedback)
                 return self.store.detail(db,sid,rid)
 
     @staticmethod
@@ -476,6 +496,7 @@ class EvaluationEngine:
             'score_percent':result['score_percent'],'earned_points':result['earned_points'],
             'max_points':result['max_points'],'passing_threshold':cfg['passing_threshold'],
             'passed':result['passed'],'feedback':record['feedback'],
+            'publication_kind':'partial' if provisional(record) else 'final','provisional':provisional(record),
             'criteria':[{**{k:c[k] for k in ('title','state','earned_points','max_points','excluded')}, **({'comment':c['comment']} if cfg['evaluator']=='manual_rubric' else {})} for c in result['criteria']]}
 
     def participant(self,row,offset=0):

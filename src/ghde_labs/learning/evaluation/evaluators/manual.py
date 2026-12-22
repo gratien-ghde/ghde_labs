@@ -87,3 +87,21 @@ def referenced_ids(result):
     ids=set(v for c in result['criteria'] for v in c['artifact_ids'])
     if len(ids)>100:raise ValidationError('Select at most 100 distinct artifacts')
     return sorted(ids)
+
+def provisional_score(result):
+    """Separate intermediate measurement; never populate final score or pass/fail.
+
+    Called only for a validated manual rubric payload, not arbitrary adapters.
+    Legacy incomplete results retain their exact immutable stored JSON.
+    """
+    if result.get('status')!='incomplete':return None
+    criteria=result['criteria']
+    if not any(c['state']=='not_assessed' for c in criteria):return None
+    assessed=[c for c in criteria if c['state']=='assessed' and c['earned_points'] is not None]
+    if not assessed:return None
+    earned=sum((Decimal(str(c['earned_points'])) for c in assessed),Decimal(0))
+    # Use the complete assigned rubric snapshot, not just assessed criteria.
+    # Pending points remain None; they contribute no earned points yet.
+    maximum=sum(c['max_points'] for c in criteria)
+    r=EvaluationResult.complete(float(earned),maximum,None,[])
+    return {'score_percent':r.score_percent,'earned_points':r.earned_points,'max_points':r.max_points}

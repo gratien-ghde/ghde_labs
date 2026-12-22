@@ -1,5 +1,42 @@
 # Changelog
 
+## Sprint 05.3.5.8 — Cartes des évaluateurs dans Learning
+
+- Sous Participant history, Composite progress précède Evaluation. Chaque évaluateur regroupe ses commandes, son résultat et son historique repliable.
+- Juice Shop intègre Show / Hide challenges, Collect Juice Shop et Configure challenges dans sa carte, distinctement de Configure evaluation. L’affectation des objectifs utilise toujours le dialogue partagé et la vérification de révision existante.
+- Progression manuelle, résultats provisoires et historique par évaluateur restent consultables ; les pages anciennes sont réparties par identifiant stable. Une seule continuation charge les résultats plus anciens de tous les évaluateurs. Les résultats d’un évaluateur historique restent accessibles.
+- Les actions collectives restent disponibles. Aucun changement de modèle, d’API, de calcul, de Docker ou de base de données.
+
+## Sprint 05.3.5.7.3 — Note provisoire représentative
+
+- La note manuelle provisoire rapporte les points acquis au barème total affecté (10/100 = 10 %), avec les critères en attente conservés sans note. La progression et la décision finale restent distinctes.
+- Le portail déplie les critères d’une publication intermédiaire et présente explicitement les états évalué/non évalué, les points et le nombre de critères évalués.
+- Les historiques et archives utilisent le barème original complet pour les mesures provisoires, y compris celles des anciennes publications intermédiaires. Aucun changement des points enregistrés ni des notes finales.
+
+## Sprint 05.3.5.7.2 — Publications intermédiaires (version simplifiée)
+
+- Publication partielle explicite d'une grille manuelle actuelle, lorsqu'au moins un critère est évalué et un autre reste en attente. Points provisoires calculés sur les seuls critères évalués ; aucun score définitif ni décision de réussite.
+- Reprise d'une publication partielle en nouveau brouillon ; historique et preuves conservés. Une grille terminée suit toujours Validate result puis Publish final result.
+- La grille affectée au participant est l'unique source de vérité pour le barème et la progression. Retirer un critère uniquement via Configure evaluation crée une version de grille distincte ; aucune exclusion dans la saisie.
+- Portail et archives HTML/CSV/JSON distinguent les résultats provisoires et définitifs. Sauvegarde/restauration V1 conservée, avec validation des nouvelles publications par cette version. Le futur connecteur Moodle doit sélectionner uniquement les publications finales.
+- Aucune migration SQLite, modification Docker ou réaffectation nécessaire. Les anciennes grilles incomplètes peuvent être publiées partiellement si elles sont encore actuelles.
+
+## Sprint 05.3.5.7.1 — Brouillon manuel partiel
+
+- Case explicite `Criterion assessed` par critère : décoché = non évalué, coché = points requis (zéro accepté).
+- Progression de saisie visible en nombre de critères et en pourcentage ; sauvegarde partielle et reprise de brouillon.
+- Aucun changement du contrat API, du barème, de la publication ou du schéma de données.
+- Les anciennes valeurs zéro restent évaluées. Décocher les critères non traités et sauvegarder une nouvelle révision pour rectifier la progression.
+
+## Sprint 05.3.5.7 — Progression par évaluateur et composite
+
+- Moteur de progression distinct des notes : challenges disponibles résolus et critères manuels évalués, y compris avec zéro point.
+- Pondérations relatives versionnées par affectation (égalité par défaut) ; configuration verrouillée selon les règles d'affectation.
+- Learning et portail participant affichent progression individuelle et globale ; le bouton d'actualisation réutilise la lecture directe existante.
+- Archive pédagogique : synthèse HTML par groupe et participant, et fichier `evaluations/progress.json` par participant.
+- Note composite, intégration Moodle et automatisation commerciale non livrées. Aucun changement Docker.
+
+
 ## Sprint 05.3.5.6 — Pedagogical Archive & Reporting
 
 - Learning archive : sélection indépendante du workspace, des ressources, des corrections, des évaluations et des artefacts historiques.

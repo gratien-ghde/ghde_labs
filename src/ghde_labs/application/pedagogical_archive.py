@@ -18,6 +18,7 @@ from .learning_archive import (_init, _identity, _rows, _artifact, _uuid,
                                evaluation_history_data, MAX_ROWS, MAX_MANIFEST, MAX_ARTIFACTS)
 from .workspace_export import latest_snapshot, _copy_archive, MAX_EXPORT_BYTES, MAX_EXPORT_ENTRIES
 from . import pedagogical_report as report
+from .composite_progress import CompositeProgressEngine
 
 CONTENTS = ('workspace','resources','corrections','evaluations','artifacts')
 
@@ -97,7 +98,20 @@ def _snapshot(learning,target):
         raise ValidationError(target['participant_id']+': '+str(exc)+'. Collect workspace again or deselect workspace and resources.') from exc
 
 
-def _participant_index(target, folder, snapshots, correction, chosen, records, artifacts):
+def _progress_label(value):
+    return '—' if value is None else f'{value:.2f} %'
+
+
+def _progress_section(progress):
+    if not progress:return ''
+    return ('<h2>Progression du parcours</h2><section class="panel"><p>Progression globale : '+report.esc(_progress_label(progress['global']['percent']))+
+            ' · '+report.esc(progress['global']['status'])+'</p><p class="muted">Mesures enregistrées au moment de l’export, distinctes des notes. Aucun relevé en direct.</p>'+
+            report.plain_table(['Évaluateur','Traités','Total','Progression','Poids','État'],[
+                (c['title'],c['completed'],c['total'],_progress_label(c['percent']),_progress_label(c['weight_percent']),c['status']) for c in progress['components']])+
+            '<p>'+report.link('evaluations/progress.json','Progression JSON',True)+'</p></section>')
+
+
+def _participant_index(target, folder, snapshots, correction, chosen, records, artifacts, progress=None):
     esc=report.esc
     body=['<p>'+report.link('../../index.html','Retour au groupe')+'</p>']
     body.append('<h2>Contenu archivé</h2><section class="panel">')
@@ -119,6 +133,7 @@ def _participant_index(target, folder, snapshots, correction, chosen, records, a
             body.append(report.table(['Nom','Tentative','Date (UTC)','Octets','SHA-256'],[
                 [report.link(a['archive_path'][len(folder)+1:],a['name'],True),esc(a['attempt_id']),esc(a['created_at']),esc(a['size_bytes']),esc(a['sha256'])] for a in artifacts]))
     body.append('</section><p class="muted">Les fichiers des participants sont archivés sans exécution. N’ouvrir les livrables que s’ils sont de confiance.</p>')
+    body.append(_progress_section(progress))
     if records:
         last={}
         for r in records:last[r['evaluation_id']]=r
@@ -147,6 +162,7 @@ def export_pedagogical_archive(learning, targets, group_id, lab_id, chosen, corr
     for a in artifacts:by_session[by_attempt[a['attempt_id']]].append(a)
     results={sid:[] for sid in ids}
     for r in (history or {}).get('evaluations',[]):results[r['session_id']].append(r)
+    progression={t['id']:CompositeProgressEngine(learning).view(t['id']) for t in targets} if history is not None else {}
     captures={}
     if 'workspace' in chosen or 'resources' in chosen:
         captures={t['id']:_snapshot(learning,t) for t in targets}
@@ -198,6 +214,8 @@ def export_pedagogical_archive(learning, targets, group_id, lab_id, chosen, corr
                         record['artifacts'].append({**a,'archive_path':member})
                 if history is not None:
                     prefix=folder+'/evaluations/'
+                    record['progression']=progression[sid]
+                    _write(z,budget,prefix+'progress.json',_json(progression[sid]))
                     subset={**history,'sessions':[identity],'evaluations':records}
                     _write(z,budget,prefix+'history.json',_json(subset))
                     _write(z,budget,prefix+'history.csv',report.csv_text(report.RESULT_HEADERS,report.result_rows(target['participant_id'],records)))
@@ -206,7 +224,7 @@ def export_pedagogical_archive(learning, targets, group_id, lab_id, chosen, corr
                     content+=report.evaluation_section(records,artifact_paths)
                     _write(z,budget,prefix+'history.html',report.page('Historique des évaluations',target['display_name']+' · '+target['participant_id']+' · '+lab_id,content))
                     group_rows.extend(report.result_rows(target['participant_id'],records))
-                _write(z,budget,folder+'/index.html',_participant_index(target,folder,record['snapshot'],correction,chosen,records,record['artifacts']))
+                _write(z,budget,folder+'/index.html',_participant_index(target,folder,record['snapshot'],correction,chosen,records,record['artifacts'],record.get('progression')))
                 manifest['participants'].append(record)
             body=['<p class="muted">Export privé formateur · '+report.esc(timestamp)+' (UTC) · '+report.esc(lab_id)+'</p>']
             body.append('<section class="panel"><h2>Participants</h2><p>'+str(len(targets))+' participant(s) · '+report.esc(', '.join(chosen))+'</p>')
@@ -218,6 +236,8 @@ def export_pedagogical_archive(learning, targets, group_id, lab_id, chosen, corr
             if correction:body.append('<p>'+report.link('correction/','Corrigés de référence')+'</p>')
             if shared_resources:body.append('<p>'+report.link('ressources/','Ressources communes')+'</p>')
             if history is not None:
+                body.append('<h2>Progression globale</h2><p class="muted">Progression composite des objectifs, pas une note.</p>'+report.table(['Participant','Progression','État'],[
+                    [report.link(folders[t['id']]+'/index.html',t['display_name']),report.esc(_progress_label(progression[t['id']]['global']['percent'])),report.esc(progression[t['id']]['global']['status'])] for t in targets]))
                 _write(z,budget,'group-results.csv',report.csv_text(report.RESULT_HEADERS,group_rows))
                 body.append('<h2>Synthèse des résultats</h2><p>'+report.link('group-results.csv','Télécharger toutes les versions (CSV)',True)+'</p><p class="muted">Dernière version enregistrée et dernière version publiée, par instance. Aucune note composite.</p>')
                 rows=[]

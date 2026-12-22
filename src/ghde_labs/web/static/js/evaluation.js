@@ -137,12 +137,25 @@
   async function openManual(sid,name,onSaved,eid){
     const url=withEvaluator(base+'/sessions/'+enc(sid)+'/manual-results',eid),data=await api(url);
     const form=el('form',undefined,'group-form'),fields=el('div',undefined,'rubric-list'),rows=[];
-    const feedback=el('p','','diag-error'),preview=el('strong','');
+    const feedback=el('p','','diag-error'),preview=el('strong',''),completion=el('div',undefined,'rubric-progress');
+    const completionLabel=el('strong',''),meter=el('progress');meter.max=data.configuration.criteria.length;meter.setAttribute('aria-label','Criteria assessed');
+    completion.setAttribute('role','status');completion.setAttribute('aria-live','polite');completion.append(completionLabel,meter,preview);
     let busy=false;
     const previous=new Map((data.draft||[]).map(c=>[c.id,c]));
     for(const c of data.configuration.criteria){
       const old=previous.get(c.id),block=el('section',undefined,'rubric-card');
+      const assessed=el('input');assessed.type='checkbox';assessed.checked=old?.earned_points!=null;
+      const assessedLabel=el('label',undefined,'evaluator-selection-row');assessedLabel.append(assessed,el('span','Criterion assessed'));
+      const state=el('span','','diag-status neutral');
+      const heading=el('div',undefined,'rubric-criterion-heading');heading.append(el('h3',c.title),state);
       const points=input('number',old?.earned_points??'',0,c.max_points,.01);points.placeholder='Not assessed';
+      function sync(){
+        points.disabled=!assessed.checked;points.required=assessed.checked;
+        points.placeholder=assessed.checked?'Enter points (including 0)':'Not assessed';
+        const valid=assessed.checked&&points.value!==''&&points.validity.valid;
+        state.textContent=valid?'Assessed':assessed.checked?'Points required':'Not assessed';
+        state.className='diag-status '+(valid?'good':assessed.checked?'warn':'neutral');
+      }
       const comment=el('textarea');comment.rows=3;comment.maxLength=2000;comment.value=old?.comment||'';
       const evidence=el('select');evidence.multiple=true;evidence.size=Math.min(5,Math.max(2,data.artifacts.length));
       for(const a of data.artifacts){
@@ -150,29 +163,38 @@
         option.value=a.id;option.selected=!!old?.artifact_ids?.includes(a.id);evidence.append(option);
       }
       evidence.disabled=!data.artifacts.length;
-      block.append(el('h3',c.title),el('p',c.description,'panel-subtitle'),label('Points / '+c.max_points+' (empty = not assessed)',points),
+      block.append(heading,el('p',c.description,'panel-subtitle'),assessedLabel,label('Points / '+c.max_points,points),
         label('Criterion feedback',comment),label('Collected artifacts (optional; Ctrl / Shift to select)',evidence));fields.append(block);
-      rows.push({criterion:c,points,comment,evidence});points.oninput=update;
+      rows.push({criterion:c,assessed,points,comment,evidence,sync});
+      assessed.onchange=()=>{if(!assessed.checked)points.value='';sync();update();};
+      points.oninput=()=>{sync();update();};sync();
     }
     function update(){
+      const done=rows.filter(r=>r.assessed.checked&&r.points.value!==''&&r.points.validity.valid);
+      meter.value=done.length;
+      completionLabel.textContent='Completion: '+done.length+' / '+rows.length+' criteria · '+percent(rows.length?done.length*100/rows.length:0);
+      if(!done.length){preview.textContent='No score yet — assess at least one criterion.';return;}
       const max=rows.reduce((n,r)=>n+r.criterion.max_points,0);
-      if(rows.some(r=>r.points.value===''||!r.points.validity.valid)){preview.textContent='Incomplete — fill every criterion to calculate a percentage';return;}
-      const cents=rows.reduce((n,r)=>n+Math.round(Number(r.points.value)*100),0);
-      preview.textContent='Preview: '+percent(Math.round(cents*100/max)/100)+' · '+cents/100+' / '+max+' points';
+      const cents=done.reduce((n,r)=>n+Math.round(Number(r.points.value)*100),0);
+      preview.textContent=(done.length===rows.length?'Final score preview: ':'Provisional score preview: ')+percent(Math.round(cents*100/max)/100)+' · '+cents/100+' / '+max+' points'+(done.length===rows.length?'':' · Pending criteria earn no points yet; the full rubric remains the denominator.');
     }
     update();
     const save=el('button','Save draft','action-button primary');save.type='submit';
     const cancel=action('Cancel',()=>d.close());
     form.onsubmit=async e=>{
-      e.preventDefault();if(busy||!form.reportValidity())return;
-      const scores=rows.map(({criterion,points,comment,evidence})=>({id:criterion.id,points:points.value===''?null:Number(points.value),comment:comment.value,artifact_ids:Array.from(evidence.selectedOptions,o=>o.value)}));
+      e.preventDefault();if(busy)return;
+      if(rows.some(r=>r.assessed.checked&&(r.points.value===''||!r.points.validity.valid))||!form.reportValidity()){
+        feedback.textContent='Enter valid points for each checked criterion, or uncheck it to leave it unassessed.';return;
+      }
+      const scores=rows.map(({criterion,assessed,points,comment,evidence})=>({id:criterion.id,points:assessed.checked?Number(points.value):null,comment:comment.value,artifact_ids:Array.from(evidence.selectedOptions,o=>o.value)}));
       if(scores.some(c=>c.artifact_ids.length>10)){feedback.textContent='Select at most 10 artifacts per criterion.';return;}
       busy=true;save.disabled=cancel.disabled=true;feedback.textContent='';
       try{const result=await api(url,'evaluation-manual-save',{context_token:data.context_token,expected_result_id:data.expected_result_id,scores});d.close();await onSaved(result);}
       catch(e){feedback.textContent=e.message;}finally{busy=false;save.disabled=cancel.disabled=false;}
     };
     const buttons=el('div',undefined,'detail-actions');buttons.append(save,cancel);
-    form.append(el('p',data.draft?'Resume latest draft. Saving creates a new revision.':'Create a new draft. Validate and publish separately.','panel-subtitle'),fields,preview,
+    form.append(el('p',data.draft?'Resume the latest evaluation. Saving creates a new draft revision; previously published results stay unchanged.':'Create a new draft. Validate and publish separately.','panel-subtitle'),
+      el('p','Check only criteria already assessed. Zero is an assessed score; unchecked criteria remain pending. To change the assigned rubric, use Configure evaluation.','panel-subtitle'),fields,completion,
       el('p',data.truncated?'Showing latest 500 artifacts plus previous draft references.':'Artifacts are optional; only previously collected files for this participant are listed.','panel-subtitle'),feedback,buttons);
     const d=dialog('Manual evaluation — '+data.configuration.title+' — '+name,form);d.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
   }

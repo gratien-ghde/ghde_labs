@@ -6,6 +6,7 @@ from typing import Protocol
 from urllib.parse import urlsplit
 from uuid import UUID
 import re
+import sqlite3
 
 
 class AccessDenied(ValueError):
@@ -49,11 +50,12 @@ def utc_now():
 
 
 class ParticipantAccess:
-    def __init__(self, adapter: AccessPort, sessions, clock=utc_now, deployment=None, progress_reader=None, messaging=None, progress_refresher=None, evaluation_reader=None):
+    def __init__(self, adapter: AccessPort, sessions, clock=utc_now, deployment=None, progress_reader=None, messaging=None, progress_refresher=None, evaluation_reader=None, composite_reader=None):
         self.adapter, self.sessions, self.clock = adapter, sessions, clock
         self.progress_reader = progress_reader
         self.progress_refresher = progress_refresher
         self.evaluation_reader = evaluation_reader
+        self.composite_reader = composite_reader
         self.messaging = messaging
         from ..deployment import Deployment
         self.deployment = deployment or Deployment()
@@ -155,6 +157,37 @@ class ParticipantAccess:
                 and current['state'] != 'RUNNING'):
             return {'session_id': expected_session_id, 'supported': True, 'provider': 'juice-shop',
                     'source': 'live', 'status': 'not_running', 'observed_at': None}
+        return result
+
+    def composite_progress(self, token, expected_session_id, *, refresh=False):
+        session_scope(expected_session_id)
+        hashed=digest(token)
+        row=self.adapter.authenticate(hashed,self.clock())
+        if row['session_id']!=expected_session_id:
+            raise AccessDenied('Participant session mismatch')
+        if self.composite_reader is None:
+            result={'session_id':expected_session_id,'supported':False,'components':[],
+                    'global':{'percent':None,'status':'not_assigned','complete':False}}
+        else:
+            try:
+                result=self.composite_reader(expected_session_id,
+                    observer=self.progress_refresher if refresh else None,include_observation=True)
+            except (ValueError,OSError,KeyError,TypeError,sqlite3.Error):
+                result={'session_id':expected_session_id,'supported':False,'components':[],
+                        'global':{'percent':None,'status':'unavailable','complete':False}}
+        current=self.adapter.authenticate(hashed,self.clock())
+        if current['session_id']!=expected_session_id:
+            raise AccessDenied('Participant session changed')
+        if result.get('observation',{}).get('source')=='live' and current['state']!='RUNNING':
+            # Never present an in-flight live result as current after shutdown.
+            try:
+                result=self.composite_reader(expected_session_id,include_observation=True)
+            except (ValueError,OSError,KeyError,TypeError,sqlite3.Error):
+                result={'session_id':expected_session_id,'supported':False,'components':[],
+                        'global':{'percent':None,'status':'unavailable','complete':False}}
+            current=self.adapter.authenticate(hashed,self.clock())
+            if current['session_id']!=expected_session_id:
+                raise AccessDenied('Participant session changed')
         return result
 
     def evaluation(self, token, expected_session_id, offset=0):

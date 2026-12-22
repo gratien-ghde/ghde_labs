@@ -94,6 +94,11 @@
       <tbody id="learning-pedagogical-rows"></tbody>
     </table></div>
   </section>
+  <section id="learning-composite-panel" class="panel learning-detail-panel" hidden>
+    <div class="panel-heading"><h2>Composite progress</h2></div>
+    <p class="panel-subtitle">Completion per assigned evaluator and weighted overall progress — independent of grades. Manual criteria count once assessed, even with zero points.</p>
+    <div class="learning-table-wrap"><table class="learning-table"><thead><tr><th>Participant</th><th>Individual progress</th><th>Overall progress</th><th>Weights</th></tr></thead><tbody id="learning-composite-rows"></tbody></table></div>
+  </section>
   <section id="learning-evaluation-panel" class="panel learning-detail-panel" hidden>
     <div class="panel-heading"><div><h2>Evaluation</h2><p id="learning-evaluation-title" class="panel-subtitle"></p></div><button id="learning-evaluate" class="action-button primary" disabled>Evaluate selected</button></div>
     <label class="group-search-label">Evaluator<select id="learning-evaluator-choice"></select></label>
@@ -127,6 +132,6 @@
 {% include 'assignment_dialog.html' %}
 <script src="{{ url_for('static', path='/js/appsec_objectives.js') }}?v=05342" defer></script>
 <script src="{{ url_for('static', path='/js/assignment_dialog.js') }}?v=05342" defer></script>
-<script src="{{ url_for('static', path='/js/evaluation.js') }}?v=053551" defer></script>
-<script src="{{ url_for('static', path='/js/learning.js') }}?v=05356" defer></script>
+<script src="{{ url_for('static', path='/js/evaluation.js') }}?v=053573" defer></script>
+<script src="{{ url_for('static', path='/js/learning.js') }}?v=05358" defer></script>
 {% endblock %}

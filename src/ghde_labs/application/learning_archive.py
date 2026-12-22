@@ -14,7 +14,7 @@ from zipfile import ZipFile, ZIP_STORED, BadZipFile
 
 from ..learning.artifacts import _portable_name, _open_file, CHUNK
 from ..learning.evaluation.repository import SCHEMA as EVALUATION_SCHEMA
-from ..learning.evaluation.evaluators.manual import ManualRubricEvaluator, inputs_from_result, referenced_ids
+from ..learning.evaluation.evaluators.manual import ManualRubricEvaluator, inputs_from_result, referenced_ids, provisional_score
 from ..learning.evaluation.models import exact
 from ..learning.repository import now
 from ..learning.models import StoredArtifact
@@ -138,6 +138,9 @@ def evaluation_history_data(db, sessions):
             item[key]=json.loads(raw) if raw is not None else None
         item['transitions']=sorted(by_result.get(row['id'],[]),key=lambda t: 0 if t['state']=='validated' else 1)
         item['state']=item['transitions'][-1]['state'] if item['transitions'] else 'draft'
+        interim=provisional_score(item['result']) if item['context']['rule']['configuration']['evaluator']=='manual_rubric' else None
+        item['provisional']=interim
+        item['publication_kind']=('partial' if interim else 'final') if item['state']=='published' else None
         records.append(item)
     return {'kind':'ghde-evaluation-history','schema_version':1,'exported_at':now(),
             'sessions':sessions,'evaluations':records}
@@ -283,7 +286,13 @@ def _validate_rows(db,m):
     for t in transitions:
         if t['result_id'] not in results or t['state'] not in ('validated','published'):
             raise ValidationError('Invalid archive transition')
-        if json.loads(results[t['result_id']]['result_json'])['status']!='complete' or (t['state']=='published' and (t['result_id'],'validated') not in keys):
+        archived=results[t['result_id']]
+        result=json.loads(archived['result_json'])
+        manual=json.loads(archived['context_json'])['rule']['configuration']['evaluator']=='manual_rubric'
+        partial=manual and provisional_score(result) is not None
+        if result['status']!='complete' and not (partial and (t['result_id'],'validated') in keys and (t['result_id'],'published') in keys):
+            raise ValidationError('Inconsistent archived publication')
+        if t['state']=='published' and (t['result_id'],'validated') not in keys:
             raise ValidationError('Inconsistent archived publication')
     return artifacts
 

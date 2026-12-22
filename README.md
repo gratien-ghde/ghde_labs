@@ -93,3 +93,19 @@ Le champ Evaluation title personnalise la grille manuelle dans le catalogue ou p
 ### Dossier pédagogique hors ligne (05.3.5.6)
 
 Dans Learning archive, sélectionner les participants et les catégories à exporter : workspace, ressources, corrigés, historique intégral des évaluations et artefacts. Extraire le ZIP puis ouvrir `index.html`. Les rapports par participant et les synthèses CSV/JSON ne nécessitent aucun serveur. Le dossier pédagogique ne constitue pas un ZIP de restauration : Technical backup / restore conserve l’export et l’import V1. Voir [installation et recette](INSTALL-SPRINT-05.3.5.6.md).
+
+### Progression composite (05.3.5.7)
+
+Dans Learning, **Composite progress** affiche les évaluateurs affectés à chaque participant et leur progression. **Configure weights** modifie les poids relatifs par affectation (1 partout par défaut). Ce réglage ne change pas les barèmes, seuils ou notes publiées. Le portail affiche la même composition et actualise Juice Shop en direct ; la vue formateur et l'archive utilisent les observations enregistrées. Aucun résultat manuel non publié n'est communiqué, sauf le nombre de critères déjà évalués. Voir [installation et recette](INSTALL-SPRINT-05.3.5.7.md).
+
+### Brouillons manuels partiels (05.3.5.7.1)
+
+Dans **Grade manually / Edit draft**, cocher **Criterion assessed** uniquement pour les critères évalués. Une case décochée conserve un critère non évalué, sans points ; une case cochée requiert une note, zéro compris. **Save draft** sauvegarde la progression partielle. Les notes historiques ne sont pas modifiées ; les anciens brouillons peuvent être rectifiés en décochant les critères non traités.
+
+### Publications intermédiaires (05.3.5.7.3)
+
+Une grille manuelle partiellement évaluée peut être partagée avec **Publish partial result** après sauvegarde. La note provisoire est la somme des points obtenus divisée par le maximum de tous les critères affectés dans la grille de cette évaluation (exemple : 10/100 = 10 %). Les critères en attente n'ont pas de note et restent explicitement non évalués ; aucune décision de réussite n'est calculée. La note est séparée de `score_percent`. **Continue evaluation** reprend les points, commentaires et preuves d'une publication intermédiaire dans une nouvelle révision. La grille du participant constitue l'unique barème ; pour retirer un critère, utiliser **Configure evaluation** (nouvelle version, résultats historiques conservés). Une grille terminée suit **Validate result**, puis **Publish final result**. Voir [installation et recette](INSTALL-SPRINT-05.3.5.7.3.md).
+
+### Cartes des évaluateurs (05.3.5.8)
+
+Dans Learning > Participant history, Composite progress précède Evaluation. Chaque carte regroupe sa progression, ses commandes et son historique. Juice Shop comporte **Show / Hide challenges**, **Collect Juice Shop**, **Configure challenges** (objectifs affectés) et **Configure evaluation** (barème). Les résultats historiques sont regroupés par identifiant d’évaluateur, sans changement de données ou de contrat API. Les collectes de groupe restent disponibles. Voir [installation et recette](INSTALL-SPRINT-05.3.5.8.md).

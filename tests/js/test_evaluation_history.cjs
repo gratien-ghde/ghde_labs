@@ -16,6 +16,7 @@ class Element {
   set textContent(value){this.text=String(value);this.replaceChildren();}
   get isConnected(){return this.root||!!this.parent?.isConnected;}
   append(...nodes){for(const node of nodes){node.remove();node.parent=this;this.children.push(node);}}
+  insertBefore(node,anchor){node.remove();node.parent=this;const index=this.children.indexOf(anchor);assert(index>=0);this.children.splice(index,0,node);}
   replaceChildren(...nodes){for(const n of this.children)n.parent=null;this.children=[];this.append(...nodes);}
   remove(){if(this.parent){this.parent.children=this.parent.children.filter(n=>n!==this);this.parent=null;}}
   setAttribute(name,value){this.attributes[name]=String(value);}
@@ -28,31 +29,46 @@ const root=new Element('div');root.root=true;
 const row={id:'session1',display_name:'Participant 1'};
 const ids=['latest','older'];
 let rules={title:'Application Security',scoring:{method:'weighted_difficulty'},passing_threshold:70};
-let state='draft',failOnce=true,postedFeedback='',historyRefreshes=0;
-const calls=[];
-function summary(id,i){return {id,number:2-i,state:id==='latest'?state:'draft',current:true,score_percent:80,status:'complete',created_at:'2026-12-21T11:00:00Z'};}
+let state='draft',failOnce=true,postedFeedback='',historyRefreshes=0,partial=false;
+const calls=[],collections=[],assignments=[],configured=[];
+function summary(id,i){return {id,evaluation_id:'eval',number:2-i,state:id==='latest'?state:'draft',current:true,score_percent:80,status:'complete',created_at:'2026-12-21T11:00:00Z'};}
 function record(id){
   const latest=id==='latest';
   const manual=rules.evaluator==='manual_rubric';
   return {...summary(id,latest?0:1),context:{rule:{configuration:rules}},
     result:{status:'complete',score_percent:80,earned_points:4,max_points:5,passed:true,criteria:[manual?{title:'Report',id:'report',description:'Read the report',comment:'Good documentation',artifact_ids:['a1'],state:'assessed',earned_points:4,max_points:5}:{title:'Criterion',id:'criterion',difficulty:2,state:'solved',earned_points:2,max_points:2}]},
-    ready_for_transition:latest&&state!=='published',
+    ...(partial?{result:{status:'incomplete',score_percent:null,earned_points:null,max_points:null,passed:null,criteria:[{title:'Report',id:'report',comment:'Good documentation',artifact_ids:[],state:'assessed',earned_points:4,max_points:5},{title:'Pending',id:'pending',comment:'',artifact_ids:[],state:'not_assessed',earned_points:null,max_points:5}]},provisional:{score_percent:40,earned_points:4,max_points:10},ready_for_partial_publication:latest&&state==='draft'}:{}),
+    ready_for_transition:!partial&&latest&&state!=='published',
     transition_block_reason:latest?null:'A newer evaluation exists. Open the latest result.',
     feedback:latest?postedFeedback:'',evidence:manual?{kind:'manual_rubric',artifacts:[{artifact_id:'a1',name:'report.txt'}]}:{observed_at:'2026-12-21T11:00:00Z',sha256:'0123456789abcdef'}};
 }
 const ev={base:'/api/v1/evaluation',percent:n=>n+' %',sessionUrl:id=>id,async api(url,action,data){
   calls.push({url,action,data});
   if(action==='evaluation-validate'){assert.equal(state,'draft');state='validated';postedFeedback=data.feedback;return record('latest');}
+  if(action==='evaluation-publish-partial'){assert(partial);assert.equal(state,'draft');assert.equal(data.confirmed,true);state='published';postedFeedback=data.feedback;return record('latest');}
   if(action==='evaluation-publish'){assert.equal(state,'validated');assert.equal(data.confirmed,true);state='published';return record('latest');}
   const id=url.split('/').pop();assert(ids.includes(id));
   if(failOnce&&id==='latest'){failOnce=false;throw Error('Temporary failure');}
   return record(id);
 }};
-const sandbox={ev,evaluationExpanded:new Map(),row,root,enc:encodeURIComponent,
+const cfg={mode:'instructor_led',revision:7,editable:true,configuration:{'juice-shop':{mode:'selected',keys:['one','two']}}};
+const PROVIDERS={'juice-shop':{label:'Juice Shop',unit:'challenges',exercise:'APPSEC-JUICE-ASSIGNED'}};
+const sandbox={ev,PROVIDERS,scope:{group_id:'group1',lab_id:'GHDE-APPSEC-001'},pedagogy:null,challengeDetails:new WeakMap(),evaluationExpanded:new Map(),evaluationHistoryOpen:new Map(),composite:null,row,root,enc:encodeURIComponent,
   el:(tag,text,cls)=>new Element(tag,text,cls),
-  date:v=>v,scoreLabel:r=>r.score_percent+' %',
+  date:v=>v,scoreLabel:r=>r.score_percent+' %',chip:s=>new Element('span',s),
+  progressBar:(n,total)=>new Element('progress',n+'/'+total),
+  completion:(target,c)=>target.append(new Element('div',c.title+' '+c.completed+'/'+c.total+' '+c.unit)),
+  sessionPath:sid=>'/api/v1/learning/sessions/'+sid,
+  collectAssigned:async(provider,ids)=>collections.push({provider,ids:[...ids]}),
+  api:async(url,action,data)=>{
+    if(action){assignments.push({url,action,data:JSON.parse(JSON.stringify(data))});return {};}
+    calls.push({url});assert.match(url,/\/sessions\/session1\/attempts\/obs\/progress$/);return {challenges:[]};
+  },
+  renderChallengeDetail:(target)=>target.append(new Element('p','Stored challenge detail')),
+  window:{GHDEAssignmentDialog:{open:async(config,title,opts,save)=>{assert.equal(config,cfg);await save({mode:'instructor_led',configuration:cfg.configuration});}}},
+
   confirm:()=>true,controls:()=>{},feedback:()=>{},run:fn=>fn(),
-  evaluateTargets:()=>{},evaluationButton:(label,fn)=>{const b=new Element('button',label);b.addEventListener('click',fn);return b;},
+  evaluateTargets:()=>{},evaluationButton:(label,fn,disabled=false)=>{const b=new Element('button',label);b.disabled=disabled;b.dataset.unavailable=String(disabled);b.addEventListener('click',fn);return b;},
   evaluation:{participants:[]},evaluationHistory:null,
   async loadScope(preserve){assert(preserve);historyRefreshes++;render();}
 };
@@ -60,10 +76,14 @@ const sandbox={ev,evaluationExpanded:new Map(),row,root,enc:encodeURIComponent,
 const buttonStart=source.indexOf('  function button('),buttonEnd=source.indexOf('  function payload(',buttonStart);
 vm.createContext(sandbox);
 const gradeStart=source.indexOf('  function gradeButton('),gradeEnd=source.indexOf('  function showEvaluation(',gradeStart);
-vm.runInContext(source.slice(buttonStart,buttonEnd)+source.slice(gradeStart,gradeEnd)+source.slice(start,end),sandbox);
+const providerStart=source.indexOf('  function renderProviderControls('),providerEnd=source.indexOf('  function renderCorrections(',providerStart);
+const toggleStart=source.indexOf('  function closeChallengeDetail('),toggleEnd=source.indexOf('  function renderChallengeDetail(',toggleStart);
+const collectStart=source.indexOf('  function collectButton('),collectEnd=source.indexOf('  function progressBar(',collectStart);
+const progressStart=source.indexOf('  function progression('),progressEnd=source.indexOf('  function renderPedagogy(',progressStart);
+vm.runInContext(source.slice(buttonStart,buttonEnd)+source.slice(gradeStart,gradeEnd)+source.slice(start,end)+source.slice(providerStart,providerEnd)+source.slice(toggleStart,toggleEnd)+source.slice(collectStart,collectEnd)+source.slice(progressStart,progressEnd),sandbox);
 function render(){
   root.replaceChildren();
-  sandbox.evaluation={participants:[{session_id:row.id,latest:{id:'latest'},editable:true}]};
+  sandbox.evaluation={participants:[{session_id:row.id,evaluation_id:'eval',latest:{id:'latest'},editable:true}]};
   sandbox.evaluationHistory={results:ids.map(summary),has_more:false};
   sandbox.renderEvaluationHistory(root,row);
 }
@@ -110,5 +130,63 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
   assert.match(details().textContent,/Good documentation/);
   assert.match(details().textContent,/report.txt/);
   assert(getButton('Validate result',details()));
-  console.log('PASS: automatic and manual inline result, local error and retry, hide/show, historical reason, validation and publication refresh.');
+  partial=true;state='draft';render();await tick();
+  if(!details().all(n=>n.tagName==='button'&&n.textContent==='Publish partial result').length){await getButton('View details',root).click();await tick();}
+  assert(getButton('Publish partial result',details()));
+  assert.match(details().textContent,/4 \/ 10 points \(full rubric\)/);
+  await getButton('Publish partial result',details()).click();await tick();
+  assert.equal(state,'published');assert(calls.some(c=>c.action==='evaluation-publish-partial'));
+  // Current evaluator cards contain their own controls and history. Retain
+  // the existing per-participant history API and partition by stable ID.
+  sandbox.evaluationExpanded.clear();sandbox.evaluationHistoryOpen.clear();
+  row.learning=cfg;row.state='RUNNING';
+  const automatic={session_id:row.id,evaluation_id:'juice',evaluator_title:'Juice grading',configuration:{configuration:{evaluator:'juice_shop'}},enabled:true,editable:true,latest:{score_percent:20,state:'draft'},context_token:'a'};
+  const manual={session_id:row.id,evaluation_id:'manual',evaluator_title:'Manual grading',configuration:{configuration:{evaluator:'manual_rubric'}},enabled:true,editable:true,context_token:'m'};
+  const evaluationViews={evaluations:[{evaluator:'juice_shop',participants:[automatic]},{evaluator:'manual_rubric',participants:[manual]}]};
+  sandbox.evaluation=evaluationViews;
+  sandbox.pedagogy={providers:{'juice-shop':{participants:[{session_id:row.id,display_name:row.display_name,status:'collected',selection:cfg.configuration['juice-shop'],summary:{solved:1,available_count:2,missing:0,disabled:0,unknown:0},attempt_id:'obs'}]}}};
+  sandbox.composite={participants:[{session_id:row.id,components:[{id:'manual',title:'Manual grading',completed:1,total:3,unit:'criteria'}]}]};
+  sandbox.evaluationHistory={results:[{...summary('latest',0),evaluation_id:'juice',title:'Juice grading'},{...summary('older',1),evaluation_id:'manual',title:'Manual grading'}],has_more:true};
+  const cards=()=>root.all(n=>n.className.includes('learning-evaluator-card'));
+  const renderCards=()=>{root.replaceChildren();sandbox.renderEvaluationHistory(root,row);};
+  renderCards();
+  assert.equal(cards().length,2);
+  const [juice,report]=cards();
+  assert.match(juice.textContent,/1 \/ 2 challenges/);assert.match(report.textContent,/1\/3 criteria/);
+  assert.equal(root.all(n=>n.textContent==='Collect Juice Shop'&&n.tagName==='button').length,1);
+  assert.equal(report.all(n=>n.textContent==='Show challenges').length,0);
+  assert.match(juice.textContent,/Juice grading · #2/);assert.doesNotMatch(juice.textContent,/Manual grading · #1/);
+  assert.match(report.textContent,/Manual grading · #1/);assert.doesNotMatch(report.textContent,/Juice grading · #2/);
+  assert.equal(juice.all(n=>n.tagName==='details')[0].open,false);
+  const toggle=getButton('Show challenges',juice);await toggle.click();
+  assert.match(juice.textContent,/Stored challenge detail/);assert.equal(toggle.textContent,'Hide challenges');assert.equal(toggle.attributes['aria-expanded'],'true');
+  await toggle.click();assert.doesNotMatch(juice.textContent,/Stored challenge detail/);
+  await getButton('Collect Juice Shop',juice).click();
+  assert.deepEqual(collections.at(-1),{provider:'juice-shop',ids:['session1']});
+  ev.configure=async(url,title)=>configured.push({url,title});
+  await getButton('Configure evaluation',juice).click();assert.equal(configured.at(-1).title,'Juice grading — Participant 1');
+  // The actual assignment dialog callback preserves the exact revision and
+  // session identity rather than changing grading rules.
+  const before=assignments.length;
+  const previousLoad=sandbox.loadScope;sandbox.loadScope=async()=>{};
+  await getButton('Configure challenges',juice).click();
+  assert.equal(assignments.length,before+1);
+  assert.deepEqual(assignments.at(-1).data.targets,[{session_id:row.id,revision:7}]);
+  assert.equal(assignments.at(-1).action,'learning-configure');
+  sandbox.loadScope=previousLoad;
+  const oldAPI=ev.api;
+  ev.api=async(url)=>{assert.match(url,/results\?offset=50$/);return {results:[{...summary('removed',2),evaluation_id:'removed',title:'Retired grading'}],has_more:false};};
+  await getButton('Load older results (all evaluators)').click();
+  assert.equal(cards().length,3);assert.match(cards()[2].textContent,/Retired grading/);
+  ev.api=oldAPI;
+  // A locked assignment is read-only and an absent evaluator does not hide
+  // the independent objective configuration/observation.
+  cfg.editable=false;cfg.locked=true;sandbox.evaluation=null;sandbox.evaluationHistory=null;
+  renderCards();
+  assert.equal(cards().length,1);assert(getButton('Configure challenges').disabled);
+  assert(getButton('Collect Juice Shop'));assert.match(cards()[0].textContent,/locked after provisioning/);
+  row.withdrawn=true;renderCards();
+  assert.equal(root.all(n=>n.tagName==='button'&&n.textContent==='Collect Juice Shop').length,0);
+  assert(getButton('Configure challenges').disabled);
+  console.log('PASS: independent evaluator cards, per-evaluator history, shared pagination, assigned scoped controls, locked/withdrawn fallback, and unchanged publication workflow.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

@@ -15,6 +15,7 @@ class Element {
   find(fn){return (fn(this)?[this]:[]).concat(...this.children.flatMap(n=>n.find(fn)));}
 }
 const body=new Element('body'),window={},calls=[];
+let manualDraft=null;
 const document={body,createElement:tag=>new Element(tag)};
 const selection={token:'TOKEN',editable:true,evaluators:[
   {id:'automatic',title:'Automatic',enabled:true,default_enabled:true,evaluator:'juice_shop'},
@@ -30,8 +31,9 @@ async function fetch(url,opts){
       configuration:{title:'Manual evaluation',evaluator:'manual_rubric',passing_threshold:70,
         criteria:[{id:'one',title:'Criterion',description:'Description',max_points:10}]}};
   }else if(url.endsWith('/manual-results?evaluation_id=report')){
-    if(opts.method==='POST')result={id:'RESULT'};
-    else result={configuration:{criteria:[{id:'one',title:'Report',description:'Description',max_points:10}]},context_token:'CTX',expected_result_id:null,draft:null,artifacts:[]};
+    if(opts.method==='POST'){
+      manualDraft=JSON.parse(opts.body).scores.map(c=>({id:c.id,earned_points:c.points,comment:c.comment,artifact_ids:c.artifact_ids}));result={id:'RESULT'};
+    }else result={configuration:{criteria:[{id:'one',title:'Report',description:'Description',max_points:10},{id:'two',title:'Second',description:'',max_points:10},{id:'three',title:'Third',description:'',max_points:10}]},context_token:'CTX',expected_result_id:manualDraft?'RESULT':null,draft:manualDraft,artifacts:[]};
   }else throw Error('Unexpected '+url);
   return {ok:true,json:async()=>result};
 }
@@ -49,11 +51,35 @@ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../../src/ghde_labs/web/
   assert.equal(calls.at(-1).opts.headers['X-GHDE-Action'],'evaluation-selection');
   await window.GHDEEvaluation.openManual('sid','Participant',r=>{assert.equal(r.id,'RESULT');saved++;},'report');
   const grade=body.children[0],gradeForm=grade.find(x=>x.tagName==='form')[0];
-  grade.find(x=>x.type==='number')[0].value='7.5';
+  const assessed=grade.find(x=>x.type==='checkbox'),points=grade.find(x=>x.type==='number');
+  const progress=grade.find(x=>x.tagName==='progress')[0];
+  assert.equal(assessed.length,3);assert(points.every(x=>x.disabled&&!x.required));assert.equal(progress.value,0);
+  assessed[0].checked=true;assessed[0].onchange();
+  assert(!points[0].disabled&&points[0].required);
+  const previousCallCount=calls.length;
+  await gradeForm.onsubmit({preventDefault(){}});
+  assert.equal(calls.length,previousCallCount,'Checked criterion requires a valid score');
+  points[0].value='7.5';points[0].oninput();
+  assert(grade.find(x=>x.textContent.includes('Provisional score preview: 25 %')&&x.textContent.includes('7.5 / 30 points')).length);
+  points[0].value='0';points[0].oninput();
   grade.find(x=>x.tagName==='textarea')[0].value='Good work';
+  assert.equal(progress.value,1);
+  assert(grade.find(x=>x.textContent.includes('1 / 3 criteria')).length);
+  assert(grade.find(x=>x.textContent.includes('Provisional score preview')).length);
+  assert(!grade.find(x=>x.textContent.includes('Exclude from this evaluation')).length);
   await gradeForm.onsubmit({preventDefault(){}});
   assert.equal(saved,2);
-  assert.deepEqual(JSON.parse(calls.at(-1).opts.body),{context_token:'CTX',expected_result_id:null,scores:[{id:'one',points:7.5,comment:'Good work',artifact_ids:[]}]});
+  assert.deepEqual(JSON.parse(calls.at(-1).opts.body),{context_token:'CTX',expected_result_id:null,scores:[{id:'one',points:0,comment:'Good work',artifact_ids:[]},{id:'two',points:null,comment:'',artifact_ids:[]},{id:'three',points:null,comment:'',artifact_ids:[]}]});
+  await window.GHDEEvaluation.openManual('sid','Participant',()=>{saved++;},'report');
+  const reopened=body.children[0],rechecks=reopened.find(x=>x.type==='checkbox'),repoints=reopened.find(x=>x.type==='number');
+  assert.equal(rechecks[0].checked,true);assert.equal(rechecks[1].checked,false);assert.equal(Number(repoints[0].value),0);
+  assert.equal(reopened.find(x=>x.tagName==='progress')[0].value,1);
+  rechecks[0].checked=false;rechecks[0].onchange();
+  assert.equal(repoints[0].value,'');assert(repoints[0].disabled);
+  assert.equal(reopened.find(x=>x.tagName==='progress')[0].value,0);
+  await reopened.find(x=>x.tagName==='form')[0].onsubmit({preventDefault(){}});
+  assert.equal(saved,3);
+  assert(JSON.parse(calls.at(-1).opts.body).scores.every(c=>c.points===null));
   await window.GHDEEvaluation.configure('/api/v1/evaluation/sessions/sid/configuration?evaluation_id=report','Rules');
   const edit=body.children[0],editForm=edit.find(x=>x.tagName==='form')[0];
   const titleField=edit.find(x=>x.tagName==='label'&&x.textContent==='Evaluation title')[0].children[0];
@@ -61,5 +87,5 @@ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../../src/ghde_labs/web/
   editForm.onsubmit({preventDefault(){}});
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal(JSON.parse(calls.at(-1).opts.body).settings.title,'Exercise review');
-  console.log('PASS: independent evaluator selection, manual grading and customizable title');
+  console.log('PASS: independent evaluator selection, partial manual drafts, zero points, reopening, unassessing and customizable title');
 })().catch(error=>{console.error(error);process.exitCode=1;});

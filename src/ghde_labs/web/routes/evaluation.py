@@ -60,7 +60,7 @@ async def evaluate(request:Request):
 
 @router.post(BASE+'/sessions/{session_id}/results/{result_id}/{action}')
 async def transition(request:Request,session_id:str,result_id:str,action:str):
-    state={'validate':'validated','publish':'published'}.get(action)
+    state={'validate':'validated','publish':'published','publish-partial':'partial_published'}.get(action)
     if state is None:raise HTTPException(404,'Unknown evaluation action')
     data=await body(request,'evaluation-'+action)
     return await run_in_threadpool(call,engine(request).transition,session_id,result_id,state,data)
@@ -90,3 +90,19 @@ def selection(request:Request,session_id:str):
 async def configure_selection(request:Request,session_id:str):
     data=await body(request,'evaluation-selection')
     return await run_in_threadpool(call,engine(request).configure_selection,session_id,data)
+
+
+@router.get(BASE+'/groups/{group_id}/labs/{lab_id}/composite-progress')
+def composite_scope(request:Request,group_id:str,lab_id:str):
+    return call(service(request).composite_progress,group_id,lab_id)
+
+
+@router.get(BASE+'/sessions/{session_id}/progress-weights')
+def progress_weights(request:Request,session_id:str):
+    return call(service(request).composite.configuration,session_id)
+
+
+@router.post(BASE+'/sessions/{session_id}/progress-weights')
+async def configure_progress_weights(request:Request,session_id:str):
+    data=await body(request,'progress-weights-configure')
+    return await run_in_threadpool(call,service(request).composite.configure,session_id,data)

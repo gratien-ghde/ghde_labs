@@ -74,33 +74,31 @@
   function renderProgress(data){
     if(data.session_id!==sessionId)throw Error('La progression ne correspond pas à cette invitation.');
     const root=$('progress-results');root.replaceChildren();root.hidden=true;
-    $('progress-provider').textContent=data.supported?(data.source==='stored'?'Juice Shop · dernier relevé enregistré':'Juice Shop · progression en direct'):'';
-    if(!data.supported){$('progress-status').textContent='Aucun suivi automatique de progression disponible pour ce laboratoire.';return;}
-    if(data.status!=='collected'||!data.summary){
-      $('progress-status').textContent=progressMessages[data.status]||progressMessages.unavailable;
-      return;
+    $('progress-provider').textContent='Suivi des objectifs · distinct de la note';
+    const status=$('progress-status');
+    if(!data.supported){status.textContent=data.global?.status==='unavailable'?progressMessages.unavailable:'Aucun évaluateur associé à ce parcours.';return;}
+    const labels={ready:'',partial:'Relevé partiel : certains objectifs sont indisponibles.',not_started:'En attente d’évaluation',not_applicable:'Aucun objectif mesurable',incomplete:'Progression globale en attente de mesures.',not_supported:'Suivi non disponible'};
+    const fmt=v=>v==null?'—':Number(v).toLocaleString('fr-FR',{maximumFractionDigits:2})+' %';
+    status.textContent=labels[data.global.status]||'Progression du parcours. Ceci n’est pas une note.';
+    function card(c,title){
+      const div=node('div',undefined,'progress-details composite-progress-card'),head=node('div',undefined,'progress-stat');
+      head.append(node('span',title,'muted'),node('strong',fmt(c.percent)));div.append(head);
+      if(c.percent!=null){const bar=node('progress');bar.max=100;bar.value=c.percent;bar.setAttribute('aria-label',title);div.append(bar);}
+      if(c.title){
+        const unit=c.unit==='criteria'?'critères évalués':'challenges résolus';
+        div.append(node('p',(c.completed==null?'Mesure en attente':c.completed+' / '+c.total+' '+unit)+' · Poids '+fmt(c.weight_percent),'progress-count'));
+      }
+      const msg=labels[c.status]||progressMessages[c.status];if(msg)div.append(node('p',msg,'muted'));
+      if(c.excluded){const excluded=[['désactivés',c.excluded.disabled],['introuvables',c.excluded.missing],['non vérifiés',c.excluded.unknown]].filter(([,n])=>n>0);if(excluded.length)div.append(node('p','Hors du calcul : '+excluded.map(([label,n])=>n+' '+label).join(' · '),'muted'));}
+      if(c.observed_at)div.append(node('small',(c.source==='live'?'Lecture en direct : ':'Dernier relevé enregistré : ')+new Date(c.observed_at).toLocaleString(),'muted'));
+      root.append(div);
     }
-    const s=data.summary;
-    $('progress-status').textContent=(data.source==='stored'?'Dernier relevé enregistré : ':'Dernière actualisation : ')+new Date(data.observed_at).toLocaleString()+' · Observation, pas une note.';
-    const metrics=node('div',undefined,'progress-metrics');
-    const hasAvailable=s.available_count>0;
-    const value=hasAvailable?Math.round(100*s.solved/s.available_count):null;
-    const stats=[
-      ['Challenges résolus',hasAvailable?s.solved+' / '+s.available_count:'—','is-solved'],
-      ['Progression',hasAvailable?value+' %':'—','']
-    ];
-    for(const [label,stat,cls] of stats){
-      const metric=node('div',undefined,'progress-stat'+(cls?' '+cls:''));
-      metric.append(node('span',label,'muted'),node('strong',stat));metrics.append(metric);
-    }
-    root.append(metrics);
-    if(hasAvailable){
-      const bar=node('progress');bar.max=s.available_count;bar.value=s.solved;bar.setAttribute('aria-label','Challenges résolus sur les challenges disponibles');
-      root.append(bar);
-    }else root.append(node('p','Aucun objectif disponible dans le dernier relevé.','muted'));
-    root.append(node('p',s.requested_count+' objectifs demandés · '+s.unsolved+' à réaliser','progress-count'));
-    const issues=[['désactivés',s.disabled],['introuvables',s.missing],['non vérifiés',s.unknown]].filter(([,n])=>n>0);
-    if(issues.length)root.append(node('p','Hors du calcul de progression : '+issues.map(([label,n])=>n+' '+label).join(' · '),'muted'));
+    card(data.global,'Progression globale');
+    for(const c of data.components)card(c,c.title);
+    root.hidden=false;
+    if(data.observation?.status==='collected'&&Array.isArray(data.observation.challenges))renderChallengeDetails(root,data.observation);
+  }
+  function renderChallengeDetails(root,data){
     const details=node('details',undefined,'progress-details');
     const summary=node('summary','Afficher les challenges ('+data.challenges.length+')');
     details.addEventListener('toggle',()=>{summary.textContent=(details.open?'Masquer les challenges':'Afficher les challenges')+' ('+data.challenges.length+')';});
@@ -112,7 +110,7 @@
       if(c.category||c.difficulty)identity.append(node('small',[c.category,c.difficulty?'Difficulté '+c.difficulty+'/6':null].filter(Boolean).join(' · '),'muted'));
       item.append(identity,node('span',challengeStates[c.state]||'Non vérifié','challenge-state state-'+(Object.hasOwn(challengeStates,c.state)?c.state:'unknown')));list.append(item);
     }
-    details.append(list);root.append(details);root.hidden=false;
+    details.append(list);root.append(details);
   }
   async function loadProgress(){
     const panel=$('participant-progress'),refresh=$('progress-refresh');
@@ -122,7 +120,7 @@
     $('progress-results').replaceChildren();$('progress-results').hidden=true;
     $('progress-status').textContent='Chargement de votre progression…';
     try{
-      const data=await api('progress/refresh','participant-progress-refresh',{});
+      const data=await api('composite-progress/refresh','participant-composite-progress-refresh',{});
       if(generation!==progressRequest)return;
       renderProgress(data);
     }catch(error){
@@ -151,17 +149,28 @@
       const latest=data.published_evaluations||[p],currentKeys=new Set(latest.map(x=>JSON.stringify([x.evaluation_id,x.version,x.published_at])));
       $('evaluation-status').textContent=latest.length>1?latest.length+' évaluations publiées':'Résultat publié le '+new Date(p.published_at).toLocaleString()+' · Évaluation n° '+p.version;
       function renderResult(p,target){
-      const metrics=node('div',undefined,'progress-metrics'),score=node('div',undefined,'progress-stat is-solved'),points=node('div',undefined,'progress-stat');
-      const pct=n=>Number(n).toLocaleString('fr-FR',{maximumFractionDigits:2})+' %';
-      score.append(node('span',p.title,'muted'),node('strong',pct(p.score_percent)));
-      points.append(node('span','Points obtenus','muted'),node('strong',p.earned_points+' / '+p.max_points));
+      const partial=p.publication_kind==='partial',value=partial?p.provisional:p;
+      const metrics=node('div',undefined,'progress-metrics'),score=node('div',undefined,partial?'progress-stat':'progress-stat is-solved'),points=node('div',undefined,'progress-stat');
+      const pct=n=>n==null?'—':Number(n).toLocaleString('fr-FR',{maximumFractionDigits:2})+' %';
+      score.append(node('span',p.title+(partial?' · Note provisoire':''),'muted'),node('strong',pct(value?.score_percent)));
+      points.append(node('span',partial?'Points obtenus / barème total':'Points obtenus','muted'),node('strong',(value?.earned_points??'—')+' / '+(value?.max_points??'—')));
       metrics.append(score,points);target.append(metrics);
-      if(p.passed!==null)target.append(node('p',(p.passed?'Objectif atteint':'Objectif non atteint')+' · Seuil '+pct(p.passing_threshold),'muted'));
+      if(partial)target.append(node('p','Résultat intermédiaire publié — note calculée sur le barème complet. Les critères non évalués restent en attente. Aucune note finale ni décision de réussite.','muted'));
+      if(!partial&&p.passed!==null)target.append(node('p',(p.passed?'Objectif atteint':'Objectif non atteint')+' · Seuil '+pct(p.passing_threshold),'muted'));
       if(p.feedback)target.append(node('h3','Retour du formateur'),node('p',p.feedback));
       const details=node('details',undefined,'progress-details'),list=node('ul',undefined,'challenge-list');
+      if(partial){
+        const assessed=p.criteria.filter(c=>c.state==='assessed').length;
+        target.append(node('p',assessed+' / '+p.criteria.length+' critères évalués','muted'));
+        details.open=true;
+      }
       details.append(node('summary','Détail des critères ('+p.criteria.length+')'));
       for(const c of p.criteria){
-        const li=node('li',undefined,'challenge-row');li.append(node('strong',c.title),node('span',c.excluded?'Exclu du barème (désactivé)':(c.earned_points??'—')+' / '+(c.max_points??'—')+' points','muted'));if(c.comment)li.append(node('p',c.comment,'muted'));list.append(li);
+        const li=node('li',undefined,'challenge-row');
+        const pointsText=(c.earned_points??'—')+' / '+(c.max_points??'—')+' points';
+        const text=c.excluded?'Exclu du barème (désactivé)':c.state==='not_assessed'?'Non évalué · '+pointsText:c.state==='assessed'?'Évalué · '+pointsText:pointsText;
+        li.append(node('strong',c.title),node('span',text,c.state==='not_assessed'?'challenge-state state-unknown':c.state==='assessed'?'challenge-state':'muted'));
+        if(c.comment)li.append(node('p',c.comment,'muted'));list.append(li);
       }
       details.append(list);target.append(details);
       }
@@ -183,7 +192,7 @@
         const old=data.published_evaluations?records.filter(entry=>!currentKeys.has(JSON.stringify([entry.evaluation_id,entry.version,entry.published_at]))):(first?records.slice(1):records);
         for(const entry of old){
           const card=node('details',undefined,'progress-details');
-          card.append(node('summary',(data.published_evaluations?entry.title+' · ':'')+'Évaluation n° '+entry.version+' · '+Number(entry.score_percent).toLocaleString('fr-FR')+' % · '+new Date(entry.published_at).toLocaleString()));
+          card.append(node('summary',(data.published_evaluations?entry.title+' · ':'')+'Évaluation n° '+entry.version+' · '+(entry.publication_kind==='partial'?(entry.provisional?.score_percent??'—')+' % (provisoire)':entry.score_percent==null?'—':Number(entry.score_percent).toLocaleString('fr-FR')+' %')+' · '+new Date(entry.published_at).toLocaleString()));
           renderResult(entry,card);items.append(card);
         }
         offset+=records.length;
