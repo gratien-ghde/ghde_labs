@@ -404,12 +404,12 @@
   function evaluationButton(label,fn,disabled=false){
     const b=button(label,fn,disabled);b.dataset.unavailable=String(disabled);return b;
   }
-  function gradeButton(row,sid){
+  function gradeButton(row,sid,reviewRequest=null){
     const manual=row.configuration?.configuration?.evaluator==='manual_rubric';
-    const label=manual?(row.latest?.state==='draft'&&row.latest?.current?'Edit draft':row.latest?.publication_kind==='partial'&&row.latest?.current?'Continue evaluation':'Grade manually'):'Evaluate';
-    return evaluationButton(label,()=>manual?ev.openManual(sid,row.display_name,async result=>{
+    const label=manual?(row.latest?.state==='draft'&&row.latest?.current?'Edit draft':row.latest?.publication_kind==='partial'&&row.latest?.current?'Continue evaluation':reviewRequest?.current?'Evaluate request':'Grade manually'):'Evaluate';
+    return evaluationButton(label,()=>manual?(reviewRequest?.current?openRequest(reviewRequest):ev.openManual(sid,row.display_name,async result=>{
       detailId=sid;evaluationExpanded.set(sid,result.id);await loadScope(true);feedback('Manual draft saved.');
-    },row.evaluation_id):evaluateTargets([sid],row.evaluation_id),row.enabled===false||!!row.error||!row.context_token);
+    },row.evaluation_id)):evaluateTargets([sid],row.evaluation_id),row.enabled===false||!!row.error||!row.context_token);
   }
   function showEvaluation(){
     const panel=$('learning-evaluation-panel'),root=$('learning-evaluation-rows');
@@ -455,7 +455,13 @@
     }
     catch(e){$('learning-evaluation-panel').hidden=false;$('learning-evaluation-title').textContent='Evaluation unavailable';$('learning-evaluation-error').textContent=e.message;}
   }
-  function renderEvaluationHistory(root,row){
+  function evaluatorActionsId(sid,eid){return 'evaluation-actions-'+enc(JSON.stringify([sid,eid]));}
+  function reviewAnchorId(req){return 'evaluation-request-'+enc(req.id);}
+  function scrollToReview(req,requestFirst=false){
+    const target=(requestFirst&&$(reviewAnchorId(req)))||$(evaluatorActionsId(req.session_id,req.evaluation_id));
+    target?.scrollIntoView?.({block:'nearest'});
+  }
+  function renderEvaluationHistory(root,row,requests=[]){
     const statuses=(evaluation?.evaluations||[evaluation]).flatMap(v=>(v?.participants||[]).filter(r=>r.session_id===row.id)
       .map(r=>({...r,evaluator_kind:v.evaluator||r.configuration?.configuration?.evaluator})));
     const hasJuice=!!row.learning?.configuration?.['juice-shop'];
@@ -479,7 +485,7 @@
       histories.set(eid,local);return local;
     }
     const resultPath=id=>ev.base+'/sessions/'+enc(row.id)+'/results/'+enc(id);
-    function publicationActions(target,record,manual){
+    function publicationActions(target,record,manual,reviewRequest=null){
       const partial=!!record.ready_for_partial_publication;
       const complete=record.ready_for_transition&&(record.result?.status||record.status)==='complete';
       const draft=record.state==='draft',validated=record.state==='validated';
@@ -496,6 +502,7 @@
         try{
           await ev.api(resultPath(record.id)+'/'+action,'evaluation-'+action,data);
           await loadScope(true);feedback(message);
+          if(reviewRequest)scrollToReview(reviewRequest,action!=='validate');
         }catch(e){error.textContent=e.message;}
       }
       if(partial&&draft)buttons.append(button('Publish partial result',async()=>{
@@ -520,6 +527,8 @@
     for(const status of statuses){
       const card=el('section',undefined,'rubric-card learning-evaluator-card'),title=status.evaluator_title||status.configuration?.configuration?.title||'Evaluation';
       const kind=status.evaluator_kind,manual=kind==='manual_rubric';
+      const activeRequests=manual?requests.filter(req=>req.session_id===row.id&&req.evaluation_id===status.evaluation_id&&['pending','reviewing'].includes(req.status)):[];
+      const activeRequest=activeRequests.find(req=>req.current);
       const heading=el('div',undefined,'panel-heading');
       heading.append(el('h4',title,'learning-subhead'));
       if(kind)heading.append(chip(manual?'Manual':'Automatic'));
@@ -536,12 +545,14 @@
       if(status.enabled!==false&&status.error)scores.append(el('p',status.error,'diag-error'));
       metrics.append(scores);
       const actions=el('div',undefined,'detail-actions learning-evaluator-actions');
-      if(status.enabled!==false)actions.append(gradeButton(status,row.id));
+      actions.id=evaluatorActionsId(row.id,status.evaluation_id);
+      if(status.enabled!==false)actions.append(gradeButton(status,row.id,activeRequest));
       actions.append(evaluationButton('Configure evaluation',()=>ev.configure(ev.sessionUrl(row.id,status.evaluation_id),title+' — '+row.display_name,
         async()=>{await loadScope(true);feedback('Evaluation rules saved.');}),!status.editable));
       card.append(actions);
       if((kind==='juice_shop'||manual)&&status.enabled!==false&&status.latest&&status.latest.state!=='published')
-        publicationActions(card,status.latest,manual);
+        publicationActions(card,status.latest,manual,activeRequest);
+      for(const req of activeRequests)card.append(reviewCard(req,true,true));
       historyFor(status.evaluation_id,card);section.append(card);
     }
     // Tracking objectives must remain accessible even if evaluation is absent
@@ -705,9 +716,9 @@
     const sid=detailId;
     renderCompositeDetail(root,row);
     renderGradeDetail(root,row);
-    renderEvaluationHistory(root,row);
-    const reviewHistory=el('details',undefined,'learning-artifacts-collapse');
     const requests=detail.review_requests||[];
+    renderEvaluationHistory(root,row,requests);
+    const reviewHistory=el('details',undefined,'learning-artifacts-collapse');
     reviewHistory.append(el('summary','Evaluation request history ('+requests.length+')','learning-subhead'));
     for(const req of requests)reviewHistory.append(reviewCard(req,false));
     root.append(reviewHistory);
@@ -832,18 +843,20 @@
     if(labSelect.value!==req.lab_id){labSelect.value=req.lab_id;await loadScope();}
     if(!scope?.sessions.some(s=>s.id===req.session_id))throw Error('Participant is no longer available.');
     detailId=req.session_id;await loadDetail();
-    $('learning-detail-title').scrollIntoView?.({block:'start'});
     await requestAction(req,'review');
+    scrollToReview(req);
     await ev.openManual(req.session_id,req.display_name,async result=>{
       detailId=req.session_id;evaluationExpanded.set(req.session_id,result.id);
       await loadScope(true);
       feedback('Manual draft saved. Publish the result, then complete the review request.');
+      scrollToReview(req);
     },req.evaluation_id,req);
   }
-  function reviewCard(req,actions=true){
+  function reviewCard(req,actions=true,attached=false){
     const card=el('div',undefined,'rubric-card learning-review-card'),head=el('div',undefined,'panel-heading');
-    head.append(el('strong',req.display_name+' · '+req.title),chip(reviewStates[req.status]||req.status));card.append(head);
-    card.append(el('p',req.group_id+' · '+req.lab_id+' · '+date(req.created_at),'panel-subtitle'));
+    if(attached){card.id=reviewAnchorId(req);card.className+=' learning-review-attached';}
+    head.append(el('strong',attached?'Evaluation request':req.display_name+' · '+req.title),chip(reviewStates[req.status]||req.status));card.append(head);
+    card.append(el('p',(attached?'Requested: ':req.group_id+' · '+req.lab_id+' · ')+date(req.created_at),'panel-subtitle'));
     card.append(el('p',req.criteria.map(c=>c.title).join(' · ')));
     if(req.comment)card.append(el('p',req.comment,'learning-review-comment'));
     const controls=el('div',undefined,'detail-actions');
@@ -855,15 +868,31 @@
     if(req.resolution)card.append(el('p',req.resolution,'learning-review-comment'));
     if(actions&&['pending','reviewing'].includes(req.status)){
       if(!req.current)card.append(el('p','Rubric, assignment or session changed. Cancel and ask for a new request.','diag-error'));
-      controls.append(button('Open evaluation',()=>openRequest(req),!req.current),
-        button('Complete request',async()=>{
+      if(attached&&req.current)card.append(el('p',req.can_complete?
+        'A new published result covers the requested criteria. You can complete this request.':
+        'Publish a new result assessing all requested criteria to complete this request.','panel-subtitle'));
+      if(!attached)controls.append(evaluationButton('Open evaluation',()=>openRequest(req),!req.current));
+      const error=el('p',undefined,'diag-error');error.setAttribute('role','alert');
+      async function finish(action,data,message){
+        error.textContent='';
+        try{
+          await requestAction(req,action,data);
+          if(attached){
+            const target=$(evaluatorActionsId(req.session_id,req.evaluation_id));
+            const notice=el('span',message,'panel-subtitle');notice.setAttribute('role','status');
+            target?.append(notice);scrollToReview(req);
+          }
+        }catch(e){if(!attached)throw e;error.textContent=e.message+' — Refresh the dashboard to reconcile this request.';}
+      }
+      controls.append(evaluationButton('Complete request',async()=>{
           if(!confirm('Close this request against published evaluation #'+req.published_version+'?'))return;
-          await requestAction(req,'complete');
-        },!req.can_complete),
-        button('Cancel request',async()=>{
+          await finish('complete',{},'Evaluation request completed.');
+        },!req.current||!req.can_complete),
+        evaluationButton('Cancel request',async()=>{
           const reason=prompt('Reason shown to the participant:');if(!reason?.trim())return;
-          await requestAction(req,'cancel',{reason:reason.trim()});
+          await finish('cancel',{reason:reason.trim()},'Evaluation request cancelled.');
         }));
+      if(attached)card.append(error);
     }
     card.append(controls);return card;
   }

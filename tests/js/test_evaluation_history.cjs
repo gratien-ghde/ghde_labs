@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const source=fs.readFileSync(path.join(__dirname,'../../src/ghde_labs/web/static/js/learning.js'),'utf8');
-const start=source.indexOf('  function renderEvaluationHistory('),end=source.indexOf('  async function openParticipant(',start);
+const start=source.indexOf('  function evaluatorActionsId('),end=source.indexOf('  async function openParticipant(',start);
 assert(start>=0&&end>start,'Evaluation history renderer not found');
 
 class Element {
@@ -53,7 +53,8 @@ const ev={base:'/api/v1/evaluation',percent:n=>n+' %',sessionUrl:id=>id,async ap
 }};
 const cfg={mode:'instructor_led',revision:7,editable:true,configuration:{'juice-shop':{mode:'selected',keys:['one','two']}}};
 const PROVIDERS={'juice-shop':{label:'Juice Shop',unit:'challenges',exercise:'APPSEC-JUICE-ASSIGNED'}};
-const sandbox={ev,PROVIDERS,scope:{group_id:'group1',lab_id:'GHDE-APPSEC-001'},pedagogy:null,challengeDetails:new WeakMap(),evaluationExpanded:new Map(),evaluationHistoryOpen:new Map(),composite:null,row,root,enc:encodeURIComponent,
+const selectors={'learning-group':{value:'group1'},'learning-lab':{value:'GHDE-APPSEC-001'}};
+const sandbox={ev,PROVIDERS,detailId:null,$:id=>root.all(n=>n.id===id)[0]||selectors[id],scope:{group_id:'group1',lab_id:'GHDE-APPSEC-001'},pedagogy:null,challengeDetails:new WeakMap(),evaluationExpanded:new Map(),evaluationHistoryOpen:new Map(),composite:null,row,root,enc:encodeURIComponent,
   el:(tag,text,cls)=>new Element(tag,text,cls),
   date:v=>v,scoreLabel:r=>r.score_percent+' %',chip:s=>new Element('span',s),
   progressBar:(n,total)=>new Element('progress',n+'/'+total),
@@ -162,7 +163,8 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
   sandbox.composite={participants:[{session_id:row.id,components:[{id:'manual',title:'Manual grading',completed:1,total:3,unit:'criteria'}]}]};
   sandbox.evaluationHistory={results:[{...summary('latest',0),evaluation_id:'juice',title:'Juice grading'},{...summary('older',1),evaluation_id:'manual',title:'Manual grading'}],has_more:true};
   const cards=()=>root.all(n=>n.className.includes('learning-evaluator-card'));
-  const renderCards=()=>{root.replaceChildren();sandbox.renderEvaluationHistory(root,row);};
+  let attachedRequests=[];
+  const renderCards=()=>{root.replaceChildren();sandbox.renderEvaluationHistory(root,row,attachedRequests);};
   renderCards();
   assert.equal(cards().length,2);
   const [juice,report]=cards();
@@ -222,6 +224,67 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
   manual.latest={...manual.latest,state:'published',publication_kind:'partial',ready_for_partial_publication:false,ready_for_transition:false};
   sandbox.evaluation=evaluationViews;renderCards();
   assert(getButton('Continue evaluation',cards()[1]));
+  // Real trainer review card and transitions, mounted next to the correct
+  // evaluator. Other sessions, automatic evaluators and closed history do not
+  // get attached actions. The existing grade button keeps the request context.
+  const reviewStart=source.indexOf('  const reviewPath='),reviewEnd=source.indexOf('  let reviewGeneration=',reviewStart);
+  vm.runInContext(source.slice(reviewStart,reviewEnd),sandbox);
+  const request={id:'review1',session_id:row.id,evaluation_id:'manual',group_id:'group1',lab_id:'GHDE-APPSEC-001',title:'Manual grading',display_name:row.display_name,status:'pending',current:true,can_complete:false,criteria:[{id:'report',title:'Report criterion'}],comment:'Please assess this',artifact_id:'a1',context_token:'m'};
+  const otherSession={...request,id:'review2',session_id:'other'};
+  const otherEvaluator={...request,id:'review3',evaluation_id:'removed'};
+  const closedRequest={...request,id:'review4',status:'completed',can_complete:false};
+  attachedRequests=[request,otherSession,otherEvaluator,closedRequest];
+  sandbox.scope.sessions=[row];
+  manual.latest={id:'latest',status:'complete',state:'draft',current:true,ready_for_partial_publication:true,ready_for_transition:true,provisional:{score_percent:80,earned_points:80,max_points:100}};
+  sandbox.evaluation=evaluationViews;state='draft';autoInterim=true;
+  const savedLoad=sandbox.loadScope;
+  sandbox.loadDetail=async()=>renderCards();
+  let refreshed=0;sandbox.loadReviewRequests=async()=>{refreshed++;};
+  let openedRequest;
+  ev.openManual=async(sid,name,onSaved,eid,req)=>{
+    assert.equal(sid,row.id);assert.equal(eid,'manual');assert.equal(req.id,request.id);
+    openedRequest=req;await onSaved({id:'latest'});
+  };
+  sandbox.loadScope=async()=>{
+    if(state==='published'){
+      manual.latest={...manual.latest,state:'published',publication_kind:'partial',ready_for_partial_publication:false,ready_for_transition:false};
+      request.can_complete=true;request.published_version=2;
+    }
+    renderCards();
+  };
+  ev.api=async(url,action,data)=>{
+    if(action==='evaluation-request-review'||action==='evaluation-request-complete'){
+      assert.equal(url,'/api/v1/evaluation/requests/session1/review1/'+(action.endsWith('review')?'review':'complete'));
+      if(action.endsWith('review'))request.status='reviewing';
+      else{assert(request.can_complete);request.status='completed';}
+      return request;
+    }
+    return oldAPI(url,action,data);
+  };
+  renderCards();
+  const attached=()=>root.all(n=>n.className.includes('learning-review-attached'));
+  assert.equal(attached().length,1);
+  assert(cards()[1].all(n=>n===attached()[0]).length);
+  assert.match(attached()[0].textContent,/Report criterion/);
+  assert.match(attached()[0].textContent,/Please assess this/);
+  assert(getButton('Complete request',attached()[0]).disabled);
+  assert.equal(getButton('Complete request',attached()[0]).dataset.unavailable,'true');
+  await getButton('Edit draft',cards()[1]).click();await tick();
+  assert.equal(request.status,'reviewing');assert.equal(openedRequest.artifact_id,'a1');
+  assert.match(attached()[0].textContent,/In review/);
+  await getButton('Publish partial result',cards()[1]).click();await tick();
+  assert(!getButton('Complete request',attached()[0]).disabled);
+  assert(attached()[0].scrolled);
+  assert.match(attached()[0].textContent,/Published evaluation #2/);
+  await getButton('Complete request',attached()[0]).click();await tick();
+  assert.equal(request.status,'completed');assert.equal(attached().length,0);assert.equal(refreshed,2);
+  assert.match(cards()[1].textContent,/Evaluation request completed/);
+  // A stale request remains visible and cancellable, never completable.
+  request.status='reviewing';request.current=false;request.can_complete=false;
+  renderCards();assert(getButton('Complete request',attached()[0]).disabled);
+  assert.match(attached()[0].textContent,/Rubric, assignment or session changed/);
+  assert(!getButton('Cancel request',attached()[0]).disabled);
+  attachedRequests=[];ev.api=oldAPI;sandbox.loadScope=savedLoad;
   cfg.editable=false;cfg.locked=true;sandbox.evaluation=null;sandbox.evaluationHistory=null;
   renderCards();
   assert.equal(cards().length,1);assert(getButton('Configure challenges').disabled);
@@ -229,5 +292,5 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
   row.withdrawn=true;renderCards();
   assert.equal(root.all(n=>n.tagName==='button'&&n.textContent==='Collect Juice Shop').length,0);
   assert(getButton('Configure challenges').disabled);
-  console.log('PASS: independent evaluator cards, per-evaluator history, shared pagination, assigned scoped controls, locked/withdrawn fallback, and unchanged publication workflow.');
+  console.log('PASS: independent evaluator cards, per-evaluator history, shared pagination, assigned scoped controls, locked/withdrawn fallback, unchanged publication workflow, and attached review requests.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

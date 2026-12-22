@@ -1,5 +1,10 @@
 # Changelog
 
+## Sprint 05.3.6.3.2 — Demande attachée à l’évaluateur
+
+- Learning : affichage de la demande active sous les commandes de publication de l’évaluateur manuel concerné ; retour à la carte après sauvegarde, validation ou publication. Clôture et annulation directement dans cette carte.
+- Règles de clôture et historique inchangés ; aucune nouvelle donnée ou migration.
+
 ## Sprint 05.3.6.3.1 — Publication sans doublons
 
 - Learning : champ Feedback et commandes de publication/validation uniquement dans la carte de chaque évaluateur. Historique consultatif avec notes, critères, preuves et commentaires sauvegardés.

@@ -444,3 +444,5 @@ td { color: #b7c3d5; border-top: 1px solid #202c40; padding: 13px 16px; font-siz
 .learning-review-card { margin: 8px 0; overflow-wrap: anywhere; }
 .learning-review-comment { white-space: pre-wrap; overflow-wrap: anywhere; }
 .learning-review-card .panel-heading { flex-wrap: wrap; }
+
+.learning-review-attached { border-left:3px solid var(--accent); background:var(--panel-soft); scroll-margin:16px; }

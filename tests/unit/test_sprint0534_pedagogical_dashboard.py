@@ -133,7 +133,7 @@ class PedagogicalDashboardTests(unittest.TestCase):
         self.assertIn('challengeToggle',js)
         self.assertIn('aria-expanded',js)
         self.assertIn('listing.open=false;',js)
-        self.assertIn('learning.js?v=053631',self.client.get('/learning').text)
+        self.assertIn('learning.js?v=053632',self.client.get('/learning').text)
         self.assertIn('learning-review-requests',self.client.get('/learning').text)
         self.assertIn('evaluation-requests-unread',self.client.get('/learning').text)
         self.assertNotIn('APPSEC-WEBGOAT-ASSIGNED',js)
