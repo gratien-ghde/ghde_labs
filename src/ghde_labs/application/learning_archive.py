@@ -15,7 +15,10 @@ from zipfile import ZipFile, ZIP_STORED, BadZipFile
 from ..learning.artifacts import _portable_name, _open_file, CHUNK
 from ..learning.evaluation.repository import SCHEMA as EVALUATION_SCHEMA
 from ..learning.evaluation.evaluators.manual import ManualRubricEvaluator, inputs_from_result, referenced_ids, provisional_score
-from ..learning.evaluation.models import exact
+from ..learning.evaluation.models import exact, EvaluationResult
+from ..learning.evaluation.engine import supports_complete_interim, provisional, publication_kind
+from ..learning.manifest import canonical_json
+from .composite_grade import CompositeGradeEngine, SCHEMA as GRADE_SCHEMA, validate_weights
 from ..learning.repository import now
 from ..learning.models import StoredArtifact
 from ..validation import ValidationError
@@ -34,6 +37,10 @@ TABLES = {
     'evaluation_results_v1': ('id',),
     'evaluation_transitions_v1': ('result_id', 'state'),
 }
+V1_TABLES=frozenset(TABLES)
+TABLES['grade_weight_revisions_v1']=('session_id','revision')
+V2_TABLES=frozenset(TABLES)
+TABLES['evaluation_interim_publications_v1']=('result_id',)
 
 
 def _uuid(value):
@@ -52,6 +59,7 @@ def _blob_name(aid):
 def _init(db):
     for sql in EVALUATION_SCHEMA:
         db.execute(sql)
+    db.execute(GRADE_SCHEMA)
 
 
 def _identity(db, sid):
@@ -93,11 +101,16 @@ def export_archive(learning, targets):
             tables={'learning_attempts':attempts,
                     **{name:_rows(db,name,'attempt_id',aids) for name in ('learning_events','learning_artifacts','learning_assessments')},
                     'evaluation_results_v1':results,
-                    'evaluation_transitions_v1':_rows(db,'evaluation_transitions_v1','result_id',[r['id'] for r in results])}
+                    'evaluation_transitions_v1':_rows(db,'evaluation_transitions_v1','result_id',[r['id'] for r in results]),
+                    'grade_weight_revisions_v1':_rows(db,'grade_weight_revisions_v1','session_id',ids),
+                    'evaluation_interim_publications_v1':_rows(db,'evaluation_interim_publications_v1','result_id',[r['id'] for r in results])}
             artifacts=tables['learning_artifacts']
             if sum(len(r) for r in tables.values())>MAX_ROWS or len(artifacts)>MAX_ARTIFACTS or sum(a['size_bytes'] for a in artifacts)>MAX_BYTES:
                 raise ValidationError('Archive exceeds limits (512 MiB of blobs); select fewer participants')
-            manifest={'kind':'ghde-learning-archive','schema_version':1,'exported_at':now(),'sessions':sessions,'tables':tables}
+            version=3 if tables['evaluation_interim_publications_v1'] else 2 if tables['grade_weight_revisions_v1'] else 1
+            if version<3:tables.pop('evaluation_interim_publications_v1')
+            if version==1:tables.pop('grade_weight_revisions_v1')
+            manifest={'kind':'ghde-learning-archive','schema_version':version,'exported_at':now(),'sessions':sessions,'tables':tables}
             raw=json.dumps(manifest,ensure_ascii=False,allow_nan=False).encode('utf-8')
             if len(raw)>MAX_MANIFEST:
                 raise ValidationError('Archive metadata exceeds 32 MiB; select fewer participants')
@@ -127,6 +140,7 @@ def evaluation_history_data(db, sessions):
     transitions=_rows(db,'evaluation_transitions_v1','result_id',[r['id'] for r in results])
     if len(results)+len(transitions)>MAX_ROWS:
         raise ValidationError('Too many evaluation records; select fewer participants')
+    interim_ids={r['result_id'] for r in _rows(db,'evaluation_interim_publications_v1','result_id',[r['id'] for r in results])}
     by_result={}
     for t in transitions:
         by_result.setdefault(t['result_id'],[]).append(t)
@@ -138,9 +152,13 @@ def evaluation_history_data(db, sessions):
             item[key]=json.loads(raw) if raw is not None else None
         item['transitions']=sorted(by_result.get(row['id'],[]),key=lambda t: 0 if t['state']=='validated' else 1)
         item['state']=item['transitions'][-1]['state'] if item['transitions'] else 'draft'
-        interim=provisional_score(item['result']) if item['context']['rule']['configuration']['evaluator']=='manual_rubric' else None
-        item['provisional']=interim
-        item['publication_kind']=('partial' if interim else 'final') if item['state']=='published' else None
+        item['interim_publication']=row['id'] in interim_ids
+        item['provisional']=provisional(item)
+        item['publication_kind']=publication_kind(item)
+        if item['provisional'] is not None:
+            item['result']['passed']=None
+            if item['state']=='published':
+                item['result'].update(score_percent=None,earned_points=None,max_points=None)
         records.append(item)
     return {'kind':'ghde-evaluation-history','schema_version':1,'exported_at':now(),
             'sessions':sessions,'evaluations':records}
@@ -154,6 +172,9 @@ def export_evaluation_history(learning, targets):
         with learning.repository.connect() as db, db:
             db.execute('BEGIN IMMEDIATE'); _init(db)
             history=evaluation_history_data(db,[_identity(db,t['id']) for t in targets])
+            engine=CompositeGradeEngine(learning)
+            history['composite_grades']=[engine.view_in_transaction(db,engine.store.session(db,t['id']),
+                engine.evaluation.catalog.definitions(t['lab_id'])[0]) for t in targets]
             raw=json.dumps(history,ensure_ascii=False,allow_nan=False,indent=2).encode('utf-8')
             if len(raw)>MAX_MANIFEST:
                 raise ValidationError('Evaluation history exceeds 32 MiB; select fewer participants')
@@ -182,13 +203,16 @@ def _load(z):
     def invalid_number(_):
         raise ValidationError('Invalid JSON number')
     m=json.loads(z.read('manifest.json'),object_pairs_hook=unique,parse_constant=invalid_number)
-    if not isinstance(m,dict) or set(m)!= {'kind','schema_version','exported_at','sessions','tables'} or m['kind']!='ghde-learning-archive' or m['schema_version']!=1:
+    if not isinstance(m,dict) or set(m)!= {'kind','schema_version','exported_at','sessions','tables'} or m['kind']!='ghde-learning-archive' or type(m['schema_version']) is not int or m['schema_version'] not in (1,2,3):
         raise ValidationError('Unsupported learning archive format')
     if not isinstance(m['sessions'],list) or not 1<=len(m['sessions'])<=100:
         raise ValidationError('Invalid archived session list')
     tables=m['tables']
-    if not isinstance(tables,dict) or set(tables)!=set(TABLES) or any(not isinstance(v,list) for v in tables.values()):
+    expected_tables=V1_TABLES if m['schema_version']==1 else V2_TABLES if m['schema_version']==2 else set(TABLES)
+    if not isinstance(tables,dict) or set(tables)!=expected_tables or any(not isinstance(v,list) for v in tables.values()):
         raise ValidationError('Invalid archive tables')
+    if m['schema_version']==1:tables['grade_weight_revisions_v1']=[]
+    if m['schema_version']<3:tables['evaluation_interim_publications_v1']=[]
     if sum(len(v) for v in tables.values())>MAX_ROWS:
         raise ValidationError('Too many archive records')
     if any(not isinstance(r,dict) for v in tables.values() for r in v):
@@ -235,6 +259,15 @@ def _validate_rows(db,m):
             _uuid(key[0])
             if key in seen: raise ValidationError('Duplicate archive record')
             seen.add(key)
+    for r in tables['grade_weight_revisions_v1']:
+        token=r['selection_token']
+        if r['session_id'] not in sessions or type(r['revision']) is not int or r['revision']<1 or not isinstance(token,str) or len(token)!=64 or any(c not in '0123456789abcdef' for c in token) or not isinstance(r['created_at'],str):
+            raise ValidationError('Invalid archived grade weight revision')
+        if r['weights_json'] is not None:
+            weights=json.loads(r['weights_json'])
+            if weights is None or canonical_json(weights)!=r['weights_json']:
+                raise ValidationError('Invalid archived grade weights')
+            validate_weights(weights)
     attempts={a['id']:a for a in tables['learning_attempts']}
     results={r['id']:r for r in tables['evaluation_results_v1']}
     for a in attempts.values():
@@ -283,6 +316,19 @@ def _validate_rows(db,m):
                 raise ValidationError('Missing or mismatched archived evaluation evidence')
     transitions=tables['evaluation_transitions_v1']
     keys={(t['result_id'],t['state']) for t in transitions}
+    interim_ids={r['result_id'] for r in tables['evaluation_interim_publications_v1']}
+    for rid in interim_ids:
+        archived=results.get(rid)
+        if not archived or (rid,'published') not in keys or (rid,'validated') in keys:
+            raise ValidationError('Invalid archived complete interim publication')
+        result=json.loads(archived['result_json'])
+        cfg=json.loads(archived['context_json'])['rule']['configuration']
+        if not supports_complete_interim(cfg) or result['status']!='complete' or not archived['evidence_json']:
+            raise ValidationError('Invalid archived complete interim result')
+        checked=EvaluationResult.complete(result['earned_points'],result['max_points'],cfg.get('passing_threshold'),result['criteria'],result['message']).json()
+        if checked!=result:raise ValidationError('Invalid archived interim score')
+        if db.execute("SELECT 1 FROM evaluation_transitions_v1 WHERE result_id=? AND state='validated'",(rid,)).fetchone():
+            raise ValidationError('Archive conflicts with existing final validation')
     for t in transitions:
         if t['result_id'] not in results or t['state'] not in ('validated','published'):
             raise ValidationError('Invalid archive transition')
@@ -292,8 +338,13 @@ def _validate_rows(db,m):
         partial=manual and provisional_score(result) is not None
         if result['status']!='complete' and not (partial and (t['result_id'],'validated') in keys and (t['result_id'],'published') in keys):
             raise ValidationError('Inconsistent archived publication')
-        if t['state']=='published' and (t['result_id'],'validated') not in keys:
+        if t['state']=='published' and t['result_id'] not in interim_ids and (t['result_id'],'validated') not in keys:
             raise ValidationError('Inconsistent archived publication')
+        if t['state']=='published':
+            existing=db.execute("SELECT 1 FROM evaluation_transitions_v1 WHERE result_id=? AND state='published'",(t['result_id'],)).fetchone()
+            existing_interim=db.execute('SELECT 1 FROM evaluation_interim_publications_v1 WHERE result_id=?',(t['result_id'],)).fetchone()
+            if existing and bool(existing_interim)!=(t['result_id'] in interim_ids):
+                raise ValidationError('Archive conflicts with existing publication kind')
     return artifacts
 
 

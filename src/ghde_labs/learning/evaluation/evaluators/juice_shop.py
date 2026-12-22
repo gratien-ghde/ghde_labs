@@ -12,6 +12,7 @@ STATES = ('solved','unsolved','missing','disabled','unknown')
 
 class JuiceShopEvaluator:
     version = '2'
+    allows_interim_publication = True
 
     def validate(self, config):
         if (config['exercise_id'],config['collector_id'],config['objectives']) != (

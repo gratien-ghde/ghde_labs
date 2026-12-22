@@ -28,7 +28,7 @@ footer{max-width:1050px;color:var(--muted);margin:12px auto;font-size:13px}
 @media print{aside,.copy,.back{display:none}main{margin:0;padding:0}.hero{background:white;color:black;border-bottom:1px solid #999}.hero h1,.hero p{color:black}article{border:0;padding:12px;break-before:page}pre{background:#eee;color:black;white-space:pre-wrap}a{color:black}}
 
 .subnav{padding-left:22px;font-size:12px}</style></head>
-<body><aside><div class="brand">GHDE-Labs</div><div class="version">Documentation · 05.3.5.8<br>Baseline fonctionnelle 05.3.5.8</div>
+<body><aside><div class="brand">GHDE-Labs</div><div class="version">Documentation · 05.3.6.2<br>Baseline fonctionnelle 05.3.6.2</div>
 <label for="query">Rechercher dans ce manuel</label><input id="query" type="search" placeholder="Rechercher une rubrique"><div id="results" role="status" hidden></div><nav aria-label="Sommaire"><h2>Votre espace de formation</h2><a href="#doc-docs-user-guide-participant-guide">Guide participant</a><a class="subnav" href="#doc-docs-user-guide-participant-guide-1-accéder-au-lab">1.
 Accéder au lab</a><a class="subnav" href="#doc-docs-user-guide-participant-guide-2-applications-appsec">2.
 Applications APPSEC</a><a class="subnav" href="#doc-docs-user-guide-participant-guide-3-répertoires-de-travail">3.
@@ -38,7 +38,10 @@ Terminal Web</a><a class="subnav" href="#doc-docs-user-guide-participant-guide-5
 Progression et chat</a><a class="subnav" href="#doc-docs-user-guide-participant-guide-7-remettre-son-travail">7.
 Remettre son travail</a><a class="subnav" href="#doc-docs-user-guide-participant-guide-progression-globale-et-progression-par-évaluateur">Progression
 globale et progression par évaluateur</a><a class="subnav" href="#doc-docs-user-guide-participant-guide-résultats-intermédiaires">Résultats
-intermédiaires</a></nav></aside>
+intermédiaires</a><a class="subnav" href="#doc-docs-user-guide-participant-guide-note-globale-du-lab-0536">Note
+globale du lab (05.3.6)</a><a class="subnav" href="#doc-docs-user-guide-participant-guide-publications-juice-shop-en-cours-de-formation-05361">Publications
+Juice Shop en cours de formation (05.3.6.1)</a><a class="subnav" href="#doc-docs-user-guide-participant-guide-améliorer-un-travail-après-une-première-notation-05362">Améliorer
+un travail après une première notation (05.3.6.2)</a></nav></aside>
 <main id="top"><header class="hero"><h1>Manuel participant GHDE-Labs</h1><p>Accéder à son lab, utiliser le terminal et l’éditeur, suivre sa progression et remettre ses travaux. Référence : 18 décembre 2026.</p></header>
 <article id="doc-docs-user-guide-participant-guide" data-label="Guide participant"><h1 id="doc-docs-user-guide-participant-guide-manuel-participant">Manuel
 participant</h1>
@@ -207,10 +210,11 @@ points et commentaires associés à chaque critère sont également visibles
 lorsque le formateur les publie. Plusieurs évaluateurs peuvent être
 affectés ; chaque publication possède son propre résultat et intitulé.
 Une évaluation non publiée ne montre aucune note. Une publication d’un
-évaluateur retiré reste visible comme historique. Aucun total composite
-n’est affiché. La progression et la note sont distinctes : résoudre un
-nouveau challenge actualise la progression, mais la note publiée ne
-change qu'après une nouvelle évaluation validée et publiée par le
+évaluateur retiré reste visible comme historique. La note globale
+pondérée du lab, provisoire ou définitive, apparaît dans Mon évaluation.
+La progression et la note sont distinctes : résoudre un nouveau
+challenge actualise la progression, mais la note publiée ne change
+qu'après une nouvelle évaluation validée et publiée par le
 formateur.</p>
 <p>Pour contacter le formateur : cliquer sur Chat en bas à droite.
 Choisir la conversation privée ou la discussion de groupe si autorisée.
@@ -264,6 +268,50 @@ les notes finales restent inchangées. Les publications successives
 restent accessibles dans l'historique ; une nouvelle publication
 définitive remplace la vue courante mais n'efface pas les résultats
 intermédiaires.</p>
+<h2
+id="doc-docs-user-guide-participant-guide-note-globale-du-lab-0536">Note
+globale du lab (05.3.6)</h2>
+<p>Dans <strong>Mon évaluation</strong>, Actualiser recharge les
+publications du formateur et la note globale du lab. La synthèse indique
+les évaluateurs affectés, leur poids, leur note publiée et leur statut.
+En attente signifie qu'aucune note applicable n'est publiée ; ce n'est
+pas une note de zéro. Une évaluation partielle est explicitement
+provisoire. Tant qu'un évaluateur de poids positif n'a pas de résultat
+définitif applicable, le total reste provisoire ; sans aucun résultat
+pondéré publié, il reste sans note. Les évaluations de poids nul restent
+consultables mais n'entrent pas dans le total. La progression pratique
+mesure l'avancement et peut différer de la note. Les détails et
+l'historique de chaque évaluateur restent accessibles. Une modification
+du barème ou des objectifs peut nécessiter une nouvelle publication ;
+une modification des poids recalcule la note globale.</p>
+<h2
+id="doc-docs-user-guide-participant-guide-publications-juice-shop-en-cours-de-formation-05361">Publications
+Juice Shop en cours de formation (05.3.6.1)</h2>
+<p>Les notes Juice Shop publiées pendant la formation sont signalées
+comme provisoires. La note calcule les points pondérés obtenus sur les
+challenges affectés éligibles ; les challenges non résolus comptent
+zéro. Le détail indique les états Résolu et Non résolu. Même un score de
+100 % peut être provisoire. La note devient définitive lorsque le
+formateur clôture et publie le résultat final, indépendamment du taux de
+challenges résolus. Le portail ne publie pas une note automatiquement à
+la résolution d'un challenge. Cliquer Actualiser dans Mon évaluation
+pour consulter la dernière publication. L'historique conserve chaque
+publication et chaque feedback. La note globale du lab reste provisoire
+tant qu'un évaluateur requis n'a pas de publication finale applicable.
+Il n'y a pas de bouton de clôture participant à ce stade.</p>
+<h2
+id="doc-docs-user-guide-participant-guide-améliorer-un-travail-après-une-première-notation-05362">Améliorer
+un travail après une première notation (05.3.6.2)</h2>
+<p>Le formateur peut publier une note provisoire de votre travail même
+si tous les critères ont été évalués. Dans <strong>Mon
+évaluation</strong>, une grille peut ainsi afficher 100 % de réalisation
+(tous les critères évalués) et une note de 60 % provisoire. Vous pouvez
+améliorer le travail et le remettre à disposition du formateur pour une
+nouvelle notation. Consultez le feedback général et les commentaires
+associés aux critères. Les publications précédentes restent dans
+l'historique. La nouvelle note n'est visible qu'après publication par le
+formateur. La finalisation est une action distincte ; aucune décision de
+réussite n'est affichée tant que la publication reste provisoire.</p>
 <a class="back" href="#top">↑ Retour au début</a></article>
 <footer>GHDE Formation · Documentation locale · 05.3.5.5</footer></main>
 <script>

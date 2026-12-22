@@ -19,6 +19,7 @@ from .learning_archive import (_init, _identity, _rows, _artifact, _uuid,
 from .workspace_export import latest_snapshot, _copy_archive, MAX_EXPORT_BYTES, MAX_EXPORT_ENTRIES
 from . import pedagogical_report as report
 from .composite_progress import CompositeProgressEngine
+from .composite_grade import CompositeGradeEngine
 
 CONTENTS = ('workspace','resources','corrections','evaluations','artifacts')
 
@@ -111,7 +112,23 @@ def _progress_section(progress):
             '<p>'+report.link('evaluations/progress.json','Progression JSON',True)+'</p></section>')
 
 
-def _participant_index(target, folder, snapshots, correction, chosen, records, artifacts, progress=None):
+def _grade_label(grade):
+    g=grade['global']
+    value=g['score_percent'] if g['status']=='final' else g['provisional_score_percent']
+    return _progress_label(value)
+
+
+def _grade_section(grade):
+    if not grade:return ''
+    return ('<h2>Note globale du lab</h2><section class="panel"><p>'+
+            report.esc(_grade_label(grade))+' · '+report.esc(grade['global']['status'])+'</p>'+
+            '<p class="muted">Projection à l’export, uniquement sur les publications actuelles. Les évaluations en attente restent dans le barème global.</p>'+
+            report.plain_table(['Évaluateur','Poids','Note publiée','État','Version'],[
+                (c['title'],_progress_label(c['weight_percent']),_progress_label(c['score_percent']),c['status'],c['version']) for c in grade['components']])+
+            '<p>'+report.link('evaluations/composite-grade.json','Note composite JSON',True)+'</p></section>')
+
+
+def _participant_index(target, folder, snapshots, correction, chosen, records, artifacts, progress=None, grade=None):
     esc=report.esc
     body=['<p>'+report.link('../../index.html','Retour au groupe')+'</p>']
     body.append('<h2>Contenu archivé</h2><section class="panel">')
@@ -134,6 +151,7 @@ def _participant_index(target, folder, snapshots, correction, chosen, records, a
                 [report.link(a['archive_path'][len(folder)+1:],a['name'],True),esc(a['attempt_id']),esc(a['created_at']),esc(a['size_bytes']),esc(a['sha256'])] for a in artifacts]))
     body.append('</section><p class="muted">Les fichiers des participants sont archivés sans exécution. N’ouvrir les livrables que s’ils sont de confiance.</p>')
     body.append(_progress_section(progress))
+    body.append(_grade_section(grade))
     if records:
         last={}
         for r in records:last[r['evaluation_id']]=r
@@ -152,6 +170,9 @@ def export_pedagogical_archive(learning, targets, group_id, lab_id, chosen, corr
         db.execute('BEGIN IMMEDIATE');_init(db)
         sessions=[_identity(db,sid) for sid in ids]
         history=evaluation_history_data(db,sessions) if 'evaluations' in chosen else None
+        grading=CompositeGradeEngine(learning)
+        grades={t['id']:grading.view_in_transaction(db,grading.store.session(db,t['id']),
+                grading.evaluation.catalog.definitions(t['lab_id'])[0]) for t in targets} if history is not None else {}
         if history is not None and len(_json(history))>MAX_MANIFEST:
             raise ValidationError('Evaluation history exceeds 32 MiB; select fewer participants')
         attempts=_rows(db,'learning_attempts','session_id',ids) if 'artifacts' in chosen else []
@@ -215,6 +236,8 @@ def export_pedagogical_archive(learning, targets, group_id, lab_id, chosen, corr
                 if history is not None:
                     prefix=folder+'/evaluations/'
                     record['progression']=progression[sid]
+                    record['composite_grade']=grades[sid]
+                    _write(z,budget,prefix+'composite-grade.json',_json(grades[sid]))
                     _write(z,budget,prefix+'progress.json',_json(progression[sid]))
                     subset={**history,'sessions':[identity],'evaluations':records}
                     _write(z,budget,prefix+'history.json',_json(subset))
@@ -224,7 +247,7 @@ def export_pedagogical_archive(learning, targets, group_id, lab_id, chosen, corr
                     content+=report.evaluation_section(records,artifact_paths)
                     _write(z,budget,prefix+'history.html',report.page('Historique des évaluations',target['display_name']+' · '+target['participant_id']+' · '+lab_id,content))
                     group_rows.extend(report.result_rows(target['participant_id'],records))
-                _write(z,budget,folder+'/index.html',_participant_index(target,folder,record['snapshot'],correction,chosen,records,record['artifacts'],record.get('progression')))
+                _write(z,budget,folder+'/index.html',_participant_index(target,folder,record['snapshot'],correction,chosen,records,record['artifacts'],record.get('progression'),record.get('composite_grade')))
                 manifest['participants'].append(record)
             body=['<p class="muted">Export privé formateur · '+report.esc(timestamp)+' (UTC) · '+report.esc(lab_id)+'</p>']
             body.append('<section class="panel"><h2>Participants</h2><p>'+str(len(targets))+' participant(s) · '+report.esc(', '.join(chosen))+'</p>')
@@ -238,8 +261,12 @@ def export_pedagogical_archive(learning, targets, group_id, lab_id, chosen, corr
             if history is not None:
                 body.append('<h2>Progression globale</h2><p class="muted">Progression composite des objectifs, pas une note.</p>'+report.table(['Participant','Progression','État'],[
                     [report.link(folders[t['id']]+'/index.html',t['display_name']),report.esc(_progress_label(progression[t['id']]['global']['percent'])),report.esc(progression[t['id']]['global']['status'])] for t in targets]))
+                body.append('<h2>Notes globales du lab</h2><p>'+report.link('group-composite-grades.csv','Notes composites CSV',True)+'</p>'+report.table(['Participant','Note globale','État'],[
+                    [report.link(folders[t['id']]+'/index.html',t['display_name']),report.esc(_grade_label(grades[t['id']])),report.esc(grades[t['id']]['global']['status'])] for t in targets]))
+                _write(z,budget,'group-composite-grades.csv',report.csv_text(['Participant','Session','Note définitive (%)','Note provisoire (%)','État','Évaluateurs définitifs','Évaluateurs requis','Révision des poids'],[
+                    (t['participant_id'],t['id'],grades[t['id']]['global']['score_percent'],grades[t['id']]['global']['provisional_score_percent'],grades[t['id']]['global']['status'],grades[t['id']]['global']['final_count'],grades[t['id']]['global']['required_count'],grades[t['id']]['weights_revision']) for t in targets]))
                 _write(z,budget,'group-results.csv',report.csv_text(report.RESULT_HEADERS,group_rows))
-                body.append('<h2>Synthèse des résultats</h2><p>'+report.link('group-results.csv','Télécharger toutes les versions (CSV)',True)+'</p><p class="muted">Dernière version enregistrée et dernière version publiée, par instance. Aucune note composite.</p>')
+                body.append('<h2>Synthèse des résultats</h2><p>'+report.link('group-results.csv','Télécharger toutes les versions (CSV)',True)+'</p><p class="muted">Dernière version enregistrée et dernière version publiée, par instance, séparées de la note composite ci-dessus.</p>')
                 rows=[]
                 for t in targets:
                     grouped={}

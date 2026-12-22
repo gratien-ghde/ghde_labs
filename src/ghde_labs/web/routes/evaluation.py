@@ -106,3 +106,19 @@ def progress_weights(request:Request,session_id:str):
 async def configure_progress_weights(request:Request,session_id:str):
     data=await body(request,'progress-weights-configure')
     return await run_in_threadpool(call,service(request).composite.configure,session_id,data)
+
+
+@router.get(BASE+'/groups/{group_id}/labs/{lab_id}/composite-grades')
+def composite_grades(request:Request,group_id:str,lab_id:str):
+    return call(service(request).composite_grades,group_id,lab_id)
+
+
+@router.get(BASE+'/sessions/{session_id}/grade-weights')
+def grade_weights(request:Request,session_id:str):
+    return call(service(request).grading.configuration,session_id)
+
+
+@router.post(BASE+'/sessions/{session_id}/grade-weights')
+async def configure_grade_weights(request:Request,session_id:str):
+    data=await body(request,'grade-weights-configure')
+    return await run_in_threadpool(call,service(request).grading.configure,session_id,data)

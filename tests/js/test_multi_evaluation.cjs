@@ -80,6 +80,13 @@ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../../src/ghde_labs/web/
   await reopened.find(x=>x.tagName==='form')[0].onsubmit({preventDefault(){}});
   assert.equal(saved,3);
   assert(JSON.parse(calls.at(-1).opts.body).scores.every(c=>c.points===null));
+  await window.GHDEEvaluation.openManual('sid','Participant',()=>{},'report');
+  const full=body.children[0],fullChecks=full.find(x=>x.type==='checkbox'),fullPoints=full.find(x=>x.type==='number');
+  for(let i=0;i<fullChecks.length;i++){fullChecks[i].checked=true;fullChecks[i].onchange();fullPoints[i].value='8';fullPoints[i].oninput();}
+  assert.equal(full.find(x=>x.tagName==='progress')[0].value,3);
+  assert(full.find(x=>x.textContent.includes('Provisional score preview: 80 %')).length);
+  assert(!full.find(x=>x.textContent.includes('Final score preview')).length);
+  full.close();
   await window.GHDEEvaluation.configure('/api/v1/evaluation/sessions/sid/configuration?evaluation_id=report','Rules');
   const edit=body.children[0],editForm=edit.find(x=>x.tagName==='form')[0];
   const titleField=edit.find(x=>x.tagName==='label'&&x.textContent==='Evaluation title')[0].children[0];

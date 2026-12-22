@@ -1,6 +1,6 @@
 # Architecture GHDE-Labs — état de référence
 
-Référence applicative : **Sprint 05.3.5.5**, package `0.3.0.dev0`. Évaluateurs Juice Shop et manuel, archives pédagogiques et historique des publications.
+Référence applicative : **Sprint 05.3.6.2**, package `0.3.0.dev0`. Évaluateurs Juice Shop et manuel, notes et progression composites, archives pédagogiques et historique des publications.
 
 ## 1. Objet et frontière du produit
 

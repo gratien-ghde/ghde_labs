@@ -198,7 +198,7 @@ evaluation:
     mode: manual
 ```
 
-Pour juice_shop : Les identifiants de lab, version, exercice et collecteur doivent correspondre à la définition APPSEC. Les méthodes sont weighted_difficulty (1 à 6), equal (tous à 1) ou custom (poids pour chaque niveau entiers de 1 à 1000). passing_threshold est un pourcentage de 0 à 100 ou null. Les paramètres effectifs sont versionnés par le catalogue et l'affectation dans SQLite ; les modifications dashboard ne changent pas le manifeste. Le calcul utilise une preuve officielle et la sélection individuelle. L’évaluateur composite reste à concevoir. Pas d’évaluation automatique du code, des fichiers ou configurations dans ce sprint ; les collecteurs d'artefacts restent indépendants.
+Pour juice_shop : Les identifiants de lab, version, exercice et collecteur doivent correspondre à la définition APPSEC. Les méthodes sont weighted_difficulty (1 à 6), equal (tous à 1) ou custom (poids pour chaque niveau entiers de 1 à 1000). passing_threshold est un pourcentage de 0 à 100 ou null. Les paramètres effectifs sont versionnés par le catalogue et l'affectation dans SQLite ; les modifications dashboard ne changent pas le manifeste. Le calcul utilise une preuve officielle et la sélection individuelle. Depuis 05.3.6, la note composite utilise les publications des évaluateurs affectés, avec des poids configurables par participant. Pas d’évaluation automatique du code, des fichiers ou configurations dans ce sprint ; les collecteurs d'artefacts restent indépendants.
 
 ### Grille manuelle
 

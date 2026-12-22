@@ -47,6 +47,8 @@ class LearningManagement:
         self.evaluation = EvaluationEngine(learning, collection_factory)
         from .composite_progress import CompositeProgressEngine
         self.composite = CompositeProgressEngine(learning)
+        from .composite_grade import CompositeGradeEngine
+        self.grading = CompositeGradeEngine(learning, self.evaluation)
 
     def refresh_juice_catalogue(self):
         return self.collection_factory().refresh_juice_catalogue()
@@ -59,6 +61,13 @@ class LearningManagement:
         rows=self._scope(group_id,lab_id)
         return {'group_id':group_id,'lab_id':lab_id,'participants':[
             {**self.composite.view(row['id']),'participant_id':row['participant_id'],
+             'display_name':row['display_name'],'withdrawn':bool(row.get('withdrawn'))}
+            for row in rows]}
+
+    def composite_grades(self, group_id, lab_id):
+        rows=self._scope(group_id,lab_id)
+        return {'group_id':group_id,'lab_id':lab_id,'participants':[
+            {**self.grading.view(row['id']),'participant_id':row['participant_id'],
              'display_name':row['display_name'],'withdrawn':bool(row.get('withdrawn'))}
             for row in rows]}
 

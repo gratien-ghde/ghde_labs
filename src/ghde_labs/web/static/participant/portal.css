@@ -120,3 +120,7 @@ footer { text-align: center; color: #8395b0; font-size: 12px; margin: 40px 0; }
 .composite-progress-card .progress-stat span { font-weight: 600; }
 .composite-progress-card progress { margin-top: 10px; }
 .composite-progress-card small { display: block; margin-top: 6px; }
+
+.composite-grade { margin-top:12px; padding:12px; }
+.composite-grade h3 { margin:0 0 8px; }
+.composite-grade .challenge-state { flex-shrink:1; white-space:normal; text-align:right; overflow-wrap:anywhere; }

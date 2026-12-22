@@ -29,7 +29,7 @@ const root=new Element('div');root.root=true;
 const row={id:'session1',display_name:'Participant 1'};
 const ids=['latest','older'];
 let rules={title:'Application Security',scoring:{method:'weighted_difficulty'},passing_threshold:70};
-let state='draft',failOnce=true,postedFeedback='',historyRefreshes=0,partial=false;
+let state='draft',failOnce=true,postedFeedback='',historyRefreshes=0,partial=false,autoInterim=false;
 const calls=[],collections=[],assignments=[],configured=[];
 function summary(id,i){return {id,evaluation_id:'eval',number:2-i,state:id==='latest'?state:'draft',current:true,score_percent:80,status:'complete',created_at:'2026-12-21T11:00:00Z'};}
 function record(id){
@@ -45,7 +45,7 @@ function record(id){
 const ev={base:'/api/v1/evaluation',percent:n=>n+' %',sessionUrl:id=>id,async api(url,action,data){
   calls.push({url,action,data});
   if(action==='evaluation-validate'){assert.equal(state,'draft');state='validated';postedFeedback=data.feedback;return record('latest');}
-  if(action==='evaluation-publish-partial'){assert(partial);assert.equal(state,'draft');assert.equal(data.confirmed,true);state='published';postedFeedback=data.feedback;return record('latest');}
+  if(action==='evaluation-publish-partial'){assert(partial||autoInterim);assert.equal(state,'draft');assert.equal(data.confirmed,true);state='published';postedFeedback=data.feedback;return record('latest');}
   if(action==='evaluation-publish'){assert.equal(state,'validated');assert.equal(data.confirmed,true);state='published';return record('latest');}
   const id=url.split('/').pop();assert(ids.includes(id));
   if(failOnce&&id==='latest'){failOnce=false;throw Error('Temporary failure');}
@@ -102,7 +102,7 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
   assert(details().scrolled);
   assert.match(details().textContent,/Unable to open evaluation: Temporary failure/);
   await getButton('Retry details',details()).click();
-  assert(getButton('Validate result',details()));
+  assert(getButton('Validate final result',details()));
   assert.equal(details().parent.all(n=>n.tagName==='button'&&n.textContent==='Hide details').length,1);
   assert.equal(getButton('Hide details').attributes['aria-expanded'],'true');
   await getButton('Hide details').click();
@@ -112,24 +112,24 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
   await getButton('View details').click();
   assert(!details());
   assert.match(root.textContent,/A newer evaluation exists/);
-  assert(!root.all(n=>n.tagName==='button'&&n.textContent==='Validate result').length);
+  assert(!root.all(n=>n.tagName==='button'&&n.textContent==='Validate final result').length);
   await getButton('View details').click();
   const field=details().all(n=>n.tagName==='textarea')[0];field.value='Browser feedback';
-  await getButton('Validate result',details()).click();await tick();
+  await getButton('Validate final result',details()).click();await tick();
   assert.equal(state,'validated');
-  assert(getButton('Publish result',details()));
-  await getButton('Publish result',details()).click();await tick();
+  assert(getButton('Publish final result',details()));
+  await getButton('Publish final result',details()).click();await tick();
   assert.equal(state,'published');
   assert.equal(historyRefreshes,2);
   assert.match(details().textContent,/Feedback: Browser feedback/);
-  assert(!details().all(n=>n.tagName==='button'&&n.textContent==='Publish result').length);
+  assert(!details().all(n=>n.tagName==='button'&&n.textContent==='Publish final result').length);
   rules={title:'Manual grade',evaluator:'manual_rubric',passing_threshold:70};
   state='draft';sandbox.evaluationExpanded.clear();render();
   await getButton('View details').click();
   assert.match(details().textContent,/Manual rubric/);
   assert.match(details().textContent,/Good documentation/);
   assert.match(details().textContent,/report.txt/);
-  assert(getButton('Validate result',details()));
+  assert(getButton('Validate final result',details()));
   partial=true;state='draft';render();await tick();
   if(!details().all(n=>n.tagName==='button'&&n.textContent==='Publish partial result').length){await getButton('View details',root).click();await tick();}
   assert(getButton('Publish partial result',details()));
@@ -140,7 +140,7 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
   // the existing per-participant history API and partition by stable ID.
   sandbox.evaluationExpanded.clear();sandbox.evaluationHistoryOpen.clear();
   row.learning=cfg;row.state='RUNNING';
-  const automatic={session_id:row.id,evaluation_id:'juice',evaluator_title:'Juice grading',configuration:{configuration:{evaluator:'juice_shop'}},enabled:true,editable:true,latest:{score_percent:20,state:'draft'},context_token:'a'};
+  const automatic={session_id:row.id,evaluation_id:'juice',evaluator_title:'Juice grading',configuration:{configuration:{evaluator:'juice_shop'}},enabled:true,editable:true,latest:{id:'latest',score_percent:20,status:'complete',state:'draft',ready_for_transition:true,ready_for_partial_publication:true,provisional:{score_percent:20,earned_points:1,max_points:5}},context_token:'a'};
   const manual={session_id:row.id,evaluation_id:'manual',evaluator_title:'Manual grading',configuration:{configuration:{evaluator:'manual_rubric'}},enabled:true,editable:true,context_token:'m'};
   const evaluationViews={evaluations:[{evaluator:'juice_shop',participants:[automatic]},{evaluator:'manual_rubric',participants:[manual]}]};
   sandbox.evaluation=evaluationViews;
@@ -152,6 +152,10 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
   renderCards();
   assert.equal(cards().length,2);
   const [juice,report]=cards();
+  assert(getButton('Publish partial result',juice));
+  assert(getButton('Validate final result',juice));
+  assert(!report.all(n=>n.textContent==='Publish partial result'&&n.tagName==='button').length);
+
   assert.match(juice.textContent,/1 \/ 2 challenges/);assert.match(report.textContent,/1\/3 criteria/);
   assert.equal(root.all(n=>n.textContent==='Collect Juice Shop'&&n.tagName==='button').length,1);
   assert.equal(report.all(n=>n.textContent==='Show challenges').length,0);
@@ -181,6 +185,29 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
   ev.api=oldAPI;
   // A locked assignment is read-only and an absent evaluator does not hide
   // the independent objective configuration/observation.
+  autoInterim=true;partial=false;state='draft';
+  sandbox.evaluation=evaluationViews;renderCards();
+  await getButton('Publish partial result',cards()[0]).click();await tick();
+  assert.equal(state,'published');
+  assert(calls.some(c=>c.action==='evaluation-publish-partial'));
+  state='draft';autoInterim=false;
+  sandbox.evaluation=evaluationViews;automatic.latest={...automatic.latest,state:'draft'};renderCards();
+  await getButton('Validate final result',cards()[0]).click();await tick();
+  assert.equal(state,'validated');
+  automatic.latest={...automatic.latest,state:'validated',ready_for_partial_publication:false,ready_for_transition:true};
+  sandbox.evaluation=evaluationViews;renderCards();
+  await getButton('Publish final result',cards()[0]).click();await tick();
+  assert.equal(state,'published');
+  // A fully assessed manual draft must expose both publication modes in its card.
+  state='draft';autoInterim=true;partial=false;
+  manual.latest={id:'latest',status:'complete',state:'draft',current:true,ready_for_partial_publication:true,ready_for_transition:true,provisional:{score_percent:80,earned_points:80,max_points:100}};
+  sandbox.evaluation=evaluationViews;renderCards();
+  assert(getButton('Validate final result',cards()[1]));
+  await getButton('Publish partial result',cards()[1]).click();await tick();
+  assert.equal(state,'published');
+  manual.latest={...manual.latest,state:'published',publication_kind:'partial',ready_for_partial_publication:false,ready_for_transition:false};
+  sandbox.evaluation=evaluationViews;renderCards();
+  assert(getButton('Continue evaluation',cards()[1]));
   cfg.editable=false;cfg.locked=true;sandbox.evaluation=null;sandbox.evaluationHistory=null;
   renderCards();
   assert.equal(cards().length,1);assert(getButton('Configure challenges').disabled);

@@ -55,13 +55,13 @@ def config(r):
 
 def score(r):
     value=r['result']['score_percent']
-    if value is None and r.get('provisional'):
+    if r.get('provisional'):
         return f"{r['provisional']['score_percent']:g} % (provisoire)"
     return '—' if value is None else f'{value:g} %'
 
 
 def status_pass(r):
-    value=r['result']['passed']
+    value=None if r.get('provisional') is not None else r['result']['passed']
     return 'Non déterminé' if value is None else 'Réussi' if value else 'Non réussi'
 
 
@@ -89,7 +89,7 @@ def evaluation_section(records, artifact_paths):
         # A labelled horizontal bar for each successive measured version; unavailable scores stay blank.
         progress=[]
         for r in history:
-            v=r['result']['score_percent']
+            v=(r.get('provisional') or {}).get('score_percent',r['result']['score_percent'])
             bar='<progress class="bar" max="100" value="'+esc(v)+'" aria-label="'+esc(score(r))+'"></progress>' if type(v) in (int,float) and 0<=v<=100 else '—'
             progress.append([esc('#'+str(r['number'])),esc(r['state']),esc(score(r)),'<div class="progress">'+bar+'</div>',esc(r['created_at'])])
         out.append(table(['Version','État','Résultat','Progression','Date (UTC)'],progress))
@@ -137,14 +137,14 @@ def csv_text(headers, rows):
     return out.getvalue().encode('utf-8-sig')
 
 
-RESULT_HEADERS=['Participant','Session','Evaluation ID','Titre','Version','État','Calcul','Score (%)','Points','Maximum','Seuil (%)','Décision','Créé (UTC)','Validé (UTC)','Publié (UTC)','Feedback validation','Message','Result ID','Type de publication','Score provisoire (%)','Points provisoires','Maximum provisoire']
+RESULT_HEADERS=['Participant','Session','Evaluation ID','Titre','Version','État','Calcul','Score (%)','Points','Maximum','Seuil (%)','Décision','Créé (UTC)','Validé (UTC)','Publié (UTC)','Feedback publication / validation','Message','Result ID','Type de publication','Score provisoire (%)','Points provisoires','Maximum provisoire']
 CRITERIA_HEADERS=['Participant','Session','Evaluation ID','Version','Critère ID','Critère','Description','Difficulté','État','Points','Maximum','Exclu','Commentaire','Artefacts','Result ID']
 
 
 def result_rows(participant, records):
     for r in records:
         v=r['result'];cfg=config(r)
-        yield [participant,r['session_id'],r['evaluation_id'],cfg['title'],r['number'],r['state'],v['status'],v['score_percent'],v['earned_points'],v['max_points'],cfg.get('passing_threshold'),status_pass(r),r['created_at'],transition_date(r,'validated'),transition_date(r,'published'),next((t['feedback'] for t in r['transitions'] if t['state']=='validated'),''),v.get('message'),r['id'],r.get('publication_kind'),(r.get('provisional') or {}).get('score_percent'),(r.get('provisional') or {}).get('earned_points'),(r.get('provisional') or {}).get('max_points')]
+        yield [participant,r['session_id'],r['evaluation_id'],cfg['title'],r['number'],r['state'],v['status'],None if r.get('provisional') is not None else v['score_percent'],None if r.get('provisional') is not None else v['earned_points'],None if r.get('provisional') is not None else v['max_points'],cfg.get('passing_threshold'),status_pass(r),r['created_at'],transition_date(r,'validated'),transition_date(r,'published'),next((t['feedback'] for t in r['transitions'] if t['state']=='validated' or r.get('interim_publication') and t['state']=='published'),''),v.get('message'),r['id'],r.get('publication_kind'),(r.get('provisional') or {}).get('score_percent'),(r.get('provisional') or {}).get('earned_points'),(r.get('provisional') or {}).get('max_points')]
 
 
 def criterion_rows(participant, records):

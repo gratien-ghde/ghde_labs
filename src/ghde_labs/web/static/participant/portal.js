@@ -131,6 +131,27 @@
       if(generation===progressRequest)refresh.disabled=false;
     }
   }
+  function renderCompositeGrade(root,grade){
+    if(!grade?.supported)return;
+    const g=grade.global,fmt=v=>v==null?'—':Number(v).toLocaleString('fr-FR',{maximumFractionDigits:2})+' %';
+    const states={final:'Définitive',partial:'Provisoire',pending:'En attente',definition_changed:'Configuration modifiée — nouvelle publication attendue',unavailable:'Indisponible',not_assigned:'Non affecté'};
+    const section=node('section',undefined,'progress-details composite-grade');
+    section.append(node('h3','Note globale du lab'));
+    const metrics=node('div',undefined,'progress-metrics'),score=node('div',undefined,'progress-stat');
+    score.append(node('span',states[g.status]||g.status,'muted'),node('strong',fmt(g.status==='final'?g.score_percent:g.provisional_score_percent)));
+    const ready=node('div',undefined,'progress-stat');
+    ready.append(node('span','Évaluations définitives requises','muted'),node('strong',g.final_count+' / '+g.required_count));
+    metrics.append(score,ready);section.append(metrics);
+    if(g.status!=='final')section.append(node('p','Note en cours — le barème total inclut les évaluations en attente. Aucun résultat définitif tant que toutes les évaluations requises ne sont pas publiées.','muted'));
+    const list=node('ul',undefined,'challenge-list');
+    for(const c of grade.components){
+      const li=node('li',undefined,'challenge-row'),identity=node('div');
+      identity.append(node('strong',c.title),node('small','Poids : '+fmt(c.weight_percent)+(c.weight===0?' · Hors note globale':''),'muted'));
+      li.append(identity,node('span',fmt(c.score_percent)+' · '+(states[c.status]||c.status),'challenge-state'+(c.status==='final'?'': ' state-unknown')));
+      list.append(li);
+    }
+    section.append(list);root.append(section);
+  }
   async function loadEvaluation(){
     const generation=++evaluationRequest,panel=$('participant-evaluation'),root=$('evaluation-results'),refresh=$('evaluation-refresh');
     refresh.disabled=true;
@@ -141,6 +162,7 @@
       root.replaceChildren();
       const p=data.published;
       panel.hidden=false;
+      renderCompositeGrade(root,data.composite_grade);
       const pending=(data.assigned_evaluators||[]).filter(a=>!(data.published_evaluations||[]).some(r=>r.evaluation_id===a.evaluation_id));
       function showPending(){for(const a of pending){
         const card=node('div',undefined,'progress-details');card.append(node('strong',a.title),node('p','En attente d’un résultat publié','muted'));root.append(card);
@@ -150,25 +172,30 @@
       $('evaluation-status').textContent=latest.length>1?latest.length+' évaluations publiées':'Résultat publié le '+new Date(p.published_at).toLocaleString()+' · Évaluation n° '+p.version;
       function renderResult(p,target){
       const partial=p.publication_kind==='partial',value=partial?p.provisional:p;
+      const manual=p.evaluator_kind==='manual_rubric'||(!p.evaluator_kind&&p.criteria.some(c=>['assessed','not_assessed'].includes(c.state)));
       const metrics=node('div',undefined,'progress-metrics'),score=node('div',undefined,partial?'progress-stat':'progress-stat is-solved'),points=node('div',undefined,'progress-stat');
       const pct=n=>n==null?'—':Number(n).toLocaleString('fr-FR',{maximumFractionDigits:2})+' %';
-      score.append(node('span',p.title+(partial?' · Note provisoire':''),'muted'),node('strong',pct(value?.score_percent)));
+      score.append(node('span',p.title+(partial?' · Note provisoire':' · Note définitive'),'muted'),node('strong',pct(value?.score_percent)));
       points.append(node('span',partial?'Points obtenus / barème total':'Points obtenus','muted'),node('strong',(value?.earned_points??'—')+' / '+(value?.max_points??'—')));
       metrics.append(score,points);target.append(metrics);
-      if(partial)target.append(node('p','Résultat intermédiaire publié — note calculée sur le barème complet. Les critères non évalués restent en attente. Aucune note finale ni décision de réussite.','muted'));
+      if(partial)target.append(node('p',manual?(p.criteria.every(c=>c.state==='assessed')?'Tous les critères sont évalués, mais la note reste provisoire. Vous pouvez améliorer votre travail avant la clôture par le formateur. Aucune note finale ni décision de réussite.':'Résultat intermédiaire publié — note calculée sur le barème complet. Les critères non évalués restent en attente. Aucune note finale ni décision de réussite.'):'Résultat intermédiaire publié — challenges non résolus comptés à zéro. La note reste provisoire jusqu’à la clôture par le formateur. Aucune note finale ni décision de réussite.','muted'));
       if(!partial&&p.passed!==null)target.append(node('p',(p.passed?'Objectif atteint':'Objectif non atteint')+' · Seuil '+pct(p.passing_threshold),'muted'));
       if(p.feedback)target.append(node('h3','Retour du formateur'),node('p',p.feedback));
       const details=node('details',undefined,'progress-details'),list=node('ul',undefined,'challenge-list');
-      if(partial){
+      if(partial&&manual){
         const assessed=p.criteria.filter(c=>c.state==='assessed').length;
         target.append(node('p',assessed+' / '+p.criteria.length+' critères évalués','muted'));
+        details.open=true;
+      }else if(partial){
+        const eligible=p.criteria.filter(c=>['solved','unsolved'].includes(c.state)&&!c.excluded);
+        target.append(node('p',eligible.filter(c=>c.state==='solved').length+' / '+eligible.length+' challenges résolus','muted'));
         details.open=true;
       }
       details.append(node('summary','Détail des critères ('+p.criteria.length+')'));
       for(const c of p.criteria){
         const li=node('li',undefined,'challenge-row');
         const pointsText=(c.earned_points??'—')+' / '+(c.max_points??'—')+' points';
-        const text=c.excluded?'Exclu du barème (désactivé)':c.state==='not_assessed'?'Non évalué · '+pointsText:c.state==='assessed'?'Évalué · '+pointsText:pointsText;
+        const text=c.excluded?'Exclu du barème (désactivé)':c.state==='not_assessed'?'Non évalué · '+pointsText:c.state==='assessed'?'Évalué · '+pointsText:c.state==='solved'?'Résolu · '+pointsText:c.state==='unsolved'?'Non résolu · '+pointsText:pointsText;
         li.append(node('strong',c.title),node('span',text,c.state==='not_assessed'?'challenge-state state-unknown':c.state==='assessed'?'challenge-state':'muted'));
         if(c.comment)li.append(node('p',c.comment,'muted'));list.append(li);
       }

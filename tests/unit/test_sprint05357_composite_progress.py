@@ -195,7 +195,7 @@ class CompositeTests(unittest.TestCase):
         self.assertEqual(final['result']['max_points'],100)
         self.assertEqual(final['result']['criteria'][2]['state'],'assessed')
         self.assertEqual(self.composite.view(sid)['global']['percent'],100)
-        self.assertEqual(self.transition('p1',final['id'],'publish-partial',confirmed=True,feedback='').status_code,422)
+        self.assertTrue(self.engine.detail(sid,final['id'])['ready_for_partial_publication'])
         self.publish('p1',final)
         p=self.portal.get(self.path('p1','evaluation')).json()
         self.assertEqual(p['published']['publication_kind'],'final')

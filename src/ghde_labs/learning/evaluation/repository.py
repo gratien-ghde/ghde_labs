@@ -25,6 +25,8 @@ SCHEMA = (
         state TEXT NOT NULL CHECK(state IN ('validated','published')),
         created_at TEXT NOT NULL, actor TEXT NOT NULL, feedback TEXT NOT NULL,
         PRIMARY KEY(result_id,state))""",
+    """CREATE TABLE IF NOT EXISTS evaluation_interim_publications_v1 (
+        result_id TEXT PRIMARY KEY REFERENCES evaluation_results_v1(id) ON DELETE RESTRICT)""",
     """CREATE TABLE IF NOT EXISTS evaluation_archive_origin_v1 (
         result_id TEXT PRIMARY KEY REFERENCES evaluation_results_v1(id) ON DELETE RESTRICT,
         imported_at TEXT NOT NULL)""",
@@ -40,7 +42,9 @@ SCHEMA = (
 SELECT = """SELECT r.*,
     (SELECT created_at FROM evaluation_transitions_v1 WHERE result_id=r.id AND state='validated') AS validated_at,
     (SELECT created_at FROM evaluation_transitions_v1 WHERE result_id=r.id AND state='published') AS published_at,
-    (SELECT feedback FROM evaluation_transitions_v1 WHERE result_id=r.id AND state='validated') AS feedback
+    COALESCE((SELECT feedback FROM evaluation_transitions_v1 WHERE result_id=r.id AND state='validated'),
+              (SELECT feedback FROM evaluation_transitions_v1 WHERE result_id=r.id AND state='published')) AS feedback,
+    EXISTS(SELECT 1 FROM evaluation_interim_publications_v1 WHERE result_id=r.id) AS interim_publication
     FROM evaluation_results_v1 r"""
 
 
@@ -102,6 +106,7 @@ class SQLiteEvaluationStore:
             r[key]=json.loads(data) if data is not None else None
         r['state']='published' if r['published_at'] else 'validated' if r['validated_at'] else 'draft'
         r['feedback']=r['feedback'] or ''
+        r['interim_publication']=bool(r['interim_publication'])
         return r
 
     def append_result(self,db,sid,context,result,evidence):

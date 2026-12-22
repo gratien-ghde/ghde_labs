@@ -28,15 +28,16 @@ footer{max-width:1050px;color:var(--muted);margin:12px auto;font-size:13px}
 @media print{aside,.copy,.back{display:none}main{margin:0;padding:0}.hero{background:white;color:black;border-bottom:1px solid #999}.hero h1,.hero p{color:black}article{border:0;padding:12px;break-before:page}pre{background:#eee;color:black;white-space:pre-wrap}a{color:black}}
 
 .subnav{padding-left:22px;font-size:12px}</style></head>
-<body><aside><div class="brand">GHDE-Labs</div><div class="version">Documentation · 05.3.5.8<br>Baseline fonctionnelle 05.3.5.8</div>
+<body><aside><div class="brand">GHDE-Labs</div><div class="version">Documentation · 05.3.6.2<br>Baseline fonctionnelle 05.3.6.2</div>
 <a href="index.html">← Accueil de la documentation</a><label for="query">Rechercher dans ce manuel</label><input id="query" type="search" placeholder="Rechercher une rubrique"><div id="results" role="status" hidden></div><nav aria-label="Sommaire"><h2>Architecture</h2><a href="#doc-docs-architecture-architecture">Architecture générale</a><a href="#doc-docs-architecture-components">Composants</a><a href="#doc-docs-architecture-data-model">Modèle de données</a><a href="#doc-docs-architecture-session-contract">Cycle de vie</a><a href="#doc-docs-architecture-network-architecture">Réseau et accès</a><a href="#doc-docs-architecture-extensibility">Pédagogie et extensibilité</a><a href="#doc-docs-architecture-interfaces">CLI et API</a><a href="#doc-docs-security-security">Sécurité</a><h2>Conception et évolution</h2><a href="#doc-docs-user-guide-lab-design-guide">Conception de labs</a><a href="#doc-docs-development-documentation">Maintenance documentaire</a><a href="#doc-roadmap">Roadmap</a><a href="#doc-changelog">Changelog</a><h2>Décisions historiques</h2><a href="#doc-docs-architecture-adr-0001">ADR-0001</a><a href="#doc-docs-architecture-adr-0002">ADR-0002</a><a href="#doc-docs-architecture-adr-0003">ADR-0003</a><a href="#doc-docs-architecture-adr-0004">ADR-0004</a></nav></aside>
 <main id="top"><header class="hero"><h1>Architecture technique GHDE-Labs</h1><p>Composants, données, réseau, cycle de vie, conception des labs et extensibilité. Référence : 18 décembre 2026.</p></header>
 <article id="doc-docs-architecture-architecture" data-label="Architecture générale"><p class="label">docs/architecture/ARCHITECTURE.md</p><h1
 id="doc-docs-architecture-architecture-architecture-ghde-labs--état-de-référence">Architecture
 GHDE-Labs — état de référence</h1>
-<p>Référence applicative : <strong>Sprint 05.3.5.5</strong>, package
-<code>0.3.0.dev0</code>. Évaluateurs Juice Shop et manuel, archives
-pédagogiques et historique des publications.</p>
+<p>Référence applicative : <strong>Sprint 05.3.6.2</strong>, package
+<code>0.3.0.dev0</code>. Évaluateurs Juice Shop et manuel, notes et
+progression composites, archives pédagogiques et historique des
+publications.</p>
 <h2
 id="doc-docs-architecture-architecture-1-objet-et-frontière-du-produit">1.
 Objet et frontière du produit</h2>
@@ -810,6 +811,36 @@ une révision de l’instance sans écraser ses barèmes ni notes. L’archive
 pédagogique conserve les résultats et leurs contextes historiques ; une
 sauvegarde SQLite reste nécessaire pour restaurer les sélections/règles
 actives.</p>
+<h2
+id="doc-docs-architecture-data-model-pondérations-de-note-composite-0536">Pondérations
+de note composite (05.3.6)</h2>
+<p><code>grade_weight_revisions_v1</code> : clé primaire (session_id,
+revision), sélection pédagogique de référence, dictionnaire JSON des
+poids (ou null pour les poids égaux), date de révision. Table additive
+créée à la demande. Les révisions restent dans SQLite ; le résultat
+composite est une projection des résultats publiés actuels et ne modifie
+aucun résultat historique. Les archives pédagogiques figent un
+instantané, les backups techniques V2 sauvegardent les révisions
+incluses.</p>
+<h2
+id="doc-docs-architecture-data-model-publications-automatiques-intermédiaires-05361">Publications
+automatiques intermédiaires (05.3.6.1)</h2>
+<p><code>evaluation_interim_publications_v1</code> : clé primaire
+<code>result_id</code>, référence à <code>evaluation_results_v1</code>.
+Une ligne signale une publication intermédiaire d’une évaluation
+complète (automatique, ou manuelle depuis 05.3.6.2), associée à une
+transition <code>published</code> avec feedback et sans transition
+finale <code>validated</code>. Le résultat de calcul complet reste
+immuable. La présence du marqueur distingue une note publiée provisoire
+d'une note finale ; les anciennes publications sans marqueur restent
+interprétées selon leur contrat historique. Le format de backup V3
+inclut cette table lorsque des marqueurs sont présents, V1/V2 restant
+importables.</p>
+<p>Le sprint 05.3.6.2 ne modifie pas le schéma SQLite. Une grille
+manuelle entièrement évaluée et publiée provisoirement réutilise la même
+table de marqueurs. Le calcul historique, les points par critère, les
+commentaires et les preuves restent immuables. Les grilles manuelles
+incomplètes déjà publiées restent compatibles.</p>
 <a class="back" href="#top">↑ Retour au début</a></article><article id="doc-docs-architecture-session-contract" data-label="Cycle de vie"><p class="label">docs/architecture/SESSION-CONTRACT.md</p><h1
 id="doc-docs-architecture-session-contract-contrat-et-cycle-de-vie-des-sessions">Contrat
 et cycle de vie des sessions</h1>
@@ -1247,15 +1278,17 @@ Les versions et références de preuves sont cloisonnées par session et
 identifiant d'évaluation.</p>
 <p>Le portail renvoie <code>published_evaluations</code> (dernier
 résultat publié de chaque instance) et conserve le champ historique
-<code>published</code> pour la compatibilité. Les résultats ne sont pas
-agrégés ; l'export vers un LMS n'est pas implémenté.</p>
+<code>published</code> pour la compatibilité. Les résultats publiés
+applicables sont agrégés par CompositeGradeEngine depuis 05.3.6 ;
+l'export vers un LMS n'est pas implémenté.</p>
 <h2
 id="doc-docs-architecture-extensibility-5-prochains-travaux-prévision-pas-implémenté">5.
 Prochains travaux (prévision, pas implémenté)</h2>
 <ul>
 <li>Évaluateurs automatiques de code, fichiers et configurations :
 retirés de la feuille de route immédiate.</li>
-<li>05.3.5.6 : évaluateur composite.</li>
+<li>05.3.7 : contrat de restitution des notes définitives indépendant du
+LMS.</li>
 <li>05.4/05.5 : bilans, exports, publication avancée, soumission des
 livrables.</li>
 <li>06 : scénario et évaluateurs spécifiques IT/OT à concevoir selon le
@@ -1332,12 +1365,13 @@ ne dispose jamais de <code>score_percent</code>,
 évalués, divisée par la somme des maxima de tous les critères de la
 grille enregistrée) fournit un pourcentage et des points intermédiaires.
 Le champ <code>publication_kind</code> distingue <code>partial</code> et
-<code>final</code> sur les publications. L'API
-<code>publish-partial</code> exige une confirmation explicite, un
-brouillon actuel, au moins un critère évalué et un en attente, une
-preuve vérifiée et une affectation valide ; elle enregistre la
-validation intermédiaire et la publication dans une seule transaction.
-Les actions finales existantes refusent un résultat incomplet.</p>
+<code>final</code> sur les publications. Pour une grille manuelle
+incomplète, l'API <code>publish-partial</code> exige une confirmation
+explicite, un brouillon actuel, au moins un critère évalué et un en
+attente, une preuve vérifiée et une affectation valide ; elle enregistre
+la validation intermédiaire et la publication dans une seule
+transaction. Les actions finales existantes refusent un résultat
+incomplet.</p>
 <p>La reprise d'une publication partielle actuelle crée une nouvelle
 révision à la sauvegarde. La grille affectée reste l'unique source de
 vérité, sans exclusion au niveau de la saisie manuelle. Le retrait d'un
@@ -1367,6 +1401,108 @@ L’historique global de session conserve sa pagination existante ; ses
 résultats sont distribués côté interface dans les cartes
 correspondantes, y compris les évaluateurs historiques. Aucun changement
 d’API ou de stockage.</p>
+<h2 id="doc-docs-architecture-extensibility-note-composite-0536">Note
+composite (05.3.6)</h2>
+<p><code>application/composite_grade.py</code> est une projection de
+notation indépendante de <code>CompositeProgressEngine</code> et des
+collecteurs. Elle résout la sélection actuelle et la publication la plus
+récente pour chaque évaluateur, vérifie le token du contexte (règles et
+objectifs), et n'utilise que les résultats compatibles. Les brouillons
+et validations privées ne contribuent pas. Les publications partielles
+utilisent les points acquis et le barème complet. Le dénominateur est la
+somme de tous les poids positifs, y compris les résultats en attente.
+Les points sont normalisés par barème avant pondération ; un seul
+arrondi final à deux décimales est réalisé. Les états agrégés sont
+<code>not_assigned</code>, <code>pending</code>, <code>partial</code>,
+<code>final</code>. Seul <code>final</code> fournit
+<code>score_percent</code>; <code>partial</code> fournit
+<code>provisional_score_percent</code>. Aucun passage/échec composite
+n'est calculé.</p>
+<p>La table SQLite additive <code>grade_weight_revisions_v1</code>
+(session_id, revision, selection_token, weights_json, created_at)
+conserve les révisions et permet de détecter les modifications
+concurrentes via un token optimiste. Une sélection modifiée invalide les
+poids personnalisés et restaure les poids égaux. La mutation suit le
+verrou de cycle de vie et le régime formateur/autonome existant. Les
+routes formateur sont GET
+<code>/api/v1/evaluation/groups/{group_id}/labs/{lab_id}/composite-grades</code>,
+GET/POST
+<code>/api/v1/evaluation/sessions/{session_id}/grade-weights</code>. Le
+portail renvoie <code>composite_grade</code> dans sa réponse
+d'évaluation authentifiée, sans identifiants de résultats, tokens
+internes, preuves ni brouillons.</p>
+<p>Le rapport pédagogique sauvegarde un instantané du calcul (y compris
+les références de publication et la révision). Le backup technique
+utilise le format V2 lorsqu'il inclut des révisions de poids ; V1 reste
+lisible. Le total n'est pas enregistré comme nouvelle publication
+autonome et peut changer si ses sources ou poids changent. Une future
+intégration LMS devra consommer uniquement le résultat définitif, avec
+une politique de synchronisation et de traçabilité dédiée.</p>
+<h2
+id="doc-docs-architecture-extensibility-finalisation-des-évaluations-automatiques-05361">Finalisation
+des évaluations automatiques (05.3.6.1)</h2>
+<p>Un évaluateur enregistré peut déclarer la capacité
+<code>allows_interim_publication</code> (Juice Shop l'active ; pas de
+changement du calcul ni de la version des règles). Le statut
+<code>complete</code> signale une mesure techniquement exploitable, non
+la fin pédagogique. Afin de conserver le calcul immuable et les archives
+historiques, le moteur crée la table additive
+<code>evaluation_interim_publications_v1</code> et y inscrit
+l'identifiant du résultat pour une publication automatique
+intermédiaire, atomiquement avec une transition <code>published</code>
+et le feedback du formateur. Aucune transition <code>validated</code>
+finale n'est créée. Les anciennes publications manuelles conservent leur
+représentation initiale.</p>
+<p><code>publish-partial</code> reste soumis aux contrôles de contexte,
+dernière version, affectation, intégrité des preuves, confirmation et
+verrou de session existants. Un score calculable de 0 à 100 % est
+publiable provisoirement ; une preuve manquante ou inconnue empêche
+toute publication. La mesure technique calculée reste dans SQLite, mais
+les projections publiées exposent <code>provisional</code>,
+<code>publication_kind=partial</code> et des champs finaux nuls. Les
+brouillons et résultats validés automatiques sont présentés comme
+provisoires jusqu'à la publication finale. Une nouvelle évaluation crée
+un résultat indépendant. La validation finale (<code>validate</code>),
+puis la publication (<code>publish</code>) nécessitent des actions
+formateur distinctes, sans dépendance au nombre de challenges
+résolus.</p>
+<p>Le composite utilise la publication applicable la plus récente, même
+intermédiaire ; un brouillon privé ne modifie pas la note visible. Ni
+l'atteinte de 100 %, ni la disponibilité d'une mesure, ni une nouvelle
+collecte ne publient ou ne finalisent automatiquement une note. Une
+publication finale antérieure sans marqueur intermédiaire reste finale.
+Le backup V3 conserve les marqueurs et vérifie leur cohérence avec les
+transitions ; V1/V2 restent importables. La politique de finalisation
+autonome, qui utilisera ces mêmes contrôles et ce contrat de
+publication, sera définie séparément ; aucune action participant de
+finalisation n'est ajoutée ici.</p>
+<h2
+id="doc-docs-architecture-extensibility-finalisation-des-grilles-manuelles-complètes-05362">Finalisation
+des grilles manuelles complètes (05.3.6.2)</h2>
+<p>L'adaptateur <code>manual_rubric</code> opte lui aussi pour
+<code>allows_interim_publication</code>. Une grille intégralement
+renseignée reste provisoire tant qu'elle n'a pas été publiée
+définitivement. Le moteur réutilise la table
+<code>evaluation_interim_publications_v1</code> et le chemin de
+publication complète intermédiaire de 05.3.6.1, sans modifier la version
+du calcul, le contexte d'évaluation ni le schéma SQLite. Un résultat
+manuel complet provisoire est publié avec le marqueur et une transition
+<code>published</code>, sans transition <code>validated</code> finale ;
+la représentation historique des grilles incomplètes reste inchangée. À
+la reprise, <code>manual_form</code> retrouve les critères et références
+de la dernière publication provisoire applicable, et
+<code>save_manual</code> crée un nouveau résultat immuable après
+contrôle du contexte et de la dernière version. Les résultats publiés,
+leur feedback et leurs preuves ne sont pas modifiés.</p>
+<p>Les projections du portail et des archives exposent la note
+intermédiaire dans <code>provisional</code>, avec
+<code>publication_kind=partial</code> et des champs finaux nuls. Le
+composite compte les points provisoires, mais ne considère pas
+l'évaluateur comme final. La progression manuelle mesure toujours le
+taux de critères évalués : 100 % n'implique pas la finalisation. Les
+sauvegardes V3 conservent le même format de table ; un V3 contenant des
+marqueurs manuels complets nécessite 05.3.6.2 ou ultérieur pour sa
+restauration.</p>
 <a class="back" href="#top">↑ Retour au début</a></article><article id="doc-docs-architecture-interfaces" data-label="CLI et API"><p class="label">docs/architecture/INTERFACES.md</p><h1
 id="doc-docs-architecture-interfaces-interfaces-opérateur-et-http">Interfaces
 opérateur et HTTP</h1>
@@ -2734,9 +2870,11 @@ chaque niveau entiers de 1 à 1000). passing_threshold est un pourcentage
 de 0 à 100 ou null. Les paramètres effectifs sont versionnés par le
 catalogue et l'affectation dans SQLite ; les modifications dashboard ne
 changent pas le manifeste. Le calcul utilise une preuve officielle et la
-sélection individuelle. L’évaluateur composite reste à concevoir. Pas
-d’évaluation automatique du code, des fichiers ou configurations dans ce
-sprint ; les collecteurs d'artefacts restent indépendants.</p>
+sélection individuelle. Depuis 05.3.6, la note composite utilise les
+publications des évaluateurs affectés, avec des poids configurables par
+participant. Pas d’évaluation automatique du code, des fichiers ou
+configurations dans ce sprint ; les collecteurs d'artefacts restent
+indépendants.</p>
 <h3 id="doc-docs-user-guide-lab-design-guide-grille-manuelle">Grille
 manuelle</h3>
 <p>Exemple fourni dans <code>labs/GHDE-OT-001/evaluation.yaml</code> (à
@@ -2816,14 +2954,13 @@ production.</p>
 id="doc-docs-development-documentation-maintenance-de-la-documentation">Maintenance
 de la documentation</h1>
 <h2 id="doc-docs-development-documentation-référence">Référence</h2>
-<p>Documentation et application 05.3.5.5, version Python 0.3.0.dev0.
-Baseline 05.3.4.10 actualisée pour le contrat d’évaluation, Juice Shop
-et la publication. Le contenu décrit le code, les manifestes, les
-schémas, routes, modules, templates, scripts et tests de la version
-livrée. La recette réelle sur votre PC et la validation LAN/production
-restent distinctes. Les ADR antérieurs sont historiques. Les nouvelles
-tables SQLite sont additives ; aucune modification des images
-Docker.</p>
+<p>Documentation et application 05.3.6.2, version Python 0.3.0.dev0.
+Inclut les évaluateurs indépendants, la progression et les notes
+composites. Le contenu décrit le code, les manifestes, les schémas,
+routes, modules, templates, scripts et tests de la version livrée. La
+recette réelle sur votre PC et la validation LAN/production restent
+distinctes. Les ADR antérieurs sont historiques. Les nouvelles tables
+SQLite sont additives ; aucune modification des images Docker.</p>
 <h2 id="doc-docs-development-documentation-lire--mettre-à-jour">Lire /
 mettre à jour</h2>
 <p>Modifier les Markdown dans docs/ (architecture, user-guide,
@@ -2892,14 +3029,14 @@ sauvegardes.</li>
 <a class="back" href="#top">↑ Retour au début</a></article><article id="doc-roadmap" data-label="Roadmap"><p class="label">ROADMAP.md</p><h1 id="doc-roadmap-roadmap--ghde-labs">Roadmap — GHDE-Labs</h1>
 <p><strong>Version du Core :</strong> <code>0.3.0.dev0</code><br />
 <strong>État :</strong> prototype local<br />
-<strong>Mise à jour :</strong> 21 décembre 2026</p>
+<strong>Mise à jour :</strong> 22 décembre 2026</p>
 <p>Les sprints sont réalisés progressivement, sans date de livraison
 imposée. Les critères de sécurité de
 <code>docs/security/SECURITY.md</code> restent obligatoires avant toute
 exposition à des utilisateurs non fiables ou toute
 commercialisation.</p>
-<h2 id="doc-roadmap-baseline-05355--évaluations-pratiques">Baseline
-05.3.5.5 — Évaluations pratiques</h2>
+<h2 id="doc-roadmap-baseline-05362--évaluations-pratiques">Baseline
+05.3.6.2 — Évaluations pratiques</h2>
 <ul class="task-list">
 <li><label><input type="checkbox" checked="" />Actualiser l'architecture
 et les guides utilisateurs à partir du dépôt.</label></li>
@@ -2934,8 +3071,21 @@ sélectives.</label></li>
 <li><label><input type="checkbox" checked="" />05.3.5.7 — Progression
 individuelle et composite avec pondérations indépendantes des
 notes.</label></li>
-<li><label><input type="checkbox" />05.3.5.8 — Évaluation composite avec
-pondérations et publication.</label></li>
+<li><label><input type="checkbox" checked="" />05.3.5.8 — Organisation
+des cartes des évaluateurs.</label></li>
+<li><label><input type="checkbox" checked="" />05.3.6 — Note composite
+pondérée fondée sur les publications, portail et archives.</label></li>
+<li><label><input type="checkbox" checked="" />05.3.6.1 — Publications
+automatiques intermédiaires et clôture pédagogique
+explicite.</label></li>
+<li><label><input type="checkbox" checked="" />05.3.6.2 — Publication
+provisoire des grilles manuelles complètes et reprise après amélioration
+du travail.</label></li>
+<li><label><input type="checkbox" />Politique de finalisation
+autonome/commerciale (à définir avant commercialisation).</label></li>
+<li><label><input type="checkbox" />05.3.7 — Contrat de restitution de
+la note pratique définitive, indépendant du LMS et prêt pour un futur
+export Moodle.</label></li>
 <li><label><input type="checkbox" />05.4 — Bilans, exports et
 publication avancée (validation/publication individuelle déjà livrées en
 05.3.5.2).</label></li>
@@ -3230,6 +3380,61 @@ network with two devices and controlled containment checks.</label></li>
 persistence of educational results across reprovision.</li>
 </ul>
 <a class="back" href="#top">↑ Retour au début</a></article><article id="doc-changelog" data-label="Changelog"><p class="label">CHANGELOG.md</p><h1 id="doc-changelog-changelog">Changelog</h1>
+<h2
+id="doc-changelog-sprint-05362--grilles-manuelles-complètes-provisoires">Sprint
+05.3.6.2 — Grilles manuelles complètes provisoires</h2>
+<ul>
+<li>Publish partial result reste disponible lorsque tous les critères
+sont évalués, indépendamment du score. Les notes provisoires ne
+déclenchent pas de décision de réussite.</li>
+<li>Continue evaluation reprend les points, commentaires et références
+d’artefacts ; la sauvegarde et chaque publication préservent les
+anciennes versions.</li>
+<li>Les actions de publication et de validation finale sont accessibles
+dans la carte de l’évaluateur manuel. Le portail distingue 100 % de
+critères évalués et une note encore provisoire.</li>
+<li>Réutilisation des marqueurs de publication complète et du backup V3
+; aucun nouveau schéma SQLite, changement de calcul, Docker ou
+reprovisionnement.</li>
+</ul>
+<h2
+id="doc-changelog-sprint-05361--finalisation-des-évaluations-automatiques">Sprint
+05.3.6.1 — Finalisation des évaluations automatiques</h2>
+<ul>
+<li>Juice Shop calcule une mesure provisoire et permet autant de
+publications intermédiaires que nécessaire, même à 0 % ou 100 %. La
+clôture explicite valide puis publie la note finale, indépendamment de
+la résolution complète des challenges.</li>
+<li>Actions et feedback accessibles directement dans la carte de
+l’évaluateur et dans les détails du dernier résultat.</li>
+<li>Marqueur de publication automatique intermédiaire immuable, sans
+validation finale ; les projections participant et composite n’exposent
+pas de note finale ou de décision pour un résultat partiel.</li>
+<li>Archives lisibles et backup technique V3 préservent les publications
+intermédiaires ; V1/V2 restent importables. Publications historiques
+préservées.</li>
+<li>Pas de nouvel acteur de finalisation automatique ou participant ;
+pas de dépendance Moodle, changement de calcul, rebuild Docker ou
+reprovisionnement.</li>
+</ul>
+<h2 id="doc-changelog-sprint-0536--évaluation-composite">Sprint 05.3.6 —
+Évaluation composite</h2>
+<ul>
+<li>Note globale du lab distincte de la progression ; pondérations
+versionnées par affectation de participant. Poids égaux par défaut, zéro
+hors note globale.</li>
+<li>Calcul à partir des seules publications compatibles, note provisoire
+sur le poids total jusqu’à publication définitive de tous les
+évaluateurs requis. Aucun brouillon ne contribue.</li>
+<li>Synthèses du groupe, détail formateur et portail participant :
+notes, poids et statuts par évaluateur.</li>
+<li>Instantané HTML/JSON/CSV dans l’archive pédagogique, export JSON
+historique enrichi et backup technique V2 compatible avec l’import
+V1.</li>
+<li>Table SQLite additive, aucune reconstruction Docker ni migration
+manuelle. Pas de connecteur Moodle, ni publication composite
+autonome.</li>
+</ul>
 <h2
 id="doc-changelog-sprint-05358--cartes-des-évaluateurs-dans-learning">Sprint
 05.3.5.8 — Cartes des évaluateurs dans Learning</h2>

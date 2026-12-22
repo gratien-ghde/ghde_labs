@@ -1,6 +1,6 @@
 # Documentation GHDE-Labs
 
-**Référence : Sprint 05.3.5.5 (code et documentation).** Package Python : `0.3.0.dev0`. Date de référence : 21 décembre 2026.
+**Référence : Sprint 05.3.6.2 (code et documentation).** Package Python : `0.3.0.dev0`. Date de référence : 22 décembre 2026.
 
 Cette documentation décrit l'archive de référence fournie par GHDE Formation, pas une architecture de production hypothétique. Les guides sont utilisables hors Moodle. Le prototype est réservé à un environnement maîtrisé.
 

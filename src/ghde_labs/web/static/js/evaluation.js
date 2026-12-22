@@ -176,7 +176,7 @@
       if(!done.length){preview.textContent='No score yet — assess at least one criterion.';return;}
       const max=rows.reduce((n,r)=>n+r.criterion.max_points,0);
       const cents=done.reduce((n,r)=>n+Math.round(Number(r.points.value)*100),0);
-      preview.textContent=(done.length===rows.length?'Final score preview: ':'Provisional score preview: ')+percent(Math.round(cents*100/max)/100)+' · '+cents/100+' / '+max+' points'+(done.length===rows.length?'':' · Pending criteria earn no points yet; the full rubric remains the denominator.');
+      preview.textContent='Provisional score preview: '+percent(Math.round(cents*100/max)/100)+' · '+cents/100+' / '+max+' points'+(done.length===rows.length?' · All criteria assessed; publish an interim or final result separately.':' · Pending criteria earn no points yet; the full rubric remains the denominator.');
     }
     update();
     const save=el('button','Save draft','action-button primary');save.type='submit';
@@ -193,7 +193,7 @@
       catch(e){feedback.textContent=e.message;}finally{busy=false;save.disabled=cancel.disabled=false;}
     };
     const buttons=el('div',undefined,'detail-actions');buttons.append(save,cancel);
-    form.append(el('p',data.draft?'Resume the latest evaluation. Saving creates a new draft revision; previously published results stay unchanged.':'Create a new draft. Validate and publish separately.','panel-subtitle'),
+    form.append(el('p',data.draft?'Resume the latest evaluation. Saving creates a new draft revision; previously published results stay unchanged.':'Create a new draft. Publish an interim result or validate and publish the final result separately.','panel-subtitle'),
       el('p','Check only criteria already assessed. Zero is an assessed score; unchecked criteria remain pending. To change the assigned rubric, use Configure evaluation.','panel-subtitle'),fields,completion,
       el('p',data.truncated?'Showing latest 500 artifacts plus previous draft references.':'Artifacts are optional; only previously collected files for this participant are listed.','panel-subtitle'),feedback,buttons);
     const d=dialog('Manual evaluation — '+data.configuration.title+' — '+name,form);d.addEventListener('cancel',e=>{if(busy)e.preventDefault();});

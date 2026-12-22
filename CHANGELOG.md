@@ -1,5 +1,28 @@
 # Changelog
 
+## Sprint 05.3.6.2 — Grilles manuelles complètes provisoires
+
+- Publish partial result reste disponible lorsque tous les critères sont évalués, indépendamment du score. Les notes provisoires ne déclenchent pas de décision de réussite.
+- Continue evaluation reprend les points, commentaires et références d’artefacts ; la sauvegarde et chaque publication préservent les anciennes versions.
+- Les actions de publication et de validation finale sont accessibles dans la carte de l’évaluateur manuel. Le portail distingue 100 % de critères évalués et une note encore provisoire.
+- Réutilisation des marqueurs de publication complète et du backup V3 ; aucun nouveau schéma SQLite, changement de calcul, Docker ou reprovisionnement.
+
+## Sprint 05.3.6.1 — Finalisation des évaluations automatiques
+
+- Juice Shop calcule une mesure provisoire et permet autant de publications intermédiaires que nécessaire, même à 0 % ou 100 %. La clôture explicite valide puis publie la note finale, indépendamment de la résolution complète des challenges.
+- Actions et feedback accessibles directement dans la carte de l’évaluateur et dans les détails du dernier résultat.
+- Marqueur de publication automatique intermédiaire immuable, sans validation finale ; les projections participant et composite n’exposent pas de note finale ou de décision pour un résultat partiel.
+- Archives lisibles et backup technique V3 préservent les publications intermédiaires ; V1/V2 restent importables. Publications historiques préservées.
+- Pas de nouvel acteur de finalisation automatique ou participant ; pas de dépendance Moodle, changement de calcul, rebuild Docker ou reprovisionnement.
+
+## Sprint 05.3.6 — Évaluation composite
+
+- Note globale du lab distincte de la progression ; pondérations versionnées par affectation de participant. Poids égaux par défaut, zéro hors note globale.
+- Calcul à partir des seules publications compatibles, note provisoire sur le poids total jusqu’à publication définitive de tous les évaluateurs requis. Aucun brouillon ne contribue.
+- Synthèses du groupe, détail formateur et portail participant : notes, poids et statuts par évaluateur.
+- Instantané HTML/JSON/CSV dans l’archive pédagogique, export JSON historique enrichi et backup technique V2 compatible avec l’import V1.
+- Table SQLite additive, aucune reconstruction Docker ni migration manuelle. Pas de connecteur Moodle, ni publication composite autonome.
+
 ## Sprint 05.3.5.8 — Cartes des évaluateurs dans Learning
 
 - Sous Participant history, Composite progress précède Evaluation. Chaque évaluateur regroupe ses commandes, son résultat et son historique repliable.

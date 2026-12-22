@@ -75,3 +75,13 @@ Les révisions de grille et résultats restent dans les tables evaluation_*_v1. 
 ### Sélection des évaluateurs
 
 `evaluation_selection_revisions_v1` : clé (session_id, evaluation_id, revision), état enabled et date. Une modification ajoute une révision de l’instance sans écraser ses barèmes ni notes. L’archive pédagogique conserve les résultats et leurs contextes historiques ; une sauvegarde SQLite reste nécessaire pour restaurer les sélections/règles actives.
+
+## Pondérations de note composite (05.3.6)
+
+`grade_weight_revisions_v1` : clé primaire (session_id, revision), sélection pédagogique de référence, dictionnaire JSON des poids (ou null pour les poids égaux), date de révision. Table additive créée à la demande. Les révisions restent dans SQLite ; le résultat composite est une projection des résultats publiés actuels et ne modifie aucun résultat historique. Les archives pédagogiques figent un instantané, les backups techniques V2 sauvegardent les révisions incluses.
+
+## Publications automatiques intermédiaires (05.3.6.1)
+
+`evaluation_interim_publications_v1` : clé primaire `result_id`, référence à `evaluation_results_v1`. Une ligne signale une publication intermédiaire d’une évaluation complète (automatique, ou manuelle depuis 05.3.6.2), associée à une transition `published` avec feedback et sans transition finale `validated`. Le résultat de calcul complet reste immuable. La présence du marqueur distingue une note publiée provisoire d'une note finale ; les anciennes publications sans marqueur restent interprétées selon leur contrat historique. Le format de backup V3 inclut cette table lorsque des marqueurs sont présents, V1/V2 restant importables.
+
+Le sprint 05.3.6.2 ne modifie pas le schéma SQLite. Une grille manuelle entièrement évaluée et publiée provisoirement réutilise la même table de marqueurs. Le calcul historique, les points par critère, les commentaires et les preuves restent immuables. Les grilles manuelles incomplètes déjà publiées restent compatibles.

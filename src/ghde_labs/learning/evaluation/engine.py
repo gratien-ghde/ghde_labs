@@ -15,19 +15,50 @@ def settings_of(config):
     return {k:config[k] for k in (('criteria','passing_threshold') if config['evaluator']=='manual_rubric' else ('scoring','passing_threshold'))}
 
 
+def supports_complete_interim(config):
+    """Registered evaluators explicitly opting in can publish complete measurements provisionally."""
+    try:return getattr(adapter(config['evaluator']), 'allows_interim_publication', False)
+    except ValidationError:return False
+
+
 def provisional(record):
-    return provisional_score(record['result']) if record['context']['rule']['configuration']['evaluator']=='manual_rubric' else None
+    config=record['context']['rule']['configuration']
+    result=record['result']
+    if config['evaluator']=='manual_rubric' and result['status']!='complete':
+        return provisional_score(result)
+    if supports_complete_interim(config) and result['status']=='complete' and (
+            record['state']!='published' or record.get('interim_publication',False)):
+        return {k:result[k] for k in ('score_percent','earned_points','max_points')}
+    return None
+
+
+def publication_kind(record):
+    return ('partial' if provisional(record) is not None else 'final') if record['state']=='published' else None
 
 
 def summary(record, context=None):
     if record is None:return None
-    r=record['result']
+    r=record['result'];interim=provisional(record)
+    values={k:r[k] for k in ('status','earned_points','max_points','score_percent','passed','message')}
+    if interim is not None:
+        values['passed']=None
+        if record['state']=='published':
+            values.update(score_percent=None,earned_points=None,max_points=None)
     return {**{k:record[k] for k in ('id','number','evaluation_id','state','created_at','validated_at','published_at')},
-            **{k:r[k] for k in ('status','earned_points','max_points','score_percent','passed','message')},
+            **values,
             'title':record['context']['rule']['configuration']['title'],
             'passing_threshold':record['context']['rule']['configuration']['passing_threshold'],
             'current':context is not None and record['context']['token']==context['token'],
-            'provisional':provisional(record),'publication_kind':('partial' if provisional(record) else 'final') if record['state']=='published' else None}
+            'provisional':interim,'publication_kind':publication_kind(record)}
+
+
+def present_record(record, readiness=None):
+    """Keep immutable measured points in storage but withhold final fields in
+    published interim API projections (for trainer as well as participant)."""
+    out={**record,**(readiness or {}),'publication_kind':publication_kind(record),'provisional':provisional(record)}
+    if out['provisional'] is not None and record['state']=='published':
+        out['result']={**record['result'],'score_percent':None,'earned_points':None,'max_points':None,'passed':None}
+    return out
 
 
 class EvaluationEngine:
@@ -209,11 +240,14 @@ class EvaluationEngine:
                         ctx,editable,error=self._context(db,row,manifest,definition)
                     except (ValueError,OSError) as exc:error=str(exc)
                     latest=self.store.latest(db,row['id'],eid)
+                    latest_summary=summary(latest,ctx if active else None)
+                    if latest and supports_complete_interim(cfg):
+                        latest_summary.update(self._publication_readiness(db,row['id'],latest,ctx if active else None,error,latest))
                     result.append({'session_id':row['id'],'participant_id':row['participant_id'],
                         'display_name':item['display_name'],'session_state':row['state'],'withdrawn':bool(item.get('withdrawn')),
                         'evaluation_id':eid,'evaluator_title':ctx['rule']['configuration']['title'] if ctx else cfg['title'],'enabled':active,
                         'configuration':ctx['rule'] if ctx else None,'context_token':ctx['token'] if ctx else None,
-                        'editable':editable,'error':error,'latest':summary(latest,ctx if active else None),
+                        'editable':editable,'error':error,'latest':latest_summary,
                         'published':summary(self.store.published(db,row['id'],eid),ctx if active else None)})
                 views.append({'supported':True,'participants':result,'title':self._rule(db,manifest)['configuration']['title'],
                               'evaluation_id':eid,'evaluator':cfg['evaluator']})
@@ -272,31 +306,34 @@ class EvaluationEngine:
                 row=self.store.session(db,sid)
                 current_context,_,context_error=self._context(db,row,self._manifest(row['lab_id'],record['evaluation_id']))
             except (ValueError,OSError) as exc:context_error=str(exc)
-            is_current=current_context is not None and current_context['token']==record['context']['token']
-            latest=self.store.latest(db,sid,record['evaluation_id'])
-            reason=None
-            if record['state']=='published':
-                reason='This result has already been published.'
-            elif db.execute('SELECT 1 FROM evaluation_archive_origin_v1 WHERE result_id=?',(rid,)).fetchone():
-                reason='Imported historical evaluation; evaluate again before validation or publication.'
-            elif self.store.withdrawn(db,sid):
-                reason='This lab assignment has been withdrawn.'
-            elif context_error:
-                reason=context_error
-            elif not is_current:
-                reason='Evaluation rules or assigned objectives changed. Evaluate again.'
-            elif latest['id']!=rid:
-                reason='A newer evaluation exists. Open the latest result.'
-            elif not self._fresh_evidence(db,sid,record):
-                reason='Evidence or deployment changed. Evaluate again.'
-            interim=provisional(record)
-            partial_ready=reason is None and interim is not None and record['state']=='draft'
-            if reason is None and record['result']['status']!='complete':
-                reason=record['result'].get('message') or 'Incomplete evaluation. Evaluate again.'
-            return {**record,'current':is_current,'ready_for_transition':reason is None,
-                    'ready_for_partial_publication':partial_ready,'provisional':interim,
-                    'publication_kind':('partial' if interim else 'final') if record['state']=='published' else None,
-                    'transition_block_reason':reason}
+            return present_record(record,self._publication_readiness(db,sid,record,current_context,context_error))
+
+    def _publication_readiness(self,db,sid,record,context,context_error=None,latest=None):
+        rid=record['id']
+        is_current=context is not None and context['token']==record['context']['token']
+        latest=latest or self.store.latest(db,sid,record['evaluation_id'])
+        reason=None
+        if record['state']=='published':
+            reason='This result has already been published.'
+        elif db.execute('SELECT 1 FROM evaluation_archive_origin_v1 WHERE result_id=?',(rid,)).fetchone():
+            reason='Imported historical evaluation; evaluate again before validation or publication.'
+        elif self.store.withdrawn(db,sid):
+            reason='This lab assignment has been withdrawn.'
+        elif context_error:
+            reason=context_error
+        elif not is_current:
+            reason='Evaluation rules or assigned objectives changed. Evaluate again.'
+        elif latest['id']!=rid:
+            reason='A newer evaluation exists. Open the latest result.'
+        elif not self._fresh_evidence(db,sid,record):
+            reason='Evidence or deployment changed. Evaluate again.'
+        interim=provisional(record)
+        partial_ready=reason is None and interim is not None and record['state']=='draft'
+        if reason is None and record['result']['status']!='complete':
+            reason=record['result'].get('message') or 'Incomplete evaluation. Evaluate again.'
+        return {'current':is_current,'ready_for_transition':reason is None,
+                'ready_for_partial_publication':partial_ready,'provisional':interim,
+                'publication_kind':publication_kind(record),'transition_block_reason':reason}
 
     def _manual_evidence(self,db,sid,result,verify=False):
         artifacts=[]
@@ -452,7 +489,7 @@ class EvaluationEngine:
         partial=state=='partial_published'
         if partial:
             if not record['ready_for_partial_publication'] or not record['evidence']:
-                raise ValidationError('Partial publication requires a current manual draft with assessed and pending criteria')
+                raise ValidationError('Partial publication requires a current draft with a publishable intermediate score')
         elif record['result']['status']!='complete' or not record['evidence']:
             raise ValidationError('Incomplete evaluation cannot be validated or published')
         config=record['context']['rule']['configuration'];evidence=record['evidence']
@@ -480,23 +517,29 @@ class EvaluationEngine:
                     if verified!=record['evidence'] or calculated!=record['result']:
                         raise ValidationError('Manual evaluation or evidence changed; reassess')
                 if partial:
-                    # Atomically publish the intermediate measurement. The stored
-                    # incomplete result remains immutable with no final score.
+                    # Preserve the measured result; a complete interim publication
+                    # is explicitly marked and does not imply final validation.
                     if provisional(record) is None:raise ValidationError('No intermediate score available')
-                    self.store.transition(db,rid,'validated',feedback)
-                    self.store.transition(db,rid,'published')
+                    if record['result']['status']=='complete' and supports_complete_interim(config):
+                        db.execute('INSERT INTO evaluation_interim_publications_v1 VALUES (?)',(rid,))
+                        self.store.transition(db,rid,'published',feedback)
+                    else:
+                        # Legacy manual partial format stays compatible.
+                        self.store.transition(db,rid,'validated',feedback)
+                        self.store.transition(db,rid,'published')
                 else:self.store.transition(db,rid,state,feedback)
-                return self.store.detail(db,sid,rid)
+                updated=self.store.detail(db,sid,rid)
+                return present_record(updated)
 
     @staticmethod
     def _participant_result(record):
-        result=record['result'];cfg=record['context']['rule']['configuration']
+        result=record['result'];cfg=record['context']['rule']['configuration'];interim=provisional(record)
         return {
             'evaluation_id':record['evaluation_id'],'title':cfg['title'],'version':record['number'],'published_at':record['published_at'],
-            'score_percent':result['score_percent'],'earned_points':result['earned_points'],
-            'max_points':result['max_points'],'passing_threshold':cfg['passing_threshold'],
-            'passed':result['passed'],'feedback':record['feedback'],
-            'publication_kind':'partial' if provisional(record) else 'final','provisional':provisional(record),
+            'score_percent':None if interim is not None else result['score_percent'],'earned_points':None if interim is not None else result['earned_points'],
+            'max_points':None if interim is not None else result['max_points'],'passing_threshold':cfg['passing_threshold'],
+            'passed':None if interim is not None else result['passed'],'feedback':record['feedback'],
+            'publication_kind':publication_kind(record),'provisional':interim,'evaluator_kind':cfg['evaluator'],
             'criteria':[{**{k:c[k] for k in ('title','state','earned_points','max_points','excluded')}, **({'comment':c['comment']} if cfg['evaluator']=='manual_rubric' else {})} for c in result['criteria']]}
 
     def participant(self,row,offset=0):
@@ -509,15 +552,17 @@ class EvaluationEngine:
             latest=self.store.published(db,sid)
             published_all=self.store.published_all(db,sid)
             # Even deassigned evaluators keep their published results; mark as historical.
-            active={};assigned=[]
+            active={};assigned=[];composite_grade=None
             try:
                 session=self.store.session(db,sid)
                 manifests,_=self.catalog.definitions(session['lab_id'])
                 active={m['evaluation']['id']:self._selection(db,session,m)['enabled'] for m in manifests}
                 assigned=[{'evaluation_id':m['evaluation']['id'],'title':self._rule(db,m,session)['configuration']['title']}
                           for m in manifests if active[m['evaluation']['id']]]
+                from ...application.composite_grade import CompositeGradeEngine
+                composite_grade=CompositeGradeEngine(self.learning,self).view_in_transaction(db,session,manifests,participant=True)
             except (ValueError,OSError):pass
-            return {'session_id':sid,
+            return {'session_id':sid,'composite_grade':composite_grade,
                     'published':self._participant_result(latest) if latest else None,
                     'assigned_evaluators':assigned,
                     'published_evaluations':[{**self._participant_result(r),'assigned':active.get(r['evaluation_id'],False)} for r in published_all],

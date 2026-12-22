@@ -2,11 +2,11 @@
 
 **Version du Core :** `0.3.0.dev0`  
 **État :** prototype local  
-**Mise à jour :** 21 décembre 2026
+**Mise à jour :** 22 décembre 2026
 
 Les sprints sont réalisés progressivement, sans date de livraison imposée. Les critères de sécurité de `docs/security/SECURITY.md` restent obligatoires avant toute exposition à des utilisateurs non fiables ou toute commercialisation.
 
-## Baseline 05.3.5.5 — Évaluations pratiques
+## Baseline 05.3.6.2 — Évaluations pratiques
 
 - [x] Actualiser l'architecture et les guides utilisateurs à partir du dépôt.
 - [x] Générer un portail documentaire statique consultable hors ligne.
@@ -19,7 +19,12 @@ Les sprints sont réalisés progressivement, sans date de livraison imposée. Le
 - [x] 05.3.5.5 — Plusieurs évaluateurs par lab, affectation individuelle, résultats indépendants.
 - [x] 05.3.5.6 — Dossier pédagogique hors ligne (HTML, CSV, JSON), archives sélectives.
 - [x] 05.3.5.7 — Progression individuelle et composite avec pondérations indépendantes des notes.
-- [ ] 05.3.5.8 — Évaluation composite avec pondérations et publication.
+- [x] 05.3.5.8 — Organisation des cartes des évaluateurs.
+- [x] 05.3.6 — Note composite pondérée fondée sur les publications, portail et archives.
+- [x] 05.3.6.1 — Publications automatiques intermédiaires et clôture pédagogique explicite.
+- [x] 05.3.6.2 — Publication provisoire des grilles manuelles complètes et reprise après amélioration du travail.
+- [ ] Politique de finalisation autonome/commerciale (à définir avant commercialisation).
+- [ ] 05.3.7 — Contrat de restitution de la note pratique définitive, indépendant du LMS et prêt pour un futur export Moodle.
 - [ ] 05.4 — Bilans, exports et publication avancée (validation/publication individuelle déjà livrées en 05.3.5.2).
 - [ ] 05.5 — Soumission officielle des travaux.
 

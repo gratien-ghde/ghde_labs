@@ -6,6 +6,7 @@ from ....validation import ValidationError
 
 class ManualRubricEvaluator:
     version = '1'
+    allows_interim_publication = True
 
     def validate(self, config):
         return {**config, **self.settings({k:config[k] for k in ('criteria','passing_threshold')})}

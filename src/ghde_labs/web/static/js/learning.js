@@ -5,7 +5,7 @@
   const enc = encodeURIComponent;
   const el = (tag, text, cls) => {const node=document.createElement(tag);if(text!==undefined)node.textContent=String(text);if(cls)node.className=cls;return node;};
   let groups=[], group=null, labs=[], scope=null, corrections=[], selected=new Set(), files=new Set();
-  let progress=null,pedagogy=null,evaluation=null,evaluationHistory=null,composite=null;
+  let progress=null,pedagogy=null,evaluation=null,evaluationHistory=null,composite=null,grades=null;
   const ev=window.GHDEEvaluation;
   const workspaceExpanded=new Map(),artifactExpanded=new Map(),attemptExpanded=new Map(),correctionExpanded=new Map(),deliveryExpanded=new Map();
   const challengeDetails=new WeakMap(),evaluationExpanded=new Map(),evaluationHistoryOpen=new Map();
@@ -75,7 +75,7 @@
     const targets=evaluation?.participants?.filter(r=>selected.has(r.session_id))||[];
     $('learning-evaluator-choice').disabled=locked||!evaluation?.supported;
     $('learning-evaluate').disabled=evaluation?.evaluator==='manual_rubric'||locked||!targets.length||targets.length!==selected.size||targets.length>100||targets.some(r=>r.enabled===false||r.error||!r.context_token);
-    document.querySelectorAll('#learning-evaluation-rows button,#learning-composite-rows button').forEach(n=>{n.disabled=locked||n.dataset.unavailable==='true';});
+    document.querySelectorAll('#learning-evaluation-rows button,#learning-composite-rows button,#learning-grade-rows button').forEach(n=>{n.disabled=locked||n.dataset.unavailable==='true';});
     $('learning-selection-count').textContent=selected.size+' selected';
   }
   function metrics(){
@@ -297,13 +297,14 @@
     if(c.title)line.append(el('small',(c.completed==null?'No measurement':c.completed+' / '+c.total+' '+c.unit)+' · weight '+progressPercent(c.weight_percent),'panel-subtitle'));
     root.append(line);
   }
-  async function editProgressWeights(row){
-    const url=compositeBase+'/sessions/'+enc(row.session_id)+'/progress-weights';
+  async function editProgressWeights(row,kind='progress'){
+    const grading=kind==='grade',label=grading?'Grade':'Progress';
+    const url=compositeBase+'/sessions/'+enc(row.session_id)+'/'+kind+'-weights';
     const data=await ev.api(url);
     const d=el('dialog',undefined,'panel appsec-dialog');const form=el('form');
     const fields=new Map(),msg=el('p','','diag-error');
-    d.append(el('h2','Progress weights — '+row.display_name));
-    form.append(el('p','Relative weights for completion only (0 excludes an evaluator from the overall calculation). Evaluation scores are unchanged.','panel-subtitle'));
+    d.append(el('h2',label+' weights — '+row.display_name));
+    form.append(el('p',grading?'Relative weights for the lab grade only (0 excludes an evaluator from the grade). Changing weights immediately recalculates the participant’s global grade; individual notes and completion remain unchanged.':'Relative weights for completion only (0 excludes an evaluator from the overall calculation). Evaluation scores are unchanged.','panel-subtitle'));
     if(data.source==='selection_changed')form.append(el('p','Evaluator selection changed. Equal weights are active.','panel-subtitle'));
     for(const c of data.evaluators){
       const field=el('label',c.title+' ','group-search-label'), input=el('input');
@@ -313,8 +314,10 @@
     save.type='submit';reset.type=cancel.type='button';actions.append(save,reset,cancel);form.append(msg,actions);d.append(form);document.body.append(d);
     let saving=false;
     async function commit(weights){
-      if(saving)return;saving=true;save.disabled=reset.disabled=cancel.disabled=true;
-      try{await ev.api(url,'progress-weights-configure',{expected_token:data.token,weights});d.close();await run(async()=>{await loadScope(true);feedback('Progress weights saved.');});}
+      if(saving)return;
+      if(grading&&!confirm('Apply these grade weights? The participant’s global grade will be recalculated from published results.'))return;
+      saving=true;save.disabled=reset.disabled=cancel.disabled=true;
+      try{await ev.api(url,kind+'-weights-configure',{expected_token:data.token,weights});d.close();await run(async()=>{await loadScope(true);feedback(label+' weights saved.');});}
       catch(e){msg.textContent=e.message;}finally{saving=false;save.disabled=reset.disabled=cancel.disabled=false;}
     }
     form.addEventListener('submit',e=>{e.preventDefault();const weights=Object.fromEntries([...fields].map(([id,input])=>[id,Number(input.value)]));if(!Object.values(weights).every(v=>Number.isInteger(v)&&v>=0&&v<=1000)||!Object.values(weights).some(v=>v>0)){msg.textContent='Use integer weights 0–1000, at least one positive.';return;}commit(weights);});
@@ -350,6 +353,54 @@
     section.append(evaluationButton('Configure progress weights',()=>editProgressWeights(current),current.withdrawn||!current.editable));
     root.append(section);
   }
+  const gradeStatus={final:'Final',partial:'Provisional',pending:'Awaiting publication',not_assigned:'Not assigned',definition_changed:'Previous result — publish again',unavailable:'Unavailable'};
+  function globalGradeLabel(g){
+    return progressPercent(g.status==='final'?g.score_percent:g.provisional_score_percent);
+  }
+  function gradeSummary(target,current,full=false){
+    const g=current.global;
+    const summary=el('div',undefined,'learning-grade-summary');
+    summary.append(el('strong',globalGradeLabel(g),'learning-grade-value'),chip(gradeStatus[g.status]||g.status),
+      el('small',g.final_count+' / '+g.required_count+' required final results','panel-subtitle'));
+    target.append(summary);
+    if(current.weights_source==='selection_changed')target.append(el('p','Evaluator selection changed — equal grade weights are active.','panel-subtitle'));
+    if(!full)return;
+    target.append(el('p','Published results only. Provisional grades use the full assigned weight; missing evaluations remain pending. Progress weights are separate.','panel-subtitle'));
+    const wrap=el('div',undefined,'learning-table-wrap'),table=el('table',undefined,'learning-table'),head=el('thead'),hr=el('tr'),body=el('tbody');
+    for(const text of ['Evaluator','Grade weight','Published score','Status'])hr.append(el('th',text));
+    head.append(hr);table.append(head,body);wrap.append(table);
+    for(const c of current.components){
+      const tr=el('tr');
+      tr.append(el('td',c.title),el('td',progressPercent(c.weight_percent)),el('td',progressPercent(c.score_percent)),
+        el('td',c.weight===0?'Not counted · '+(gradeStatus[c.status]||c.status):(gradeStatus[c.status]||c.status)));
+      body.append(tr);
+    }
+    target.append(wrap);
+  }
+  function renderGrades(){
+    const panel=$('learning-grade-panel'),root=$('learning-grade-rows');root.replaceChildren();
+    panel.hidden=!grades?.participants.some(r=>r.supported);
+    if(panel.hidden)return;
+    for(const row of grades.participants){
+      const tr=el('tr'),name=el('td'),overall=el('td'),actions=el('td');
+      const link=button(row.display_name,()=>openParticipant(row.session_id));link.className='learning-name';name.append(link);
+      gradeSummary(overall,row);
+      actions.append(evaluationButton('Configure grade weights',()=>editProgressWeights(row,'grade'),row.withdrawn||!row.supported||!row.editable));
+      tr.append(name,overall,actions);root.append(tr);
+    }
+  }
+  async function loadGrades(){
+    try{grades=await ev.api(compositeBase+'/groups/'+enc(scope.group_id)+'/labs/'+enc(scope.lab_id)+'/composite-grades');renderGrades();}
+    catch(e){grades=null;renderGrades();feedback('Composite grade: '+e.message);}
+  }
+  function renderGradeDetail(root,row){
+    const current=grades?.participants.find(r=>r.session_id===row.id);
+    if(!current?.supported)return;
+    const section=el('section',undefined,'learning-detail-section learning-grade-section'),header=el('div',undefined,'panel-heading');
+    header.append(el('h3','Composite evaluation — lab grade','learning-subhead'),
+      evaluationButton('Configure grade weights',()=>editProgressWeights(current,'grade'),current.withdrawn||!current.editable));
+    section.append(header);gradeSummary(section,current,true);root.append(section);
+  }
   function evaluationButton(label,fn,disabled=false){
     const b=button(label,fn,disabled);b.dataset.unavailable=String(disabled);return b;
   }
@@ -370,7 +421,7 @@
     chooser.value=evaluation.evaluation_id;
     const manual=evaluation.evaluator==='manual_rubric';
     $('learning-evaluate').hidden=manual;
-    $('learning-evaluation-hint').textContent=manual?'Grade each participant using the rubric, then validate and publish. Collected artifacts may be attached as evidence.':'Evaluate collects fresh evidence and creates a draft percentage. Validate, then publish each result. Live progress is not a grade.';
+    $('learning-evaluation-hint').textContent=manual?'Grade each participant using the rubric. Publish a partial result even when all criteria are assessed, or validate and publish the final result when closing the evaluation. Collected artifacts may be attached as evidence.':'Evaluate calculates a provisional score. Publish partial results during training; validate and publish the final result only when closing the evaluation. Live progress is not a grade.';
     for(const row of evaluation.participants){
       const tr=el('tr'),name=el('td'),latest=el('td'),published=el('td'),actions=el('td');
       const link=button(row.display_name,()=>openParticipant(row.session_id));link.className='learning-name';
@@ -427,6 +478,44 @@
       const local={history,heading,list,empty,count:0};
       histories.set(eid,local);return local;
     }
+    const resultPath=id=>ev.base+'/sessions/'+enc(row.id)+'/results/'+enc(id);
+    function publicationActions(target,record,manual){
+      const partial=!!record.ready_for_partial_publication;
+      const complete=record.ready_for_transition&&(record.result?.status||record.status)==='complete';
+      const draft=record.state==='draft',validated=record.state==='validated';
+      const actions=el('div',undefined,'learning-operation'),error=el('p',undefined,'diag-error');
+      error.setAttribute('role','alert');
+      let field;
+      if(draft&&(partial||complete)){
+        field=el('textarea');field.rows=2;field.maxLength=10000;field.placeholder='Feedback for participant (optional)';
+        const label=el('label','Feedback','group-search-label');label.append(field);actions.append(label);
+      }
+      const buttons=el('div',undefined,'detail-actions');
+      async function transition(action,data,message){
+        error.textContent='';
+        try{
+          await ev.api(resultPath(record.id)+'/'+action,'evaluation-'+action,data);
+          await loadScope(true);feedback(message);
+        }catch(e){error.textContent=e.message;}
+      }
+      if(partial&&draft)buttons.append(button('Publish partial result',async()=>{
+        if(!confirm('Publish this provisional score and feedback to '+row.display_name+'? No final result will be published.'))return;
+        await transition('publish-partial',{confirmed:true,feedback:field.value},'Partial result published. Continue the evaluation later.');
+      }));
+      if(complete&&draft)buttons.append(button('Validate final result',async()=>{
+        if(!confirm('Validate this result as the final evaluation for '+row.display_name+'? '+(manual?'Publish a partial result instead if the participant may revise the work.':'Unsolved challenges will count as zero.')))return;
+        await transition('validate',{feedback:field.value},'Final result validated. Publish it when ready.');
+      }));
+      if(complete&&validated)buttons.append(button('Publish final result',async()=>{
+        if(!confirm('Publish this final percentage and feedback to '+row.display_name+'? Previous published history is preserved.'))return;
+        await transition('publish',{confirmed:true},'Final result published.');
+      }));
+      if(!buttons.children.length&&record.state!=='published'){
+        actions.append(el('p',record.transition_block_reason||'This result cannot be validated or published. Evaluate again.','diag-error'));
+      }
+      if(buttons.children.length)actions.append(buttons);
+      actions.append(error);target.append(actions);
+    }
     let juiceMounted=false;
     for(const status of statuses){
       const card=el('section',undefined,'rubric-card learning-evaluator-card'),title=status.evaluator_title||status.configuration?.configuration?.title||'Evaluation';
@@ -443,14 +532,17 @@
       if(c&&kind!=='juice_shop')completion(metrics,c);
       const scores=el('div',undefined,'learning-evaluator-scores');
       scores.append(el('p',status.enabled===false?'Not assigned':status.latest?'Latest: '+scoreLabel(status.latest)+' · '+status.latest.state+(status.latest.current===false?' · historical':''):'Assigned — no evaluation','panel-subtitle'));
-      if(status.published)scores.append(el('p','Published: '+scoreLabel(status.published)+' · '+date(status.published.published_at)+(status.published.current===false?' · historical':''),'panel-subtitle'));
+      if(status.published)scores.append(el('p','Published: '+scoreLabel(status.published)+' · '+(status.published.publication_kind==='partial'?'Partial result':'Final result')+' · '+date(status.published.published_at)+(status.published.current===false?' · historical':''),'panel-subtitle'));
       if(status.enabled!==false&&status.error)scores.append(el('p',status.error,'diag-error'));
       metrics.append(scores);
       const actions=el('div',undefined,'detail-actions learning-evaluator-actions');
       if(status.enabled!==false)actions.append(gradeButton(status,row.id));
       actions.append(evaluationButton('Configure evaluation',()=>ev.configure(ev.sessionUrl(row.id,status.evaluation_id),title+' — '+row.display_name,
         async()=>{await loadScope(true);feedback('Evaluation rules saved.');}),!status.editable));
-      card.append(actions);historyFor(status.evaluation_id,card);section.append(card);
+      card.append(actions);
+      if((kind==='juice_shop'||manual)&&status.enabled!==false&&status.latest&&status.latest.state!=='published')
+        publicationActions(card,status.latest,manual);
+      historyFor(status.evaluation_id,card);section.append(card);
     }
     // Tracking objectives must remain accessible even if evaluation is absent
     // or its API temporarily fails; do not make collection depend on grading.
@@ -463,7 +555,6 @@
     const detailBox=el('div',undefined,'learning-operation');
     detailBox.hidden=true;
     let offset=0,opened=null,request=0;
-    const resultPath=id=>ev.base+'/sessions/'+enc(row.id)+'/results/'+enc(id);
     function closeResult(){
       request++;
       if(opened){
@@ -494,49 +585,13 @@
         detailBox.append(el('h3',cfg.title+' · #'+record.number,'learning-subhead'),
           el('strong',scoreLabel({...r,provisional:record.provisional})+(record.provisional?' · '+record.provisional.earned_points+' / '+record.provisional.max_points+' points (full rubric)':r.score_percent==null?'':' · '+r.earned_points+' / '+r.max_points+' points')),
           el('p',record.state+' · '+date(record.created_at)+(record.current?'':' · Historical configuration'),'panel-subtitle'),
-          el('p','Method: '+(manual?'Manual rubric':cfg.scoring.method)+' · Threshold: '+ev.percent(cfg.passing_threshold)+' · '+(r.passed==null?'Not determined':r.passed?'Passed':'Not passed'),'panel-subtitle'));
-        if(record.provisional)detailBox.append(el('p','Provisional score only — no final grade or pass/fail decision. Pending criteria are not scored yet; the full assigned rubric is the denominator.', 'panel-subtitle'));
+          el('p','Method: '+(manual?'Manual rubric':cfg.scoring.method)+' · Threshold: '+ev.percent(cfg.passing_threshold)+' · '+(record.provisional||r.passed==null?'Not determined':r.passed?'Passed':'Not passed'),'panel-subtitle'));
+        if(record.provisional)detailBox.append(el('p',manual?(r.status==='complete'?'All criteria assessed — the score remains provisional until final publication. The participant may revise their work.':'Provisional score only — no final grade or pass/fail decision. Pending criteria are not scored yet; the full assigned rubric is the denominator.'):'Provisional score only — no final grade or pass/fail decision. Unsolved challenges count as zero; the trainer explicitly closes the evaluation.','panel-subtitle'));
         else if(r.message)detailBox.append(el('p',r.message,'panel-subtitle'));
         if(manual)detailBox.append(el('p',(record.evidence?.artifacts?.length||0)+' pinned artifact(s)','panel-subtitle'));
         else if(record.evidence)detailBox.append(el('p','Evidence collected '+date(record.evidence.observed_at)+' · '+record.evidence.sha256.slice(0,12)+'…','panel-subtitle'));
         if(record.feedback)detailBox.append(el('p','Feedback: '+record.feedback));
-        const actions=el('div',undefined,'learning-operation'),error=el('p',undefined,'diag-error');
-        error.setAttribute('role','alert');
-        if(record.ready_for_partial_publication){
-          const field=el('textarea');field.rows=3;field.maxLength=10000;field.placeholder='Feedback for participant (optional)';
-          const label=el('label','Feedback','group-search-label');label.append(field);actions.append(label);
-          actions.append(button('Publish partial result',async()=>{
-            if(!confirm('Publish this provisional score and feedback to '+row.display_name+'? No final result will be published.'))return;
-            error.textContent='';
-            try{await ev.api(resultPath(id)+'/publish-partial','evaluation-publish-partial',{confirmed:true,feedback:field.value});
-              await loadScope(true);feedback('Partial result published. Continue the evaluation later.');
-            }catch(e){error.textContent=e.message;}
-          }));
-        }else if(record.ready_for_transition&&r.status==='complete'){
-          if(record.state==='draft'){
-            const field=el('textarea');field.rows=3;field.maxLength=10000;field.placeholder='Feedback for participant (optional)';
-            const label=el('label','Feedback','group-search-label');label.append(field);actions.append(label);
-            actions.append(button('Validate result',async()=>{
-              error.textContent='';
-              try{
-                await ev.api(resultPath(id)+'/validate','evaluation-validate',{feedback:field.value});
-                await loadScope(true);feedback('Result validated. Publish it when ready.');
-              }catch(e){error.textContent=e.message;}
-            }));
-          }else if(record.state==='validated'){
-            actions.append(button(manual?'Publish final result':'Publish result',async()=>{
-              if(!confirm('Publish this percentage and feedback to '+row.display_name+'? Previous published history is preserved.'))return;
-              error.textContent='';
-              try{
-                await ev.api(resultPath(id)+'/publish','evaluation-publish',{confirmed:true});
-                await loadScope(true);feedback('Result published.');
-              }catch(e){error.textContent=e.message;}
-            }));
-          }
-        }else if(record.state!=='published'){
-          actions.append(el('p',record.transition_block_reason||'This result cannot be validated or published. Evaluate again.','diag-error'));
-        }
-        actions.append(error);detailBox.append(actions);
+        publicationActions(detailBox,record,manual);
         const details=el('details',undefined,'learning-operation');details.append(el('summary','Scoring criteria ('+r.criteria.length+')'));
         const table=el('table',undefined,'learning-table'),head=el('thead'),hr=el('tr'),body=el('tbody');
         for(const label of (manual?['Criterion','Feedback / evidence','State','Points']:['Challenge','Difficulty','State','Points']))hr.append(el('th',label));
@@ -649,6 +704,7 @@
     if(!detail||!row){root.append(el('p','Select a participant name to see stored work.','panel-subtitle'));return;}
     const sid=detailId;
     renderCompositeDetail(root,row);
+    renderGradeDetail(root,row);
     renderEvaluationHistory(root,row);
     const workspaceSection=el('details',undefined,'learning-artifacts-collapse learning-workspace-collapse');
     workspaceSection.open=workspaceExpanded.get(sid)===true;
@@ -762,7 +818,7 @@
     const gid=$('learning-group').value,lid=$('learning-lab').value;
     if(!preserve){$('learning-archive-file').value='';selected.clear();files.clear();evaluationExpanded.clear();evaluationHistoryOpen.clear();detailId=null;detail=null;$('learning-documents').value='';renderDocuments();}
     const old=$('learning-exercise').value;
-    scope=null;corrections=[];pedagogy=null;evaluation=null;evaluationHistory=null;composite=null;renderComposite();showEvaluation();renderPedagogy();clearProgress();metrics();renderSessions();renderExercises(old);renderCorrections();renderDetail();
+    scope=null;corrections=[];pedagogy=null;evaluation=null;evaluationHistory=null;composite=null;grades=null;renderComposite();renderGrades();showEvaluation();renderPedagogy();clearProgress();metrics();renderSessions();renderExercises(old);renderCorrections();renderDetail();
     if(!gid||!lid)return;
     scope=await api(base+'/groups/'+enc(gid)+'/labs/'+enc(lid));
     selected=new Set([...selected].filter(id=>scope.sessions.some(s=>s.id===id)));
@@ -775,6 +831,7 @@
     await loadPedagogy();
     await loadEvaluation();
     await loadComposite();
+    await loadGrades();
     await loadDetail();
     await loadProgress();
   }

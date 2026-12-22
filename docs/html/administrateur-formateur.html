@@ -28,7 +28,7 @@ footer{max-width:1050px;color:var(--muted);margin:12px auto;font-size:13px}
 @media print{aside,.copy,.back{display:none}main{margin:0;padding:0}.hero{background:white;color:black;border-bottom:1px solid #999}.hero h1,.hero p{color:black}article{border:0;padding:12px;break-before:page}pre{background:#eee;color:black;white-space:pre-wrap}a{color:black}}
 
 .subnav{padding-left:22px;font-size:12px}</style></head>
-<body><aside><div class="brand">GHDE-Labs</div><div class="version">Documentation · 05.3.5.8<br>Baseline fonctionnelle 05.3.5.8</div>
+<body><aside><div class="brand">GHDE-Labs</div><div class="version">Documentation · 05.3.6.2<br>Baseline fonctionnelle 05.3.6.2</div>
 <a href="index.html">← Accueil de la documentation</a><label for="query">Rechercher dans ce manuel</label><input id="query" type="search" placeholder="Rechercher une rubrique"><div id="results" role="status" hidden></div><nav aria-label="Sommaire"><h2>Administration et exploitation</h2><a href="#doc-docs-user-guide-installation">Installation et démarrage</a><a href="#doc-docs-user-guide-trainer-guide">Manuel formateur</a><a href="#doc-docs-user-guide-maintenance">Maintenance et sauvegarde</a><a href="#doc-docs-user-guide-troubleshooting">Diagnostic et recette</a></nav></aside>
 <main id="top"><header class="hero"><h1>Manuel administrateur et formateur GHDE-Labs</h1><p>Installation, exploitation du dashboard, animation pédagogique, sauvegarde et diagnostic. Référence : 18 décembre 2026.</p></header>
 <article id="doc-docs-user-guide-installation" data-label="Installation et démarrage"><p class="label">docs/user-guide/INSTALLATION.md</p><h1
@@ -560,9 +560,11 @@ barème vide ne donne aucune note.</li>
 <li>Results ouvre le participant ; déplier Evaluation history dans la
 carte Juice Shop puis View details pour consulter le résultat, ses
 points, le seuil, les critères et la preuve. Saisir éventuellement un
-retour et cliquer Validate result.</li>
-<li>Cliquer Publish result et confirmer. La note et le feedback
-deviennent visibles dans Mon évaluation du portail de ce participant. La
+retour et cliquer Publish partial result pendant la formation, ou
+Validate final result lors de la clôture.</li>
+<li>Si la note est validée pour la clôture, cliquer Publish final result
+et confirmer. Une publication partielle confirmée ou une publication
+finale rend la note et le feedback visibles dans Mon évaluation. La
 progression directe reste indépendante.</li>
 <li>Pour changer le barème ou reprendre une collecte, relancer Evaluate,
 puis valider et publier la nouvelle version. Une version publiée
@@ -598,13 +600,13 @@ réellement évalués, saisir les points (deux décimales au plus), les
 commentaires et, facultativement, sélectionner les artefacts
 correspondants. Décoché signifie non évalué ; coché avec zéro signifie
 évalué à zéro. Une case cochée exige des points. Le compteur de
-progression affiche les critères traités ; la note finale reste
-indéterminée tant que la grille n’est pas complète. Save draft conserve
-une version ; Edit draft crée la révision suivante.</li>
-<li>Ouvrir Evaluation history → View details. Lorsque tous les critères
-sont notés, le résultat est calculé en pourcentage : somme des points /
-somme des maxima × 100. Cliquer Validate result, ajouter le feedback
-général éventuel, puis Publish result. Seuls les résultats publiés
+progression affiche les critères traités ; la note reste provisoire
+jusqu’à publication finale, même si la grille est complète. Save draft
+conserve une version ; Edit draft crée la révision suivante.</li>
+<li>Dans la carte de l'évaluateur manuel (ou Evaluation history → View
+details), cliquer Publish partial result pour une note intermédiaire,
+même si tous les critères sont notés. À la clôture, utiliser Validate
+final result, puis Publish final result. Seuls les résultats publiés
 apparaissent au participant.</li>
 <li>Les modifications de grilles ou de brouillon n'écrasent pas les
 évaluations précédentes. Les artefacts associés à une évaluation ne
@@ -634,11 +636,11 @@ instance n'est pas impactée.</p>
 <p>En mode autonome, la sélection et les règles doivent être préparées
 avant provisionnement et restent verrouillées après NEW. Un formateur
 peut toutefois noter une instance manuelle déjà sélectionnée et
-configurée. Aucun calcul composite ni connecteur Moodle n'est livré. Une
-archive pédagogique contient les résultats indépendants et leurs
-preuves, mais ne reconfigure pas automatiquement les sélections ou les
-règles actives ; pour sauvegarder ces configurations, sauvegarder SQLite
-et les manifestes.</p>
+configurée. La note composite est disponible ; aucun connecteur Moodle
+n'est livré. Une archive pédagogique contient les résultats indépendants
+et leurs preuves, mais ne reconfigure pas automatiquement les sélections
+ou les règles actives ; pour sauvegarder ces configurations, sauvegarder
+SQLite et les manifestes.</p>
 <h3 id="doc-docs-user-guide-trainer-guide-95-archiver-ou-supprimer">9.5
 Archiver ou supprimer</h3>
 <p>Dans Learning, sélectionner le groupe, le lab et cocher les
@@ -661,7 +663,8 @@ anciennes publications.</li>
 <li>Évaluations : toutes les versions des évaluateurs, même désaffectés,
 critères, seuils, points, commentaires, preuves, transitions et dates.
 Le rapport du groupe distingue dernière version et dernière publication.
-Aucun calcul de note composite.</li>
+Le rapport intègre également la synthèse composite à la date
+d’export.</li>
 <li>Le HTML permet de consulter les versions dépliables et la
 progression. Les CSV (UTF-8 BOM, séparateur point-virgule) s’ouvrent
 dans un tableur et distinguent résultats et critères ; le JSON conserve
@@ -751,12 +754,13 @@ progression.</p>
 id="doc-docs-user-guide-trainer-guide-publier-une-évaluation-manuelle-partielle-053573">Publier
 une évaluation manuelle partielle (05.3.5.7.3)</h2>
 <p>Dans Learning, ouvrir les détails du dernier brouillon via Evaluation
-history. Si au moins un critère est évalué et un autre non évalué, la
-note provisoire apparaît avec <strong>Publish partial result</strong>.
-Renseigner un feedback général facultatif, cliquer et confirmer. La
-publication ne détermine ni réussite ni note finale et ne modifie pas
-les points existants. Un brouillon actuel enregistré avec la version
-précédente peut être publié via ce bouton sans être recréé.</p>
+history. Si au moins un critère est évalué, la note provisoire apparaît
+avec <strong>Publish partial result</strong>. Depuis 05.3.6.2, le bouton
+reste disponible même lorsque tous les critères sont évalués. Renseigner
+un feedback général facultatif, cliquer et confirmer. La publication ne
+détermine ni réussite ni note finale et ne modifie pas les points
+existants. Un brouillon actuel enregistré avec la version précédente
+peut être publié via ce bouton sans être recréé.</p>
 <p><strong>Continue evaluation</strong> reprend ensuite une publication
 partielle actuelle (hors archive importée) : points, états, commentaires
 et références d'artefacts. Sauvegarder produit toujours un nouveau
@@ -804,6 +808,125 @@ Evaluation. Si l’évaluation est indisponible, la collecte et la
 configuration des objectifs restent accessibles dans une carte Juice
 Shop dédiée. Les restrictions d’une affectation verrouillée ou retirée
 restent applicables.</p>
+<h2
+id="doc-docs-user-guide-trainer-guide-évaluation-composite-0536">Évaluation
+composite (05.3.6)</h2>
+<p>Dans Learning, sélectionner le groupe et le lab, puis consulter
+<strong>Composite evaluation — lab grade</strong> dans l'historique du
+participant. La synthèse du groupe permet aussi de sélectionner un
+participant. Affecter d'abord les évaluateurs via <strong>Assign
+evaluators</strong>. Utiliser <strong>Configure grade weights</strong>
+pour définir les poids relatifs entiers de 0 à 1000 ; au moins un poids
+doit être positif. Par défaut ils sont égaux. Le poids 0 exclut
+seulement l'évaluateur du calcul global, sans retirer son affectation ni
+son historique. Les poids de progression restent indépendants.
+Sauvegarder la configuration des poids et publier les évaluations selon
+leurs workflows habituels : la note composite est recalculée, sans
+bouton distinct de publication globale.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th>Juice Shop (60 %)</th>
+<th>Manuel (40 %)</th>
+<th>Note globale</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>En attente</td>
+<td>En attente</td>
+<td>En attente, sans note</td>
+</tr>
+<tr class="even">
+<td>80 % définitif</td>
+<td>En attente</td>
+<td>48 % provisoire</td>
+</tr>
+<tr class="odd">
+<td>80 % définitif</td>
+<td>10 % provisoire</td>
+<td>52 % provisoire</td>
+</tr>
+<tr class="even">
+<td>80 % définitif</td>
+<td>70 % définitif</td>
+<td>76 % définitif</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le calcul utilise les points acquis sur le barème publié complet,
+pondérés par les poids totaux affectés, et arrondit le résultat global à
+deux décimales. Une note de zéro réellement publiée est valide ;
+l'absence de note reste un état en attente. Un nouveau brouillon ne
+remplace jamais une publication. Un ancien résultat devenu incompatible
+avec les objectifs ou le barème actuels ne contribue plus au total :
+publier une nouvelle évaluation. Une modification de la sélection
+d'évaluateurs rétablit les poids égaux ; reconfigurer si nécessaire.
+Pour un parcours autonome, les poids sont verrouillés comme les
+affectations après l'état NEW.</p>
+<p>Changer les poids recalcule immédiatement le total visible dans le
+portail, sans réécrire les publications individuelles. Le total est une
+projection actuelle, non une nouvelle publication immuable ; les exports
+pédagogiques conservent un instantané. Le ZIP pédagogique contient, si
+les évaluations sont sélectionnées, le rapport HTML, le fichier par
+participant <code>evaluations/composite-grade.json</code> et
+<code>group-composite-grades.csv</code>. Le backup technique conserve
+les révisions de poids en V2. Aucun seuil global de réussite ni
+synchronisation Moodle pour le moment.</p>
+<h2
+id="doc-docs-user-guide-trainer-guide-finalisation-de-juice-shop-05361">Finalisation
+de Juice Shop (05.3.6.1)</h2>
+<p>Dans la carte de l'évaluateur Juice Shop, lancer
+<strong>Evaluate</strong> pour calculer une nouvelle note à partir de la
+mesure officielle. Tant que la formation se poursuit, choisir
+<strong>Publish partial result</strong> et confirmer ; le feedback est
+facultatif. Le participant voit la note provisoire et les challenges
+résolus/non résolus. Le calcul du score reste identique : seuls les
+défis éligibles entrent dans le barème, les non résolus comptent zéro et
+les objectifs manquants/inconnus empêchent un score vérifiable. À la
+prochaine publication, refaire Evaluate pour créer une nouvelle version
+; aucun ancien résultat n'est écrasé.</p>
+<p>À la fin de la formation, lancer une dernière évaluation, cliquer
+<strong>Validate final result</strong>, confirmer la clôture
+pédagogique, puis <strong>Publish final result</strong>. Il n'est pas
+nécessaire que le participant ait résolu tous les challenges, et une
+note de 100 % ne déclenche pas automatiquement la finalisation. Ces
+actions sont également disponibles dans les détails historiques du
+résultat actuel. Éviter de refaire une collecte entre la validation et
+la publication : une nouvelle preuve peut rendre le résultat
+obsolète.</p>
+<p>Les publications automatiques intermédiaires ne déterminent pas de
+réussite/échec. La note composite ne devient définitive qu'après
+publication finale des évaluateurs requis. Une note finale publiée dans
+une version antérieure reste définitive ; si la formation est encore en
+cours, publier un nouvel instantané partiel. Les anciens résultats
+restent historiques. Les archives lisibles distinguent les types de
+publication, et les backups techniques contenant des publications
+automatiques intermédiaires utilisent V3. Le formateur conserve la
+maîtrise de la finalisation ; la politique participant/automatique du
+mode commercial reste à définir.</p>
+<h2
+id="doc-docs-user-guide-trainer-guide-publier-une-grille-entièrement-évaluée-sans-clôturer-05362">Publier
+une grille entièrement évaluée sans clôturer (05.3.6.2)</h2>
+<p>Dans Learning, utiliser <strong>Grade manually</strong> ou
+<strong>Continue evaluation</strong>, remplir tous les critères et
+enregistrer avec <strong>Save draft</strong>. Dans la carte de
+l'évaluateur, deux choix sont possibles : <strong>Publish partial
+result</strong> permet d'envoyer la note et les commentaires au
+participant pour révision de son travail ; <strong>Validate final
+result</strong> prépare la clôture, puis <strong>Publish final
+result</strong> publie la note définitive. Les mêmes actions restent
+disponibles dans les détails du dernier résultat. Une publication
+provisoire peut avoir n'importe quel score de 0 à 100 %, même avec 100 %
+de critères évalués.</p>
+<p>Après remise améliorée, <strong>Continue evaluation</strong>
+préremplit la dernière grille provisoire applicable. Modifier les
+points, commentaires et preuves pertinents, sauvegarder puis republier
+provisoirement ou finaliser. Chaque sauvegarde crée une nouvelle version
+; aucun ancien score n'est écrasé et aucune nouvelle note privée ne
+modifie celle affichée au participant. Le composite reste provisoire
+tant qu'un évaluateur requis est provisoire. La finalisation commerciale
+et Moodle ne sont pas modifiés.</p>
 <a class="back" href="#top">↑ Retour au début</a></article><article id="doc-docs-user-guide-maintenance" data-label="Maintenance et sauvegarde"><p class="label">docs/user-guide/MAINTENANCE.md</p><h1
 id="doc-docs-user-guide-maintenance-maintenance-sauvegarde-et-mise-à-jour">Maintenance,
 sauvegarde et mise à jour</h1>
@@ -900,6 +1023,40 @@ procédure automatique de fusion, restauration granulaire, rotation des
 sauvegardes ni purge des données dans ce sprint. Tester la restauration
 régulièrement. Les licences et conditions de redistribution des images
 et contenus devront être vérifiées avant commercialisation.</p>
+<h2
+id="doc-docs-user-guide-maintenance-sauvegarde-des-poids-de-notation-0536">Sauvegarde
+des poids de notation (05.3.6)</h2>
+<p>Le ZIP de sauvegarde technique est V2 lorsque des révisions de poids
+de note composite font partie de la sélection. Les archives V1 restent
+importables avec le moteur actuel ; conserver le patch 05.3.6 ou
+ultérieur pour restaurer une V2. L'import vérifie les identités, les
+révisions et les poids et conserve les règles de conflit existantes. Il
+ne réaffecte pas les évaluateurs ni ne modifie les règles pédagogiques
+actives. Pour une sauvegarde complète, arrêter les serveurs et
+sauvegarder également SQLite, runtime et les manifestes/configurations.
+L'archive pédagogique HTML/JSON/CSV est un instantané lisible, non une
+sauvegarde restaurable.</p>
+<h2
+id="doc-docs-user-guide-maintenance-sauvegarde-des-publications-automatiques-intermédiaires-05361">Sauvegarde
+des publications automatiques intermédiaires (05.3.6.1)</h2>
+<p>Les backups techniques contenant des marqueurs de publication
+automatique intermédiaire utilisent V3, avec la table
+<code>evaluation_interim_publications_v1</code>. Les V1 et V2 restent
+importables. V3 nécessite 05.3.6.1 ou ultérieur ; ne pas tenter de
+revenir à une version précédente après avoir créé des publications
+intermédiaires sans restaurer une sauvegarde antérieure. Le rapport
+pédagogique ne sert pas à restaurer la base. Sauvegarder SQLite et
+runtime avant la mise à jour ; aucune migration manuelle n'est
+requise.</p>
+<h2
+id="doc-docs-user-guide-maintenance-compatibilité-des-grilles-manuelles-complètes-provisoires-05362">Compatibilité
+des grilles manuelles complètes provisoires (05.3.6.2)</h2>
+<p>Les marqueurs manuels complets sont ajoutés au format V3 existant,
+sans nouveau schéma. Les sauvegardes V1 et V2 et les anciennes V3
+automatiques sont lisibles avec ce sprint. Une V3 contenant un marqueur
+manuel complet exige 05.3.6.2 ou ultérieur pour une restauration fidèle.
+Ne pas revenir au logiciel précédent après publication provisoire d'une
+grille complète sans restaurer une sauvegarde antérieure.</p>
 <a class="back" href="#top">↑ Retour au début</a></article><article id="doc-docs-user-guide-troubleshooting" data-label="Diagnostic et recette"><p class="label">docs/user-guide/TROUBLESHOOTING.md</p><h1
 id="doc-docs-user-guide-troubleshooting-diagnostic-et-recette-utilisateur">Diagnostic
 et recette utilisateur</h1>

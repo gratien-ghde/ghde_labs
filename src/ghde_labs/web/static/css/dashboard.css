@@ -433,3 +433,10 @@ td { color: #b7c3d5; border-top: 1px solid #202c40; padding: 13px 16px; font-siz
 .learning-evaluator-metrics > * { min-width:0; border:1px solid var(--line); background:var(--panel); border-radius:7px; padding:10px; margin:0; }
 .learning-evaluator-scores p { line-height:1.55; }
 .learning-evaluation-section > button[hidden] { display:none; }
+
+/* Composite evaluation is deliberately separate from completion. */
+.learning-grade-summary { display:flex; flex-wrap:wrap; gap:9px; align-items:center; }
+.learning-grade-summary small { flex-basis:100%; }
+.learning-grade-value { font-size:clamp(20px,3vw,30px); font-variant-numeric:tabular-nums; }
+.learning-grade-section .learning-table-wrap { margin:12px 0 0; }
+.learning-grade-section .panel-heading { gap:8px; }

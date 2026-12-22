@@ -73,7 +73,7 @@
     </div>
     <details class="learning-artifacts-collapse">
       <summary class="learning-subhead">Technical backup / restore</summary>
-      <p class="panel-subtitle">The readable dossier is not a restorable backup. Export a separate complete learning backup (V1 ZIP) to restore records into the same existing session identities. Import trusted backups only.</p>
+      <p class="panel-subtitle">The readable dossier is not a restorable backup. Export a separate complete learning record backup (ZIP V1/V2/V3) to restore records into the same existing session identities. Import trusted backups only.</p>
       <div class="learning-actions">
         <button id="learning-archive-export" class="action-button" disabled>Export restoration ZIP</button>
         <button id="learning-evaluation-history-export" class="action-button" disabled>Export evaluation history (JSON)</button>
@@ -98,6 +98,11 @@
     <div class="panel-heading"><h2>Composite progress</h2></div>
     <p class="panel-subtitle">Completion per assigned evaluator and weighted overall progress — independent of grades. Manual criteria count once assessed, even with zero points.</p>
     <div class="learning-table-wrap"><table class="learning-table"><thead><tr><th>Participant</th><th>Individual progress</th><th>Overall progress</th><th>Weights</th></tr></thead><tbody id="learning-composite-rows"></tbody></table></div>
+  </section>
+  <section id="learning-grade-panel" class="panel learning-detail-panel" hidden>
+    <div class="panel-heading"><h2>Composite evaluation — lab grade</h2></div>
+    <p class="panel-subtitle">Weighted published results, separate from completion. Provisional until all required evaluators publish final scores.</p>
+    <div class="learning-table-wrap"><table class="learning-table"><thead><tr><th>Participant</th><th>Lab grade</th><th>Grade weights</th></tr></thead><tbody id="learning-grade-rows"></tbody></table></div>
   </section>
   <section id="learning-evaluation-panel" class="panel learning-detail-panel" hidden>
     <div class="panel-heading"><div><h2>Evaluation</h2><p id="learning-evaluation-title" class="panel-subtitle"></p></div><button id="learning-evaluate" class="action-button primary" disabled>Evaluate selected</button></div>
@@ -132,6 +137,6 @@
 {% include 'assignment_dialog.html' %}
 <script src="{{ url_for('static', path='/js/appsec_objectives.js') }}?v=05342" defer></script>
 <script src="{{ url_for('static', path='/js/assignment_dialog.js') }}?v=05342" defer></script>
-<script src="{{ url_for('static', path='/js/evaluation.js') }}?v=053573" defer></script>
-<script src="{{ url_for('static', path='/js/learning.js') }}?v=05358" defer></script>
+<script src="{{ url_for('static', path='/js/evaluation.js') }}?v=05362" defer></script>
+<script src="{{ url_for('static', path='/js/learning.js') }}?v=05362" defer></script>
 {% endblock %}
