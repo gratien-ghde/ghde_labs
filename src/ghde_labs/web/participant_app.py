@@ -119,6 +119,57 @@ def create_participant_app(access):
         except AccessDenied as exc:
             raise HTTPException(401, 'Invitation or valid access required for this session') from exc
 
+    @app.get(SCOPED + '/api/composite-progress')
+    def composite_progress(request: Request, session_id: str):
+        checked_scope(session_id)
+        try:
+            return access.composite_progress(request.cookies.get(COOKIE), session_id)
+        except AccessDenied as exc:
+            raise HTTPException(401, 'Invitation or valid access required for this session') from exc
+
+    @app.post(SCOPED + '/api/composite-progress/refresh')
+    async def refresh_composite_progress(request: Request, session_id: str):
+        checked_scope(session_id)
+        data=await body(request, 'participant-composite-progress-refresh')
+        if data:raise HTTPException(422, 'Progress refresh accepts no parameters')
+        try:
+            return await run_in_threadpool(access.composite_progress,request.cookies.get(COOKIE),session_id,refresh=True)
+        except AccessDenied as exc:
+            raise HTTPException(401, 'Invitation or valid access required for this session') from exc
+
+    @app.get(SCOPED + '/api/evaluation')
+    def evaluation(request: Request, session_id: str, offset: int = 0):
+        checked_scope(session_id)
+        if not 0 <= offset <= 1000000:
+            raise HTTPException(422, 'Invalid history offset')
+        try:
+            return access.evaluation(request.cookies.get(COOKIE), session_id, offset)
+        except AccessDenied as exc:
+            raise HTTPException(401, 'Invitation or valid access required for this session') from exc
+
+    def review_request_call(request,session_id,operation='list',data=None,request_id=None):
+        checked_scope(session_id)
+        try:
+            return access.review_requests(request.cookies.get(COOKIE),session_id,operation,data,request_id)
+        except AccessDenied as exc:
+            raise HTTPException(401,'Invitation or valid access required for this session') from exc
+        except (ValueError,OSError) as exc:
+            raise HTTPException(422,str(exc)) from exc
+
+    @app.get(SCOPED+'/api/evaluation-requests')
+    def review_requests(request:Request,session_id:str):
+        return review_request_call(request,session_id)
+
+    @app.post(SCOPED+'/api/evaluation-requests',status_code=201)
+    async def submit_review_request(request:Request,session_id:str):
+        data=await body(request,'participant-evaluation-request')
+        return await run_in_threadpool(review_request_call,request,session_id,'submit',data)
+
+    @app.post(SCOPED+'/api/evaluation-requests/{request_id}/cancel')
+    async def cancel_review_request(request:Request,session_id:str,request_id:str):
+        data=await body(request,'participant-evaluation-request-cancel')
+        return await run_in_threadpool(review_request_call,request,session_id,'cancel',data,request_id)
+
     def chat(request, session_id, operation, **kwargs):
         checked_scope(session_id)
         if access.messaging is None:

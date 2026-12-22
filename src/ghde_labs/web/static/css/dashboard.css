@@ -365,3 +365,84 @@ td { color: #b7c3d5; border-top: 1px solid #202c40; padding: 13px 16px; font-siz
 .learning-artifacts-collapse>summary{cursor:pointer;margin:0;padding:12px 0;list-style-position:inside}
 .learning-artifacts-collapse[open]>summary{border-bottom:1px solid #293953}
 .learning-artifacts-collapse>summary:focus-visible{outline:2px solid #8cc2ff;outline-offset:3px}
+
+/* Evaluation rules, results and percentage history */
+.evaluation-weights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.evaluation-weights input{width:100%;min-width:0}
+#learning-evaluation-panel td:last-child .action-button{margin:2px 4px 2px 0}
+#learning-evaluation-panel td strong{font-variant-numeric:tabular-nums}
+@media(max-width:600px){.evaluation-weights{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Keep navigation and instance info in view while the dashboard scrolls. */
+@media(min-width:721px){
+  .sidebar{position:sticky;top:0;align-self:start;height:100dvh;min-height:0;overflow-y:auto}
+  .sidebar-bottom{flex-shrink:0}
+}
+.learning-detail-section{border:1px solid var(--line);border-radius:10px;padding:16px;margin:16px 0;background:var(--panel-soft)}
+.learning-detail-section>.learning-subhead{margin-top:0}
+.learning-detail-section .panel-heading{flex-wrap:wrap}
+.learning-detail-section .learning-artifacts-collapse{margin-bottom:0}
+.learning-artifact-actions{display:flex;gap:7px;flex-wrap:wrap}
+.learning-danger{color:var(--red);border-color:#714148}
+
+/* Manual rubric forms: bounded scroll, readable criterion cards. */
+.manual-rubric-dialog { width: min(840px, 94vw); max-height: 90vh; overflow-y: auto; }
+.rubric-list { display: grid; gap: 12px; }
+.rubric-card { border: 1px solid var(--border, #334155); border-radius: 8px; padding: 14px; display: grid; gap: 10px; }
+.rubric-card h3, .rubric-card p { margin: 0; }
+.rubric-card input, .rubric-card textarea, .rubric-card select { width: 100%; box-sizing: border-box; }
+.rubric-card select[multiple] { min-height: 4rem; }
+
+.evaluator-selection-row { display:flex!important; align-items:center; gap:10px; }
+.evaluator-selection-row input[type=checkbox] { width:auto; flex:none; }
+.learning-evaluation-section .rubric-card { margin-bottom:10px; }
+
+/* Pedagogical dossier — consistent with Learning cards and disclosure panels. */
+.learning-archive-scope{display:flex;flex-wrap:wrap;gap:12px;padding:12px 0}
+.learning-archive-scope>div{flex:1;min-width:170px;padding:10px 12px;border:1px solid #293953;border-radius:8px;display:grid;gap:4px}
+.learning-archive-scope small,.learning-archive-option small{color:#91a5bd;display:block;font-size:12px}
+.learning-archive-options{min-width:0;margin:6px 0 16px;border:1px solid #293953;border-radius:8px;padding:4px 12px}
+.learning-archive-options legend{padding:0 6px;font-size:13px;font-weight:600;color:#dfe9fa}
+.learning-archive-option{display:flex;align-items:flex-start;gap:11px;padding:11px 3px;cursor:pointer}
+.learning-archive-option:not(:last-child){border-bottom:1px solid #293953}
+.learning-archive-option input{flex:none;margin-top:3px;accent-color:#70aeea}
+.learning-archive-option strong{font-size:14px}
+.learning-archive-export-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border:1px solid #293953;border-radius:8px;padding:12px 14px}
+.learning-archive-export-row p{margin:4px 0}
+#learning-archive-status{overflow-wrap:anywhere;white-space:pre-wrap}
+
+/* Partial rubric drafts: explicit assessment state and completion separate from grade. */
+.rubric-criterion-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+.rubric-card input:disabled { opacity:.58; }
+.rubric-progress { border:1px solid var(--border, #334155); border-radius:8px; padding:12px; display:grid; gap:8px; }
+.rubric-progress progress { width:100%; height:10px; display:block; accent-color:#58b7a5; }
+.rubric-progress > strong:last-child { font-size:13px; font-weight:500; }
+
+/* 05.3.5.8 — evaluator-specific participant controls and history. */
+.learning-evaluator-card { min-width:0; overflow-wrap:anywhere; }
+.learning-evaluator-card > .panel-heading { margin:0; gap:8px; align-items:center; }
+.learning-evaluator-card > .panel-heading .learning-subhead { margin:0; }
+.learning-evaluator-provider { display:grid; gap:8px; padding:10px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); min-width:0; }
+.learning-evaluator-actions { display:flex; flex-wrap:wrap; gap:8px; margin:0; }
+.learning-evaluator-challenges:empty { display:none; }
+.learning-evaluator-scores { display:grid; gap:4px; min-width:0; }
+.learning-evaluator-history { margin-top:3px; }
+.learning-evaluator-history .learning-operation { overflow-wrap:anywhere; }
+.learning-evaluator-card .learning-progress-cell { min-width:0; }
+.learning-evaluator-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:10px; align-items:start; }
+.learning-evaluator-metrics > * { min-width:0; border:1px solid var(--line); background:var(--panel); border-radius:7px; padding:10px; margin:0; }
+.learning-evaluator-scores p { line-height:1.55; }
+.learning-evaluation-section > button[hidden] { display:none; }
+
+/* Composite evaluation is deliberately separate from completion. */
+.learning-grade-summary { display:flex; flex-wrap:wrap; gap:9px; align-items:center; }
+.learning-grade-summary small { flex-basis:100%; }
+.learning-grade-value { font-size:clamp(20px,3vw,30px); font-variant-numeric:tabular-nums; }
+.learning-grade-section .learning-table-wrap { margin:12px 0 0; }
+.learning-grade-section .panel-heading { gap:8px; }
+
+.learning-review-card { margin: 8px 0; overflow-wrap: anywhere; }
+.learning-review-comment { white-space: pre-wrap; overflow-wrap: anywhere; }
+.learning-review-card .panel-heading { flex-wrap: wrap; }
+
+.learning-review-attached { border-left:3px solid var(--accent); background:var(--panel-soft); scroll-margin:16px; }

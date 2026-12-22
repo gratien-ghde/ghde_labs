@@ -49,11 +49,18 @@ def build_participant_access(root: Path, deployment=None):
     root = Path(root).resolve()
     from .application.participant_progress import participant_progress, ParticipantProgressRefresh
     learning = build_learning_engine(root)
+    from .learning.evaluation.engine import EvaluationEngine
+    evaluation = EvaluationEngine(learning)
+    from .application.composite_progress import CompositeProgressEngine
+    composite = CompositeProgressEngine(learning)
+    from .application.evaluation_requests import EvaluationRequests
     return ParticipantAccess(SQLiteParticipantAccessAdapter(root / 'runtime/ghde-labs.sqlite3'),
         build_session_management(root), deployment=deployment,
         progress_reader=lambda row: participant_progress(learning, row),
         messaging=build_messaging(root),
-        progress_refresher=ParticipantProgressRefresh(learning, lambda: build_collection_engine(root, learning).runtime))
+        progress_refresher=ParticipantProgressRefresh(learning, lambda: build_collection_engine(root, learning).runtime),
+        evaluation_reader=evaluation.participant, composite_reader=composite.view,
+        evaluation_requests=EvaluationRequests(learning,lambda: build_collection_engine(root,learning),evaluation))
 
 
 def build_learning_engine(root: Path):

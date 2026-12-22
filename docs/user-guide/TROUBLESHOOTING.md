@@ -72,3 +72,10 @@ node tests/js/test_messaging.cjs
 ```
 
 Le dépôt contient 30 fichiers de tests unitaires Python à la référence, un test Node de messagerie, et tests/browser/sprint0528_file_manager.py (recette navigateur optionnelle, dépendances/conditions propres au script). Les répertoires integration, security et performance ne constituent pas une recette exhaustive. Rapporter les tests skip et les défauts de Docker réel distinctement. Aucun passage de test seul n'autorise une exposition publique.
+
+## Évaluation Juice Shop
+
+- Aucun résultat : vérifier qu'un lab APPSEC est affecté, démarré, que ses objectifs existent dans le catalogue et que le barème est bien défini. Dans Learning, Evaluate crée un résultat à partir d'une collecte officielle.
+- Incomplete / unavailable : consulter le détail et corriger le périmètre des challenges ou la collecte. Ne pas assimiler l'échec de collecte à une note nulle.
+- Validation ou publication indisponible : relancer Evaluate après changement de règle, d'affectation ou de preuve. Le dernier brouillon complet doit être validé avant publication.
+- Le participant voit encore l'ancienne note : vérifier que la nouvelle version est publiée, puis Actualiser dans Mon évaluation. Actualiser la progression seule ne modifie pas une note publiée.

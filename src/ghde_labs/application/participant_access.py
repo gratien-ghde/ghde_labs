@@ -6,6 +6,7 @@ from typing import Protocol
 from urllib.parse import urlsplit
 from uuid import UUID
 import re
+import sqlite3
 
 
 class AccessDenied(ValueError):
@@ -49,11 +50,14 @@ def utc_now():
 
 
 class ParticipantAccess:
-    def __init__(self, adapter: AccessPort, sessions, clock=utc_now, deployment=None, progress_reader=None, messaging=None, progress_refresher=None):
+    def __init__(self, adapter: AccessPort, sessions, clock=utc_now, deployment=None, progress_reader=None, messaging=None, progress_refresher=None, evaluation_reader=None, composite_reader=None, evaluation_requests=None):
         self.adapter, self.sessions, self.clock = adapter, sessions, clock
         self.progress_reader = progress_reader
         self.progress_refresher = progress_refresher
+        self.evaluation_reader = evaluation_reader
+        self.composite_reader = composite_reader
         self.messaging = messaging
+        self.evaluation_requests = evaluation_requests
         from ..deployment import Deployment
         self.deployment = deployment or Deployment()
 
@@ -155,3 +159,70 @@ class ParticipantAccess:
             return {'session_id': expected_session_id, 'supported': True, 'provider': 'juice-shop',
                     'source': 'live', 'status': 'not_running', 'observed_at': None}
         return result
+
+    def composite_progress(self, token, expected_session_id, *, refresh=False):
+        session_scope(expected_session_id)
+        hashed=digest(token)
+        row=self.adapter.authenticate(hashed,self.clock())
+        if row['session_id']!=expected_session_id:
+            raise AccessDenied('Participant session mismatch')
+        if self.composite_reader is None:
+            result={'session_id':expected_session_id,'supported':False,'components':[],
+                    'global':{'percent':None,'status':'not_assigned','complete':False}}
+        else:
+            try:
+                result=self.composite_reader(expected_session_id,
+                    observer=self.progress_refresher if refresh else None,include_observation=True)
+            except (ValueError,OSError,KeyError,TypeError,sqlite3.Error):
+                result={'session_id':expected_session_id,'supported':False,'components':[],
+                        'global':{'percent':None,'status':'unavailable','complete':False}}
+        current=self.adapter.authenticate(hashed,self.clock())
+        if current['session_id']!=expected_session_id:
+            raise AccessDenied('Participant session changed')
+        if result.get('observation',{}).get('source')=='live' and current['state']!='RUNNING':
+            # Never present an in-flight live result as current after shutdown.
+            try:
+                result=self.composite_reader(expected_session_id,include_observation=True)
+            except (ValueError,OSError,KeyError,TypeError,sqlite3.Error):
+                result={'session_id':expected_session_id,'supported':False,'components':[],
+                        'global':{'percent':None,'status':'unavailable','complete':False}}
+            current=self.adapter.authenticate(hashed,self.clock())
+            if current['session_id']!=expected_session_id:
+                raise AccessDenied('Participant session changed')
+        return result
+
+    def evaluation(self, token, expected_session_id, offset=0):
+        """Published results only, scoped before and after the database read."""
+        session_scope(expected_session_id)
+        hashed=digest(token)
+        row=self.adapter.authenticate(hashed,self.clock())
+        if row['session_id']!=expected_session_id:
+            raise AccessDenied('Participant session mismatch')
+        result=((self.evaluation_reader(row,offset) if offset else self.evaluation_reader(row)) if self.evaluation_reader else
+                {'session_id':expected_session_id,'published':None,'history':[],'has_more':False})
+        current=self.adapter.authenticate(hashed,self.clock())
+        if current['session_id']!=expected_session_id:
+            raise AccessDenied('Participant session changed')
+        return result
+
+    def review_requests(self, token, expected_session_id, operation='list', data=None, request_id=None):
+        session_scope(expected_session_id)
+        hashed=digest(token)
+        def authorize(db):
+            # Recheck credentials in the same DB transaction as request mutation.
+            row=self.adapter.authenticate_in_transaction(db,hashed,self.clock())
+            if row['session_id']!=expected_session_id:
+                raise AccessDenied('Participant session mismatch')
+        if self.evaluation_requests is None:
+            # Older injected adapters still check the participant identity.
+            row=self.adapter.authenticate(hashed,self.clock())
+            if row['session_id']!=expected_session_id:raise AccessDenied('Participant session mismatch')
+            if operation=='list':return {'session_id':expected_session_id,'evaluators':[],'requests':[],'snapshot_available':False}
+            raise ValueError('Evaluation requests not configured')
+        row=self.adapter.authenticate(hashed,self.clock())
+        if row['session_id']!=expected_session_id:raise AccessDenied('Participant session mismatch')
+        svc=self.evaluation_requests
+        if operation=='list':return svc.participant(expected_session_id,authorize)
+        if operation=='submit':return svc.submit(expected_session_id,data,authorize)
+        if operation=='cancel':return svc.transition(expected_session_id,request_id,'cancel',data,authorize)
+        raise ValueError('Unknown evaluation request operation')

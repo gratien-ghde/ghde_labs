@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Manuel administrateur et formateur GHDE-Labs · 05.3.4.10</title><style>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Manuel administrateur et formateur GHDE-Labs · 05.3.5.5</title><style>
 :root{color-scheme:light;--ink:#172b42;--muted:#52677b;--line:#d8e2eb;--nav:#112337;--accent:#1c5fb0;--paper:#fff;--bg:#edf2f7}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:14px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,Segoe UI,sans-serif}
 aside{position:fixed;inset:0 auto 0 0;width:282px;overflow:auto;background:var(--nav);color:#e6f0fa;padding:24px 18px;z-index:2}
@@ -28,14 +28,14 @@ footer{max-width:1050px;color:var(--muted);margin:12px auto;font-size:13px}
 @media print{aside,.copy,.back{display:none}main{margin:0;padding:0}.hero{background:white;color:black;border-bottom:1px solid #999}.hero h1,.hero p{color:black}article{border:0;padding:12px;break-before:page}pre{background:#eee;color:black;white-space:pre-wrap}a{color:black}}
 
 .subnav{padding-left:22px;font-size:12px}</style></head>
-<body><aside><div class="brand">GHDE-Labs</div><div class="version">Documentation · 05.3.4.10<br>Baseline fonctionnelle 05.3.4.10</div>
+<body><aside><div class="brand">GHDE-Labs</div><div class="version">Documentation · 05.3.6.3<br>Baseline fonctionnelle 05.3.6.3</div>
 <a href="index.html">← Accueil de la documentation</a><label for="query">Rechercher dans ce manuel</label><input id="query" type="search" placeholder="Rechercher une rubrique"><div id="results" role="status" hidden></div><nav aria-label="Sommaire"><h2>Administration et exploitation</h2><a href="#doc-docs-user-guide-installation">Installation et démarrage</a><a href="#doc-docs-user-guide-trainer-guide">Manuel formateur</a><a href="#doc-docs-user-guide-maintenance">Maintenance et sauvegarde</a><a href="#doc-docs-user-guide-troubleshooting">Diagnostic et recette</a></nav></aside>
 <main id="top"><header class="hero"><h1>Manuel administrateur et formateur GHDE-Labs</h1><p>Installation, exploitation du dashboard, animation pédagogique, sauvegarde et diagnostic. Référence : 18 décembre 2026.</p></header>
 <article id="doc-docs-user-guide-installation" data-label="Installation et démarrage"><p class="label">docs/user-guide/INSTALLATION.md</p><h1
 id="doc-docs-user-guide-installation-installation-et-démarrage">Installation
 et démarrage</h1>
-<p>Ce guide concerne la version 05.3.4.10 (correctif de progression
-participant). Toutes les commandes Windows sont à lancer dans PowerShell
+<p>Ce guide concerne la version 05.3.5.5 (évaluation Juice Shop et
+manuelle). Toutes les commandes Windows sont à lancer dans PowerShell
 depuis la racine du projet. Les commandes Docker supposent un moteur
 Linux disponible dans Docker Desktop. Aucun Moodle n'est nécessaire.</p>
 <h2 id="doc-docs-user-guide-installation-1-prérequis">1. Prérequis</h2>
@@ -347,8 +347,10 @@ artificiellement un ancien ID archivé.</p>
 Personnaliser APPSEC</h2>
 <p>La liste des labs et la configuration pédagogique sont séparées. Sans
 personnalisation : tous les objectifs Juice Shop/WebGoat. Dans le
-participant, choisir Configure lab pour APPSEC. Dans Learning, ouvrir
-également le participant puis Configure lab.</p>
+participant, choisir Configure lab pour APPSEC. Dans Learning, ouvrir le
+participant, puis Evaluation → Application Security — Juice Shop →
+Configure challenges. Cette commande ouvre le même dialogue
+d’affectation que Configure lab dans Groups.</p>
 <ul>
 <li>All : tous les objectifs disponibles ; Selected objectives :
 uniquement les clés cochées ; None : aucun objectif suivi.</li>
@@ -504,8 +506,10 @@ lab.</li>
 <li>Pedagogical progress : cocher le(s) participant(s), Collect Juice
 Shop. Il est également possible de collecter l'exercice
 APPSEC-JUICE-ASSIGNED.</li>
-<li>Vérifier les états et le timestamp. View challenges / Hide
-challenges alterne avec un seul bouton.</li>
+<li>Pour un participant précis, ouvrir Participant history → Evaluation
+→ carte Juice Shop. Collect Juice Shop est limité à ce participant ;
+Show challenges / Hide challenges alterne avec un seul bouton dans cette
+carte. Vérifier les états et le timestamp.</li>
 <li>Lire solved/available, ainsi que missing, disabled et unknown. Ce
 sont des observations, pas un score sur 20.</li>
 <li>Si definition_changed, reconfigurer si nécessaire puis recollecter.
@@ -518,8 +522,178 @@ reste nécessaire pour enregistrer une observation officielle.</li>
 </ol>
 <p>Aucun WebGoat Collect actif dans cette version ; les applications
 WebGoat/WebWolf restent disponibles. L'historique ancien n'est pas
-effacé. Pas de calcul automatique ni publication de note, prévue dans
-les prochains sprints.</p>
+effacé. La progression n'est pas une note. Le moteur d'évaluation
+ci-dessous utilise la même source, mais effectue sa propre collecte
+officielle.</p>
+<h3
+id="doc-docs-user-guide-trainer-guide-91-définir-les-règles-de-notation">9.1
+Définir les règles de notation</h3>
+<ol type="1">
+<li>Dans Lab catalog, ouvrir GHDE-APPSEC-001, onglet Evaluation. Le
+barème par défaut est la difficulté (1 à 6 points), avec un seuil de 70
+%. Choisir Equal, Weighted difficulty ou Custom. En Custom, associer un
+poids entier positif à chaque niveau. Le seuil peut être désactivé.</li>
+<li>Dans Groups, vérifier les objectifs affectés à chaque participant.
+Assign evaluators permet de sélectionner les instances puis Configure
+rules permet une règle spécifique à cette affectation. Dans Learning,
+utiliser Configure evaluation dans la carte de l’évaluateur concerné ;
+Configure challenges ne change que l’affectation des objectifs. Reset
+revient aux règles héritées du catalogue. Les personnalisations
+n'écrasent pas le YAML.</li>
+<li>En mode accompagné, les règles peuvent évoluer à chaud. En mode
+autonome, enregistrer une règle individuelle explicite avant le
+provisionnement (bloquée après NEW) ; le workflow commercial automatisé
+n'est pas livré.</li>
+</ol>
+<h3 id="doc-docs-user-guide-trainer-guide-92-calculer-et-publier">9.2
+Calculer et publier</h3>
+<ol type="1">
+<li>Dans Learning, sélectionner le groupe et le lab APPSEC. Dans
+Evaluation, choisir les participants et Evaluate selected ou Evaluate
+sur la ligne individuelle. La session doit être RUNNING pour une
+collecte récente.</li>
+<li>Le service collecte puis calcule un brouillon ; une collecte échouée
+donne un résultat indisponible, pas zéro. Les challenges manquants
+(missing) ou inconnus (unknown) bloquent la note. Les challenges
+désactivés (disabled) sont exclus du barème dans tous les modes ; un
+barème vide ne donne aucune note.</li>
+<li>Results ouvre le participant ; déplier Evaluation history dans la
+carte Juice Shop puis View details pour consulter le résultat, ses
+points, le seuil, les critères et la preuve. Saisir éventuellement un
+retour et cliquer Publish partial result pendant la formation, ou
+Validate final result lors de la clôture.</li>
+<li>Si la note est validée pour la clôture, cliquer Publish final result
+et confirmer. Une publication partielle confirmée ou une publication
+finale rend la note et le feedback visibles dans Mon évaluation. La
+progression directe reste indépendante.</li>
+<li>Pour changer le barème ou reprendre une collecte, relancer Evaluate,
+puis valider et publier la nouvelle version. Une version publiée
+antérieure reste conservée et visible dans l’historique du participant ;
+une preuve devenue obsolète ou une règle modifiée exige une nouvelle
+évaluation avant publication. La publication en lot n'est pas encore
+disponible.</li>
+</ol>
+<p>Exemple : difficulté 1 résolue, difficulté 2 non résolue : 1/3 points
+= 33,33 %. Un résultat complet peut être exactement 0 %. Un résultat
+absent est affiché sans note.</p>
+<h3 id="doc-docs-user-guide-trainer-guide-93-noter-manuellement">9.3
+Noter manuellement</h3>
+<ol type="1">
+<li>Dans Lab catalog, ouvrir GHDE-OT-001 → Evaluation → Configure
+evaluation. La grille d'exemple comporte quatre critères totalisant 100
+points, seuil 70 %. Modifier Evaluation title, critères, maxima et seuil
+selon le TP. Import/export rubric JSON permet de réutiliser une grille ;
+l'import ne l'applique qu'après Save evaluation rules.</li>
+<li>Dans Groups → participant → Assign evaluators → Configure rules (ou
+Learning), personnaliser sa grille si nécessaire. Use lab defaults
+revient à l'héritage du catalogue. Le champ Evaluation title change le
+titre de l'instance sans en changer l’identifiant. Les titres
+historiques sont conservés ; après changement de règles, les anciens
+brouillons restent consultables mais doivent être évalués de nouveau
+pour être publiés.</li>
+<li>Dans Learning, choisir le groupe et le lab, collecter si nécessaire
+les travaux par Collect workspace. La session peut ensuite être arrêtée
+ou détruite, sans retirer l'affectation.</li>
+<li>Dans Evaluation, cliquer Grade manually sur un participant. Cocher
+<strong>Criterion assessed</strong> uniquement pour les critères
+réellement évalués, saisir les points (deux décimales au plus), les
+commentaires et, facultativement, sélectionner les artefacts
+correspondants. Décoché signifie non évalué ; coché avec zéro signifie
+évalué à zéro. Une case cochée exige des points. Le compteur de
+progression affiche les critères traités ; la note reste provisoire
+jusqu’à publication finale, même si la grille est complète. Save draft
+conserve une version ; Edit draft crée la révision suivante.</li>
+<li>Dans la carte de l'évaluateur manuel (ou Evaluation history → View
+details), cliquer Publish partial result pour une note intermédiaire,
+même si tous les critères sont notés. À la clôture, utiliser Validate
+final result, puis Publish final result. Seuls les résultats publiés
+apparaissent au participant.</li>
+<li>Les modifications de grilles ou de brouillon n'écrasent pas les
+évaluations précédentes. Les artefacts associés à une évaluation ne
+peuvent pas être supprimés. Une preuve n'est pas obligatoire : le
+formateur peut noter un travail évalué hors ligne.</li>
+</ol>
+<h3
+id="doc-docs-user-guide-trainer-guide-94-affecter-plusieurs-évaluateurs">9.4
+Affecter plusieurs évaluateurs</h3>
+<p>Dans APPSEC, Juice Shop est sélectionné par défaut pour conserver le
+comportement des anciennes sessions. L’évaluateur Manual evaluation est
+disponible mais non sélectionné par défaut. Dans Group &amp;
+participants, développer un participant puis Assign evaluators. Cocher
+les instances souhaitées (ou toutes les décocher), puis Save selection.
+Configure rules ouvre les paramètres d'une instance. Le bouton Select
+lab defaults remet les cases à la valeur actuelle du YAML ; enregistrer
+la sélection.</p>
+<p>Dans Learning, le sélecteur Evaluator permet de choisir l'instance du
+tableau. Le détail du participant présente toutes les cartes
+d'évaluation et un historique où le titre identifie chaque évaluateur.
+Noter manuellement le travail même si la session est arrêtée, à
+condition que l'affectation soit active. Valider et publier chaque
+résultat séparément. Les notes anciennes restent visibles si l'instance
+est retirée ; les anciens brouillons de cette instance ne sont plus
+validables. Une réaffectation nécessite un nouveau brouillon. Une autre
+instance n'est pas impactée.</p>
+<p>En mode autonome, la sélection et les règles doivent être préparées
+avant provisionnement et restent verrouillées après NEW. Un formateur
+peut toutefois noter une instance manuelle déjà sélectionnée et
+configurée. La note composite est disponible ; aucun connecteur Moodle
+n'est livré. Une archive pédagogique contient les résultats indépendants
+et leurs preuves, mais ne reconfigure pas automatiquement les sélections
+ou les règles actives ; pour sauvegarder ces configurations, sauvegarder
+SQLite et les manifestes.</p>
+<h3 id="doc-docs-user-guide-trainer-guide-95-archiver-ou-supprimer">9.5
+Archiver ou supprimer</h3>
+<p>Dans Learning, sélectionner le groupe, le lab et cocher les
+participants. Dans <strong>Learning archive</strong>, choisir les
+catégories : Participant workspace, Lab resources, Reference
+corrections, Complete evaluation history et Collected artifacts. Cliquer
+<strong>Export selected participants</strong>, extraire le ZIP, puis
+ouvrir <code>index.html</code> dans un navigateur. Aucun serveur n’est
+nécessaire.</p>
+<ul>
+<li>Workspace et ressources : dernière capture complète enregistrée, et
+non le système de fichiers en direct. Collect workspace permet
+d’actualiser la capture avant l’export. Une capture indisponible ou
+partielle provoque un message d’erreur ; ne pas substituer
+silencieusement une ancienne capture. Les ressources d’archives sources
+strictement identiques sont stockées une seule fois.</li>
+<li>Corrections : fichiers de référence actuellement présents dans le
+lab, privés côté formateur ; il ne s’agit pas d’une reconstitution des
+anciennes publications.</li>
+<li>Évaluations : toutes les versions des évaluateurs, même désaffectés,
+critères, seuils, points, commentaires, preuves, transitions et dates.
+Le rapport du groupe distingue dernière version et dernière publication.
+Le rapport intègre également la synthèse composite à la date
+d’export.</li>
+<li>Le HTML permet de consulter les versions dépliables et la
+progression. Les CSV (UTF-8 BOM, séparateur point-virgule) s’ouvrent
+dans un tableur et distinguent résultats et critères ; le JSON conserve
+le contexte complet. Les liens vers les preuves sont disponibles lorsque
+la catégorie Collected artifacts est sélectionnée.</li>
+<li>Le dossier est privé, car il peut contenir des brouillons, des
+corrigés non publiés et des travaux d’apprenants. Ne pas le transmettre
+intégralement aux participants. Les fichiers collectés restent non
+fiables et ne sont jamais exécutés par le rapport.</li>
+<li>En cas d’artefact manquant ou corrompu, l’export des catégories
+concernées est refusé avec un message. Sélectionner uniquement Complete
+evaluation history permet d’archiver les évaluations indépendamment des
+blobs.</li>
+</ul>
+<p><strong>Technical backup / restore</strong> est une section repliable
+séparée : Export restoration ZIP exporte la sauvegarde technique V1
+compatible avec les versions précédentes ; Import backup la restaure
+dans les mêmes sessions existantes, sans écrasement ni doublon. Le ZIP
+pédagogique lisible n’est pas un format de restauration. Export
+evaluation history (JSON) reste également disponible. N’importer que des
+sauvegardes de confiance. Ces fonctions ne constituent pas une
+sauvegarde intégrale du runtime ni un transfert automatique vers de
+nouvelles sessions.</p>
+<p>Les sections Workspace files, Collected artifacts et Recent
+operations sont initialement repliées ; cliquer sur le titre pour les
+ouvrir, comme Attempt history.</p>
+<p>Dans Collected artifacts, Delete supprime un artefact après
+confirmation et journalise l’opération. Les preuves liées aux
+évaluations sont protégées.</p>
 <h2 id="doc-docs-user-guide-trainer-guide-10-messagerie-pédagogique">10.
 Messagerie pédagogique</h2>
 <p>Dans Groups &amp; participants → Messagerie pédagogique,
@@ -544,6 +718,247 @@ des ressources et permet un retrait restaurable. Remove participant /
 Delete group exigent que les sessions soient détruites ; les historiques
 existants peuvent être archivés. Ne pas confondre suppression logique et
 purge de données. Voir <a href="#doc-docs-user-guide-maintenance">maintenance</a>.</p>
+<h2
+id="doc-docs-user-guide-trainer-guide-progression-par-évaluateur-et-globale">Progression
+par évaluateur et globale</h2>
+<p>Dans <strong>Learning</strong>, choisir le groupe et le lab. La
+section <strong>Composite progress</strong> affiche chaque évaluateur
+affecté, son taux de réalisation, son poids et la progression globale.
+La même synthèse figure dans le détail du participant.</p>
+<ul>
+<li>Juice Shop : challenges résolus / disponibles dans le dernier relevé
+valide. Collect Juice Shop ou Evaluate actualise le relevé enregistré.
+Les challenges désactivés sont exclus. Les objectifs introuvables/non
+vérifiés signalent un relevé partiel.</li>
+<li>Manuel : critères évalués / critères attendus (un critère noté zéro
+est évalué). Une grille sans brouillon débute à 0 %. Un changement de
+contexte rend l'ancien brouillon non applicable au calcul.</li>
+<li><strong>Configure weights</strong> : saisir des poids entiers
+relatifs de 0 à 1000. Un poids zéro exclut cet évaluateur de l'agrégat
+tout en conservant sa progression individuelle. Les poids ne modifient
+jamais la notation. <strong>Equal weights</strong> rétablit l'égalité ;
+après une modification de la sélection, les poids repartent à
+égalité.</li>
+<li>Si une mesure pondérée manque, la progression globale reste
+indéterminée ; si un relevé est partiel, la progression affichée reste
+signalée comme partielle.</li>
+</ul>
+<p>Le portail actualise les mesures Juice Shop par le mécanisme direct
+existant, sans enregistrement officiel. Le suivi manuel ne divulgue ni
+note ni commentaires avant publication. Dans Learning archive, cocher
+<strong>Evaluations</strong> pour inclure la synthèse de progression
+dans le rapport HTML et dans <code>evaluations/progress.json</code>.
+L'archive représente l'instant de l'export, pas une série temporelle de
+progression.</p>
+<h2
+id="doc-docs-user-guide-trainer-guide-publier-une-évaluation-manuelle-partielle-053573">Publier
+une évaluation manuelle partielle (05.3.5.7.3)</h2>
+<p>Dans Learning, utiliser la carte de l’évaluateur manuel. Si au moins
+un critère est évalué, la note provisoire apparaît avec <strong>Publish
+partial result</strong>. <strong>Evaluation history</strong> permet de
+consulter les détails en lecture seule. Depuis 05.3.6.2, le bouton reste
+disponible même lorsque tous les critères sont évalués. Renseigner un
+feedback général facultatif, cliquer et confirmer. La publication ne
+détermine ni réussite ni note finale et ne modifie pas les points
+existants. Un brouillon actuel enregistré avec la version précédente
+peut être publié via ce bouton sans être recréé.</p>
+<p><strong>Continue evaluation</strong> reprend ensuite une publication
+partielle actuelle (hors archive importée) : points, états, commentaires
+et références d'artefacts. Sauvegarder produit toujours un nouveau
+brouillon distinct. Les anciennes publications restent consultables.
+Pour retirer un critère de l'affectation, ouvrir <strong>Configure
+evaluation</strong> au niveau du participant et enregistrer la grille
+modifiée. Le nouveau contexte requiert une nouvelle saisie des notes ;
+les anciennes publications conservent leur barème initial. Un critère de
+la grille simplement non évalué demeure en attente.</p>
+<p>Exemple : deux critères à 25/30 et 30/40, troisième à 30 points en
+attente. Progression : 2/3 (66,67 %), note provisoire : 55/100 (55 %).
+Les 30 points du critère en attente restent au dénominateur, mais aucune
+note zéro n’est enregistrée pour ce critère. Le participant voit les
+trois critères et leurs états. Si le troisième est retiré de la
+configuration du participant, ressaisir les deux notes dans la nouvelle
+grille : progression 2/2 (100 %), note finale 78,57 %. S'il reste
+affecté et est évalué à zéro, le maximum reste 100 et la note finale est
+55 %. Valider puis cliquer <strong>Publish final result</strong>.</p>
+<p>Les archives distinguent les scores provisoires et définitifs. Le
+calcul du provisoire utilise le barème complet de la révision
+enregistrée, y compris pour les publications partielles déjà existantes
+; leurs points saisis et les notes finales ne changent pas. La remontée
+Moodle n'est pas encore implémentée ; seuls les résultats finaux publiés
+seront éligibles.</p>
+<h2
+id="doc-docs-user-guide-trainer-guide-organisation-des-évaluateurs-05358">Organisation
+des évaluateurs (05.3.5.8)</h2>
+<p>Dans Participant history, le bloc <strong>Composite progress</strong>
+précède <strong>Evaluation</strong>. Chaque carte d’évaluateur contient
+ses actions et son historique propre. Juice Shop présente les objectifs
+affectés, la collecte et son détail, le dernier brouillon et le résultat
+publié ; une grille manuelle présente la progression des critères et les
+commandes de notation. Les résultats restent distincts de la
+progression.</p>
+<p>Les historiques sont repliés par défaut et s’ouvrent automatiquement
+sur un brouillon enregistré ou un résultat en cours de
+validation/publication. <strong>Load older results (all
+evaluators)</strong> charge la page suivante du participant et répartit
+les résultats dans les bonnes cartes, y compris les évaluateurs retirés
+du catalogue. Ce bouton n’apparaît que lorsqu’une page suivante existe.
+L’absence de résultat dans une page partielle ne signifie pas l’absence
+d’historique.</p>
+<p>Les actions de groupe restent dans Pedagogical progress et
+Evaluation. Si l’évaluation est indisponible, la collecte et la
+configuration des objectifs restent accessibles dans une carte Juice
+Shop dédiée. Les restrictions d’une affectation verrouillée ou retirée
+restent applicables.</p>
+<h2
+id="doc-docs-user-guide-trainer-guide-évaluation-composite-0536">Évaluation
+composite (05.3.6)</h2>
+<p>Dans Learning, sélectionner le groupe et le lab, puis consulter
+<strong>Composite evaluation — lab grade</strong> dans l'historique du
+participant. La synthèse du groupe permet aussi de sélectionner un
+participant. Affecter d'abord les évaluateurs via <strong>Assign
+evaluators</strong>. Utiliser <strong>Configure grade weights</strong>
+pour définir les poids relatifs entiers de 0 à 1000 ; au moins un poids
+doit être positif. Par défaut ils sont égaux. Le poids 0 exclut
+seulement l'évaluateur du calcul global, sans retirer son affectation ni
+son historique. Les poids de progression restent indépendants.
+Sauvegarder la configuration des poids et publier les évaluations selon
+leurs workflows habituels : la note composite est recalculée, sans
+bouton distinct de publication globale.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th>Juice Shop (60 %)</th>
+<th>Manuel (40 %)</th>
+<th>Note globale</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>En attente</td>
+<td>En attente</td>
+<td>En attente, sans note</td>
+</tr>
+<tr class="even">
+<td>80 % définitif</td>
+<td>En attente</td>
+<td>48 % provisoire</td>
+</tr>
+<tr class="odd">
+<td>80 % définitif</td>
+<td>10 % provisoire</td>
+<td>52 % provisoire</td>
+</tr>
+<tr class="even">
+<td>80 % définitif</td>
+<td>70 % définitif</td>
+<td>76 % définitif</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le calcul utilise les points acquis sur le barème publié complet,
+pondérés par les poids totaux affectés, et arrondit le résultat global à
+deux décimales. Une note de zéro réellement publiée est valide ;
+l'absence de note reste un état en attente. Un nouveau brouillon ne
+remplace jamais une publication. Un ancien résultat devenu incompatible
+avec les objectifs ou le barème actuels ne contribue plus au total :
+publier une nouvelle évaluation. Une modification de la sélection
+d'évaluateurs rétablit les poids égaux ; reconfigurer si nécessaire.
+Pour un parcours autonome, les poids sont verrouillés comme les
+affectations après l'état NEW.</p>
+<p>Changer les poids recalcule immédiatement le total visible dans le
+portail, sans réécrire les publications individuelles. Le total est une
+projection actuelle, non une nouvelle publication immuable ; les exports
+pédagogiques conservent un instantané. Le ZIP pédagogique contient, si
+les évaluations sont sélectionnées, le rapport HTML, le fichier par
+participant <code>evaluations/composite-grade.json</code> et
+<code>group-composite-grades.csv</code>. Le backup technique conserve
+les révisions de poids en V2. Aucun seuil global de réussite ni
+synchronisation Moodle pour le moment.</p>
+<h2
+id="doc-docs-user-guide-trainer-guide-finalisation-de-juice-shop-05361">Finalisation
+de Juice Shop (05.3.6.1)</h2>
+<p>Dans la carte de l'évaluateur Juice Shop, lancer
+<strong>Evaluate</strong> pour calculer une nouvelle note à partir de la
+mesure officielle. Tant que la formation se poursuit, choisir
+<strong>Publish partial result</strong> et confirmer ; le feedback est
+facultatif. Le participant voit la note provisoire et les challenges
+résolus/non résolus. Le calcul du score reste identique : seuls les
+défis éligibles entrent dans le barème, les non résolus comptent zéro et
+les objectifs manquants/inconnus empêchent un score vérifiable. À la
+prochaine publication, refaire Evaluate pour créer une nouvelle version
+; aucun ancien résultat n'est écrasé.</p>
+<p>À la fin de la formation, lancer une dernière évaluation, cliquer
+<strong>Validate final result</strong>, confirmer la clôture
+pédagogique, puis <strong>Publish final result</strong>. Il n'est pas
+nécessaire que le participant ait résolu tous les challenges, et une
+note de 100 % ne déclenche pas automatiquement la finalisation. Ces
+actions et le champ Feedback sont disponibles uniquement dans la carte
+de l’évaluateur ; l’historique est en lecture seule. Éviter de refaire
+une collecte entre la validation et la publication : une nouvelle preuve
+peut rendre le résultat obsolète.</p>
+<p>Les publications automatiques intermédiaires ne déterminent pas de
+réussite/échec. La note composite ne devient définitive qu'après
+publication finale des évaluateurs requis. Une note finale publiée dans
+une version antérieure reste définitive ; si la formation est encore en
+cours, publier un nouvel instantané partiel. Les anciens résultats
+restent historiques. Les archives lisibles distinguent les types de
+publication, et les backups techniques contenant des publications
+automatiques intermédiaires utilisent V3. Le formateur conserve la
+maîtrise de la finalisation ; la politique participant/automatique du
+mode commercial reste à définir.</p>
+<h2
+id="doc-docs-user-guide-trainer-guide-publier-une-grille-entièrement-évaluée-sans-clôturer-05362">Publier
+une grille entièrement évaluée sans clôturer (05.3.6.2)</h2>
+<p>Dans Learning, utiliser <strong>Grade manually</strong> ou
+<strong>Continue evaluation</strong>, remplir tous les critères et
+enregistrer avec <strong>Save draft</strong>. Dans la carte de
+l'évaluateur, deux choix sont possibles : <strong>Publish partial
+result</strong> permet d'envoyer la note et les commentaires au
+participant pour révision de son travail ; <strong>Validate final
+result</strong> prépare la clôture, puis <strong>Publish final
+result</strong> publie la note définitive. Les détails du dernier
+résultat restent consultables dans l’historique, sans commandes de
+publication dupliquées. Une publication provisoire peut avoir n'importe
+quel score de 0 à 100 %, même avec 100 % de critères évalués.</p>
+<p>Après remise améliorée, <strong>Continue evaluation</strong>
+préremplit la dernière grille provisoire applicable. Modifier les
+points, commentaires et preuves pertinents, sauvegarder puis republier
+provisoirement ou finaliser. Chaque sauvegarde crée une nouvelle version
+; aucun ancien score n'est écrasé et aucune nouvelle note privée ne
+modifie celle affichée au participant. Le composite reste provisoire
+tant qu'un évaluateur requis est provisoire. La finalisation commerciale
+et Moodle ne sont pas modifiés.</p>
+<h2
+id="doc-docs-user-guide-trainer-guide-traiter-les-demandes-dévaluation-05363">Traiter
+les demandes d’évaluation (05.3.6.3)</h2>
+<p>Le badge rouge <strong>Learning</strong> indique les demandes
+ouvertes de tous les groupes. La file <strong>Evaluation
+requests</strong> se rafraîchit périodiquement et possède un bouton de
+rafraîchissement. Les demandes contiennent l’évaluateur, les critères,
+le commentaire éventuel et un lien <strong>Download submitted
+workspace</strong> si une capture a été remise. <strong>Open
+evaluation</strong> ouvre le participant et la grille, marque la demande
+en cours de correction, indique les critères demandés et présélectionne
+la capture pour ces critères (dans la limite des références autorisées).
+Ajuster les points et les preuves, sauvegarder le brouillon, publier un
+résultat partiel ou final dans le panneau Evaluation.</p>
+<p><strong>Complete request</strong> devient disponible lorsque la
+dernière nouvelle publication du même évaluateur et du même contexte
+couvre tous les critères de la demande. Le bloc <strong>Evaluation
+request</strong> est également rattaché à la carte de l’évaluateur
+manuel concerné, juste après les commandes de publication. Les critères
+demandés, le commentaire, la capture éventuelle et le bouton
+<strong>Complete request</strong> y sont accessibles. Le bouton de
+notation de cette carte conserve le contexte de la demande. Après la
+sauvegarde du brouillon ou la publication, la vue revient à cette carte
+; cliquer sur <strong>Complete request</strong> et confirmer sans
+remonter à la file globale. La demande est traitée sans clôturer une
+évaluation partielle. <strong>Cancel request</strong> exige un motif
+visible du participant. Si la grille ou l'affectation a changé, annuler
+l’ancienne demande et inviter à la recréer. Les historiques sont
+conservés dans le détail du participant et le dossier pédagogique
+(section évaluations). La capture remise est protégée contre la
+suppression.</p>
 <a class="back" href="#top">↑ Retour au début</a></article><article id="doc-docs-user-guide-maintenance" data-label="Maintenance et sauvegarde"><p class="label">docs/user-guide/MAINTENANCE.md</p><h1
 id="doc-docs-user-guide-maintenance-maintenance-sauvegarde-et-mise-à-jour">Maintenance,
 sauvegarde et mise à jour</h1>
@@ -640,6 +1055,51 @@ procédure automatique de fusion, restauration granulaire, rotation des
 sauvegardes ni purge des données dans ce sprint. Tester la restauration
 régulièrement. Les licences et conditions de redistribution des images
 et contenus devront être vérifiées avant commercialisation.</p>
+<h2
+id="doc-docs-user-guide-maintenance-sauvegarde-des-poids-de-notation-0536">Sauvegarde
+des poids de notation (05.3.6)</h2>
+<p>Le ZIP de sauvegarde technique est V2 lorsque des révisions de poids
+de note composite font partie de la sélection. Les archives V1 restent
+importables avec le moteur actuel ; conserver le patch 05.3.6 ou
+ultérieur pour restaurer une V2. L'import vérifie les identités, les
+révisions et les poids et conserve les règles de conflit existantes. Il
+ne réaffecte pas les évaluateurs ni ne modifie les règles pédagogiques
+actives. Pour une sauvegarde complète, arrêter les serveurs et
+sauvegarder également SQLite, runtime et les manifestes/configurations.
+L'archive pédagogique HTML/JSON/CSV est un instantané lisible, non une
+sauvegarde restaurable.</p>
+<h2
+id="doc-docs-user-guide-maintenance-sauvegarde-des-publications-automatiques-intermédiaires-05361">Sauvegarde
+des publications automatiques intermédiaires (05.3.6.1)</h2>
+<p>Les backups techniques contenant des marqueurs de publication
+automatique intermédiaire utilisent V3, avec la table
+<code>evaluation_interim_publications_v1</code>. Les V1 et V2 restent
+importables. V3 nécessite 05.3.6.1 ou ultérieur ; ne pas tenter de
+revenir à une version précédente après avoir créé des publications
+intermédiaires sans restaurer une sauvegarde antérieure. Le rapport
+pédagogique ne sert pas à restaurer la base. Sauvegarder SQLite et
+runtime avant la mise à jour ; aucune migration manuelle n'est
+requise.</p>
+<h2
+id="doc-docs-user-guide-maintenance-compatibilité-des-grilles-manuelles-complètes-provisoires-05362">Compatibilité
+des grilles manuelles complètes provisoires (05.3.6.2)</h2>
+<p>Les marqueurs manuels complets sont ajoutés au format V3 existant,
+sans nouveau schéma. Les sauvegardes V1 et V2 et les anciennes V3
+automatiques sont lisibles avec ce sprint. Une V3 contenant un marqueur
+manuel complet exige 05.3.6.2 ou ultérieur pour une restauration fidèle.
+Ne pas revenir au logiciel précédent après publication provisoire d'une
+grille complète sans restaurer une sauvegarde antérieure.</p>
+<h2
+id="doc-docs-user-guide-maintenance-sauvegarde-des-demandes-de-correction-05363">Sauvegarde
+des demandes de correction (05.3.6.3)</h2>
+<p>L'archive pédagogique contient l'historique lisible des demandes avec
+les évaluations, et l'export JSON historique inclut les enregistrements
+associés. Le ZIP technique V3 reste compatible et ne restaure pas cette
+nouvelle file de demandes. Pour une restauration complète, arrêter
+dashboard et portail puis sauvegarder l’intégralité de
+<code>runtime/</code> (base SQLite et artefacts). La table est créée
+automatiquement ; aucun rebuild d’image Docker ni migration
+manuelle.</p>
 <a class="back" href="#top">↑ Retour au début</a></article><article id="doc-docs-user-guide-troubleshooting" data-label="Diagnostic et recette"><p class="label">docs/user-guide/TROUBLESHOOTING.md</p><h1
 id="doc-docs-user-guide-troubleshooting-diagnostic-et-recette-utilisateur">Diagnostic
 et recette utilisateur</h1>
@@ -898,8 +1358,26 @@ integration, security et performance ne constituent pas une recette
 exhaustive. Rapporter les tests skip et les défauts de Docker réel
 distinctement. Aucun passage de test seul n'autorise une exposition
 publique.</p>
+<h2
+id="doc-docs-user-guide-troubleshooting-évaluation-juice-shop">Évaluation
+Juice Shop</h2>
+<ul>
+<li>Aucun résultat : vérifier qu'un lab APPSEC est affecté, démarré, que
+ses objectifs existent dans le catalogue et que le barème est bien
+défini. Dans Learning, Evaluate crée un résultat à partir d'une collecte
+officielle.</li>
+<li>Incomplete / unavailable : consulter le détail et corriger le
+périmètre des challenges ou la collecte. Ne pas assimiler l'échec de
+collecte à une note nulle.</li>
+<li>Validation ou publication indisponible : relancer Evaluate après
+changement de règle, d'affectation ou de preuve. Le dernier brouillon
+complet doit être validé avant publication.</li>
+<li>Le participant voit encore l'ancienne note : vérifier que la
+nouvelle version est publiée, puis Actualiser dans Mon évaluation.
+Actualiser la progression seule ne modifie pas une note publiée.</li>
+</ul>
 <a class="back" href="#top">↑ Retour au début</a></article>
-<footer>GHDE Formation · Documentation locale · 05.3.4.10</footer></main>
+<footer>GHDE Formation · Documentation locale · 05.3.5.5</footer></main>
 <script>
 const query=document.getElementById('query'),results=document.getElementById('results');
 const entries=[...document.querySelectorAll('article')].flatMap(a=>{

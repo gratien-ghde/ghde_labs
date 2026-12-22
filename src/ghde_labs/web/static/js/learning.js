@@ -5,9 +5,10 @@
   const enc = encodeURIComponent;
   const el = (tag, text, cls) => {const node=document.createElement(tag);if(text!==undefined)node.textContent=String(text);if(cls)node.className=cls;return node;};
   let groups=[], group=null, labs=[], scope=null, corrections=[], selected=new Set(), files=new Set();
-  let progress=null,pedagogy=null;
-  const artifactExpanded=new Map(),attemptExpanded=new Map(),correctionExpanded=new Map(),deliveryExpanded=new Map();
-  const challengeDetails=new WeakMap();
+  let progress=null,pedagogy=null,evaluation=null,evaluationHistory=null,composite=null,grades=null;
+  const ev=window.GHDEEvaluation;
+  const workspaceExpanded=new Map(),artifactExpanded=new Map(),attemptExpanded=new Map(),correctionExpanded=new Map(),deliveryExpanded=new Map();
+  const challengeDetails=new WeakMap(),evaluationExpanded=new Map(),evaluationHistoryOpen=new Map();
   const PROVIDERS={'juice-shop':{label:'Juice Shop',unit:'challenges',exercise:'APPSEC-JUICE-ASSIGNED'}};
   let detailId=null, detail=null, busy=false, loading=false, activeOperation=null, pollTimer=null;
   const feedback = text => {$('learning-feedback').textContent=text||'';};
@@ -34,6 +35,8 @@
     loading=true;controls();
     try{await fn();}catch(e){feedback(e.message);}finally{loading=false;controls();}
   }
+  const archiveCategories=['workspace','resources','corrections','evaluations','artifacts'];
+  const archiveContents=()=>archiveCategories.filter(c=>$('learning-archive-content-'+c).checked);
   function controls(){
     const locked=loading||busy;
     const archived=scope?.sessions.some(s=>selected.has(s.id)&&s.withdrawn);
@@ -46,6 +49,15 @@
     $('learning-workspace-collect').disabled=locked||archived||!selected.size||selected.size>100;
     $('learning-workspace-export').disabled=locked||!selected.size||selected.size>100;
     $('learning-collect').disabled=locked||archived||!scope?.exercises.length||!selected.size||selected.size>100;
+    $('learning-archive-export').disabled=locked||!selected.size||selected.size>100;
+    $('learning-evaluation-history-export').disabled=$('learning-archive-export').disabled;
+    $('learning-pedagogical-archive-export').disabled=locked||!selected.size||selected.size>100||!archiveContents().length;
+    $('learning-archive-count').textContent=selected.size+' selected';
+    $('learning-archive-group').textContent=scope?.group_id||'—';
+    $('learning-archive-lab').textContent=scope?.lab_id||'—';
+    $('learning-archive-summary').textContent=archiveContents().length+' content categories selected';
+    $('learning-archive-file').disabled=locked||!scope;
+    $('learning-archive-import').disabled=locked||!scope||!$('learning-archive-file').files.length;
     $('learning-export').disabled=locked||!selected.size||selected.size>100||!scope?.sessions.some(r=>selected.has(r.id)&&r.artifact_count>0);
     $('learning-release').disabled=locked||archived||!selected.size||selected.size>100||!files.size;
     $('learning-ops-refresh').disabled=locked;
@@ -60,6 +72,10 @@
       const ids=n.dataset.session?[n.dataset.session]:[...selected];
       n.disabled=locked||!eligible(n.dataset.collectProvider,ids).length||ids.length>100;
     });
+    const targets=evaluation?.participants?.filter(r=>selected.has(r.session_id))||[];
+    $('learning-evaluator-choice').disabled=locked||!evaluation?.supported;
+    $('learning-evaluate').disabled=evaluation?.evaluator==='manual_rubric'||locked||!targets.length||targets.length!==selected.size||targets.length>100||targets.some(r=>r.enabled===false||r.error||!r.context_token);
+    document.querySelectorAll('#learning-evaluation-rows button,#learning-composite-rows button,#learning-grade-rows button').forEach(n=>{n.disabled=locked||n.dataset.unavailable==='true';});
     $('learning-selection-count').textContent=selected.size+' selected';
   }
   function metrics(){
@@ -200,7 +216,7 @@
     const p=el('progress');p.max=total||1;p.value=solved||0;p.className='learning-progress-meter';p.setAttribute('aria-label','Observed completion');
     return p;
   }
-  function progression(row,provider,compact=false){
+  function progression(row,provider){
     const box=el('div',undefined,'learning-progress-cell');
     if(!row){box.append(el('span','Unavailable','panel-subtitle'));return box;}
     const summary=row.summary;
@@ -217,9 +233,6 @@
       if(row.status==='failed'&&row.error)box.append(el('small',row.error,'diag-error'));
     }
     if(row.observed_at)box.append(el('small',date(row.observed_at),'panel-subtitle'));
-    if(!compact&&row.status==='collected')box.append(challengeToggle('Show '+PROVIDERS[provider].unit,'Hide '+PROVIDERS[provider].unit,
-      ()=>$('learning-participant-progress-detail'),
-      ()=>api(sessionPath(row.session_id)+'/attempts/'+enc(row.attempt_id)+'/progress'),row.display_name));
     return box;
   }
   function renderPedagogy(){
@@ -245,7 +258,7 @@
       const link=button(s.display_name,()=>openParticipant(s.id));link.className='learning-name';
       name.append(link,el('small',s.participant_id+(s.withdrawn?' · WITHDRAWN':'')+' · revision '+(s.learning?.revision??0),'panel-subtitle'));
       tr.append(name);
-      for(const provider of Object.keys(PROVIDERS)){const cell=el('td');cell.append(progression(maps[provider].get(s.id),provider,true));tr.append(cell);}
+      for(const provider of Object.keys(PROVIDERS)){const cell=el('td');cell.append(progression(maps[provider].get(s.id),provider));tr.append(cell);}
       rows.append(tr);
     }
     controls();
@@ -262,42 +275,419 @@
       renderPedagogy();
     }catch(e){pedagogy=null;renderPedagogy();$('learning-pedagogical-error').textContent=e.message;}
   }
+  function scoreLabel(record){
+    if(!record)return '—';
+    return record.provisional?ev.percent(record.provisional.score_percent)+' (provisional)':record.score_percent==null?record.status.replaceAll('_',' '):ev.percent(record.score_percent);
+  }
+  async function evaluateTargets(ids,eid=evaluation?.evaluation_id){
+    const view=evaluation?.evaluations?.find(v=>v.evaluation_id===eid)||evaluation;
+    const rows=view?.participants?.filter(r=>ids.includes(r.session_id))||[];
+    if(!rows.length||rows.length!==ids.length||rows.some(r=>r.enabled===false||r.error||!r.context_token))throw Error('Refresh evaluation configurations first.');
+    if(!confirm('Collect fresh Juice Shop evidence and calculate draft results for '+rows.map(r=>r.display_name).join(', ')+'?'))return;
+    if(ids.length===1)detailId=ids[0];
+    await submit('evaluation-run',ev.base+'/evaluate',{group_id:scope.group_id,lab_id:scope.lab_id,evaluation_id:view.evaluation_id,
+      targets:rows.map(r=>({session_id:r.session_id,context_token:r.context_token}))});
+  }
+  const compositeBase='/api/v1/evaluation';
+  const progressPercent=v=>v==null?'—':Number(v).toLocaleString(undefined,{maximumFractionDigits:2})+' %';
+  function completion(root,c){
+    const line=el('div',undefined,'learning-operation learning-progress-cell');
+    line.append(el('strong',c.title||'Overall progress'),el('span',' · '+progressPercent(c.percent)),chip(c.status));
+    if(c.percent!=null){const bar=el('progress',undefined,'learning-progress-meter');bar.max=100;bar.value=c.percent;bar.setAttribute('aria-label',c.title||'Overall progress');line.append(bar);}
+    if(c.title)line.append(el('small',(c.completed==null?'No measurement':c.completed+' / '+c.total+' '+c.unit)+' · weight '+progressPercent(c.weight_percent),'panel-subtitle'));
+    root.append(line);
+  }
+  async function editProgressWeights(row,kind='progress'){
+    const grading=kind==='grade',label=grading?'Grade':'Progress';
+    const url=compositeBase+'/sessions/'+enc(row.session_id)+'/'+kind+'-weights';
+    const data=await ev.api(url);
+    const d=el('dialog',undefined,'panel appsec-dialog');const form=el('form');
+    const fields=new Map(),msg=el('p','','diag-error');
+    d.append(el('h2',label+' weights — '+row.display_name));
+    form.append(el('p',grading?'Relative weights for the lab grade only (0 excludes an evaluator from the grade). Changing weights immediately recalculates the participant’s global grade; individual notes and completion remain unchanged.':'Relative weights for completion only (0 excludes an evaluator from the overall calculation). Evaluation scores are unchanged.','panel-subtitle'));
+    if(data.source==='selection_changed')form.append(el('p','Evaluator selection changed. Equal weights are active.','panel-subtitle'));
+    for(const c of data.evaluators){
+      const field=el('label',c.title+' ','group-search-label'), input=el('input');
+      input.type='number';input.min='0';input.max='1000';input.step='1';input.required=true;input.value=c.weight;field.append(input);form.append(field);fields.set(c.id,input);
+    }
+    const actions=el('div',undefined,'detail-actions'),save=el('button','Save weights','action-button'),reset=el('button','Equal weights','action-button'),cancel=el('button','Cancel','action-button');
+    save.type='submit';reset.type=cancel.type='button';actions.append(save,reset,cancel);form.append(msg,actions);d.append(form);document.body.append(d);
+    let saving=false;
+    async function commit(weights){
+      if(saving)return;
+      if(grading&&!confirm('Apply these grade weights? The participant’s global grade will be recalculated from published results.'))return;
+      saving=true;save.disabled=reset.disabled=cancel.disabled=true;
+      try{await ev.api(url,kind+'-weights-configure',{expected_token:data.token,weights});d.close();await run(async()=>{await loadScope(true);feedback(label+' weights saved.');});}
+      catch(e){msg.textContent=e.message;}finally{saving=false;save.disabled=reset.disabled=cancel.disabled=false;}
+    }
+    form.addEventListener('submit',e=>{e.preventDefault();const weights=Object.fromEntries([...fields].map(([id,input])=>[id,Number(input.value)]));if(!Object.values(weights).every(v=>Number.isInteger(v)&&v>=0&&v<=1000)||!Object.values(weights).some(v=>v>0)){msg.textContent='Use integer weights 0–1000, at least one positive.';return;}commit(weights);});
+    reset.addEventListener('click',()=>commit(null));cancel.addEventListener('click',()=>d.close());
+    d.addEventListener('cancel',e=>{if(saving)e.preventDefault();});d.addEventListener('close',()=>d.remove());d.showModal();
+  }
+  function renderComposite(){
+    const panel=$('learning-composite-panel'),root=$('learning-composite-rows');
+    root.replaceChildren();panel.hidden=!composite?.participants.some(r=>r.supported);
+    if(panel.hidden)return;
+    for(const row of composite.participants){
+      const tr=el('tr'),name=el('td'),individual=el('td'),overall=el('td'),actions=el('td');
+      const link=button(row.display_name,()=>openParticipant(row.session_id));link.className='learning-name';name.append(link);
+      for(const c of row.components)completion(individual,c);
+      if(!row.components.length)individual.append(el('p','No assigned evaluators','panel-subtitle'));
+      completion(overall,row.global);
+      if(row.weights_source==='selection_changed')overall.append(el('small','Selection changed — equal weights','panel-subtitle'));
+      actions.append(evaluationButton('Configure weights',()=>editProgressWeights(row),row.withdrawn||!row.supported||!row.editable));
+      tr.append(name,individual,overall,actions);root.append(tr);
+    }
+  }
+  async function loadComposite(){
+    try{composite=await ev.api(compositeBase+'/groups/'+enc(scope.group_id)+'/labs/'+enc(scope.lab_id)+'/composite-progress');renderComposite();}
+    catch(e){composite=null;renderComposite();feedback('Composite progress: '+e.message);}
+  }
+  function renderCompositeDetail(root,row){
+    const current=composite?.participants.find(r=>r.session_id===row.id);
+    if(!current?.supported)return;
+    const section=el('section',undefined,'learning-artifacts-collapse');
+    section.append(el('h3','Composite progress','learning-subhead'));
+    completion(section,current.global);
+    for(const c of current.components)completion(section,c);
+    section.append(evaluationButton('Configure progress weights',()=>editProgressWeights(current),current.withdrawn||!current.editable));
+    root.append(section);
+  }
+  const gradeStatus={final:'Final',partial:'Provisional',pending:'Awaiting publication',not_assigned:'Not assigned',definition_changed:'Previous result — publish again',unavailable:'Unavailable'};
+  function globalGradeLabel(g){
+    return progressPercent(g.status==='final'?g.score_percent:g.provisional_score_percent);
+  }
+  function gradeSummary(target,current,full=false){
+    const g=current.global;
+    const summary=el('div',undefined,'learning-grade-summary');
+    summary.append(el('strong',globalGradeLabel(g),'learning-grade-value'),chip(gradeStatus[g.status]||g.status),
+      el('small',g.final_count+' / '+g.required_count+' required final results','panel-subtitle'));
+    target.append(summary);
+    if(current.weights_source==='selection_changed')target.append(el('p','Evaluator selection changed — equal grade weights are active.','panel-subtitle'));
+    if(!full)return;
+    target.append(el('p','Published results only. Provisional grades use the full assigned weight; missing evaluations remain pending. Progress weights are separate.','panel-subtitle'));
+    const wrap=el('div',undefined,'learning-table-wrap'),table=el('table',undefined,'learning-table'),head=el('thead'),hr=el('tr'),body=el('tbody');
+    for(const text of ['Evaluator','Grade weight','Published score','Status'])hr.append(el('th',text));
+    head.append(hr);table.append(head,body);wrap.append(table);
+    for(const c of current.components){
+      const tr=el('tr');
+      tr.append(el('td',c.title),el('td',progressPercent(c.weight_percent)),el('td',progressPercent(c.score_percent)),
+        el('td',c.weight===0?'Not counted · '+(gradeStatus[c.status]||c.status):(gradeStatus[c.status]||c.status)));
+      body.append(tr);
+    }
+    target.append(wrap);
+  }
+  function renderGrades(){
+    const panel=$('learning-grade-panel'),root=$('learning-grade-rows');root.replaceChildren();
+    panel.hidden=!grades?.participants.some(r=>r.supported);
+    if(panel.hidden)return;
+    for(const row of grades.participants){
+      const tr=el('tr'),name=el('td'),overall=el('td'),actions=el('td');
+      const link=button(row.display_name,()=>openParticipant(row.session_id));link.className='learning-name';name.append(link);
+      gradeSummary(overall,row);
+      actions.append(evaluationButton('Configure grade weights',()=>editProgressWeights(row,'grade'),row.withdrawn||!row.supported||!row.editable));
+      tr.append(name,overall,actions);root.append(tr);
+    }
+  }
+  async function loadGrades(){
+    try{grades=await ev.api(compositeBase+'/groups/'+enc(scope.group_id)+'/labs/'+enc(scope.lab_id)+'/composite-grades');renderGrades();}
+    catch(e){grades=null;renderGrades();feedback('Composite grade: '+e.message);}
+  }
+  function renderGradeDetail(root,row){
+    const current=grades?.participants.find(r=>r.session_id===row.id);
+    if(!current?.supported)return;
+    const section=el('section',undefined,'learning-detail-section learning-grade-section'),header=el('div',undefined,'panel-heading');
+    header.append(el('h3','Composite evaluation — lab grade','learning-subhead'),
+      evaluationButton('Configure grade weights',()=>editProgressWeights(current,'grade'),current.withdrawn||!current.editable));
+    section.append(header);gradeSummary(section,current,true);root.append(section);
+  }
+  function evaluationButton(label,fn,disabled=false){
+    const b=button(label,fn,disabled);b.dataset.unavailable=String(disabled);return b;
+  }
+  function gradeButton(row,sid,reviewRequest=null){
+    const manual=row.configuration?.configuration?.evaluator==='manual_rubric';
+    const label=manual?(row.latest?.state==='draft'&&row.latest?.current?'Edit draft':row.latest?.publication_kind==='partial'&&row.latest?.current?'Continue evaluation':reviewRequest?.current?'Evaluate request':'Grade manually'):'Evaluate';
+    return evaluationButton(label,()=>manual?(reviewRequest?.current?openRequest(reviewRequest):ev.openManual(sid,row.display_name,async result=>{
+      detailId=sid;evaluationExpanded.set(sid,result.id);await loadScope(true);feedback('Manual draft saved.');
+    },row.evaluation_id)):evaluateTargets([sid],row.evaluation_id),row.enabled===false||!!row.error||!row.context_token);
+  }
+  function showEvaluation(){
+    const panel=$('learning-evaluation-panel'),root=$('learning-evaluation-rows');
+    panel.hidden=!evaluation?.supported;root.replaceChildren();
+    if(panel.hidden)return;
+    $('learning-evaluation-title').textContent=evaluation.title;
+    const chooser=$('learning-evaluator-choice');chooser.replaceChildren();
+    for(const v of evaluation.evaluations||[evaluation])option(chooser,v.evaluation_id,v.title);
+    chooser.value=evaluation.evaluation_id;
+    const manual=evaluation.evaluator==='manual_rubric';
+    $('learning-evaluate').hidden=manual;
+    $('learning-evaluation-hint').textContent=manual?'Grade each participant using the rubric. Publish a partial result even when all criteria are assessed, or validate and publish the final result when closing the evaluation. Collected artifacts may be attached as evidence.':'Evaluate calculates a provisional score. Publish partial results during training; validate and publish the final result only when closing the evaluation. Live progress is not a grade.';
+    for(const row of evaluation.participants){
+      const tr=el('tr'),name=el('td'),latest=el('td'),published=el('td'),actions=el('td');
+      const link=button(row.display_name,()=>openParticipant(row.session_id));link.className='learning-name';
+      name.append(link,el('small',row.configuration?ev.description(row.configuration):'Configuration unavailable','panel-subtitle'));
+      if(row.enabled===false)name.append(el('p','Not assigned','panel-subtitle'));
+      else if(row.error)name.append(el('p',row.error,'diag-error'));
+      for(const [cell,value] of [[latest,row.latest],[published,row.published]]){
+        cell.append(el('strong',scoreLabel(value)));
+        if(value){cell.append(el('div',value.state+' · #'+value.number+(!value.current?' · historical':''),'panel-subtitle'));
+          if(value.message)cell.append(el('small',value.message,'panel-subtitle'));}
+      }
+      actions.append(evaluationButton('Assign evaluators',()=>ev.configureSelection(row.session_id,row.display_name,async()=>{await loadScope(true);feedback('Evaluator selection saved.');}),!!row.withdrawn),
+        gradeButton(row,row.session_id),
+        evaluationButton('Configure',()=>ev.configure(ev.sessionUrl(row.session_id,row.evaluation_id),'Evaluation — '+row.display_name,
+          async()=>{await loadScope(true);feedback('Evaluation rules saved.');}),!row.editable));
+      if(row.latest||row.published)actions.append(button('Results',()=>openParticipant(row.session_id)));
+      tr.append(name,latest,published,actions);root.append(tr);
+    }
+    controls();
+  }
+  async function loadEvaluation(){
+    const previous=$('learning-evaluator-choice').value;
+    evaluation=null;showEvaluation();$('learning-evaluation-error').textContent='';
+    if(!scope)return;
+    try{
+      const data=await ev.api(ev.base+'/groups/'+enc(scope.group_id)+'/labs/'+enc(scope.lab_id));
+      evaluation=data;
+      const chosen=data.evaluations?.find(v=>v.evaluation_id===previous);
+      if(chosen)evaluation={...chosen,evaluations:data.evaluations};
+      showEvaluation();
+    }
+    catch(e){$('learning-evaluation-panel').hidden=false;$('learning-evaluation-title').textContent='Evaluation unavailable';$('learning-evaluation-error').textContent=e.message;}
+  }
+  function evaluatorActionsId(sid,eid){return 'evaluation-actions-'+enc(JSON.stringify([sid,eid]));}
+  function reviewAnchorId(req){return 'evaluation-request-'+enc(req.id);}
+  function scrollToReview(req,requestFirst=false){
+    const target=(requestFirst&&$(reviewAnchorId(req)))||$(evaluatorActionsId(req.session_id,req.evaluation_id));
+    target?.scrollIntoView?.({block:'nearest'});
+  }
+  function renderEvaluationHistory(root,row,requests=[]){
+    const statuses=(evaluation?.evaluations||[evaluation]).flatMap(v=>(v?.participants||[]).filter(r=>r.session_id===row.id)
+      .map(r=>({...r,evaluator_kind:v.evaluator||r.configuration?.configuration?.evaluator})));
+    const hasJuice=!!row.learning?.configuration?.['juice-shop'];
+    if(!statuses.length&&!evaluationHistory?.results?.length&&!hasJuice)return;
+    const section=el('section',undefined,'learning-detail-section learning-evaluation-section');
+    const header=el('div',undefined,'panel-heading');header.append(el('h3','Evaluation','learning-subhead'));
+    if(statuses.length)header.append(evaluationButton('Assign evaluators',()=>ev.configureSelection(row.id,row.display_name,
+      async()=>{await loadScope(true);feedback('Evaluator selection saved.');}),!!row.withdrawn));
+    section.append(header);
+    const histories=new Map(),components=composite?.participants.find(r=>r.session_id===row.id)?.components||[];
+    function historyFor(eid,card){
+      if(histories.has(eid))return histories.get(eid);
+      const history=el('details',undefined,'learning-artifacts-collapse learning-evaluator-history');
+      const key=JSON.stringify([row.id,eid]);
+      history.open=evaluationHistoryOpen.get(key)===true;
+      history.addEventListener('toggle',()=>evaluationHistoryOpen.set(key,history.open));
+      const heading=el('summary','Evaluation history','learning-subhead'),list=el('div');
+      const empty=el('p',evaluationHistory?'No results in the loaded history.':'History unavailable. Refresh to retry.','panel-subtitle');
+      list.append(empty);history.append(heading,list);card.append(history);
+      const local={history,heading,list,empty,count:0};
+      histories.set(eid,local);return local;
+    }
+    const resultPath=id=>ev.base+'/sessions/'+enc(row.id)+'/results/'+enc(id);
+    function publicationActions(target,record,manual,reviewRequest=null){
+      const partial=!!record.ready_for_partial_publication;
+      const complete=record.ready_for_transition&&(record.result?.status||record.status)==='complete';
+      const draft=record.state==='draft',validated=record.state==='validated';
+      const actions=el('div',undefined,'learning-operation'),error=el('p',undefined,'diag-error');
+      error.setAttribute('role','alert');
+      let field;
+      if(draft&&(partial||complete)){
+        field=el('textarea');field.rows=2;field.maxLength=10000;field.placeholder='Feedback for participant (optional)';
+        const label=el('label','Feedback','group-search-label');label.append(field);actions.append(label);
+      }
+      const buttons=el('div',undefined,'detail-actions');
+      async function transition(action,data,message){
+        error.textContent='';
+        try{
+          await ev.api(resultPath(record.id)+'/'+action,'evaluation-'+action,data);
+          await loadScope(true);feedback(message);
+          if(reviewRequest)scrollToReview(reviewRequest,action!=='validate');
+        }catch(e){error.textContent=e.message;}
+      }
+      if(partial&&draft)buttons.append(button('Publish partial result',async()=>{
+        if(!confirm('Publish this provisional score and feedback to '+row.display_name+'? No final result will be published.'))return;
+        await transition('publish-partial',{confirmed:true,feedback:field.value},'Partial result published. Continue the evaluation later.');
+      }));
+      if(complete&&draft)buttons.append(button('Validate final result',async()=>{
+        if(!confirm('Validate this result as the final evaluation for '+row.display_name+'? '+(manual?'Publish a partial result instead if the participant may revise the work.':'Unsolved challenges will count as zero.')))return;
+        await transition('validate',{feedback:field.value},'Final result validated. Publish it when ready.');
+      }));
+      if(complete&&validated)buttons.append(button('Publish final result',async()=>{
+        if(!confirm('Publish this final percentage and feedback to '+row.display_name+'? Previous published history is preserved.'))return;
+        await transition('publish',{confirmed:true},'Final result published.');
+      }));
+      if(!buttons.children.length&&record.state!=='published'){
+        actions.append(el('p',record.transition_block_reason||'This result cannot be validated or published. Evaluate again.','diag-error'));
+      }
+      if(buttons.children.length)actions.append(buttons);
+      actions.append(error);target.append(actions);
+    }
+    let juiceMounted=false;
+    for(const status of statuses){
+      const card=el('section',undefined,'rubric-card learning-evaluator-card'),title=status.evaluator_title||status.configuration?.configuration?.title||'Evaluation';
+      const kind=status.evaluator_kind,manual=kind==='manual_rubric';
+      const activeRequests=manual?requests.filter(req=>req.session_id===row.id&&req.evaluation_id===status.evaluation_id&&['pending','reviewing'].includes(req.status)):[];
+      const activeRequest=activeRequests.find(req=>req.current);
+      const heading=el('div',undefined,'panel-heading');
+      heading.append(el('h4',title,'learning-subhead'));
+      if(kind)heading.append(chip(manual?'Manual':'Automatic'));
+      const metrics=el('div',undefined,'learning-evaluator-metrics');
+      card.append(heading,metrics);
+      if(kind==='juice_shop'&&hasJuice){
+        renderProviderControls(card,row,'juice-shop',metrics);juiceMounted=true;
+      }
+      const c=components.find(c=>c.id===status.evaluation_id);
+      if(c&&kind!=='juice_shop')completion(metrics,c);
+      const scores=el('div',undefined,'learning-evaluator-scores');
+      scores.append(el('p',status.enabled===false?'Not assigned':status.latest?'Latest: '+scoreLabel(status.latest)+' · '+status.latest.state+(status.latest.current===false?' · historical':''):'Assigned — no evaluation','panel-subtitle'));
+      if(status.published)scores.append(el('p','Published: '+scoreLabel(status.published)+' · '+(status.published.publication_kind==='partial'?'Partial result':'Final result')+' · '+date(status.published.published_at)+(status.published.current===false?' · historical':''),'panel-subtitle'));
+      if(status.enabled!==false&&status.error)scores.append(el('p',status.error,'diag-error'));
+      metrics.append(scores);
+      const actions=el('div',undefined,'detail-actions learning-evaluator-actions');
+      actions.id=evaluatorActionsId(row.id,status.evaluation_id);
+      if(status.enabled!==false)actions.append(gradeButton(status,row.id,activeRequest));
+      actions.append(evaluationButton('Configure evaluation',()=>ev.configure(ev.sessionUrl(row.id,status.evaluation_id),title+' — '+row.display_name,
+        async()=>{await loadScope(true);feedback('Evaluation rules saved.');}),!status.editable));
+      card.append(actions);
+      if((kind==='juice_shop'||manual)&&status.enabled!==false&&status.latest&&status.latest.state!=='published')
+        publicationActions(card,status.latest,manual,activeRequest);
+      for(const req of activeRequests)card.append(reviewCard(req,true,true));
+      historyFor(status.evaluation_id,card);section.append(card);
+    }
+    // Tracking objectives must remain accessible even if evaluation is absent
+    // or its API temporarily fails; do not make collection depend on grading.
+    if(hasJuice&&!juiceMounted){
+      const card=el('section',undefined,'rubric-card learning-evaluator-card');
+      card.append(el('h4','Juice Shop','learning-subhead'),el('p','Evaluation unavailable or not declared.','panel-subtitle'));
+      const metrics=el('div',undefined,'learning-evaluator-metrics');card.append(metrics);
+      renderProviderControls(card,row,'juice-shop',metrics);section.append(card);
+    }
+    const detailBox=el('div',undefined,'learning-operation');
+    detailBox.hidden=true;
+    let offset=0,opened=null,request=0;
+    function closeResult(){
+      request++;
+      if(opened){
+        opened.trigger.textContent='View details';
+        opened.trigger.setAttribute('aria-expanded','false');
+      }
+      opened=null;detailBox.hidden=true;detailBox.replaceChildren();
+      detailBox.remove();evaluationExpanded.delete(row.id);
+    }
+    async function showResult(id,line,trigger,scroll=false){
+      if(opened?.id===id){closeResult();return;}
+      closeResult();
+      opened={id,trigger};evaluationExpanded.set(row.id,id);
+      const generation=++request;
+      detailBox.id='evaluation-result-'+id;
+      trigger.setAttribute('aria-controls',detailBox.id);
+      trigger.setAttribute('aria-expanded','true');
+      trigger.textContent='Hide details';
+      detailBox.hidden=false;
+      detailBox.replaceChildren(el('p','Loading evaluation details…','panel-subtitle'));
+      line.append(detailBox);
+      if(scroll)detailBox.scrollIntoView({block:'nearest',behavior:'smooth'});
+      try{
+        const record=await ev.api(resultPath(id));
+        if(generation!==request||!detailBox.isConnected)return;
+        detailBox.replaceChildren();
+        const r=record.result,cfg=record.context.rule.configuration,manual=cfg.evaluator==='manual_rubric';
+        detailBox.append(el('h3',cfg.title+' · #'+record.number,'learning-subhead'),
+          el('strong',scoreLabel({...r,provisional:record.provisional})+(record.provisional?' · '+record.provisional.earned_points+' / '+record.provisional.max_points+' points (full rubric)':r.score_percent==null?'':' · '+r.earned_points+' / '+r.max_points+' points')),
+          el('p',record.state+' · '+date(record.created_at)+(record.current?'':' · Historical configuration'),'panel-subtitle'),
+          el('p','Method: '+(manual?'Manual rubric':cfg.scoring.method)+' · Threshold: '+ev.percent(cfg.passing_threshold)+' · '+(record.provisional||r.passed==null?'Not determined':r.passed?'Passed':'Not passed'),'panel-subtitle'));
+        if(record.provisional)detailBox.append(el('p',manual?(r.status==='complete'?'All criteria assessed — the score remains provisional until final publication. The participant may revise their work.':'Provisional score only — no final grade or pass/fail decision. Pending criteria are not scored yet; the full assigned rubric is the denominator.'):'Provisional score only — no final grade or pass/fail decision. Unsolved challenges count as zero; the trainer explicitly closes the evaluation.','panel-subtitle'));
+        else if(r.message)detailBox.append(el('p',r.message,'panel-subtitle'));
+        if(manual)detailBox.append(el('p',(record.evidence?.artifacts?.length||0)+' pinned artifact(s)','panel-subtitle'));
+        else if(record.evidence)detailBox.append(el('p','Evidence collected '+date(record.evidence.observed_at)+' · '+record.evidence.sha256.slice(0,12)+'…','panel-subtitle'));
+        if(record.feedback)detailBox.append(el('p','Feedback: '+record.feedback));
+        // Publication is managed only in the evaluator card; history is read-only.
+        const details=el('details',undefined,'learning-operation');details.append(el('summary','Scoring criteria ('+r.criteria.length+')'));
+        const table=el('table',undefined,'learning-table'),head=el('thead'),hr=el('tr'),body=el('tbody');
+        for(const label of (manual?['Criterion','Feedback / evidence','State','Points']:['Challenge','Difficulty','State','Points']))hr.append(el('th',label));
+        head.append(hr);table.append(head,body);
+        for(const c of r.criteria){const tr=el('tr');if(manual){
+          const criterion=el('td',c.title);if(c.description)criterion.append(el('p',c.description,'panel-subtitle'));
+          const notes=el('td',c.comment||'—');
+          for(const a of record.evidence?.artifacts||[])if(c.artifact_ids.includes(a.artifact_id))notes.append(el('p',a.name,'panel-subtitle'));
+          tr.append(criterion,notes,el('td',c.state==='assessed'?'Assessed':'Not assessed'),el('td',(c.earned_points??'—')+' / '+c.max_points));body.append(tr);continue;
+        }tr.append(el('td',c.title+' · '+c.id),el('td',c.difficulty??'—'),el('td',c.excluded?'Excluded (Docker)':c.state),el('td',c.excluded?'—':(c.earned_points??'—')+' / '+(c.max_points??'—')));body.append(tr);}
+        const wrap=el('div',undefined,'learning-table-wrap');wrap.append(table);details.append(wrap);detailBox.append(details);
+      }catch(e){
+        if(generation!==request||!detailBox.isConnected)return;
+        detailBox.replaceChildren(el('p','Unable to open evaluation: '+e.message,'diag-error'),
+          button('Retry details',()=>{closeResult();return showResult(id,line,trigger,true);}));
+      }finally{controls();}
+    }
+    function page(data){
+      for(const r of data?.results||[]){
+        // Removed/unknown evaluator definitions retain their own read-only
+        // historical view rather than losing records from the loaded page.
+        let local=histories.get(r.evaluation_id);
+        if(!local){
+          const card=el('section',undefined,'rubric-card learning-evaluator-card');
+          card.append(el('h4',r.title||'Historical evaluation','learning-subhead'),el('p','Historical evaluator','panel-subtitle'));
+          section.insertBefore(card,more);
+          local=historyFor(r.evaluation_id,card);
+        }
+        local.empty.remove();local.count++;
+        local.heading.textContent='Evaluation history ('+local.count+(data?.has_more?' loaded':'')+')';
+        const line=el('div',undefined,'learning-operation');
+        const trigger=button('View details',()=>showResult(r.id,line,trigger,true));
+        trigger.setAttribute('aria-expanded','false');trigger.setAttribute('aria-controls','evaluation-result-'+r.id);
+        line.append(el('strong',(r.title?r.title+' · ':'')+'#'+r.number+' · '+scoreLabel(r)+' · '+r.state),
+          el('small',date(r.created_at)+(!r.current?' · historical':''),'panel-subtitle'),trigger);
+        local.list.append(line);
+        // Keep a selected result open across Validate/Publish and refresh.
+        if(evaluationExpanded.get(row.id)===r.id){local.history.open=true;void showResult(r.id,line,trigger);}
+      }
+      for(const local of histories.values()){
+        local.heading.textContent='Evaluation history ('+local.count+(data?.has_more?' loaded':'')+')';
+        if(!local.count&&data)local.empty.textContent=data.has_more?'No results in the loaded history.':'No evaluation yet.';
+      }
+      more.hidden=!data?.has_more;
+    }
+    // The existing history endpoint is paged per participant, not per
+    // evaluator. One shared continuation distributes each page by evaluator ID.
+    const more=button('Load older results (all evaluators)',async()=>{
+      const nextOffset=offset+50;
+      const older=await ev.api(ev.base+'/sessions/'+enc(row.id)+'/results?offset='+nextOffset);
+      offset=nextOffset;page(older);
+    });
+    section.append(more);root.append(section);
+    page(evaluationHistory);
+  }
   async function openParticipant(sid){
     detailId=sid;await loadDetail();renderPedagogy();
     $('learning-detail-title').scrollIntoView({block:'start',behavior:'smooth'});
   }
-  function renderParticipantConfiguration(root,row){
-    const cfg=row.learning;
-    if(!cfg)return;
-    const area=el('div',undefined,'learning-participant-config'),header=el('div',undefined,'panel-heading');
-    const title=el('div');
-    title.append(el('h3','Learning configuration','learning-subhead'));
-    title.append(el('p',(cfg.mode==='autonomous'?'Autonomous':'Instructor-led')+' · revision '+cfg.revision+(row.withdrawn?' · Withdrawn':cfg.locked?' · Locked':''),'panel-subtitle'));
-    const configure=button('Configure lab',async()=>{
+  // Objective configuration is an assignment concern, distinct from scoring.
+  // Mount its existing actions inside the matching evaluator without changing
+  // revision checks, collection scope or the shared assignment editor.
+  function renderProviderControls(card,row,provider,metrics){
+    const cfg=row.learning,desc=PROVIDERS[provider],configured=cfg?.configuration?.[provider];
+    if(!desc||!configured)return;
+    const block=el('div',undefined,'learning-evaluator-provider');
+    block.append(el('small',(cfg.mode==='autonomous'?'Autonomous':'Instructor-led')+' · revision '+cfg.revision+(row.withdrawn?' · Withdrawn':cfg.locked?' · Locked':''),'panel-subtitle'));
+    const observation=pedagogy?.providers[provider]?.participants.find(p=>p.session_id===row.id);
+    if(observation)block.append(progression(observation,provider));
+    else block.append(el('p',configured.mode==='selected'?configured.keys.length+' selected':configured.mode==='all'?'All objectives':'Not assigned','panel-subtitle'),el('p','Observation unavailable','panel-subtitle'));
+    const actions=el('div',undefined,'detail-actions learning-evaluator-actions'),details=el('div',undefined,'learning-evaluator-challenges');
+    if(observation?.status==='collected')actions.append(challengeToggle('Show '+desc.unit,'Hide '+desc.unit,
+      ()=>details,()=>api(sessionPath(row.id)+'/attempts/'+enc(observation.attempt_id)+'/progress'),row.display_name));
+    if(!row.withdrawn)actions.append(collectButton(provider,row.id));
+    const configure=evaluationButton('Configure '+desc.unit,async()=>{
       const gid=scope.group_id,lid=scope.lab_id,sid=row.id;
-      // Use exactly the same endpoint, revision and dialogue as Groups.
-      await window.GHDEAssignmentDialog.open(cfg,'APPSEC — '+row.display_name,{user:true,allowAutonomous:row.state==='NEW'},async v=>{
+      await window.GHDEAssignmentDialog.open(cfg,desc.label+' — '+row.display_name,{user:true,allowAutonomous:row.state==='NEW'},async v=>{
         await api('/api/v1/groups/'+enc(gid)+'/learning-configurations','learning-configure',{lab_id:lid,targets:[{session_id:sid,revision:cfg.revision}],learning:v});
         try{await loadScope(true);feedback('Learning configuration updated. No Docker changes. Collect again for the current revision.');}
         catch(e){feedback('Configuration saved; refresh the dashboard. '+e.message);}
       });
     },!cfg.editable||!!row.withdrawn);
-    configure.dataset.unavailable=String(!cfg.editable||!!row.withdrawn);
-    header.append(title,configure);area.append(header);
-    if(!cfg.editable||row.withdrawn)area.append(el('p',row.withdrawn?'Historical assignment is read-only.':cfg.locked?'Autonomous configuration is locked after provisioning.':'Configuration not editable in this state.','panel-subtitle'));
-
-    const grid=el('div',undefined,'learning-provider-grid');
-    for(const [provider,desc] of Object.entries(PROVIDERS)){
-      const card=el('div',undefined,'learning-provider-card');
-      card.append(el('h4',desc.label,'learning-subhead'));
-      const r=pedagogy?.providers[provider]?.participants.find(p=>p.session_id===row.id);
-      if(r)card.append(progression(r,provider));
-      else {const v=cfg.configuration[provider];card.append(el('p',v.mode==='selected'?v.keys.length+' selected':v.mode==='all'?'All objectives':'Not assigned','panel-subtitle'),el('p','Observation unavailable','panel-subtitle'));}
-      if(!row.withdrawn)card.append(collectButton(provider,row.id));
-      grid.append(card);
-    }
-    const details=el('div');details.id='learning-participant-progress-detail';
-    area.append(grid,details);root.append(area);
+    actions.append(configure);
+    if(!cfg.editable||row.withdrawn)block.append(el('p',row.withdrawn?'Historical assignment is read-only.':cfg.locked?'Autonomous configuration is locked after provisioning.':'Configuration not editable in this state.','panel-subtitle'));
+    metrics.append(block);card.append(actions,details);
   }
   function renderCorrections(message){
     const root=$('learning-correction-files');root.replaceChildren();
@@ -324,11 +714,22 @@
     $('learning-detail-state').textContent=row?row.state:'';
     if(!detail||!row){root.append(el('p','Select a participant name to see stored work.','panel-subtitle'));return;}
     const sid=detailId;
-    renderParticipantConfiguration(root,row);
+    renderCompositeDetail(root,row);
+    renderGradeDetail(root,row);
+    const requests=detail.review_requests||[];
+    renderEvaluationHistory(root,row,requests);
+    const reviewHistory=el('details',undefined,'learning-artifacts-collapse');
+    reviewHistory.append(el('summary','Evaluation request history ('+requests.length+')','learning-subhead'));
+    for(const req of requests)reviewHistory.append(reviewCard(req,false));
+    root.append(reviewHistory);
+    const workspaceSection=el('details',undefined,'learning-artifacts-collapse learning-workspace-collapse');
+    workspaceSection.open=workspaceExpanded.get(sid)===true;
+    workspaceSection.addEventListener('toggle',()=>workspaceExpanded.set(sid,workspaceSection.open));
+    root.append(workspaceSection);
     const snapshot=detail.workspace;
-    root.append(el('h3','Latest workspace capture','learning-subhead'));
+    workspaceSection.append(el('summary','Workspace files — latest capture','learning-subhead'));
     if(!snapshot||snapshot.status==='not_collected'){
-      root.append(el('p','No workspace capture yet. Select this participant and click Collect workspace.','panel-subtitle'));
+      workspaceSection.append(el('p','No workspace capture yet. Select this participant and click Collect workspace.','panel-subtitle'));
     }else{
       const latest=el('div',undefined,'learning-operation');
       const status=snapshot.status==='ready'?'collected':snapshot.status;
@@ -346,14 +747,14 @@
           latest.append(listing);
         }
       }
-      root.append(latest);
-      if(['ready','empty'].includes(snapshot.status))root.append(button('Download latest workspace ZIP',()=>saveDownload(base+'/workspaces/export','learning-workspace-export',
+      workspaceSection.append(latest);
+      if(['ready','empty'].includes(snapshot.status))workspaceSection.append(button('Download latest workspace ZIP',()=>saveDownload(base+'/workspaces/export','learning-workspace-export',
         {group_id:scope.group_id,lab_id:scope.lab_id,session_ids:[sid]},'workspace-'+row.participant_id+'.zip')));
     }
     const artifactSection=el('details',undefined,'learning-artifacts-collapse');
     const artifactSid=detailId;
     artifactSection.open=artifactExpanded.get(artifactSid)===true;
-    artifactSection.append(el('summary','Artifacts ('+detail.artifacts.length+') · history','learning-subhead'));
+    artifactSection.append(el('summary','Collected artifacts ('+detail.artifacts.length+')','learning-subhead'));
     artifactSection.addEventListener('toggle',()=>artifactExpanded.set(artifactSid,artifactSection.open));
     root.append(artifactSection);
     if(!detail.artifacts.length)artifactSection.append(el('p','No stored artifacts yet.','panel-subtitle'));
@@ -362,7 +763,15 @@
       name.append(el('strong',a.name+(a.kind==='directory'?'.zip':'')),el('small',a.exercise_id+' · attempt '+a.attempt_number+' · '+(a.label||a.source)));
       const meta=el('div');meta.append(el('small',bytes(a.size_bytes)),el('small',date(a.created_at)));
       const sid=detailId;
-      line.append(name,meta,button('Download',()=>saveDownload(sessionPath(sid)+'/artifacts/'+enc(a.id)+'/download',null,null,a.name+(a.kind==='directory'?'.zip':''))));artifactSection.append(line);
+      const actions=el('div',undefined,'learning-artifact-actions');
+      actions.append(button('Download',()=>saveDownload(sessionPath(sid)+'/artifacts/'+enc(a.id)+'/download',null,null,a.name+(a.kind==='directory'?'.zip':''))));
+      const remove=button('Delete',async()=>{
+        if(!confirm('Permanently delete '+a.name+'? Collection history will remain. Evidence pinned to an evaluation cannot be deleted.'))return;
+        await api(sessionPath(sid)+'/artifacts/'+enc(a.id)+'/delete','learning-artifact-delete',{confirmed:true});
+        await loadScope(true);feedback('Artifact deleted.');
+      });
+      remove.className='action-button learning-danger';actions.append(remove);
+      line.append(name,meta,actions);artifactSection.append(line);
     }
     const attemptSection=el('details',undefined,'learning-artifacts-collapse learning-attempts-collapse');
     attemptSection.open=attemptExpanded.get(sid)===true;
@@ -378,7 +787,13 @@
         const events=d.events.filter(e=>e.event_type==='collection.result');
         if(!events.length)output.append(el('p','No automatic collection recorded.','panel-subtitle'));
         for(const e of events){const p=e.payload;const r=el('div',undefined,'learning-result-line');r.append(chip(p.status),document.createTextNode(' '+p.collector_id+' · '+date(e.created_at)+' · '+p.artifact_ids.length+' artifact(s)'+(p.error?' · '+p.error:'')));output.append(r);}
-        if(events.some(e=>e.payload.type==='progress'&&e.payload.status==='collected')){
+        for(const e of d.events.filter(e=>e.event_type==='artifact.deleted')){
+          output.append(el('p','Artifact deleted: '+e.payload.name+' · '+date(e.created_at),'panel-subtitle'));
+        }
+        for(const a of d.assessments||[]){
+          output.append(el('p','Manual assessment: '+a.score+' / '+a.max_score+' · '+date(a.created_at)+(a.feedback?' · '+a.feedback:'')));
+        }
+        if(events.some(e=>e.payload.type==='progress'&&e.payload.status==='collected'&&e.payload.artifact_ids.some(id=>d.artifacts.some(a=>a.id===id)))){
           const box=el('div');
           output.append(challengeToggle('Show stored progress','Hide stored progress',()=>box,
             ()=>api(sessionPath(sid)+'/attempts/'+enc(a.id)+'/progress'),row.display_name),box);
@@ -410,15 +825,105 @@
     }
     controls();
   }
+  const reviewPath=ev.base+'/requests';
+  const reviewStates={pending:'Pending',reviewing:'In review',completed:'Completed',cancelled:'Cancelled'};
+  async function requestAction(req,action,data={}){
+    await ev.api(reviewPath+'/'+enc(req.session_id)+'/'+enc(req.id)+'/'+action,'evaluation-request-'+action,data);
+    await loadReviewRequests();
+    if(detailId===req.session_id)await loadDetail();
+  }
+  async function openRequest(req){
+    // Navigate to the existing participant and evaluator before opening the rubric.
+    const groupSelect=$('learning-group'),labSelect=$('learning-lab');
+    if(groupSelect.value!==req.group_id){
+      groupSelect.value=req.group_id;
+      if(groupSelect.value!==req.group_id){await loadGroups();groupSelect.value=req.group_id;}
+      await loadLabs();
+    }
+    if(labSelect.value!==req.lab_id){labSelect.value=req.lab_id;await loadScope();}
+    if(!scope?.sessions.some(s=>s.id===req.session_id))throw Error('Participant is no longer available.');
+    detailId=req.session_id;await loadDetail();
+    await requestAction(req,'review');
+    scrollToReview(req);
+    await ev.openManual(req.session_id,req.display_name,async result=>{
+      detailId=req.session_id;evaluationExpanded.set(req.session_id,result.id);
+      await loadScope(true);
+      feedback('Manual draft saved. Publish the result, then complete the review request.');
+      scrollToReview(req);
+    },req.evaluation_id,req);
+  }
+  function reviewCard(req,actions=true,attached=false){
+    const card=el('div',undefined,'rubric-card learning-review-card'),head=el('div',undefined,'panel-heading');
+    if(attached){card.id=reviewAnchorId(req);card.className+=' learning-review-attached';}
+    head.append(el('strong',attached?'Evaluation request':req.display_name+' · '+req.title),chip(reviewStates[req.status]||req.status));card.append(head);
+    card.append(el('p',(attached?'Requested: ':req.group_id+' · '+req.lab_id+' · ')+date(req.created_at),'panel-subtitle'));
+    card.append(el('p',req.criteria.map(c=>c.title).join(' · ')));
+    if(req.comment)card.append(el('p',req.comment,'learning-review-comment'));
+    const controls=el('div',undefined,'detail-actions');
+    if(req.artifact_id){
+      const link=el('a','Download submitted workspace','action-button');
+      link.href=sessionPath(req.session_id)+'/artifacts/'+enc(req.artifact_id)+'/download';controls.append(link);
+    }
+    if(req.published_version!=null)card.append(el('p','Published evaluation #'+req.published_version,'panel-subtitle'));
+    if(req.resolution)card.append(el('p',req.resolution,'learning-review-comment'));
+    if(actions&&['pending','reviewing'].includes(req.status)){
+      if(!req.current)card.append(el('p','Rubric, assignment or session changed. Cancel and ask for a new request.','diag-error'));
+      if(attached&&req.current)card.append(el('p',req.can_complete?
+        'A new published result covers the requested criteria. You can complete this request.':
+        'Publish a new result assessing all requested criteria to complete this request.','panel-subtitle'));
+      if(!attached)controls.append(evaluationButton('Open evaluation',()=>openRequest(req),!req.current));
+      const error=el('p',undefined,'diag-error');error.setAttribute('role','alert');
+      async function finish(action,data,message){
+        error.textContent='';
+        try{
+          await requestAction(req,action,data);
+          if(attached){
+            const target=$(evaluatorActionsId(req.session_id,req.evaluation_id));
+            const notice=el('span',message,'panel-subtitle');notice.setAttribute('role','status');
+            target?.append(notice);scrollToReview(req);
+          }
+        }catch(e){if(!attached)throw e;error.textContent=e.message+' — Refresh the dashboard to reconcile this request.';}
+      }
+      controls.append(evaluationButton('Complete request',async()=>{
+          if(!confirm('Close this request against published evaluation #'+req.published_version+'?'))return;
+          await finish('complete',{},'Evaluation request completed.');
+        },!req.current||!req.can_complete),
+        evaluationButton('Cancel request',async()=>{
+          const reason=prompt('Reason shown to the participant:');if(!reason?.trim())return;
+          await finish('cancel',{reason:reason.trim()},'Evaluation request cancelled.');
+        }));
+      if(attached)card.append(error);
+    }
+    card.append(controls);return card;
+  }
+  let reviewGeneration=0;
+  async function loadReviewRequests(){
+    const generation=++reviewGeneration;
+    const root=$('learning-review-list'),history=$('learning-review-history'),error=$('learning-review-error');
+    try{
+      const data=await ev.api(reviewPath);if(generation!==reviewGeneration)return;root.replaceChildren();history.replaceChildren();error.textContent='';
+      window.GHDEReviewBadge?.badge($('learning-review-count'),data.pending);
+      window.GHDEReviewBadge?.badge($('evaluation-requests-unread'),data.pending);
+      const active=data.requests.filter(r=>['pending','reviewing'].includes(r.status));
+      const closed=data.requests.filter(r=>!['pending','reviewing'].includes(r.status));
+      if(!active.length)root.append(el('p','No pending evaluation requests.','panel-subtitle'));
+      for(const req of active)root.append(reviewCard(req));
+      if(data.pending>active.length)root.append(el('p','Showing the first '+active.length+' of '+data.pending+' open requests.','panel-subtitle'));
+      for(const req of closed)history.append(reviewCard(req,false));
+      if(!closed.length)history.append(el('p','No closed requests in the loaded list.','panel-subtitle'));
+    }catch(e){if(generation!==reviewGeneration)return;root.replaceChildren();history.replaceChildren();error.textContent=e.message;}
+  }
   async function loadDetail(){
     detail=detailId?await api(sessionPath(detailId)):null;
+    evaluationHistory=detailId?await ev.api(ev.base+'/sessions/'+enc(detailId)+'/results').catch(()=>null):null;
     renderSessions();renderDetail();
   }
   async function loadScope(preserve=false){
     const gid=$('learning-group').value,lid=$('learning-lab').value;
-    if(!preserve){selected.clear();files.clear();detailId=null;detail=null;$('learning-documents').value='';renderDocuments();}
+    if(!preserve){$('learning-archive-file').value='';selected.clear();files.clear();evaluationExpanded.clear();evaluationHistoryOpen.clear();detailId=null;detail=null;$('learning-documents').value='';renderDocuments();}
     const old=$('learning-exercise').value;
-    scope=null;corrections=[];pedagogy=null;renderPedagogy();clearProgress();metrics();renderSessions();renderExercises(old);renderCorrections();renderDetail();
+    scope=null;corrections=[];pedagogy=null;evaluation=null;evaluationHistory=null;composite=null;grades=null;renderComposite();renderGrades();showEvaluation();renderPedagogy();clearProgress();metrics();renderSessions();renderExercises(old);renderCorrections();renderDetail();
+    await loadReviewRequests();
     if(!gid||!lid)return;
     scope=await api(base+'/groups/'+enc(gid)+'/labs/'+enc(lid));
     selected=new Set([...selected].filter(id=>scope.sessions.some(s=>s.id===id)));
@@ -429,6 +934,9 @@
       files=new Set([...files].filter(n=>corrections.some(f=>f.name===n)));renderCorrections();
     }catch(e){files.clear();renderCorrections(e.message);}
     await loadPedagogy();
+    await loadEvaluation();
+    await loadComposite();
+    await loadGrades();
     await loadDetail();
     await loadProgress();
   }
@@ -471,7 +979,7 @@
     if(!rows.length)root.append(el('p','No learning operations in this dashboard process.','panel-subtitle'));
     for(const op of rows){
       const item=el('details',undefined,'learning-operation'),summary=el('summary');
-      summary.append(chip(op.result?.status||op.state),document.createTextNode(' '+({LEARNING_COLLECT:'Collect exercise',LEARNING_WORKSPACE_COLLECT:'Collect workspace',LEARNING_RELEASE:'Release corrections',LEARNING_SEND_DOCUMENTS:'Send documents'}[op.kind]||op.kind)+' · '+op.target+' · '+date(op.created_at)));
+      summary.append(chip(op.result?.status||op.state),document.createTextNode(' '+({LEARNING_EVALUATE:'Evaluate',LEARNING_COLLECT:'Collect exercise',LEARNING_WORKSPACE_COLLECT:'Collect workspace',LEARNING_RELEASE:'Release corrections',LEARNING_SEND_DOCUMENTS:'Send documents'}[op.kind]||op.kind)+' · '+op.target+' · '+date(op.created_at)));
       item.append(summary);if(op.id===activeOperation)item.open=true;
       if(op.error)item.append(el('p',op.error,'diag-error'));
       for(const target of op.result?.targets||[]){
@@ -516,11 +1024,17 @@
     }catch(e){activeOperation=null;feedback(e.message+' — Refresh operations to reconcile the result.');}
     finally{if(!activeOperation)busy=false;controls();}
   }
+  $('learning-evaluator-choice').addEventListener('change',()=>run(async()=>{
+    const chosen=evaluation?.evaluations?.find(v=>v.evaluation_id===$('learning-evaluator-choice').value);
+    if(chosen){evaluation={...chosen,evaluations:evaluation.evaluations};showEvaluation();renderDetail();}
+  }));
+  $('learning-evaluate').addEventListener('click',()=>run(()=>evaluateTargets([...selected])));
   $('learning-exercise').addEventListener('change',()=>run(loadProgress));
   $('learning-progress-export').addEventListener('click',()=>run(()=>saveDownload(base+'/progress/export','learning-progress-export',{...payload(),exercise_id:progress.exercise_id,manifest_sha256:progress.manifest_sha256},'ghde-progress.json')));
   $('learning-group').addEventListener('change',()=>run(()=>loadLabs()));
   $('learning-lab').addEventListener('change',()=>run(()=>loadScope()));
   $('learning-refresh').addEventListener('click',()=>run(async()=>{feedback('');await loadGroups();await refreshOperations();}));
+  $('learning-review-refresh').addEventListener('click',()=>run(loadReviewRequests));
   $('learning-ops-refresh').addEventListener('click',()=>run(refreshOperations));
   $('learning-all').addEventListener('click',()=>{selected=new Set(scope.sessions.filter(s=>!s.withdrawn).map(s=>s.id));renderSessions();});
   $('learning-none').addEventListener('click',()=>{selected.clear();renderSessions();});
@@ -535,6 +1049,33 @@
     await submit('learning-collect',base+'/collect',{...payload(),exercise_id:exercise,manifest_sha256:scope.manifest_sha256});
   }));
   $('learning-export').addEventListener('click',()=>run(()=>saveDownload(base+'/export','learning-export',payload(),'ghde-learning-artifacts.zip')));
+  // The archive endpoints are separate from latest-workspace exports.
+  async function archiveAction(fn){
+    const status=$('learning-archive-status');
+    status.textContent='Working…';
+    try{await fn();status.textContent='Completed.';}
+    catch(e){status.textContent=e.message;throw e;}
+  }
+  for(const name of archiveCategories)$('learning-archive-content-'+name).addEventListener('change',()=>{controls();});
+  $('learning-pedagogical-archive-export').addEventListener('click',()=>run(()=>archiveAction(()=>saveDownload(
+    base+'/archive/pedagogical/export','learning-pedagogical-archive-export',{...payload(),contents:archiveContents()},'ghde-pedagogical-archive.zip'))));
+  $('learning-archive-export').addEventListener('click',()=>run(()=>archiveAction(()=>saveDownload(base+'/archive/export','learning-archive-export',payload(),'ghde-learning-archive.zip'))));
+  $('learning-evaluation-history-export').addEventListener('click',()=>run(()=>archiveAction(()=>saveDownload(base+'/archive/evaluations/export','learning-evaluation-history-export',payload(),'ghde-evaluation-history.json'))));
+  $('learning-archive-file').addEventListener('change',()=>{$('learning-archive-status').textContent='';controls();});
+  $('learning-archive-import').addEventListener('click',()=>run(async()=>{
+    const file=$('learning-archive-file').files[0];
+    if(!file||!scope)return;
+    if(!confirm('Import trusted archive '+file.name+' into '+scope.group_id+' / '+scope.lab_id+'? Existing records will not be overwritten.'))return;
+    await archiveAction(async()=>{
+      const r=await fetch(scopedPath()+'/archive/import',{method:'POST',credentials:'same-origin',cache:'no-store',
+        headers:{'X-GHDE-Action':'learning-archive-import','Content-Type':'application/zip'},body:file});
+      if(!r.ok){let msg='HTTP '+r.status;try{const j=await r.json();if(typeof j.detail==='string')msg=j.detail;}catch(_){}throw Error(msg);}
+      const result=await r.json();$('learning-archive-file').value='';
+      const count=Object.values(result.inserted||{}).reduce((a,b)=>a+b,0);
+      await loadScope(true);
+      feedback('Archive imported: '+count+' new records across '+result.sessions+' session(s).');
+    });
+  }));
   $('learning-release').addEventListener('click',()=>run(async()=>{
     if(!confirm('Publish reference files '+[...files].join(', ')+' to '+targetNames()+'? Disclosure cannot be undone.'))return;
     const hashes=Object.fromEntries(corrections.filter(f=>files.has(f.name)).map(f=>[f.name,f.sha256]));
@@ -563,4 +1104,5 @@
     activeOperation=op.id;busy=true;feedback('Document delivery queued…');controls();await refreshOperations();schedulePoll();
   }));
   run(async()=>{await loadGroups();await refreshOperations();});
+  window.setInterval?.(()=>{if(!loading&&!busy&&document.visibilityState!=='hidden'&&!$('learning-review-requests').contains(document.activeElement)&&!document.querySelector('dialog[open]'))void loadReviewRequests();},10000);
 })();

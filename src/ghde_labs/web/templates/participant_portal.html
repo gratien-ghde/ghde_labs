@@ -4,11 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GHDE-Labs · Espace participant</title>
-  <link rel="stylesheet" href="/participant/static/portal.css?v=05.3.4.7">
+  <link rel="stylesheet" href="/participant/static/portal.css?v=05.3.6.3">
   <link rel="stylesheet" href="/participant/static/chat.css?v=05.3.4.8">
   <script src="/participant/static/chat.js?v=05.3.4.7" defer></script>
   <script src="/participant/static/participant_chat.js?v=05.3.4.7" defer></script>
-  <script src="/participant/static/portal.js?v=05.3.4.10" defer></script>
+  <script src="/participant/static/review_requests.js?v=05.3.6.3" defer></script>
+  <script src="/participant/static/portal.js?v=05.3.6.3" defer></script>
 </head>
 <body>
   <header>
@@ -50,6 +51,16 @@
             </div>
             <p id="progress-status" role="status" aria-live="polite"></p>
             <div id="progress-results" hidden></div>
+          </section>
+          <section id="participant-evaluation" class="panel progress-panel" hidden aria-labelledby="evaluation-heading">
+            <div class="progress-heading"><h2 id="evaluation-heading">Mon évaluation</h2><button id="evaluation-refresh" type="button">Actualiser</button></div>
+            <p id="evaluation-status" class="muted" role="status"></p>
+            <div id="evaluation-results"></div>
+          </section>
+          <section id="participant-review-requests" class="panel progress-panel" hidden aria-labelledby="review-requests-heading">
+            <div class="progress-heading"><h2 id="review-requests-heading">Demandes d’évaluation</h2><button id="review-requests-refresh" type="button">Actualiser</button></div>
+            <p id="review-requests-status" class="muted" role="status" aria-live="polite"></p>
+            <div id="review-requests-content"></div>
           </section>
         </div>
         <aside class="applications-column" aria-labelledby="applications-heading">

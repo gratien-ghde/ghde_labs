@@ -119,8 +119,10 @@ class ParticipantProgressTests(unittest.TestCase):
         self.setup_portal();self.activate('p1')
         page=self.portal.get(f'/participant/s/{self.s["p1"]}/')
         self.assertIn('Ma progression',page.text)
-        self.assertIn('portal.js?v=05.3.4.10',page.text)
-        self.assertIn('portal.css?v=05.3.4.7',page.text)
+        self.assertIn('portal.js?v=05.3.6.3',page.text)
+        self.assertIn('review_requests.js?v=05.3.6.3',page.text)
+        self.assertIn('participant-review-requests',page.text)
+        self.assertIn('portal.css?v=05.3.6.3',page.text)
         self.assertIn('progress-refresh',page.text)
         self.assertEqual(self.request('p1').headers['cache-control'],'no-store')
 
@@ -135,7 +137,7 @@ class ParticipantProgressTests(unittest.TestCase):
         self.assertIn('Mes applications',html)
         self.assertIn('id="apps-empty"',html)
         self.assertIn('id="session" hidden',html)
-        css=self.portal.get('/participant/static/portal.css?v=05.3.4.7').text
+        css=self.portal.get('/participant/static/portal.css?v=05.3.6.3').text
         self.assertIn('grid-template-columns: minmax(0, 1fr) minmax(260px, 32%)',css)
         self.assertIn('@media (max-width: 820px)',css)
         self.assertIn('grid-template-columns: minmax(0, 1fr);',css)
