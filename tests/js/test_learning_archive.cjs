@@ -7,6 +7,7 @@ class Element{
   constructor(){this.listeners={};this.files=[];this.value='';this.textContent='';this.checked=true;}
   addEventListener(event,fn){this.listeners[event]=fn;}
   append(){}
+  querySelectorAll(){return [];}
   click(){if(this.download)downloads.push(this.download);}
   remove(){}
 }
@@ -21,7 +22,7 @@ const src=fs.readFileSync(path.join(__dirname,'../../src/ghde_labs/web/static/js
   .replace('  run(async()=>{await loadGroups();await refreshOperations();});',
     "  scope={group_id:'g',lab_id:'l',sessions:[{id:'s',artifact_count:1}],exercises:[]};selected.add('s');loadScope=async()=>{};controls();");
 assert.ok(src.includes("selected.add('s');loadScope"));
-vm.runInNewContext(src,{window:{GHDEEvaluation:{}},document,encodeURIComponent,JSON,Number,Date,Map,Set,
+vm.runInNewContext(src,{window:{GHDEEvaluation:{},location:{hash:''},addEventListener(){}},document,encodeURIComponent,JSON,Number,Date,Map,Set,
   WeakMap,console,URL:{createObjectURL:()=> 'blob:test',revokeObjectURL(){}},
   setTimeout:()=>0,confirm:()=>true,fetch:async(url,opts)=>{
     calls.push({url,opts});

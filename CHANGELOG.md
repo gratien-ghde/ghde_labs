@@ -1,5 +1,16 @@
 # Changelog
 
+## Sprint 05.3.6.4.1 — Visibilité des évaluateurs
+
+- Learning / Evaluation : toutes les cartes d’évaluation sont visibles en même temps, y compris une évaluation manuelle sans résultat. Les boutons d’accès direct font défiler la page sans masquer les autres cartes.
+- Compteur des évaluateurs attribués et message explicite si leur chargement échoue. Règles de notation, publication, historique et demandes inchangés.
+
+## Sprint 05.3.6.4 — Réorganisation Learning
+
+- Navigation latérale en cinq vues : demandes, progression, évaluation, artefacts et archives. Contexte partagé et cibles collectives indépendantes ; aucune modification des API ou du moteur de notation.
+- Onglets par évaluateur et par type d’artefact, accès direct depuis une demande et filtres de file. Les anciens boutons, opérations, garde-fous et historiques restent disponibles.
+- Documentation formateur et tests de navigation actualisés. Aucune migration, image Docker ou donnée modifiée.
+
 ## Sprint 05.3.6.3.2 — Demande attachée à l’évaluateur
 
 - Learning : affichage de la demande active sous les commandes de publication de l’évaluateur manuel concerné ; retour à la carte après sauvegarde, validation ou publication. Clôture et annulation directement dans cette carte.

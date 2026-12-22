@@ -3140,6 +3140,9 @@ autonome/commerciale (à définir avant commercialisation).</label></li>
 <li><label><input type="checkbox" checked="" />05.3.6.3 — Demandes
 d’évaluation et de réévaluation, capture facultative, file de correction
 et historique.</label></li>
+<li><label><input type="checkbox" checked="" />05.3.6.4 — Réorganisation
+Learning en cinq vues, sans changement des workflows ni des
+API.</label></li>
 <li><label><input type="checkbox" />05.3.7 — Contrat de restitution de
 la note pratique définitive, indépendant du LMS et prêt pour un futur
 export Moodle.</label></li>
@@ -3452,6 +3455,30 @@ publiées.</li>
 <li>06.8 — Politiques d’automatisation commerciale.</li>
 </ul>
 <a class="back" href="#top">↑ Retour au début</a></article><article id="doc-changelog" data-label="Changelog"><p class="label">CHANGELOG.md</p><h1 id="doc-changelog-changelog">Changelog</h1>
+<h2 id="doc-changelog-sprint-053641--visibilité-des-évaluateurs">Sprint
+05.3.6.4.1 — Visibilité des évaluateurs</h2>
+<ul>
+<li>Learning / Evaluation : toutes les cartes d’évaluation sont visibles
+en même temps, y compris une évaluation manuelle sans résultat. Les
+boutons d’accès direct font défiler la page sans masquer les autres
+cartes.</li>
+<li>Compteur des évaluateurs attribués et message explicite si leur
+chargement échoue. Règles de notation, publication, historique et
+demandes inchangés.</li>
+</ul>
+<h2 id="doc-changelog-sprint-05364--réorganisation-learning">Sprint
+05.3.6.4 — Réorganisation Learning</h2>
+<ul>
+<li>Navigation latérale en cinq vues : demandes, progression,
+évaluation, artefacts et archives. Contexte partagé et cibles
+collectives indépendantes ; aucune modification des API ou du moteur de
+notation.</li>
+<li>Onglets par évaluateur et par type d’artefact, accès direct depuis
+une demande et filtres de file. Les anciens boutons, opérations,
+garde-fous et historiques restent disponibles.</li>
+<li>Documentation formateur et tests de navigation actualisés. Aucune
+migration, image Docker ou donnée modifiée.</li>
+</ul>
 <h2
 id="doc-changelog-sprint-053632--demande-attachée-à-lévaluateur">Sprint
 05.3.6.3.2 — Demande attachée à l’évaluateur</h2>

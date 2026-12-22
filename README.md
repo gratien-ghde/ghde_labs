@@ -1,6 +1,6 @@
 # GHDE-Labs
 
-**Package :** 0.3.0.dev0 • **Référence fonctionnelle :** Sprint 05.3.5.5 • **Documentation :** 05.3.5.5 (21 décembre 2026).
+**Package :** 0.3.0.dev0 • **Référence fonctionnelle :** Sprint 05.3.6.4 • **Documentation :** 05.3.6.4 (22 décembre 2026).
 
 Plateforme de travaux pratiques de GHDE Formation : catalogue, environnements Docker individuels, portail participant, espace de travail, collecte des livrables et progression pédagogique. Fonctionne indépendamment de Moodle. Prototype local/formation maîtrisée ; **non destiné à une exposition publique**.
 
@@ -127,3 +127,7 @@ Le portail participant présente les critères des évaluateurs manuels attribu�
 ### Grilles complètes publiées provisoirement (05.3.6.2)
 
 Le formateur peut publier une évaluation manuelle avec **Publish partial result** même lorsque tous les critères ont été notés. Le participant conserve la possibilité d'améliorer son travail. **Continue evaluation** reprend les points, commentaires et références d'artefacts de la publication actuelle dans un nouveau brouillon ; une nouvelle publication ne remplace jamais l'historique. La note peut être provisoire à 0 % comme à 100 %, et la progression des critères peut être à 100 % indépendamment de la finalisation. Les actions **Publish partial result**, **Validate final result** et **Publish final result** sont directement accessibles dans la carte de l'évaluateur manuel. Les nouvelles publications manuelles complètes provisoires utilisent le marqueur existant et le backup V3 (import de ces marqueurs manuels à partir de 05.3.6.2). Voir [installation et recette](INSTALL-SPRINT-05.3.6.2.md).
+
+### Navigation Learning (05.3.6.4)
+
+Les sous-menus Eval requests, Progress, Evaluation, Artifacts et Archives partagent le contexte groupe/lab/participant. Les cibles des opérations collectives restent les sessions cochées dans Action targets ; ouvrir un détail ne modifie pas cette sélection. Les API, les workflows et les données restent inchangés.

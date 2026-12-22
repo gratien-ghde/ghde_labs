@@ -54,7 +54,8 @@ const ev={base:'/api/v1/evaluation',percent:n=>n+' %',sessionUrl:id=>id,async ap
 const cfg={mode:'instructor_led',revision:7,editable:true,configuration:{'juice-shop':{mode:'selected',keys:['one','two']}}};
 const PROVIDERS={'juice-shop':{label:'Juice Shop',unit:'challenges',exercise:'APPSEC-JUICE-ASSIGNED'}};
 const selectors={'learning-group':{value:'group1'},'learning-lab':{value:'GHDE-APPSEC-001'}};
-const sandbox={ev,PROVIDERS,detailId:null,$:id=>root.all(n=>n.id===id)[0]||selectors[id],scope:{group_id:'group1',lab_id:'GHDE-APPSEC-001'},pedagogy:null,challengeDetails:new WeakMap(),evaluationExpanded:new Map(),evaluationHistoryOpen:new Map(),composite:null,row,root,enc:encodeURIComponent,
+let navigated;
+const sandbox={ev,PROVIDERS,detailId:null,evaluatorSelection:new Map(),navigateLearning:view=>{navigated=view;},$:id=>root.all(n=>n.id===id)[0]||selectors[id],scope:{group_id:'group1',lab_id:'GHDE-APPSEC-001'},pedagogy:null,challengeDetails:new WeakMap(),evaluationExpanded:new Map(),evaluationHistoryOpen:new Map(),composite:null,row,root,enc:encodeURIComponent,
   el:(tag,text,cls)=>new Element(tag,text,cls),
   date:v=>v,scoreLabel:r=>r.score_percent+' %',chip:s=>new Element('span',s),
   progressBar:(n,total)=>new Element('progress',n+'/'+total),
@@ -168,6 +169,15 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
   renderCards();
   assert.equal(cards().length,2);
   const [juice,report]=cards();
+  assert.equal(juice.hidden,false);assert.equal(report.hidden,false);
+  const tabs=()=>root.all(n=>n.className.includes('learning-evaluator-tabs'))[0];
+  await getButton('Manual grading',tabs()).click();
+  assert.equal(juice.hidden,false);assert.equal(report.hidden,false);assert(report.scrolled);
+  await getButton('Juice grading',tabs()).click();
+  assert.equal(juice.hidden,false);assert.equal(report.hidden,false);assert(juice.scrolled);
+  assert.match(root.textContent,/2 assigned evaluators/);
+  assert.equal(getButton('Manual grading',tabs()).attributes['aria-controls'],report.id);
+
   assert(getButton('Publish partial result',juice));
   assert(getButton('Validate final result',juice));
   assert(!report.all(n=>n.textContent==='Publish partial result'&&n.tagName==='button').length);
@@ -197,8 +207,13 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
   const oldAPI=ev.api;
   ev.api=async(url)=>{assert.match(url,/results\?offset=50$/);return {results:[{...summary('removed',2),evaluation_id:'removed',title:'Retired grading'}],has_more:false};};
   await getButton('Load older results (all evaluators)').click();
-  assert.equal(cards().length,3);assert.match(cards()[2].textContent,/Retired grading/);
+  assert.equal(cards().length,3);assert.match(cards()[2].textContent,/Retired grading/);assert(cards().every(card=>!card.hidden));
   ev.api=oldAPI;
+  // Assigned manual evaluators must be visible even when no historical result exists.
+  sandbox.evaluationHistory={results:[],has_more:false};renderCards();
+  assert.equal(cards().length,2);assert(cards().every(card=>!card.hidden));
+  assert(getButton('Grade manually',cards()[1]));
+  assert.match(cards()[1].textContent,/No evaluation yet/);
   // A locked assignment is read-only and an absent evaluator does not hide
   // the independent objective configuration/observation.
   autoInterim=true;partial=false;state='draft';
@@ -269,7 +284,9 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
   assert.match(attached()[0].textContent,/Please assess this/);
   assert(getButton('Complete request',attached()[0]).disabled);
   assert.equal(getButton('Complete request',attached()[0]).dataset.unavailable,'true');
+  await getButton('Manual grading · Request',tabs()).click();
   await getButton('Edit draft',cards()[1]).click();await tick();
+  assert.equal(cards()[1].hidden,false);assert.equal(navigated,'evaluation');
   assert.equal(request.status,'reviewing');assert.equal(openedRequest.artifact_id,'a1');
   assert.match(attached()[0].textContent,/In review/);
   await getButton('Publish partial result',cards()[1]).click();await tick();
@@ -289,8 +306,11 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
   renderCards();
   assert.equal(cards().length,1);assert(getButton('Configure challenges').disabled);
   assert(getButton('Collect Juice Shop'));assert.match(cards()[0].textContent,/locked after provisioning/);
+  selectors['learning-evaluation-error']={textContent:'Temporary evaluation API failure'};
+  renderCards();assert.match(root.textContent,/Evaluator list unavailable: Temporary evaluation API failure/);
+  delete selectors['learning-evaluation-error'];
   row.withdrawn=true;renderCards();
   assert.equal(root.all(n=>n.tagName==='button'&&n.textContent==='Collect Juice Shop').length,0);
   assert(getButton('Configure challenges').disabled);
-  console.log('PASS: independent evaluator cards, per-evaluator history, shared pagination, assigned scoped controls, locked/withdrawn fallback, unchanged publication workflow, and attached review requests.');
+  console.log('PASS: all evaluator cards visible, direct shortcuts, per-evaluator history, shared pagination, assigned scoped controls, locked/withdrawn fallback, unchanged publication workflow, and attached review requests.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

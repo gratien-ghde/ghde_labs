@@ -446,3 +446,57 @@ td { color: #b7c3d5; border-top: 1px solid #202c40; padding: 13px 16px; font-siz
 .learning-review-card .panel-heading { flex-wrap: wrap; }
 
 .learning-review-attached { border-left:3px solid var(--accent); background:var(--panel-soft); scroll-margin:16px; }
+
+
+/* 05.3.6.4 — Learning navigation; existing panels and handlers stay mounted. */
+.learning-sidebar-nav { display:grid;gap:3px;margin:0 0 4px 21px;padding-left:9px;border-left:1px solid #33425a; }
+.learning-sidebar-nav a { display:flex;align-items:center;gap:8px;min-height:36px;padding:7px 9px;border:1px solid transparent;border-radius:7px;color:var(--muted);font-size:12px;line-height:1.35; }
+.learning-sidebar-nav a:hover { background:#1a293e;color:var(--text); }
+.learning-sidebar-nav a[aria-current="page"] { background:#263d5a;border-color:#395878;color:#fff;font-weight:600; }
+.learning-sidebar-nav .chat-badge { margin-left:auto; }
+.learning-nav-symbol { color:#91b5e5;width:15px;text-align:center;flex:none; }
+.nav-link.active:has(+ .learning-sidebar-nav) #evaluation-requests-unread { display:none!important; }
+#learning-page [hidden], .learning-sidebar-nav [hidden] { display:none!important; }
+.learning-page-heading { margin-bottom:18px;align-items:center; }
+.learning-breadcrumb { color:var(--muted);font-size:12px;margin:0; }
+.learning-context { display:grid;gap:9px;margin-bottom:16px; }
+.learning-context .learning-filters { margin:0;padding:14px;gap:12px; }
+#learning-exercise-control { grid-column:1/-1; }
+.learning-targets { padding:0 14px;min-width:0; }
+.learning-targets>summary { display:flex;align-items:center;gap:10px;padding:12px 0;cursor:pointer;list-style:none; }
+.learning-targets>summary::before { content:"▸";color:var(--muted); }
+.learning-targets[open]>summary::before { content:"▾"; }
+.learning-targets>summary .count-pill { margin-left:auto; }
+.learning-targets[open] { padding-bottom:14px; }
+.learning-targets .learning-table-wrap { max-height:235px; }
+.learning-subtabs { display:flex;flex-wrap:wrap;gap:5px;border-bottom:1px solid var(--line);padding-bottom:8px;margin:12px 0; }
+.learning-subtabs button { background:transparent;border-color:transparent;color:var(--muted);padding:8px 11px;font-size:13px; }
+.learning-subtabs button[aria-pressed="true"] { background:#263d5a;border:1px solid #395878;color:var(--text);font-weight:600; }
+.learning-subtabs button:hover:not(:disabled) { background:#203149;color:var(--text); }
+.learning-view,.learning-artifact-view { min-width:0; }
+.learning-view > .learning-detail-panel:first-child,.learning-artifact-view > .learning-detail-panel:first-child { margin-top:0; }
+#learning-detail-panel { margin-top:16px;scroll-margin-top:12px; }
+#learning-detail-panel .panel-heading { flex-wrap:wrap; }
+#learning-detail .learning-detail-section { margin:12px 0; }
+#learning-detail .learning-evaluator-tabs { margin:10px 0; }
+#learning-detail .learning-evaluator-card { margin-bottom:14px; scroll-margin-top:16px; }
+#learning-detail .learning-evaluator-tabs .action-button { background:#203149; border-color:#395878; color:var(--text); }
+#learning-detail .learning-evaluator-jump-label { align-self:center; padding-right:4px; }
+#learning-detail .learning-review-attached { margin:4px 0;background:#17283f; }
+#learning-review-requests .learning-review-card { margin:10px 0; }
+#learning-review-closed { margin-top:12px; }
+#learning-review-closed>h3 { margin:0; }
+[data-learning-artifact-view="exchange"] .learning-side { grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:start; }
+@media(max-width:900px) { .learning-context .learning-filters{grid-template-columns:repeat(2,minmax(0,1fr));} .learning-context .learning-filters>label:nth-child(3){grid-column:1/-1;} }
+@media(max-width:650px) { .learning-context .learning-filters{grid-template-columns:1fr;} .learning-page-heading {align-items:flex-start;} .learning-subtabs button {padding:8px;} }
+
+@media(min-width:901px){
+  .learning-context:not(:has(.learning-targets[open])) { position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0; }
+  #learning-detail-panel,#learning-detail-title,.learning-evaluator-actions,.learning-review-attached,#learning-detail .learning-evaluator-card { scroll-margin-top:160px; }
+}
+
+@media(max-width:720px){
+  .navigation:has(.learning-sidebar-nav) { flex-wrap:wrap;overflow:visible;gap:4px; }
+  .learning-sidebar-nav { display:flex;flex-wrap:wrap;flex-basis:100%;margin:2px 0;padding:4px 0;border-left:0;border-bottom:1px solid var(--line); }
+  .learning-sidebar-nav a { min-height:38px; }
+}

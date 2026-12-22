@@ -11,8 +11,24 @@ Le dashboard à http://127.0.0.1:8765/ est réservé à l'opérateur sur l'hôte
 | Groups & participants | Création/import, affectations, personnalisation, historique |
 | Sessions | Provision/start/stop/reset/recreate/destroy, inspection |
 | Participant access | Invitations, durée, renouvellement, révocation |
-| Learning | Progression Juice Shop, collecte et export, partage, correction |
+| Learning | Demandes, progression, évaluation, artefacts et archives |
 | Messages | Discussions groupe et privées |
+
+### Navigation Learning (05.3.6.4)
+
+Le menu Learning comporte cinq sous-menus, sans changement des règles métier ni des API :
+
+| Sous-menu | Actions existantes |
+|---|---|
+| Eval requests | File globale, filtres Open / Closed / All, accès à l’évaluation et suivi des demandes. Le badge rouge compte les demandes ouvertes. |
+| Progress | Progression composite du groupe et du participant, poids de progression, observations du fournisseur et export JSON. Les observations détaillées sont repliables. |
+| Evaluation | Notes composites, choix et affectation des évaluateurs, collecte des objectifs affectés, configuration, notation et publication. Choisir All participants pour les opérations de groupe ; choisir un participant pour les cartes par évaluateur et leurs historiques. |
+| Artifacts | Workspace (nouvelle capture et ZIP), Collected artifacts (collecte d'exercice, téléchargements, suppression et tentatives), Documents & corrections (envoi, publication, historiques) et Operations (suivi). |
+| Archives | Dossier pédagogique lisible, historique des évaluations JSON, backup et restauration techniques. |
+
+Le contexte Training group / Lab / Participant detail reste commun lors du changement de sous-menu. **Participant detail** désigne le participant consulté ; **Action targets** contient la sélection de sessions utilisée pour les actions collectives et les exports. Les deux sont indépendants. Développer Action targets pour cocher un ou plusieurs participants ou utiliser Select current participant, Select all ou Clear. Sélectionner All participants pour retrouver la vue de groupe sans effacer les cibles cochées. Le changement de groupe ou de lab réinitialise les cibles comme auparavant. Les sous-menus ne changent aucune session, donnée ni note.
+
+Open evaluation depuis la file globale ouvre automatiquement Evaluation, le groupe, le lab, le participant et la carte de l'évaluateur demandé. La demande reste attachée à la carte ; sa clôture ne nécessite pas de revenir à la file. View evaluation d'une demande clôturée consulte uniquement les résultats. Le menu Archives demeure indépendant des opérations de publication pédagogique.
 
 ## 2. Préparer un lab et un groupe
 
@@ -57,7 +73,7 @@ Le portail participant doit tourner dans une deuxième fenêtre. Pour un partici
 
 ## 6. Récupérer le travail du participant
 
-Dans Learning, sélectionner Training group, Lab puis participants par checkbox. Ne pas confondre cliquer sur un nom (détail) et cocher la cible.
+Dans Learning → Artifacts, sélectionner Training group, Lab puis participants dans Action targets. Ne pas confondre cliquer sur un nom (détail) et cocher la cible.
 
 | Action | Résultat |
 |---|---|
@@ -71,7 +87,7 @@ Dans Learning, sélectionner Training group, Lab puis participants par checkbox.
 Procédure de contrôle :
 
 1. Demander à p1 de créer workspace/livrable/rapport.txt et workspace/projects/TP01/main.txt dans sa session.
-2. Cocher uniquement p1. Collect workspace. Attendre collected dans Recent operations ; partial/failed indique un problème.
+2. Cocher uniquement p1. Collect workspace. Attendre collected dans Artifacts → Operations ; partial/failed indique un problème.
 3. Cliquer sur le nom p1. Vérifier la date, le nombre de fichiers et développer Files dans Participant history.
 4. Download workspace ZIP. Vérifier les fichiers et manifest.json. Pour plusieurs participants, le ZIP contient une racine participant-<id> par personne.
 5. Si un résultat paraît ancien, actualiser la collecte. Un ZIP ne déclenche pas une collecte live. Si la dernière capture n'est pas complète, corriger la cause et recollecter ; ne pas supposer que le ZIP comprend le travail le plus récent.
@@ -81,20 +97,20 @@ Collect workspace inclut les sous-dossiers exercises, projects, exchange, livrab
 
 ## 7. Envoi de documents
 
-Sélectionner les participants RUNNING dans Learning. Dans Send documents, choisir les fichiers ou les déposer dans la zone, puis Send selected documents. Le fichier est déposé directement dans /home/student/workspace/exchange, sans dossier delivery-* pour la version actuelle. Limites : 20 fichiers, 50 Mio chacun, 100 Mio par envoi. Un nom déjà présent n'est pas écrasé : renommer avant de renvoyer. Contrôler l'état par participant et Document delivery history. Le statut delivered ne signifie pas que le participant a lu le fichier.
+Sélectionner les participants RUNNING dans Learning → Artifacts → Documents & corrections. Dans Send documents, choisir les fichiers ou les déposer dans la zone, puis Send selected documents. Le fichier est déposé directement dans /home/student/workspace/exchange, sans dossier delivery-* pour la version actuelle. Limites : 20 fichiers, 50 Mio chacun, 100 Mio par envoi. Un nom déjà présent n'est pas écrasé : renommer avant de renvoyer. Contrôler l'état par participant et Document delivery history. Le statut delivered ne signifie pas que le participant a lu le fichier.
 
 ## 8. Publication de corrigés
 
-Placer le corrigé de référence dans labs/<ID>/correction sur l'hôte. Il n'est pas monté dans le conteneur avant publication. Dans Learning, choisir le lab, les participants et les fichiers dans Reference corrections → Release selected corrections → confirmer la diffusion. Contrôler Correction release history. Le participant trouve les fichiers publiés dans /opt/correction ; la diffusion est irréversible du point de vue pédagogique (il peut les copier). Ne jamais inclure les corrigés privés dans ressources, qui sont visibles dès le démarrage.
+Placer le corrigé de référence dans labs/<ID>/correction sur l'hôte. Il n'est pas monté dans le conteneur avant publication. Dans Learning → Artifacts → Documents & corrections, choisir le lab, les participants et les fichiers dans Reference corrections → Release selected corrections → confirmer la diffusion. Contrôler Correction release history. Le participant trouve les fichiers publiés dans /opt/correction ; la diffusion est irréversible du point de vue pédagogique (il peut les copier). Ne jamais inclure les corrigés privés dans ressources, qui sont visibles dès le démarrage.
 
 ## 9. Suivi Juice Shop
 
 1. Laisser les sessions APPSEC RUNNING. Dans Learning choisir groupe et lab.
-2. Pedagogical progress : cocher le(s) participant(s), Collect Juice Shop. Il est également possible de collecter l'exercice APPSEC-JUICE-ASSIGNED.
-3. Pour un participant précis, ouvrir Participant history → Evaluation → carte Juice Shop. Collect Juice Shop est limité à ce participant ; Show challenges / Hide challenges alterne avec un seul bouton dans cette carte. Vérifier les états et le timestamp.
+2. Evaluation (All participants) : cocher le(s) participant(s) dans Action targets puis Collect Juice Shop (selected). Il est également possible de collecter l'exercice APPSEC-JUICE-ASSIGNED dans Artifacts → Collected artifacts.
+3. Pour un participant précis, sélectionner Participant detail dans Evaluation puis l’onglet Juice Shop. Collect Juice Shop est limité à ce participant ; Show challenges / Hide challenges alterne avec un seul bouton dans cette carte. Vérifier les états et le timestamp.
 4. Lire solved/available, ainsi que missing, disabled et unknown. Ce sont des observations, pas un score sur 20.
 5. Si definition_changed, reconfigurer si nécessaire puis recollecter. Si catalogue incomplet, rafraîchir la référence et vérifier la version Docker.
-6. Download progress JSON si besoin hors ligne. Le participant peut actualiser sa progression directement sur son instance RUNNING. Cette lecture ne crée pas de tentative ni d'artefact ; la collecte formateur reste nécessaire pour enregistrer une observation officielle.
+6. Progress → Challenge progress → Download progress JSON si besoin hors ligne. Le participant peut actualiser sa progression directement sur son instance RUNNING. Cette lecture ne crée pas de tentative ni d'artefact ; la collecte formateur reste nécessaire pour enregistrer une observation officielle.
 
 Aucun WebGoat Collect actif dans cette version ; les applications WebGoat/WebWolf restent disponibles. L'historique ancien n'est pas effacé. La progression n'est pas une note. Le moteur d'évaluation ci-dessous utilise la même source, mais effectue sa propre collecte officielle.
 
@@ -127,13 +143,13 @@ Exemple : difficulté 1 résolue, difficulté 2 non résolue : 1/3 points = 33,3
 
 Dans APPSEC, Juice Shop est sélectionné par défaut pour conserver le comportement des anciennes sessions. L’évaluateur Manual evaluation est disponible mais non sélectionné par défaut. Dans Group & participants, développer un participant puis Assign evaluators. Cocher les instances souhaitées (ou toutes les décocher), puis Save selection. Configure rules ouvre les paramètres d'une instance. Le bouton Select lab defaults remet les cases à la valeur actuelle du YAML ; enregistrer la sélection.
 
-Dans Learning, le sélecteur Evaluator permet de choisir l'instance du tableau. Le détail du participant présente toutes les cartes d'évaluation et un historique où le titre identifie chaque évaluateur. Noter manuellement le travail même si la session est arrêtée, à condition que l'affectation soit active. Valider et publier chaque résultat séparément. Les notes anciennes restent visibles si l'instance est retirée ; les anciens brouillons de cette instance ne sont plus validables. Une réaffectation nécessite un nouveau brouillon. Une autre instance n'est pas impactée.
+Dans Learning, le sélecteur Evaluator permet de choisir l'instance du tableau. Le détail du participant affiche simultanément toutes les cartes d'évaluation, y compris les instances historiques, avec leur propre historique. Les raccourcis Jump to evaluator permettent d'accéder à une carte sans masquer les autres. Le nombre d'évaluateurs attribués est affiché en tête de section. Noter manuellement le travail même si la session est arrêtée, à condition que l'affectation soit active. Valider et publier chaque résultat séparément. Les notes anciennes restent visibles si l'instance est retirée ; les anciens brouillons de cette instance ne sont plus validables. Une réaffectation nécessite un nouveau brouillon. Une autre instance n'est pas impactée.
 
 En mode autonome, la sélection et les règles doivent être préparées avant provisionnement et restent verrouillées après NEW. Un formateur peut toutefois noter une instance manuelle déjà sélectionnée et configurée. La note composite est disponible ; aucun connecteur Moodle n'est livré. Une archive pédagogique contient les résultats indépendants et leurs preuves, mais ne reconfigure pas automatiquement les sélections ou les règles actives ; pour sauvegarder ces configurations, sauvegarder SQLite et les manifestes.
 
 ### 9.5 Archiver ou supprimer
 
-Dans Learning, sélectionner le groupe, le lab et cocher les participants. Dans **Learning archive**, choisir les catégories : Participant workspace, Lab resources, Reference corrections, Complete evaluation history et Collected artifacts. Cliquer **Export selected participants**, extraire le ZIP, puis ouvrir `index.html` dans un navigateur. Aucun serveur n’est nécessaire.
+Dans Learning, sélectionner le groupe, le lab et cocher les participants. Dans **Archives → Learning archive**, choisir les catégories : Participant workspace, Lab resources, Reference corrections, Complete evaluation history et Collected artifacts. Cliquer **Export selected participants**, extraire le ZIP, puis ouvrir `index.html` dans un navigateur. Aucun serveur n’est nécessaire.
 
 - Workspace et ressources : dernière capture complète enregistrée, et non le système de fichiers en direct. Collect workspace permet d’actualiser la capture avant l’export. Une capture indisponible ou partielle provoque un message d’erreur ; ne pas substituer silencieusement une ancienne capture. Les ressources d’archives sources strictement identiques sont stockées une seule fois.
 - Corrections : fichiers de référence actuellement présents dans le lab, privés côté formateur ; il ne s’agit pas d’une reconstitution des anciennes publications.

@@ -133,9 +133,25 @@ class PedagogicalDashboardTests(unittest.TestCase):
         self.assertIn('challengeToggle',js)
         self.assertIn('aria-expanded',js)
         self.assertIn('listing.open=false;',js)
-        self.assertIn('learning.js?v=053632',self.client.get('/learning').text)
+        self.assertIn('learning.js?v=053641',self.client.get('/learning').text)
         self.assertIn('learning-review-requests',self.client.get('/learning').text)
         self.assertIn('evaluation-requests-unread',self.client.get('/learning').text)
+        # All existing controls are mounted exactly once, in the new views.
+        import re
+        from collections import Counter
+        html=self.client.get('/learning').text
+        ids=Counter(re.findall(r' id="([^"]+)"',html))
+        self.assertFalse([key for key,count in ids.items() if count!=1])
+        for page in ('requests','progress','evaluation','artifacts','archives'):
+            self.assertIn('data-learning-nav="'+page+'"',html)
+            self.assertIn('data-learning-view="'+page+'"',html)
+        for key in ('learning-participant','learning-sessions','learning-workspace-collect','learning-collect',
+                    'learning-release','learning-send-documents','learning-pedagogical-archive-export','learning-archive-import',
+                    'learning-evaluation-history-export','learning-progress-export','learning-ops-refresh','learning-detail'):
+            self.assertEqual(ids[key],1)
+        for view in ('workspace','collected','exchange','operations'):
+            self.assertIn('data-learning-artifact-view="'+view+'"',html)
+        self.assertIn('learning-nav-request-count',html)
         self.assertNotIn('APPSEC-WEBGOAT-ASSIGNED',js)
         self.assertNotIn('<th>WebGoat lessons</th>',self.client.get('/learning').text)
         self.assertNotIn('webgoatCredentials',js)

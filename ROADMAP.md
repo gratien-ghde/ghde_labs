@@ -25,6 +25,7 @@ Les sprints sont réalisés progressivement, sans date de livraison imposée. Le
 - [x] 05.3.6.2 — Publication provisoire des grilles manuelles complètes et reprise après amélioration du travail.
 - [ ] Politique de finalisation autonome/commerciale (à définir avant commercialisation).
 - [x] 05.3.6.3 — Demandes d’évaluation et de réévaluation, capture facultative, file de correction et historique.
+- [x] 05.3.6.4 — Réorganisation Learning en cinq vues, sans changement des workflows ni des API.
 - [ ] 05.3.7 — Contrat de restitution de la note pratique définitive, indépendant du LMS et prêt pour un futur export Moodle.
 - [ ] 05.4 — Bilans, exports et publication avancée (validation/publication individuelle déjà livrées en 05.3.5.2).
 - [ ] 05.5 — Soumission officielle des travaux.
