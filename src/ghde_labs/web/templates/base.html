@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>{% block title %}GHDE-Labs{% endblock %}</title>
-  <link rel="stylesheet" href="{{ url_for('static', path='/css/dashboard.css') }}?v=0536">
+  <link rel="stylesheet" href="{{ url_for('static', path='/css/dashboard.css') }}?v=05363">
   <link rel="stylesheet" href="{{ url_for('static', path='/participant/chat.css') }}?v=05348">
   <script src="{{ url_for('static', path='/participant/chat.js') }}?v=05347" defer></script>
   <script src="{{ url_for('static', path='/js/message_badge.js') }}?v=05347" defer></script>
+  <script src="{{ url_for('static', path='/js/review_request_badge.js') }}?v=05363" defer></script>
 </head>
 <body>
   <div class="app-shell">
@@ -29,7 +30,7 @@
         <a class="nav-link {% if active_page == 'groups' %}active{% endif %}" href="/groups"><span class="nav-icon">♙</span><span>Groups &amp; participants</span></a>
         <a class="nav-link {% if active_page == 'sessions' %}active{% endif %}" href="/sessions"><span class="nav-icon">▣</span><span>Sessions</span></a>
         <a class="nav-link {% if active_page == 'participant-access' %}active{% endif %}" href="/participant-access"><span class="nav-icon">◇</span><span>Participant access</span></a>
-        <a class="nav-link {% if active_page == 'learning' %}active{% endif %}" href="/learning"><span class="nav-icon">▤</span><span>Learning</span></a>
+        <a class="nav-link {% if active_page == 'learning' %}active{% endif %}" href="/learning"><span class="nav-icon">▤</span><span>Learning</span><span id="evaluation-requests-unread" class="chat-badge" hidden></span></a>
         <a class="nav-link {% if active_page == 'messages' %}active{% endif %}" href="/messages"><span class="nav-icon">◇</span><span>Messages</span><span id="messages-unread" class="chat-badge" hidden></span></a>
       </nav>
 

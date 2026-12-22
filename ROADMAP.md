@@ -6,7 +6,7 @@
 
 Les sprints sont réalisés progressivement, sans date de livraison imposée. Les critères de sécurité de `docs/security/SECURITY.md` restent obligatoires avant toute exposition à des utilisateurs non fiables ou toute commercialisation.
 
-## Baseline 05.3.6.2 — Évaluations pratiques
+## Baseline 05.3.6.3 — Évaluations pratiques
 
 - [x] Actualiser l'architecture et les guides utilisateurs à partir du dépôt.
 - [x] Générer un portail documentaire statique consultable hors ligne.
@@ -24,6 +24,7 @@ Les sprints sont réalisés progressivement, sans date de livraison imposée. Le
 - [x] 05.3.6.1 — Publications automatiques intermédiaires et clôture pédagogique explicite.
 - [x] 05.3.6.2 — Publication provisoire des grilles manuelles complètes et reprise après amélioration du travail.
 - [ ] Politique de finalisation autonome/commerciale (à définir avant commercialisation).
+- [x] 05.3.6.3 — Demandes d’évaluation et de réévaluation, capture facultative, file de correction et historique.
 - [ ] 05.3.7 — Contrat de restitution de la note pratique définitive, indépendant du LMS et prêt pour un futur export Moodle.
 - [ ] 05.4 — Bilans, exports et publication avancée (validation/publication individuelle déjà livrées en 05.3.5.2).
 - [ ] 05.5 — Soumission officielle des travaux.
@@ -153,3 +154,15 @@ Le passage d'un sprint au suivant ne vaut pas validation de sécurité pour la p
 - [x] Enforce training CIDR at direct LAN HTTP/WS ingress.
 - [ ] Verify on the physical training network with two devices and controlled containment checks.
 - Next: Sprint 05 — Learning Engine & Analytics, external persistence of educational results across reprovision.
+
+
+## Intégration Moodle (ordre proposé)
+
+- 06.1 — Instance Moodle Docker de développement indépendante.
+- 06.2 — Administration des connexions Moodle.
+- 06.3 — Import et synchronisation des groupes et participants (Moodle source d'identité pour les groupes associés ; gestion autonome conservée).
+- 06.4 — Accès au portail via LTI 1.3.
+- 06.5 — Association activité Moodle / lab.
+- 06.6 — Transmission des seules notes pratiques finales publiées.
+- 06.7 — Consultation des résultats pédagogiques Moodle.
+- 06.8 — Politiques d’automatisation commerciale.

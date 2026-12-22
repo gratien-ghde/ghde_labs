@@ -351,7 +351,7 @@ class EvaluationEngine:
                 artifacts.append({'artifact_id':aid,'attempt_id':row['attempt_id'],'name':row['name'],'sha256':row['sha256']})
         return {'kind':'manual_rubric','artifacts':artifacts}
 
-    def manual_form(self,sid,evaluation_id=None):
+    def manual_form(self,sid,evaluation_id=None,request_id=None):
         with self.learning.repository.connect():pass
         with self.store.transaction() as db:
             row=self.store.session(db,sid)
@@ -376,6 +376,18 @@ class EvaluationEngine:
                         a=db.execute("""SELECT f.id,f.name,f.attempt_id,f.created_at FROM learning_artifacts f
                             JOIN learning_attempts a ON a.id=f.attempt_id WHERE f.id=? AND a.session_id=?""",(aid,sid)).fetchone()
                         if a:choices.append(dict(a))
+            if request_id is not None:
+                from ...application.evaluation_requests import init as init_requests
+                init_requests(db)
+                req=db.execute('''SELECT * FROM evaluation_requests_v1 WHERE id=? AND session_id=?
+                    AND evaluation_id=? AND context_token=? AND status IN ('pending','reviewing')''',
+                    (request_id,sid,cfg['id'],ctx['token'])).fetchone()
+                if not req:raise ValidationError('Review request is closed or no longer matches this rubric')
+                aid=req['artifact_id']
+                if aid and aid not in {a['id'] for a in choices}:
+                    evidence=db.execute('''SELECT f.id,f.name,f.attempt_id,f.created_at FROM learning_artifacts f
+                        JOIN learning_attempts a ON a.id=f.attempt_id WHERE f.id=? AND a.session_id=?''',(aid,sid)).fetchone()
+                    if evidence:choices.append(dict(evidence))
             return {'configuration':cfg,'context_token':ctx['token'],
                     'expected_result_id':latest['id'] if latest else None,'draft':draft,
                     'artifacts':choices,'truncated':len(artifacts)>500}

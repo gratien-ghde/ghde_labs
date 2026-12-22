@@ -74,10 +74,13 @@ class SQLiteParticipantAccessAdapter:
 
     def authenticate(self, digest, now):
         with self.transaction() as db:
-            row = db.execute(SELECT + ' WHERE a.browser_hash=? AND a.revoked_at IS NULL AND a.expires_at>? AND a.used_at IS NOT NULL', (digest, now)).fetchone()
-            if row is None: raise AccessDenied('Invalid or expired access')
-            # Only participant-facing information, not admin metadata.
-            return {k: row[k] for k in ('session_id','group_id','group_name','participant_id','display_name','lab_id','lab_version','state','expires_at')}
+            return self.authenticate_in_transaction(db, digest, now)
+
+    @staticmethod
+    def authenticate_in_transaction(db, digest, now):
+        row = db.execute(SELECT + ' WHERE a.browser_hash=? AND a.revoked_at IS NULL AND a.expires_at>? AND a.used_at IS NOT NULL', (digest, now)).fetchone()
+        if row is None: raise AccessDenied('Invalid or expired access')
+        return {k: row[k] for k in ('session_id','group_id','group_name','participant_id','display_name','lab_id','lab_version','state','expires_at')}
 
     def appsec_scope(self,session_id,participant_id):
         # Called by the authorised portal view only, not by gateway request authentication.

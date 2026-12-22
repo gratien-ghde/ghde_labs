@@ -102,3 +102,13 @@ Les notes Juice Shop publiées pendant la formation sont signalées comme provis
 ## Améliorer un travail après une première notation (05.3.6.2)
 
 Le formateur peut publier une note provisoire de votre travail même si tous les critères ont été évalués. Dans **Mon évaluation**, une grille peut ainsi afficher 100 % de réalisation (tous les critères évalués) et une note de 60 % provisoire. Vous pouvez améliorer le travail et le remettre à disposition du formateur pour une nouvelle notation. Consultez le feedback général et les commentaires associés aux critères. Les publications précédentes restent dans l'historique. La nouvelle note n'est visible qu'après publication par le formateur. La finalisation est une action distincte ; aucune décision de réussite n'est affichée tant que la publication reste provisoire.
+
+
+## Demander une évaluation ou une réévaluation (05.3.6.3)
+
+1. Dans **Demandes d’évaluation**, sélectionner les critères du travail réalisé ou amélioré. Vous pouvez ajouter un commentaire pour indiquer le document et les améliorations.
+2. Enregistrer vos fichiers dans le workspace. Si le lab est démarré, cocher facultativement **Joindre une capture du workspace** : une version du workspace complet est collectée pour le formateur (les ressources standard sont capturées séparément). Ne pas modifier les fichiers pendant la copie. Si la capture échoue, aucune demande n’est créée ; réessayer ou demander sans capture.
+3. Cliquer **Demander une évaluation / réévaluation**. Une seule demande ouverte par évaluateur est possible. Actualiser la section pour voir la prise en charge, le résultat publié et la clôture. Vous pouvez annuler une demande encore en attente.
+4. Si le formateur publie un résultat partiel, vous pouvez améliorer le travail puis demander une nouvelle réévaluation lorsque la demande précédente est clôturée. Une note finale publiée ferme les nouvelles demandes sur cette grille ; contacter le formateur si une réouverture est nécessaire.
+
+Un message dans le chat reste possible, mais ne constitue pas une demande officielle. Les anciennes demandes et leurs statuts figurent dans l’historique.

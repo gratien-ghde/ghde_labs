@@ -1,5 +1,18 @@
 # Changelog
 
+## Sprint 05.3.6.3.1 — Publication sans doublons
+
+- Learning : champ Feedback et commandes de publication/validation uniquement dans la carte de chaque évaluateur. Historique consultatif avec notes, critères, preuves et commentaires sauvegardés.
+- Aucun changement des règles d’évaluation, des données ou des images Docker.
+
+## Sprint 05.3.6.3 — Demandes d’évaluation
+
+- Portail : sélection des critères manuels, commentaire facultatif, soumission facultative d’une nouvelle capture du workspace, annulation avant prise en charge et historique.
+- Learning : file globale, badge rouge des demandes ouvertes, accès direct à la grille avec critères demandés et capture jointe, clôture après une nouvelle publication couvrant les critères.
+- Historique durable indépendant des notes, protection de la capture, refus des demandes en double, contrôles de session et de contexte.
+- Dossier pédagogique HTML/JSON et export historique JSON enrichis ; backup V3 inchangé (sauvegarder le runtime complet pour restaurer les demandes).
+- Aucun changement des images Docker ni du calcul ou des politiques de publication. Mode piloté par le formateur uniquement.
+
 ## Sprint 05.3.6.2 — Grilles manuelles complètes provisoires
 
 - Publish partial result reste disponible lorsque tous les critères sont évalués, indépendamment du score. Les notes provisoires ne déclenchent pas de décision de réussite.

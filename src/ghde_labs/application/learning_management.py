@@ -45,6 +45,8 @@ class LearningManagement:
         self.delivery_factory = delivery_factory
         from ..learning.evaluation.engine import EvaluationEngine
         self.evaluation = EvaluationEngine(learning, collection_factory)
+        from .evaluation_requests import EvaluationRequests
+        self.evaluation_requests = EvaluationRequests(learning,collection_factory,self.evaluation)
         from .composite_progress import CompositeProgressEngine
         self.composite = CompositeProgressEngine(learning)
         from .composite_grade import CompositeGradeEngine
@@ -138,7 +140,7 @@ class LearningManagement:
         attempts = self.learning.list_attempts(session_id)
         artifacts = self.repository.session_artifacts(session_id)
         from .workspace_export import workspace_preview
-        return {'session_id': session_id, 'workspace': workspace_preview(self.learning, session_id), 'attempts': [
+        return {'session_id': session_id, 'review_requests': self.evaluation_requests.queue(session_id=session_id)['requests'], 'workspace': workspace_preview(self.learning, session_id), 'attempts': [
             {k: a[k] for k in ('id', 'exercise_id', 'number', 'created_at', 'learning_version', 'manifest_sha256')}
             for a in attempts
         ], 'artifacts': artifacts, 'corrections': self.repository.list_correction_releases(session_id=session_id),

@@ -67,8 +67,8 @@ async def transition(request:Request,session_id:str,result_id:str,action:str):
 
 
 @router.get(BASE+'/sessions/{session_id}/manual-results')
-def manual_form(request:Request,session_id:str,evaluation_id:str|None=None):
-    return call(engine(request).manual_form,session_id,evaluation_id)
+def manual_form(request:Request,session_id:str,evaluation_id:str|None=None,request_id:str|None=None):
+    return call(engine(request).manual_form,session_id,evaluation_id,request_id)
 
 
 @router.post(BASE+'/sessions/{session_id}/manual-results')
@@ -122,3 +122,22 @@ def grade_weights(request:Request,session_id:str):
 async def configure_grade_weights(request:Request,session_id:str):
     data=await body(request,'grade-weights-configure')
     return await run_in_threadpool(call,service(request).grading.configure,session_id,data)
+
+
+@router.get(BASE+'/requests/summary')
+def requests_summary(request:Request):
+    svc=service(request).evaluation_requests
+    return svc.queue(summary=True)
+
+
+@router.get(BASE+'/requests')
+def requests_queue(request:Request,session_id:str|None=None):
+    return service(request).evaluation_requests.queue(session_id=session_id)
+
+
+@router.post(BASE+'/requests/{session_id}/{request_id}/{action}')
+async def request_transition(request:Request,session_id:str,request_id:str,action:str):
+    if action not in ('review','complete','cancel'):
+        raise HTTPException(404,'Unknown request action')
+    data=await body(request,'evaluation-request-'+action)
+    return await run_in_threadpool(call,service(request).evaluation_requests.transition,session_id,request_id,action,data)

@@ -83,7 +83,7 @@ const progressStart=source.indexOf('  function progression('),progressEnd=source
 vm.runInContext(source.slice(buttonStart,buttonEnd)+source.slice(gradeStart,gradeEnd)+source.slice(start,end)+source.slice(providerStart,providerEnd)+source.slice(toggleStart,toggleEnd)+source.slice(collectStart,collectEnd)+source.slice(progressStart,progressEnd),sandbox);
 function render(){
   root.replaceChildren();
-  sandbox.evaluation={participants:[{session_id:row.id,evaluation_id:'eval',latest:{id:'latest'},editable:true}]};
+  sandbox.evaluation={participants:[{session_id:row.id,evaluation_id:'eval',evaluator_kind:rules.evaluator||'juice_shop',configuration:{configuration:{evaluator:rules.evaluator||'juice_shop'}},latest:record('latest'),editable:true}]};
   sandbox.evaluationHistory={results:ids.map(summary),has_more:false};
   sandbox.renderEvaluationHistory(root,row);
 }
@@ -92,6 +92,17 @@ function getButton(text,within=root){
   assert(found.length,'Missing '+text);return found[0];
 }
 function details(){return root.all(n=>n.id==='evaluation-result-latest')[0];}
+function assertReadOnlyHistory(detail){
+  assert(detail?.isConnected,'History detail is visible');
+  assert.equal(detail.all(n=>n.tagName==='textarea').length,0);
+  for(const label of ['Publish partial result','Validate final result','Publish final result']){
+    assert.equal(detail.all(n=>n.tagName==='button'&&n.textContent===label).length,0);
+  }
+}
+function assertSingleAction(label){
+  assert.equal(root.all(n=>n.tagName==='button'&&n.textContent===label).length,1);
+  assert.equal(root.all(n=>n.tagName==='textarea').length,label==='Publish final result'?0:1);
+}
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 
 (async()=>{
@@ -102,23 +113,25 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
   assert(details().scrolled);
   assert.match(details().textContent,/Unable to open evaluation: Temporary failure/);
   await getButton('Retry details',details()).click();
-  assert(getButton('Validate final result',details()));
+  assertReadOnlyHistory(details());
+  assertSingleAction('Validate final result');
   assert.equal(details().parent.all(n=>n.tagName==='button'&&n.textContent==='Hide details').length,1);
   assert.equal(getButton('Hide details').attributes['aria-expanded'],'true');
   await getButton('Hide details').click();
   assert(!details());
   await getButton('View details').click();
-  // Open the older evaluation; a local reason replaces mutation buttons.
+  // Open the older evaluation; its history remains entirely read-only.
   await getButton('View details').click();
   assert(!details());
-  assert.match(root.textContent,/A newer evaluation exists/);
-  assert(!root.all(n=>n.tagName==='button'&&n.textContent==='Validate final result').length);
+  assertReadOnlyHistory(root.all(n=>n.id==='evaluation-result-older')[0]);
+  assertSingleAction('Validate final result');
   await getButton('View details').click();
-  const field=details().all(n=>n.tagName==='textarea')[0];field.value='Browser feedback';
-  await getButton('Validate final result',details()).click();await tick();
+  const field=root.all(n=>n.tagName==='textarea')[0];field.value='Browser feedback';
+  await getButton('Validate final result').click();await tick();
   assert.equal(state,'validated');
-  assert(getButton('Publish final result',details()));
-  await getButton('Publish final result',details()).click();await tick();
+  assertReadOnlyHistory(details());
+  assertSingleAction('Publish final result');
+  await getButton('Publish final result').click();await tick();
   assert.equal(state,'published');
   assert.equal(historyRefreshes,2);
   assert.match(details().textContent,/Feedback: Browser feedback/);
@@ -129,12 +142,13 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
   assert.match(details().textContent,/Manual rubric/);
   assert.match(details().textContent,/Good documentation/);
   assert.match(details().textContent,/report.txt/);
-  assert(getButton('Validate final result',details()));
+  assertReadOnlyHistory(details());
+  assertSingleAction('Validate final result');
   partial=true;state='draft';render();await tick();
-  if(!details().all(n=>n.tagName==='button'&&n.textContent==='Publish partial result').length){await getButton('View details',root).click();await tick();}
-  assert(getButton('Publish partial result',details()));
+  assertReadOnlyHistory(details());
+  assertSingleAction('Publish partial result');
   assert.match(details().textContent,/4 \/ 10 points \(full rubric\)/);
-  await getButton('Publish partial result',details()).click();await tick();
+  await getButton('Publish partial result').click();await tick();
   assert.equal(state,'published');assert(calls.some(c=>c.action==='evaluation-publish-partial'));
   // Current evaluator cards contain their own controls and history. Retain
   // the existing per-participant history API and partition by stable ID.

@@ -221,3 +221,9 @@ Routes privées du dashboard, sous le préfixe `/api/v1/evaluation`. Les mutatio
 ## 3. Conventions
 
 Les opérations longues répondent généralement 202 et le dashboard interroge /api/v1/operations et les logs. Les actions et erreurs sont validées dans les services. Le préfixe scoped /participant/s/{session_id} correspond à la session autorisée par le cookie ; une substitution de UUID ne confère pas d’accès. Les routes gateway sont dépendantes de l’origine applicative. Pour les appels et payloads exacts, lire les handlers listés, application/ et les tests.
+
+
+### Demandes d'évaluation (05.3.6.3)
+
+- Portail individuel : GET/POST `/participant/s/{session_id}/api/evaluation-requests`, POST `.../evaluation-requests/{request_id}/cancel`. Le serveur détermine la session à partir de la route et du cookie associé ; action JSON de même origine exigée.
+- Dashboard privé : GET `/api/v1/evaluation/requests` (filtre facultatif `session_id`), GET `.../requests/summary` (compteur ouvert), POST `.../requests/{session_id}/{request_id}/{review|complete|cancel}`. Motif obligatoire à l’annulation ; validation d’une publication récente lors de complete. GET manual-results accepte le request_id facultatif pour réinclure l’artefact joint dans la grille.

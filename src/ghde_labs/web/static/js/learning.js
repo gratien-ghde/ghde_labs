@@ -591,7 +591,7 @@
         if(manual)detailBox.append(el('p',(record.evidence?.artifacts?.length||0)+' pinned artifact(s)','panel-subtitle'));
         else if(record.evidence)detailBox.append(el('p','Evidence collected '+date(record.evidence.observed_at)+' · '+record.evidence.sha256.slice(0,12)+'…','panel-subtitle'));
         if(record.feedback)detailBox.append(el('p','Feedback: '+record.feedback));
-        publicationActions(detailBox,record,manual);
+        // Publication is managed only in the evaluator card; history is read-only.
         const details=el('details',undefined,'learning-operation');details.append(el('summary','Scoring criteria ('+r.criteria.length+')'));
         const table=el('table',undefined,'learning-table'),head=el('thead'),hr=el('tr'),body=el('tbody');
         for(const label of (manual?['Criterion','Feedback / evidence','State','Points']:['Challenge','Difficulty','State','Points']))hr.append(el('th',label));
@@ -706,6 +706,11 @@
     renderCompositeDetail(root,row);
     renderGradeDetail(root,row);
     renderEvaluationHistory(root,row);
+    const reviewHistory=el('details',undefined,'learning-artifacts-collapse');
+    const requests=detail.review_requests||[];
+    reviewHistory.append(el('summary','Evaluation request history ('+requests.length+')','learning-subhead'));
+    for(const req of requests)reviewHistory.append(reviewCard(req,false));
+    root.append(reviewHistory);
     const workspaceSection=el('details',undefined,'learning-artifacts-collapse learning-workspace-collapse');
     workspaceSection.open=workspaceExpanded.get(sid)===true;
     workspaceSection.addEventListener('toggle',()=>workspaceExpanded.set(sid,workspaceSection.open));
@@ -809,6 +814,76 @@
     }
     controls();
   }
+  const reviewPath=ev.base+'/requests';
+  const reviewStates={pending:'Pending',reviewing:'In review',completed:'Completed',cancelled:'Cancelled'};
+  async function requestAction(req,action,data={}){
+    await ev.api(reviewPath+'/'+enc(req.session_id)+'/'+enc(req.id)+'/'+action,'evaluation-request-'+action,data);
+    await loadReviewRequests();
+    if(detailId===req.session_id)await loadDetail();
+  }
+  async function openRequest(req){
+    // Navigate to the existing participant and evaluator before opening the rubric.
+    const groupSelect=$('learning-group'),labSelect=$('learning-lab');
+    if(groupSelect.value!==req.group_id){
+      groupSelect.value=req.group_id;
+      if(groupSelect.value!==req.group_id){await loadGroups();groupSelect.value=req.group_id;}
+      await loadLabs();
+    }
+    if(labSelect.value!==req.lab_id){labSelect.value=req.lab_id;await loadScope();}
+    if(!scope?.sessions.some(s=>s.id===req.session_id))throw Error('Participant is no longer available.');
+    detailId=req.session_id;await loadDetail();
+    $('learning-detail-title').scrollIntoView?.({block:'start'});
+    await requestAction(req,'review');
+    await ev.openManual(req.session_id,req.display_name,async result=>{
+      detailId=req.session_id;evaluationExpanded.set(req.session_id,result.id);
+      await loadScope(true);
+      feedback('Manual draft saved. Publish the result, then complete the review request.');
+    },req.evaluation_id,req);
+  }
+  function reviewCard(req,actions=true){
+    const card=el('div',undefined,'rubric-card learning-review-card'),head=el('div',undefined,'panel-heading');
+    head.append(el('strong',req.display_name+' · '+req.title),chip(reviewStates[req.status]||req.status));card.append(head);
+    card.append(el('p',req.group_id+' · '+req.lab_id+' · '+date(req.created_at),'panel-subtitle'));
+    card.append(el('p',req.criteria.map(c=>c.title).join(' · ')));
+    if(req.comment)card.append(el('p',req.comment,'learning-review-comment'));
+    const controls=el('div',undefined,'detail-actions');
+    if(req.artifact_id){
+      const link=el('a','Download submitted workspace','action-button');
+      link.href=sessionPath(req.session_id)+'/artifacts/'+enc(req.artifact_id)+'/download';controls.append(link);
+    }
+    if(req.published_version!=null)card.append(el('p','Published evaluation #'+req.published_version,'panel-subtitle'));
+    if(req.resolution)card.append(el('p',req.resolution,'learning-review-comment'));
+    if(actions&&['pending','reviewing'].includes(req.status)){
+      if(!req.current)card.append(el('p','Rubric, assignment or session changed. Cancel and ask for a new request.','diag-error'));
+      controls.append(button('Open evaluation',()=>openRequest(req),!req.current),
+        button('Complete request',async()=>{
+          if(!confirm('Close this request against published evaluation #'+req.published_version+'?'))return;
+          await requestAction(req,'complete');
+        },!req.can_complete),
+        button('Cancel request',async()=>{
+          const reason=prompt('Reason shown to the participant:');if(!reason?.trim())return;
+          await requestAction(req,'cancel',{reason:reason.trim()});
+        }));
+    }
+    card.append(controls);return card;
+  }
+  let reviewGeneration=0;
+  async function loadReviewRequests(){
+    const generation=++reviewGeneration;
+    const root=$('learning-review-list'),history=$('learning-review-history'),error=$('learning-review-error');
+    try{
+      const data=await ev.api(reviewPath);if(generation!==reviewGeneration)return;root.replaceChildren();history.replaceChildren();error.textContent='';
+      window.GHDEReviewBadge?.badge($('learning-review-count'),data.pending);
+      window.GHDEReviewBadge?.badge($('evaluation-requests-unread'),data.pending);
+      const active=data.requests.filter(r=>['pending','reviewing'].includes(r.status));
+      const closed=data.requests.filter(r=>!['pending','reviewing'].includes(r.status));
+      if(!active.length)root.append(el('p','No pending evaluation requests.','panel-subtitle'));
+      for(const req of active)root.append(reviewCard(req));
+      if(data.pending>active.length)root.append(el('p','Showing the first '+active.length+' of '+data.pending+' open requests.','panel-subtitle'));
+      for(const req of closed)history.append(reviewCard(req,false));
+      if(!closed.length)history.append(el('p','No closed requests in the loaded list.','panel-subtitle'));
+    }catch(e){if(generation!==reviewGeneration)return;root.replaceChildren();history.replaceChildren();error.textContent=e.message;}
+  }
   async function loadDetail(){
     detail=detailId?await api(sessionPath(detailId)):null;
     evaluationHistory=detailId?await ev.api(ev.base+'/sessions/'+enc(detailId)+'/results').catch(()=>null):null;
@@ -819,6 +894,7 @@
     if(!preserve){$('learning-archive-file').value='';selected.clear();files.clear();evaluationExpanded.clear();evaluationHistoryOpen.clear();detailId=null;detail=null;$('learning-documents').value='';renderDocuments();}
     const old=$('learning-exercise').value;
     scope=null;corrections=[];pedagogy=null;evaluation=null;evaluationHistory=null;composite=null;grades=null;renderComposite();renderGrades();showEvaluation();renderPedagogy();clearProgress();metrics();renderSessions();renderExercises(old);renderCorrections();renderDetail();
+    await loadReviewRequests();
     if(!gid||!lid)return;
     scope=await api(base+'/groups/'+enc(gid)+'/labs/'+enc(lid));
     selected=new Set([...selected].filter(id=>scope.sessions.some(s=>s.id===id)));
@@ -929,6 +1005,7 @@
   $('learning-group').addEventListener('change',()=>run(()=>loadLabs()));
   $('learning-lab').addEventListener('change',()=>run(()=>loadScope()));
   $('learning-refresh').addEventListener('click',()=>run(async()=>{feedback('');await loadGroups();await refreshOperations();}));
+  $('learning-review-refresh').addEventListener('click',()=>run(loadReviewRequests));
   $('learning-ops-refresh').addEventListener('click',()=>run(refreshOperations));
   $('learning-all').addEventListener('click',()=>{selected=new Set(scope.sessions.filter(s=>!s.withdrawn).map(s=>s.id));renderSessions();});
   $('learning-none').addEventListener('click',()=>{selected.clear();renderSessions();});
@@ -998,4 +1075,5 @@
     activeOperation=op.id;busy=true;feedback('Document delivery queued…');controls();await refreshOperations();schedulePoll();
   }));
   run(async()=>{await loadGroups();await refreshOperations();});
+  window.setInterval?.(()=>{if(!loading&&!busy&&document.visibilityState!=='hidden'&&!$('learning-review-requests').contains(document.activeElement)&&!document.querySelector('dialog[open]'))void loadReviewRequests();},10000);
 })();

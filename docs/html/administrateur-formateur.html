@@ -28,7 +28,7 @@ footer{max-width:1050px;color:var(--muted);margin:12px auto;font-size:13px}
 @media print{aside,.copy,.back{display:none}main{margin:0;padding:0}.hero{background:white;color:black;border-bottom:1px solid #999}.hero h1,.hero p{color:black}article{border:0;padding:12px;break-before:page}pre{background:#eee;color:black;white-space:pre-wrap}a{color:black}}
 
 .subnav{padding-left:22px;font-size:12px}</style></head>
-<body><aside><div class="brand">GHDE-Labs</div><div class="version">Documentation · 05.3.6.2<br>Baseline fonctionnelle 05.3.6.2</div>
+<body><aside><div class="brand">GHDE-Labs</div><div class="version">Documentation · 05.3.6.3<br>Baseline fonctionnelle 05.3.6.3</div>
 <a href="index.html">← Accueil de la documentation</a><label for="query">Rechercher dans ce manuel</label><input id="query" type="search" placeholder="Rechercher une rubrique"><div id="results" role="status" hidden></div><nav aria-label="Sommaire"><h2>Administration et exploitation</h2><a href="#doc-docs-user-guide-installation">Installation et démarrage</a><a href="#doc-docs-user-guide-trainer-guide">Manuel formateur</a><a href="#doc-docs-user-guide-maintenance">Maintenance et sauvegarde</a><a href="#doc-docs-user-guide-troubleshooting">Diagnostic et recette</a></nav></aside>
 <main id="top"><header class="hero"><h1>Manuel administrateur et formateur GHDE-Labs</h1><p>Installation, exploitation du dashboard, animation pédagogique, sauvegarde et diagnostic. Référence : 18 décembre 2026.</p></header>
 <article id="doc-docs-user-guide-installation" data-label="Installation et démarrage"><p class="label">docs/user-guide/INSTALLATION.md</p><h1
@@ -753,11 +753,12 @@ progression.</p>
 <h2
 id="doc-docs-user-guide-trainer-guide-publier-une-évaluation-manuelle-partielle-053573">Publier
 une évaluation manuelle partielle (05.3.5.7.3)</h2>
-<p>Dans Learning, ouvrir les détails du dernier brouillon via Evaluation
-history. Si au moins un critère est évalué, la note provisoire apparaît
-avec <strong>Publish partial result</strong>. Depuis 05.3.6.2, le bouton
-reste disponible même lorsque tous les critères sont évalués. Renseigner
-un feedback général facultatif, cliquer et confirmer. La publication ne
+<p>Dans Learning, utiliser la carte de l’évaluateur manuel. Si au moins
+un critère est évalué, la note provisoire apparaît avec <strong>Publish
+partial result</strong>. <strong>Evaluation history</strong> permet de
+consulter les détails en lecture seule. Depuis 05.3.6.2, le bouton reste
+disponible même lorsque tous les critères sont évalués. Renseigner un
+feedback général facultatif, cliquer et confirmer. La publication ne
 détermine ni réussite ni note finale et ne modifie pas les points
 existants. Un brouillon actuel enregistré avec la version précédente
 peut être publié via ce bouton sans être recréé.</p>
@@ -891,10 +892,10 @@ prochaine publication, refaire Evaluate pour créer une nouvelle version
 pédagogique, puis <strong>Publish final result</strong>. Il n'est pas
 nécessaire que le participant ait résolu tous les challenges, et une
 note de 100 % ne déclenche pas automatiquement la finalisation. Ces
-actions sont également disponibles dans les détails historiques du
-résultat actuel. Éviter de refaire une collecte entre la validation et
-la publication : une nouvelle preuve peut rendre le résultat
-obsolète.</p>
+actions et le champ Feedback sont disponibles uniquement dans la carte
+de l’évaluateur ; l’historique est en lecture seule. Éviter de refaire
+une collecte entre la validation et la publication : une nouvelle preuve
+peut rendre le résultat obsolète.</p>
 <p>Les publications automatiques intermédiaires ne déterminent pas de
 réussite/échec. La note composite ne devient définitive qu'après
 publication finale des évaluateurs requis. Une note finale publiée dans
@@ -915,10 +916,10 @@ l'évaluateur, deux choix sont possibles : <strong>Publish partial
 result</strong> permet d'envoyer la note et les commentaires au
 participant pour révision de son travail ; <strong>Validate final
 result</strong> prépare la clôture, puis <strong>Publish final
-result</strong> publie la note définitive. Les mêmes actions restent
-disponibles dans les détails du dernier résultat. Une publication
-provisoire peut avoir n'importe quel score de 0 à 100 %, même avec 100 %
-de critères évalués.</p>
+result</strong> publie la note définitive. Les détails du dernier
+résultat restent consultables dans l’historique, sans commandes de
+publication dupliquées. Une publication provisoire peut avoir n'importe
+quel score de 0 à 100 %, même avec 100 % de critères évalués.</p>
 <p>Après remise améliorée, <strong>Continue evaluation</strong>
 préremplit la dernière grille provisoire applicable. Modifier les
 points, commentaires et preuves pertinents, sauvegarder puis republier
@@ -927,6 +928,29 @@ provisoirement ou finaliser. Chaque sauvegarde crée une nouvelle version
 modifie celle affichée au participant. Le composite reste provisoire
 tant qu'un évaluateur requis est provisoire. La finalisation commerciale
 et Moodle ne sont pas modifiés.</p>
+<h2
+id="doc-docs-user-guide-trainer-guide-traiter-les-demandes-dévaluation-05363">Traiter
+les demandes d’évaluation (05.3.6.3)</h2>
+<p>Le badge rouge <strong>Learning</strong> indique les demandes
+ouvertes de tous les groupes. La file <strong>Evaluation
+requests</strong> se rafraîchit périodiquement et possède un bouton de
+rafraîchissement. Les demandes contiennent l’évaluateur, les critères,
+le commentaire éventuel et un lien <strong>Download submitted
+workspace</strong> si une capture a été remise. <strong>Open
+evaluation</strong> ouvre le participant et la grille, marque la demande
+en cours de correction, indique les critères demandés et présélectionne
+la capture pour ces critères (dans la limite des références autorisées).
+Ajuster les points et les preuves, sauvegarder le brouillon, publier un
+résultat partiel ou final dans le panneau Evaluation.</p>
+<p><strong>Complete request</strong> devient disponible lorsque la
+dernière nouvelle publication du même évaluateur et du même contexte
+couvre tous les critères de la demande. Cliquer et confirmer ; la
+demande est traitée sans clôturer une évaluation partielle.
+<strong>Cancel request</strong> exige un motif visible du participant.
+Si la grille ou l'affectation a changé, annuler l’ancienne demande et
+inviter à la recréer. Les historiques sont conservés dans le détail du
+participant et le dossier pédagogique (section évaluations). La capture
+remise est protégée contre la suppression.</p>
 <a class="back" href="#top">↑ Retour au début</a></article><article id="doc-docs-user-guide-maintenance" data-label="Maintenance et sauvegarde"><p class="label">docs/user-guide/MAINTENANCE.md</p><h1
 id="doc-docs-user-guide-maintenance-maintenance-sauvegarde-et-mise-à-jour">Maintenance,
 sauvegarde et mise à jour</h1>
@@ -1057,6 +1081,17 @@ automatiques sont lisibles avec ce sprint. Une V3 contenant un marqueur
 manuel complet exige 05.3.6.2 ou ultérieur pour une restauration fidèle.
 Ne pas revenir au logiciel précédent après publication provisoire d'une
 grille complète sans restaurer une sauvegarde antérieure.</p>
+<h2
+id="doc-docs-user-guide-maintenance-sauvegarde-des-demandes-de-correction-05363">Sauvegarde
+des demandes de correction (05.3.6.3)</h2>
+<p>L'archive pédagogique contient l'historique lisible des demandes avec
+les évaluations, et l'export JSON historique inclut les enregistrements
+associés. Le ZIP technique V3 reste compatible et ne restaure pas cette
+nouvelle file de demandes. Pour une restauration complète, arrêter
+dashboard et portail puis sauvegarder l’intégralité de
+<code>runtime/</code> (base SQLite et artefacts). La table est créée
+automatiquement ; aucun rebuild d’image Docker ni migration
+manuelle.</p>
 <a class="back" href="#top">↑ Retour au début</a></article><article id="doc-docs-user-guide-troubleshooting" data-label="Diagnostic et recette"><p class="label">docs/user-guide/TROUBLESHOOTING.md</p><h1
 id="doc-docs-user-guide-troubleshooting-diagnostic-et-recette-utilisateur">Diagnostic
 et recette utilisateur</h1>

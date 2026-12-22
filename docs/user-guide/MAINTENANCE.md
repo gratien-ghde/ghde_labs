@@ -74,3 +74,8 @@ Les backups techniques contenant des marqueurs de publication automatique interm
 ## Compatibilité des grilles manuelles complètes provisoires (05.3.6.2)
 
 Les marqueurs manuels complets sont ajoutés au format V3 existant, sans nouveau schéma. Les sauvegardes V1 et V2 et les anciennes V3 automatiques sont lisibles avec ce sprint. Une V3 contenant un marqueur manuel complet exige 05.3.6.2 ou ultérieur pour une restauration fidèle. Ne pas revenir au logiciel précédent après publication provisoire d'une grille complète sans restaurer une sauvegarde antérieure.
+
+
+## Sauvegarde des demandes de correction (05.3.6.3)
+
+L'archive pédagogique contient l'historique lisible des demandes avec les évaluations, et l'export JSON historique inclut les enregistrements associés. Le ZIP technique V3 reste compatible et ne restaure pas cette nouvelle file de demandes. Pour une restauration complète, arrêter dashboard et portail puis sauvegarder l’intégralité de `runtime/` (base SQLite et artefacts). La table est créée automatiquement ; aucun rebuild d’image Docker ni migration manuelle.

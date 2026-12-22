@@ -239,12 +239,21 @@ def export_pedagogical_archive(learning, targets, group_id, lab_id, chosen, corr
                     record['composite_grade']=grades[sid]
                     _write(z,budget,prefix+'composite-grade.json',_json(grades[sid]))
                     _write(z,budget,prefix+'progress.json',_json(progression[sid]))
-                    subset={**history,'sessions':[identity],'evaluations':records}
+                    requests=[r for r in history.get('evaluation_requests',[]) if r['session_id']==sid]
+                    subset={**history,'sessions':[identity],'evaluations':records,'evaluation_requests':requests}
                     _write(z,budget,prefix+'history.json',_json(subset))
                     _write(z,budget,prefix+'history.csv',report.csv_text(report.RESULT_HEADERS,report.result_rows(target['participant_id'],records)))
                     _write(z,budget,prefix+'criteria.csv',report.csv_text(report.CRITERIA_HEADERS,report.criterion_rows(target['participant_id'],records)))
                     content='<p>'+report.link('../index.html','Retour au participant')+' · '+report.link('history.csv','CSV',True)+' · '+report.link('history.json','JSON',True)+'</p>'
                     content+=report.evaluation_section(records,artifact_paths)
+                    result_versions={r['id']:r['number'] for r in records}
+                    if requests:
+                        content+='<h2>Demandes d’évaluation / réévaluation</h2>'+report.plain_table(
+                            ['Date (UTC)','Évaluateur','Critères','Commentaire','Statut','Capture','Résultat publié','Résolution'],
+                            [(r['created_at'],r['title'],', '.join(c['title'] for c in r['criteria']),
+                              r['comment'],r['status'],r['artifact_id'] or '—',
+                              result_versions.get(r['result_id'],'—'),r['resolution']) for r in requests])
+
                     _write(z,budget,prefix+'history.html',report.page('Historique des évaluations',target['display_name']+' · '+target['participant_id']+' · '+lab_id,content))
                     group_rows.extend(report.result_rows(target['participant_id'],records))
                 _write(z,budget,folder+'/index.html',_participant_index(target,folder,record['snapshot'],correction,chosen,records,record['artifacts'],record.get('progression'),record.get('composite_grade')))

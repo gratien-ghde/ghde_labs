@@ -134,8 +134,10 @@
     form.append(el('p',description(r),'panel-subtitle'),label('Evaluation title',evaluatorTitle),fields,addBtn,transfer,sum,label('Passing threshold (%) — empty = no threshold',threshold),el('p','Changes apply to future evaluations. Existing results keep their original rubric.','panel-subtitle'),message,buttons);
     const d=dialog(title,form);d.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
   }
-  async function openManual(sid,name,onSaved,eid){
-    const url=withEvaluator(base+'/sessions/'+enc(sid)+'/manual-results',eid),data=await api(url);
+  async function openManual(sid,name,onSaved,eid,request=null){
+    const url=withEvaluator(base+'/sessions/'+enc(sid)+'/manual-results',eid),data=await api(request?url+(eid?'&':'?')+'request_id='+enc(request.id):url);
+    if(request&&request.context_token!==data.context_token)throw Error('The requested rubric has changed. Refresh requests.');
+    const requested=new Set((request?.criteria||[]).map(c=>c.id));
     const form=el('form',undefined,'group-form'),fields=el('div',undefined,'rubric-list'),rows=[];
     const feedback=el('p','','diag-error'),preview=el('strong',''),completion=el('div',undefined,'rubric-progress');
     const completionLabel=el('strong',''),meter=el('progress');meter.max=data.configuration.criteria.length;meter.setAttribute('aria-label','Criteria assessed');
@@ -147,7 +149,7 @@
       const assessed=el('input');assessed.type='checkbox';assessed.checked=old?.earned_points!=null;
       const assessedLabel=el('label',undefined,'evaluator-selection-row');assessedLabel.append(assessed,el('span','Criterion assessed'));
       const state=el('span','','diag-status neutral');
-      const heading=el('div',undefined,'rubric-criterion-heading');heading.append(el('h3',c.title),state);
+      const heading=el('div',undefined,'rubric-criterion-heading');heading.append(el('h3',c.title+(requested.has(c.id)?' · Requested':'')),state);
       const points=input('number',old?.earned_points??'',0,c.max_points,.01);points.placeholder='Not assessed';
       function sync(){
         points.disabled=!assessed.checked;points.required=assessed.checked;
@@ -160,7 +162,7 @@
       const evidence=el('select');evidence.multiple=true;evidence.size=Math.min(5,Math.max(2,data.artifacts.length));
       for(const a of data.artifacts){
         const option=el('option',a.name+' · '+new Date(a.created_at).toLocaleString()+' · '+a.id.slice(0,8));
-        option.value=a.id;option.selected=!!old?.artifact_ids?.includes(a.id);evidence.append(option);
+        option.value=a.id;option.selected=!!old?.artifact_ids?.includes(a.id)||!!(requested.has(c.id)&&request?.artifact_id===a.id&&(old?.artifact_ids?.length||0)<10);evidence.append(option);
       }
       evidence.disabled=!data.artifacts.length;
       block.append(heading,el('p',c.description,'panel-subtitle'),assessedLabel,label('Points / '+c.max_points,points),
@@ -193,6 +195,7 @@
       catch(e){feedback.textContent=e.message;}finally{busy=false;save.disabled=cancel.disabled=false;}
     };
     const buttons=el('div',undefined,'detail-actions');buttons.append(save,cancel);
+    if(request){form.append(el('p','Review request: '+request.criteria.map(c=>c.title).join(', '),'panel-subtitle'));if(request.comment)form.append(el('p',request.comment,'rubric-card'));}
     form.append(el('p',data.draft?'Resume the latest evaluation. Saving creates a new draft revision; previously published results stay unchanged.':'Create a new draft. Publish an interim result or validate and publish the final result separately.','panel-subtitle'),
       el('p','Check only criteria already assessed. Zero is an assessed score; unchecked criteria remain pending. To change the assigned rubric, use Configure evaluation.','panel-subtitle'),fields,completion,
       el('p',data.truncated?'Showing latest 500 artifacts plus previous draft references.':'Artifacts are optional; only previously collected files for this participant are listed.','panel-subtitle'),feedback,buttons);

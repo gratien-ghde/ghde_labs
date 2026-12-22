@@ -2,7 +2,7 @@
 
 ## Référence
 
-Documentation et application 05.3.6.2, version Python 0.3.0.dev0. Inclut les évaluateurs indépendants, la progression et les notes composites. Le contenu décrit le code, les manifestes, les schémas, routes, modules, templates, scripts et tests de la version livrée. La recette réelle sur votre PC et la validation LAN/production restent distinctes. Les ADR antérieurs sont historiques. Les nouvelles tables SQLite sont additives ; aucune modification des images Docker.
+Documentation et application 05.3.6.3, version Python 0.3.0.dev0. Inclut les évaluateurs indépendants, la progression et les notes composites. Le contenu décrit le code, les manifestes, les schémas, routes, modules, templates, scripts et tests de la version livrée. La recette réelle sur votre PC et la validation LAN/production restent distinctes. Les ADR antérieurs sont historiques. Les nouvelles tables SQLite sont additives ; aucune modification des images Docker.
 
 ## Lire / mettre à jour
 

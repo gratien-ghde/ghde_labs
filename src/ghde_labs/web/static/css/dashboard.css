@@ -440,3 +440,7 @@ td { color: #b7c3d5; border-top: 1px solid #202c40; padding: 13px 16px; font-siz
 .learning-grade-value { font-size:clamp(20px,3vw,30px); font-variant-numeric:tabular-nums; }
 .learning-grade-section .learning-table-wrap { margin:12px 0 0; }
 .learning-grade-section .panel-heading { gap:8px; }
+
+.learning-review-card { margin: 8px 0; overflow-wrap: anywhere; }
+.learning-review-comment { white-space: pre-wrap; overflow-wrap: anywhere; }
+.learning-review-card .panel-heading { flex-wrap: wrap; }

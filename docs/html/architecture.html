@@ -28,13 +28,13 @@ footer{max-width:1050px;color:var(--muted);margin:12px auto;font-size:13px}
 @media print{aside,.copy,.back{display:none}main{margin:0;padding:0}.hero{background:white;color:black;border-bottom:1px solid #999}.hero h1,.hero p{color:black}article{border:0;padding:12px;break-before:page}pre{background:#eee;color:black;white-space:pre-wrap}a{color:black}}
 
 .subnav{padding-left:22px;font-size:12px}</style></head>
-<body><aside><div class="brand">GHDE-Labs</div><div class="version">Documentation · 05.3.6.2<br>Baseline fonctionnelle 05.3.6.2</div>
+<body><aside><div class="brand">GHDE-Labs</div><div class="version">Documentation · 05.3.6.3<br>Baseline fonctionnelle 05.3.6.3</div>
 <a href="index.html">← Accueil de la documentation</a><label for="query">Rechercher dans ce manuel</label><input id="query" type="search" placeholder="Rechercher une rubrique"><div id="results" role="status" hidden></div><nav aria-label="Sommaire"><h2>Architecture</h2><a href="#doc-docs-architecture-architecture">Architecture générale</a><a href="#doc-docs-architecture-components">Composants</a><a href="#doc-docs-architecture-data-model">Modèle de données</a><a href="#doc-docs-architecture-session-contract">Cycle de vie</a><a href="#doc-docs-architecture-network-architecture">Réseau et accès</a><a href="#doc-docs-architecture-extensibility">Pédagogie et extensibilité</a><a href="#doc-docs-architecture-interfaces">CLI et API</a><a href="#doc-docs-security-security">Sécurité</a><h2>Conception et évolution</h2><a href="#doc-docs-user-guide-lab-design-guide">Conception de labs</a><a href="#doc-docs-development-documentation">Maintenance documentaire</a><a href="#doc-roadmap">Roadmap</a><a href="#doc-changelog">Changelog</a><h2>Décisions historiques</h2><a href="#doc-docs-architecture-adr-0001">ADR-0001</a><a href="#doc-docs-architecture-adr-0002">ADR-0002</a><a href="#doc-docs-architecture-adr-0003">ADR-0003</a><a href="#doc-docs-architecture-adr-0004">ADR-0004</a></nav></aside>
 <main id="top"><header class="hero"><h1>Architecture technique GHDE-Labs</h1><p>Composants, données, réseau, cycle de vie, conception des labs et extensibilité. Référence : 18 décembre 2026.</p></header>
 <article id="doc-docs-architecture-architecture" data-label="Architecture générale"><p class="label">docs/architecture/ARCHITECTURE.md</p><h1
 id="doc-docs-architecture-architecture-architecture-ghde-labs--état-de-référence">Architecture
 GHDE-Labs — état de référence</h1>
-<p>Référence applicative : <strong>Sprint 05.3.6.2</strong>, package
+<p>Référence applicative : <strong>Sprint 05.3.6.3</strong>, package
 <code>0.3.0.dev0</code>. Évaluateurs Juice Shop et manuel, notes et
 progression composites, archives pédagogiques et historique des
 publications.</p>
@@ -841,6 +841,27 @@ manuelle entièrement évaluée et publiée provisoirement réutilise la même
 table de marqueurs. Le calcul historique, les points par critère, les
 commentaires et les preuves restent immuables. Les grilles manuelles
 incomplètes déjà publiées restent compatibles.</p>
+<h2
+id="doc-docs-architecture-data-model-demandes-dévaluation-05363">Demandes
+d’évaluation (05.3.6.3)</h2>
+<p>Table additive <code>evaluation_requests_v1</code> : identifiant
+UUID, session, identifiant d’évaluateur, jeton du contexte, titre et
+instantané des critères, commentaire, date de demande, numéro de la
+dernière évaluation à l’envoi (interne), capture workspace facultative
+(FK artefact), dates de prise en charge et de modification, état
+<code>pending | reviewing | completed | cancelled</code>, résultat
+publié associé (FK) et motif/acteur de clôture. Un index unique partiel
+impose une seule demande ouverte par session et évaluateur. Le
+traitement ne remplace ni brouillon ni résultat. La clôture exige une
+nouvelle publication du même contexte évaluant tous les critères
+demandés. Les demandes obsolètes sont signalées ; le formateur peut les
+annuler avec un motif. Les artefacts de demande sont protégés même après
+clôture. Limite de 200 demandes par session ; file globale : 100 lignes,
+demandes ouvertes d’abord.</p>
+<p>Les dossiers pédagogiques et l’export JSON historique incluent les
+demandes. Le format technique de restauration V3 n’est pas étendu dans
+ce sprint : sauvegarder la base et les artefacts du runtime à l’arrêt
+pour restaurer intégralement ce workflow.</p>
 <a class="back" href="#top">↑ Retour au début</a></article><article id="doc-docs-architecture-session-contract" data-label="Cycle de vie"><p class="label">docs/architecture/SESSION-CONTRACT.md</p><h1
 id="doc-docs-architecture-session-contract-contrat-et-cycle-de-vie-des-sessions">Contrat
 et cycle de vie des sessions</h1>
@@ -1503,6 +1524,22 @@ taux de critères évalués : 100 % n'implique pas la finalisation. Les
 sauvegardes V3 conservent le même format de table ; un V3 contenant des
 marqueurs manuels complets nécessite 05.3.6.2 ou ultérieur pour sa
 restauration.</p>
+<h2
+id="doc-docs-architecture-extensibility-demandes-dévaluation-manuelle-05363">Demandes
+d'évaluation manuelle (05.3.6.3)</h2>
+<p><code>EvaluationRequests</code> orchestre la remise et la correction
+sans dépendance Moodle. Il lit le contexte de l’évaluateur manuel
+attribué, réutilise le collecteur standard de workspace sans paramètre
+de chemin fourni par le participant, et n’écrit aucun score. Les
+contrôles d’identité de la session sont réévalués dans la transaction de
+création ou d’annulation. Le verrou de cycle de vie sérialise la
+collecte, la création et les opérations concurrentes de provisionnement.
+Une capture n’est pas une preuve de réussite : le formateur évalue les
+critères concernés, publie puis confirme la clôture. Un résultat importé
+historiquement ne satisfait pas une nouvelle demande. La publication
+partielle complète ou incomplète reste distincte de la clôture finale.
+Le mode autonome est hors périmètre : une future politique choisira le
+déclenchement et les acteurs autorisés.</p>
 <a class="back" href="#top">↑ Retour au début</a></article><article id="doc-docs-architecture-interfaces" data-label="CLI et API"><p class="label">docs/architecture/INTERFACES.md</p><h1
 id="doc-docs-architecture-interfaces-interfaces-opérateur-et-http">Interfaces
 opérateur et HTTP</h1>
@@ -2416,6 +2453,23 @@ cookie ; une substitution de UUID ne confère pas d’accès. Les routes
 gateway sont dépendantes de l’origine applicative. Pour les appels et
 payloads exacts, lire les handlers listés, application/ et les
 tests.</p>
+<h3
+id="doc-docs-architecture-interfaces-demandes-dévaluation-05363">Demandes
+d'évaluation (05.3.6.3)</h3>
+<ul>
+<li>Portail individuel : GET/POST
+<code>/participant/s/{session_id}/api/evaluation-requests</code>, POST
+<code>.../evaluation-requests/{request_id}/cancel</code>. Le serveur
+détermine la session à partir de la route et du cookie associé ; action
+JSON de même origine exigée.</li>
+<li>Dashboard privé : GET <code>/api/v1/evaluation/requests</code>
+(filtre facultatif <code>session_id</code>), GET
+<code>.../requests/summary</code> (compteur ouvert), POST
+<code>.../requests/{session_id}/{request_id}/{review|complete|cancel}</code>.
+Motif obligatoire à l’annulation ; validation d’une publication récente
+lors de complete. GET manual-results accepte le request_id facultatif
+pour réinclure l’artefact joint dans la grille.</li>
+</ul>
 <a class="back" href="#top">↑ Retour au début</a></article><article id="doc-docs-security-security" data-label="Sécurité"><p class="label">docs/security/SECURITY.md</p><h1
 id="doc-docs-security-security-sécurité--état-réel-et-critères-bloquants">Sécurité
 — état réel et critères bloquants</h1>
@@ -2954,7 +3008,7 @@ production.</p>
 id="doc-docs-development-documentation-maintenance-de-la-documentation">Maintenance
 de la documentation</h1>
 <h2 id="doc-docs-development-documentation-référence">Référence</h2>
-<p>Documentation et application 05.3.6.2, version Python 0.3.0.dev0.
+<p>Documentation et application 05.3.6.3, version Python 0.3.0.dev0.
 Inclut les évaluateurs indépendants, la progression et les notes
 composites. Le contenu décrit le code, les manifestes, les schémas,
 routes, modules, templates, scripts et tests de la version livrée. La
@@ -3035,8 +3089,8 @@ imposée. Les critères de sécurité de
 <code>docs/security/SECURITY.md</code> restent obligatoires avant toute
 exposition à des utilisateurs non fiables ou toute
 commercialisation.</p>
-<h2 id="doc-roadmap-baseline-05362--évaluations-pratiques">Baseline
-05.3.6.2 — Évaluations pratiques</h2>
+<h2 id="doc-roadmap-baseline-05363--évaluations-pratiques">Baseline
+05.3.6.3 — Évaluations pratiques</h2>
 <ul class="task-list">
 <li><label><input type="checkbox" checked="" />Actualiser l'architecture
 et les guides utilisateurs à partir du dépôt.</label></li>
@@ -3083,6 +3137,9 @@ provisoire des grilles manuelles complètes et reprise après amélioration
 du travail.</label></li>
 <li><label><input type="checkbox" />Politique de finalisation
 autonome/commerciale (à définir avant commercialisation).</label></li>
+<li><label><input type="checkbox" checked="" />05.3.6.3 — Demandes
+d’évaluation et de réévaluation, capture facultative, file de correction
+et historique.</label></li>
 <li><label><input type="checkbox" />05.3.7 — Contrat de restitution de
 la note pratique définitive, indépendant du LMS et prêt pour un futur
 export Moodle.</label></li>
@@ -3379,7 +3436,48 @@ network with two devices and controlled containment checks.</label></li>
 <li>Next: Sprint 05 — Learning Engine &amp; Analytics, external
 persistence of educational results across reprovision.</li>
 </ul>
+<h2 id="doc-roadmap-intégration-moodle-ordre-proposé">Intégration Moodle
+(ordre proposé)</h2>
+<ul>
+<li>06.1 — Instance Moodle Docker de développement indépendante.</li>
+<li>06.2 — Administration des connexions Moodle.</li>
+<li>06.3 — Import et synchronisation des groupes et participants (Moodle
+source d'identité pour les groupes associés ; gestion autonome
+conservée).</li>
+<li>06.4 — Accès au portail via LTI 1.3.</li>
+<li>06.5 — Association activité Moodle / lab.</li>
+<li>06.6 — Transmission des seules notes pratiques finales
+publiées.</li>
+<li>06.7 — Consultation des résultats pédagogiques Moodle.</li>
+<li>06.8 — Politiques d’automatisation commerciale.</li>
+</ul>
 <a class="back" href="#top">↑ Retour au début</a></article><article id="doc-changelog" data-label="Changelog"><p class="label">CHANGELOG.md</p><h1 id="doc-changelog-changelog">Changelog</h1>
+<h2 id="doc-changelog-sprint-053631--publication-sans-doublons">Sprint
+05.3.6.3.1 — Publication sans doublons</h2>
+<ul>
+<li>Learning : champ Feedback et commandes de publication/validation
+uniquement dans la carte de chaque évaluateur. Historique consultatif
+avec notes, critères, preuves et commentaires sauvegardés.</li>
+<li>Aucun changement des règles d’évaluation, des données ou des images
+Docker.</li>
+</ul>
+<h2 id="doc-changelog-sprint-05363--demandes-dévaluation">Sprint
+05.3.6.3 — Demandes d’évaluation</h2>
+<ul>
+<li>Portail : sélection des critères manuels, commentaire facultatif,
+soumission facultative d’une nouvelle capture du workspace, annulation
+avant prise en charge et historique.</li>
+<li>Learning : file globale, badge rouge des demandes ouvertes, accès
+direct à la grille avec critères demandés et capture jointe, clôture
+après une nouvelle publication couvrant les critères.</li>
+<li>Historique durable indépendant des notes, protection de la capture,
+refus des demandes en double, contrôles de session et de contexte.</li>
+<li>Dossier pédagogique HTML/JSON et export historique JSON enrichis ;
+backup V3 inchangé (sauvegarder le runtime complet pour restaurer les
+demandes).</li>
+<li>Aucun changement des images Docker ni du calcul ou des politiques de
+publication. Mode piloté par le formateur uniquement.</li>
+</ul>
 <h2
 id="doc-changelog-sprint-05362--grilles-manuelles-complètes-provisoires">Sprint
 05.3.6.2 — Grilles manuelles complètes provisoires</h2>

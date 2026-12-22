@@ -160,8 +160,10 @@ def evaluation_history_data(db, sessions):
             if item['state']=='published':
                 item['result'].update(score_percent=None,earned_points=None,max_points=None)
         records.append(item)
+    from .evaluation_requests import history as request_history
+    requests=[r for sid in ids for r in request_history(db,sid)]
     return {'kind':'ghde-evaluation-history','schema_version':1,'exported_at':now(),
-            'sessions':sessions,'evaluations':records}
+            'sessions':sessions,'evaluations':records,'evaluation_requests':requests}
 
 
 def export_evaluation_history(learning, targets):
@@ -424,6 +426,10 @@ def delete_artifact(learning,session_id,artifact_id):
             db.execute('BEGIN IMMEDIATE'); _init(db)
             row=db.execute('SELECT f.* FROM learning_artifacts f JOIN learning_attempts a ON a.id=f.attempt_id WHERE f.id=? AND a.session_id=?',(artifact_id,session_id)).fetchone()
             if row is None: raise ValidationError('Artifact does not belong to this session')
+            from .evaluation_requests import init as init_requests
+            init_requests(db)
+            if db.execute("SELECT 1 FROM evaluation_requests_v1 WHERE artifact_id=?",(artifact_id,)).fetchone():
+                raise ValidationError("Artifact is pinned to a review request; preserve its evidence")
             for r in db.execute('SELECT evidence_json FROM evaluation_results_v1 WHERE session_id=? AND evidence_json IS NOT NULL',(session_id,)):
                 evidence=json.loads(r['evidence_json'])
                 if evidence.get('artifact_id')==artifact_id or any(
