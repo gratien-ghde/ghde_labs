@@ -1,5 +1,17 @@
 # Changelog
 
+## Sprint 05.4.2.2.1 — Présentation du portail participant
+
+- En-tête compact, état de l’environnement dans la barre supérieure et navigation latérale avec icônes ; titres des vues distincts des cartes.
+- Onglet Évaluation (Mon évaluation) à la place de Notes. Notes publiées, historique et demandes conservés.
+- Aucun changement d’API, de droit, de règle d’évaluation ni de données.
+
+## Sprint 05.4.2.2 — Navigation du portail participant
+
+- Quatre vues indépendantes accessibles depuis une barre latérale persistante : Parcours, Applications, Progression, Notes (incluant les demandes d’évaluation).
+- Sélection conservée lors de l’actualisation générale ; changement de vue sans nouvelle requête métier ni perte des saisies ; navigation réinitialisée à la déconnexion.
+- Aucun changement du moteur, des droits, du workflow ni des données.
+
 ## Sprint 05.4.2.1 — Dernière observation commune (révision 3)
 
 - Bouton Show last observation sous le résumé des résultats de chaque évaluateur. Dernière évaluation enregistrée avec critères dépliés, et collecte distincte, en lecture seule.

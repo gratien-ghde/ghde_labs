@@ -119,10 +119,10 @@ class ParticipantProgressTests(unittest.TestCase):
         self.setup_portal();self.activate('p1')
         page=self.portal.get(f'/participant/s/{self.s["p1"]}/')
         self.assertIn('Ma progression',page.text)
-        self.assertIn('portal.js?v=05.4.1',page.text)
+        self.assertIn('portal.js?v=05.4.2.2.1',page.text)
         self.assertIn('review_requests.js?v=05.3.6.3',page.text)
         self.assertIn('participant-review-requests',page.text)
-        self.assertIn('portal.css?v=05.3.6.3',page.text)
+        self.assertIn('portal.css?v=05.4.2.2.1',page.text)
         self.assertIn('progress-refresh',page.text)
         self.assertEqual(self.request('p1').headers['cache-control'],'no-store')
 
@@ -130,17 +130,38 @@ class ParticipantProgressTests(unittest.TestCase):
         self.setup_portal();self.activate('p1')
         page=self.portal.get(f'/participant/s/{self.s["p1"]}/')
         html=page.text
-        self.assertLess(html.index('id="environment-heading"'),html.index('class="participant-layout"'))
-        self.assertLess(html.index('class="learning-column"'),html.index('id="pathway-heading"'))
-        self.assertLess(html.index('id="pathway-heading"'),html.index('id="progress-heading"'))
-        self.assertLess(html.index('id="progress-heading"'),html.index('<aside class="applications-column"'))
+        self.assertIn('id="participant-navigation" class="participant-sidebar" hidden',html)
+        self.assertLess(html.index('id="participant-navigation"'),html.index('id="environment-heading"'))
+        self.assertLess(html.index('id="environment-heading"'),html.index('id="view-pathway"'))
+        for key, label, heading in (('pathway','Parcours','pathway-heading'),
+                                    ('applications','Applications','applications-heading'),
+                                    ('progress','Progression','progress-heading'),
+                                    ('grades','Évaluation','evaluation-heading')):
+            button=html.split(f'data-participant-view="{key}" aria-controls="view-{key}">',1)[1].split('</button>',1)[0]
+            self.assertIn(f'<span>{label}</span>',button)
+            self.assertIn('<svg class="nav-icon"',button)
+            self.assertIn('aria-hidden="true" focusable="false"',button)
+            self.assertIn(f'id="view-{key}" class="participant-view" aria-labelledby="{heading}" hidden',html)
+        self.assertLess(html.index('id="view-grades"'),html.index('id="participant-review-requests"'))
         self.assertIn('Mes applications',html)
+        self.assertIn('Mon évaluation',html)
+        self.assertNotIn('Mes notes',html)
+        self.assertLess(html.index('id="session-state"'),html.index('</header>'))
+        self.assertEqual(html.count('id="session-state"'),1)
+        self.assertIn('id="session-state" class="session-state" role="status" hidden',html)
+        self.assertLess(html.index('id="pathway-heading"'),html.index('id="assigned-appsec"'))
+        self.assertLess(html.index('id="progress-heading"'),html.index('id="participant-progress"'))
+        self.assertLess(html.index('id="evaluation-heading"'),html.index('id="participant-evaluation"'))
         self.assertIn('id="apps-empty"',html)
         self.assertIn('id="session" hidden',html)
-        css=self.portal.get('/participant/static/portal.css?v=05.3.6.3').text
-        self.assertIn('grid-template-columns: minmax(0, 1fr) minmax(260px, 32%)',css)
-        self.assertIn('@media (max-width: 820px)',css)
-        self.assertIn('grid-template-columns: minmax(0, 1fr);',css)
+        self.assertIn('navigation.js?v=05.4.2.2',html)
+        self.assertEqual(self.portal.get('/participant/static/navigation.js').status_code,200)
+        css=self.portal.get('/participant/static/portal.css?v=05.4.2.2.1').text
+        self.assertIn('position: sticky',css)
+        self.assertIn('.nav-icon',css)
+        self.assertIn('.portal-content.is-connected',css)
+        self.assertIn('.participant-nav button[aria-current="page"]',css)
+        self.assertIn('@media (max-width: 480px)',css)
         self.assertEqual(self.request('p1').json()['status'],'not_collected')
 
     def test_latest_failure_does_not_expose_previous_result_or_error(self):

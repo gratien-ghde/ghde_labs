@@ -4,58 +4,93 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GHDE-Labs · Espace participant</title>
-  <link rel="stylesheet" href="/participant/static/portal.css?v=05.3.6.3">
+  <link rel="stylesheet" href="/participant/static/portal.css?v=05.4.2.2.1">
   <link rel="stylesheet" href="/participant/static/chat.css?v=05.3.4.8">
   <script src="/participant/static/chat.js?v=05.3.4.7" defer></script>
   <script src="/participant/static/participant_chat.js?v=05.3.4.7" defer></script>
   <script src="/participant/static/review_requests.js?v=05.3.6.3" defer></script>
   <script src="/participant/static/activities.js?v=05.4.1" defer></script>
-  <script src="/participant/static/portal.js?v=05.4.1" defer></script>
+  <script src="/participant/static/navigation.js?v=05.4.2.2" defer></script>
+  <script src="/participant/static/portal.js?v=05.4.2.2.1" defer></script>
 </head>
 <body>
   <header>
     <div class="brand"><span class="mark">GH</span><div><strong>GHDE-LABS</strong><small>ESPACE PARTICIPANT</small></div></div>
-    <button id="logout" type="button" hidden>Se déconnecter</button>
+    <div class="header-actions">
+      <span id="session-state" class="session-state" role="status" hidden></span>
+      <button id="logout" type="button" hidden>Se déconnecter</button>
+    </div>
   </header>
-  <main>
-    <p class="eyebrow">GHDE FORMATION / LABS</p>
-    <h1 id="title">Votre espace de formation</h1>
-    <p class="muted" id="subtitle">Accès individuel</p>
-    <p class="notice">{% if gateway_enabled %}Accès individuel aux applications du laboratoire. Utilisez uniquement le réseau de formation indiqué par votre formateur.{% else %}Démonstration locale uniquement — ne pas partager ces liens avec des stagiaires distants. Les accès Docker directs ne sont pas protégés par ce portail.{% endif %}</p>
-    <p id="feedback" role="status" aria-live="polite"></p>
-    <section id="activation" class="panel">
-      <h2>Activer votre invitation</h2>
-      <p>Ouvrez le lien individuel transmis par le formateur. Chaque session possède son propre accès. Si votre invitation a été utilisée, a expiré ou provient de l’ancien portail, demandez son renouvellement.</p>
-    </section>
-    <section id="session" hidden>
-      <section class="summary panel" aria-labelledby="environment-heading">
-        <div class="environment-content">
-          <h2 class="eyebrow" id="environment-heading">ENVIRONNEMENT</h2>
-          <div class="environment-title">
-            <h3 id="lab"></h3>
-            <span id="session-state" class="session-state"></span>
-          </div>
-          <p id="status" class="muted" role="status"></p>
-        </div>
-        <button id="refresh" type="button">Actualiser</button>
+  <main class="portal-shell">
+    <aside id="participant-navigation" class="participant-sidebar" hidden aria-label="Navigation de l’espace participant">
+      <nav class="participant-nav" aria-label="Sections">
+        <button type="button" data-participant-view="pathway" aria-controls="view-pathway">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 7v14M3 3h4a5 5 0 0 1 5 5 5 5 0 0 1 5-5h4v16h-4a5 5 0 0 0-5 2 5 5 0 0 0-5-2H3z"/></svg>
+          <span>Parcours</span>
+        </button>
+        <button type="button" data-participant-view="applications" aria-controls="view-applications">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Applications</span>
+        </button>
+        <button type="button" data-participant-view="progress" aria-controls="view-progress">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3v18h18M8 16v-3m5 3V9m5 7V5"/></svg>
+          <span>Progression</span>
+        </button>
+        <button type="button" data-participant-view="grades" aria-controls="view-grades">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1" fill="var(--surface)"/><path d="m9 13 2 2 4-4"/></svg>
+          <span>Évaluation</span>
+        </button>
+      </nav>
+    </aside>
+    <div id="portal-content" class="portal-content">
+      <p class="eyebrow">GHDE FORMATION / LABS</p>
+      <h1 id="title">Votre espace de formation</h1>
+      <p class="muted" id="subtitle">Accès individuel</p>
+      <p class="notice">{% if gateway_enabled %}Accès individuel aux applications du laboratoire. Utilisez uniquement le réseau de formation indiqué par votre formateur.{% else %}Démonstration locale uniquement — ne pas partager ces liens avec des stagiaires distants. Les accès Docker directs ne sont pas protégés par ce portail.{% endif %}</p>
+      <p id="feedback" role="status" aria-live="polite"></p>
+      <section id="activation" class="panel">
+        <h2>Activer votre invitation</h2>
+        <p>Ouvrez le lien individuel transmis par le formateur. Chaque session possède son propre accès. Si votre invitation a été utilisée, a expiré ou provient de l’ancien portail, demandez son renouvellement.</p>
       </section>
-      <div class="participant-layout">
-        <div class="learning-column">
-          <section id="assigned-appsec" class="panel pathway-panel" aria-labelledby="pathway-heading">
-            <h2 id="pathway-heading">Votre parcours pratique</h2>
+      <section id="session" hidden>
+        <section class="summary panel" aria-labelledby="environment-heading">
+          <div class="environment-content">
+            <h2 class="eyebrow" id="environment-heading">ENVIRONNEMENT</h2>
+            <div class="environment-title">
+              <h3 id="lab"></h3>
+            </div>
+            <p id="status" class="muted" role="status"></p>
+          </div>
+          <button id="refresh" type="button">Actualiser</button>
+        </section>
+        <section id="view-pathway" class="participant-view" aria-labelledby="pathway-heading" hidden>
+          <h2 id="pathway-heading">Votre parcours pratique</h2>
+          <section id="assigned-appsec" class="panel pathway-panel" aria-labelledby="pathway-content-heading">
+            <h3 id="pathway-content-heading">Activités et objectifs attribués</h3>
             <div id="participant-activities" hidden><p id="participant-activity-status" role="status" class="muted"></p><div id="participant-activity-list"></div></div>
             <div id="assigned-objectives"></div>
           </section>
+        </section>
+        <section id="view-applications" class="participant-view" aria-labelledby="applications-heading" hidden>
+          <h2 id="applications-heading">Mes applications</h2>
+          <div id="apps" class="apps"></div>
+          <p id="apps-empty" class="panel muted" hidden>Aucune application disponible pour le moment.</p>
+        </section>
+        <section id="view-progress" class="participant-view" aria-labelledby="progress-heading" hidden>
+          <h2 id="progress-heading">Ma progression</h2>
           <section id="participant-progress" class="panel progress-panel" aria-labelledby="progress-heading" hidden>
             <div class="progress-heading">
-              <div><h2 id="progress-heading">Ma progression</h2><p class="muted" id="progress-provider"></p></div>
+              <p class="muted" id="progress-provider"></p>
               <button id="progress-refresh" type="button">Actualiser la progression</button>
             </div>
             <p id="progress-status" role="status" aria-live="polite"></p>
             <div id="progress-results" hidden></div>
           </section>
-          <section id="participant-evaluation" class="panel progress-panel" hidden aria-labelledby="evaluation-heading">
-            <div class="progress-heading"><h2 id="evaluation-heading">Mon évaluation</h2><button id="evaluation-refresh" type="button">Actualiser</button></div>
+        </section>
+        <section id="view-grades" class="participant-view" aria-labelledby="evaluation-heading" hidden>
+          <h2 id="evaluation-heading">Mon évaluation</h2>
+          <section id="participant-evaluation" class="panel progress-panel" hidden aria-labelledby="published-evaluation-heading">
+            <div class="progress-heading"><h3 id="published-evaluation-heading">Résultats publiés</h3><button id="evaluation-refresh" type="button">Actualiser</button></div>
             <p id="evaluation-status" class="muted" role="status"></p>
             <div id="evaluation-results"></div>
           </section>
@@ -64,15 +99,10 @@
             <p id="review-requests-status" class="muted" role="status" aria-live="polite"></p>
             <div id="review-requests-content"></div>
           </section>
-        </div>
-        <aside class="applications-column" aria-labelledby="applications-heading">
-          <h2 id="applications-heading">Mes applications</h2>
-          <div id="apps" class="apps"></div>
-          <p id="apps-empty" class="panel muted" hidden>Aucune application disponible pour le moment.</p>
-        </aside>
-      </div>
-      <p class="muted" id="expiry"></p>
-    </section>
+        </section>
+        <p class="muted" id="expiry"></p>
+      </section>
+    </div>
   </main>
   <div id="participant-chat" class="participant-chat" hidden>
     <section id="participant-chat-window" class="chat-window" aria-labelledby="participant-chat-heading" hidden>

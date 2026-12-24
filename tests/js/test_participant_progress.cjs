@@ -16,13 +16,13 @@ const document={getElementById:get,createElement:()=>new Element(),
 const sid='12345678-1234-1234-1234-123456789abc';
 const base='/participant/s/'+sid+'/';
 const calls=[];
-let solved=0,status='collected',pending,published=null,history=[],hasMore=false,multiple=null,compositeGrade=null;
+let solved=0,status='collected',pending,sessionPending,published=null,history=[],hasMore=false,multiple=null,compositeGrade=null;
 async function fetch(url,options){
   calls.push({url,options});
   let result;
-  if(url===base+'api/session')result={session_id:sid,display_name:'P1',group_name:'G',
+  if(url===base+'api/session'){if(sessionPending)await sessionPending;result={session_id:sid,display_name:'P1',group_name:'G',
     participant_id:'p1',lab_id:'GHDE-APPSEC-001',lab_version:'0.1.0-draft',state:'RUNNING',
-    availability:'READY',expires_at:2000000000,access:[]};
+    availability:'READY',expires_at:2000000000,access:[]};}
   else if(url===base+'api/evaluation')result={session_id:sid,published,history,has_more:hasMore,composite_grade:compositeGrade,...(multiple?{published_evaluations:multiple,assigned_evaluators:[{evaluation_id:'pending',title:'Pending rubric'}]}:{})};
   else if(url===base+'api/evaluation?offset=2')result={session_id:sid,published,history:[{...published,version:1,feedback:'Ancien retour'}],has_more:false};
   else if(url===base+'api/composite-progress/refresh'){
@@ -40,13 +40,15 @@ async function fetch(url,options){
   }else throw Error('Unexpected request '+url);
   return {ok:true,json:async()=>result};
 }
+const navEvents=[];
 vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../../src/ghde_labs/web/static/participant/portal.js'),'utf8'),
-  {window:{},document,location:{pathname:base,hash:''},fetch,Date,JSON,console});
+  {window:{GHDEParticipantNavigation:{connect:id=>navEvents.push(['connect',id]),disconnect:()=>navEvents.push(['disconnect'])}},document,location:{pathname:base,hash:''},fetch,Date,JSON,console});
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 const count=()=>calls.filter(c=>c.url.endsWith('/composite-progress/refresh')).length;
 const ratio=()=>get('progress-results').children[1].children[2].textContent.split(' challenges')[0];
 (async()=>{
-  await tick();assert.equal(count(),1);assert.equal(ratio(),'0 / 1');assert.equal(get('progress-results').children[0].children[0].children[1].textContent,'25 %');
+  await tick();assert.deepEqual(navEvents,[['connect',sid]]);assert.equal(count(),1);assert.equal(ratio(),'0 / 1');assert.equal(get('progress-results').children[0].children[0].children[1].textContent,'25 %');
+  assert.equal(get('session-state').textContent,'RUNNING');assert(!get('session-state').hidden);
   assert.match(get('evaluation-status').textContent,/Aucun résultat publié/);
   published={title:'Application Security',version:1,published_at:'2026-12-21T08:00:00Z',
     score_percent:50,earned_points:1,max_points:2,passing_threshold:70,passed:false,feedback:'Continuez',
@@ -128,5 +130,12 @@ const ratio=()=>get('progress-results').children[1].children[2].textContent.spli
   events['ghde-chat-expired']();resolve();await reading;
   assert(get('participant-evaluation').hidden);assert.equal(get('evaluation-results').children.length,0);
   assert(get('participant-progress').hidden);assert.equal(get('progress-results').children.length,0);
+  assert.deepEqual(navEvents.at(-1),['disconnect']);
+  assert(get('session-state').hidden);assert.equal(get('session-state').textContent,'');
+  let releaseSession;
+  sessionPending=new Promise(r=>releaseSession=r);
+  const delayed=get('refresh').onclick();
+  events['ghde-chat-expired']();releaseSession();await delayed;
+  assert(get('session').hidden);assert(get('session-state').hidden);assert.deepEqual(navEvents.at(-1),['disconnect']);
   console.log('PASS: live progress on load and both refresh buttons, busy handling, stale response invalidation');
 })().catch(error=>{console.error(error);process.exitCode=1;});

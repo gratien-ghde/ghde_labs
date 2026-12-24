@@ -4,7 +4,16 @@
 
 Le formateur transmet un lien individuel. Rejoindre le réseau de formation indiqué, ouvrir le lien dans le navigateur et attendre l'activation. Ne pas partager le lien. Il n'est utilisable qu'une fois ; le navigateur conserve ensuite l'accès. Si expiré, utilisé dans un autre navigateur ou après déconnexion, demander un renouvellement. Ne pas installer Python, Docker ni terminal local.
 
-Le portail présente ENVIRONNEMENT et l'état du lab, Votre parcours pratique, Ma progression à gauche et Mes applications à droite. Sur un petit écran les sections s'empilent. Actualiser permet de relire l'environnement ; si NEW/STOPPED ou indisponible, prévenir le formateur. Les applis peuvent s'ouvrir dans d'autres onglets.
+Le portail présente l’état de l’environnement dans l’en-tête et les informations de session dans un résumé compact au-dessus du contenu. La barre latérale à gauche reste visible pendant le défilement, y compris sur les petits écrans. Elle donne accès à quatre vues :
+
+| Onglet | Contenu |
+| --- | --- |
+| Parcours | Activités, objectifs attribués, consignes, ressources et livrables attendus. |
+| Applications | Terminal, éditeur de fichiers et applications du lab. |
+| Progression | Indicateurs de suivi et détail, distincts des notes. |
+| Évaluation | Notes publiées, note globale, historique et demandes d'évaluation. |
+
+Le portail s'ouvre sur Parcours. Changer de vue conserve le contenu et les saisies en cours sans lancer une nouvelle collecte ni modifier les résultats. Le bouton Actualiser relit l'environnement en conservant l'onglet courant ; les boutons d'actualisation des notes et de progression gardent leur fonctionnement. Si NEW/STOPPED ou indisponible, prévenir le formateur. Les applis peuvent s'ouvrir dans d'autres onglets. La messagerie reste accessible depuis chaque vue.
 
 ## 2. Applications APPSEC
 
@@ -106,7 +115,7 @@ Le formateur peut publier une note provisoire de votre travail même si tous les
 
 ## Demander une évaluation ou une réévaluation (05.3.6.3)
 
-1. Dans **Demandes d’évaluation**, sélectionner les critères du travail réalisé ou amélioré. Vous pouvez ajouter un commentaire pour indiquer le document et les améliorations.
+1. Dans l’onglet **Évaluation**, section **Demandes d’évaluation**, sélectionner les critères du travail réalisé ou amélioré. Vous pouvez ajouter un commentaire pour indiquer le document et les améliorations.
 2. Enregistrer vos fichiers dans le workspace. Si le lab est démarré, cocher facultativement **Joindre une capture du workspace** : une version du workspace complet est collectée pour le formateur (les ressources standard sont capturées séparément). Ne pas modifier les fichiers pendant la copie. Si la capture échoue, aucune demande n’est créée ; réessayer ou demander sans capture.
 3. Cliquer **Demander une évaluation / réévaluation**. Une seule demande ouverte par évaluateur est possible. Actualiser la section pour voir la prise en charge, le résultat publié et la clôture. Vous pouvez annuler une demande encore en attente.
 4. Si le formateur publie un résultat partiel, vous pouvez améliorer le travail puis demander une nouvelle réévaluation lorsque la demande précédente est clôturée. Une note finale publiée ferme les nouvelles demandes sur cette grille ; contacter le formateur si une réouverture est nécessaire.

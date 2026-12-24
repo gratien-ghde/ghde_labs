@@ -32,6 +32,8 @@ Les sprints sont réalisés progressivement, sans date de livraison imposée. Le
 - [x] 05.4.1 — Description pédagogique : activités, consignes, livrables et ressources ; références facultatives aux évaluations, personnalisation individuelle et visibilité. Fonctionnel confirmé par GHDE Formation.
 - [x] 05.4.2 — Politique d’évaluation et publication indépendante du moteur : configuration, révisions et export ; activation autonome non implémentée. Recette utilisateur à effectuer.
 - [x] 05.4.2.1 — Contrat générique et interface commune des évaluateurs : consulter, collecter les données seules, configurer contenu/barème, évaluer ; recette utilisateur à effectuer.
+- [x] 05.4.2.2 — Portail participant : navigation latérale persistante, vues Parcours, Applications, Progression et Notes ; sans nouvelle action métier. Recette navigateur utilisateur à effectuer.
+- [x] 05.4.2.2.1 — Présentation du portail participant : en-tête compact avec état, navigation avec icônes et onglet Évaluation ; recette visuelle utilisateur à effectuer.
 - [ ] 05.4.3 — Parcours autonome, selon les politiques validées.
 - [ ] 05.4.4 — Revue finale des responsabilités, contrats et manuels avant Moodle.
 - [ ] Après validation pédagogique : contrat de restitution de la note pratique finale indépendant du LMS.
