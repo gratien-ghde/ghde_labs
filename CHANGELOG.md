@@ -1,5 +1,152 @@
 # Changelog
 
+## Sprint 05.3.6.4.2 — Liste globale des artefacts
+
+- Learning / Artifacts / Collected artifacts : affichage immédiat des artefacts du groupe et du lab, sans sélection obligatoire d’un participant. Filtre partagé, identité sur chaque ligne et pagination de 50 entrées ; historique des tentatives conservé pour le participant consulté.
+- Nouvel endpoint privé de lecture des métadonnées, chargé à la demande. Les cibles d’action restent indépendantes du filtre ; téléchargements, suppression et protection des preuves utilisent les commandes existantes. Aucune migration ou modification de conteneur.
+
+## Sprint 05.3.6.4.1 — Visibilité des évaluateurs
+
+- Learning / Evaluation : toutes les cartes d’évaluation sont visibles en même temps, y compris une évaluation manuelle sans résultat. Les boutons d’accès direct font défiler la page sans masquer les autres cartes.
+- Compteur des évaluateurs attribués et message explicite si leur chargement échoue. Règles de notation, publication, historique et demandes inchangés.
+
+## Sprint 05.3.6.4 — Réorganisation Learning
+
+- Navigation latérale en cinq vues : demandes, progression, évaluation, artefacts et archives. Contexte partagé et cibles collectives indépendantes ; aucune modification des API ou du moteur de notation.
+- Onglets par évaluateur et par type d’artefact, accès direct depuis une demande et filtres de file. Les anciens boutons, opérations, garde-fous et historiques restent disponibles.
+- Documentation formateur et tests de navigation actualisés. Aucune migration, image Docker ou donnée modifiée.
+
+## Sprint 05.3.6.3.2 — Demande attachée à l’évaluateur
+
+- Learning : affichage de la demande active sous les commandes de publication de l’évaluateur manuel concerné ; retour à la carte après sauvegarde, validation ou publication. Clôture et annulation directement dans cette carte.
+- Règles de clôture et historique inchangés ; aucune nouvelle donnée ou migration.
+
+## Sprint 05.3.6.3.1 — Publication sans doublons
+
+- Learning : champ Feedback et commandes de publication/validation uniquement dans la carte de chaque évaluateur. Historique consultatif avec notes, critères, preuves et commentaires sauvegardés.
+- Aucun changement des règles d’évaluation, des données ou des images Docker.
+
+## Sprint 05.3.6.3 — Demandes d’évaluation
+
+- Portail : sélection des critères manuels, commentaire facultatif, soumission facultative d’une nouvelle capture du workspace, annulation avant prise en charge et historique.
+- Learning : file globale, badge rouge des demandes ouvertes, accès direct à la grille avec critères demandés et capture jointe, clôture après une nouvelle publication couvrant les critères.
+- Historique durable indépendant des notes, protection de la capture, refus des demandes en double, contrôles de session et de contexte.
+- Dossier pédagogique HTML/JSON et export historique JSON enrichis ; backup V3 inchangé (sauvegarder le runtime complet pour restaurer les demandes).
+- Aucun changement des images Docker ni du calcul ou des politiques de publication. Mode piloté par le formateur uniquement.
+
+## Sprint 05.3.6.2 — Grilles manuelles complètes provisoires
+
+- Publish partial result reste disponible lorsque tous les critères sont évalués, indépendamment du score. Les notes provisoires ne déclenchent pas de décision de réussite.
+- Continue evaluation reprend les points, commentaires et références d’artefacts ; la sauvegarde et chaque publication préservent les anciennes versions.
+- Les actions de publication et de validation finale sont accessibles dans la carte de l’évaluateur manuel. Le portail distingue 100 % de critères évalués et une note encore provisoire.
+- Réutilisation des marqueurs de publication complète et du backup V3 ; aucun nouveau schéma SQLite, changement de calcul, Docker ou reprovisionnement.
+
+## Sprint 05.3.6.1 — Finalisation des évaluations automatiques
+
+- Juice Shop calcule une mesure provisoire et permet autant de publications intermédiaires que nécessaire, même à 0 % ou 100 %. La clôture explicite valide puis publie la note finale, indépendamment de la résolution complète des challenges.
+- Actions et feedback accessibles directement dans la carte de l’évaluateur et dans les détails du dernier résultat.
+- Marqueur de publication automatique intermédiaire immuable, sans validation finale ; les projections participant et composite n’exposent pas de note finale ou de décision pour un résultat partiel.
+- Archives lisibles et backup technique V3 préservent les publications intermédiaires ; V1/V2 restent importables. Publications historiques préservées.
+- Pas de nouvel acteur de finalisation automatique ou participant ; pas de dépendance Moodle, changement de calcul, rebuild Docker ou reprovisionnement.
+
+## Sprint 05.3.6 — Évaluation composite
+
+- Note globale du lab distincte de la progression ; pondérations versionnées par affectation de participant. Poids égaux par défaut, zéro hors note globale.
+- Calcul à partir des seules publications compatibles, note provisoire sur le poids total jusqu’à publication définitive de tous les évaluateurs requis. Aucun brouillon ne contribue.
+- Synthèses du groupe, détail formateur et portail participant : notes, poids et statuts par évaluateur.
+- Instantané HTML/JSON/CSV dans l’archive pédagogique, export JSON historique enrichi et backup technique V2 compatible avec l’import V1.
+- Table SQLite additive, aucune reconstruction Docker ni migration manuelle. Pas de connecteur Moodle, ni publication composite autonome.
+
+## Sprint 05.3.5.8 — Cartes des évaluateurs dans Learning
+
+- Sous Participant history, Composite progress précède Evaluation. Chaque évaluateur regroupe ses commandes, son résultat et son historique repliable.
+- Juice Shop intègre Show / Hide challenges, Collect Juice Shop et Configure challenges dans sa carte, distinctement de Configure evaluation. L’affectation des objectifs utilise toujours le dialogue partagé et la vérification de révision existante.
+- Progression manuelle, résultats provisoires et historique par évaluateur restent consultables ; les pages anciennes sont réparties par identifiant stable. Une seule continuation charge les résultats plus anciens de tous les évaluateurs. Les résultats d’un évaluateur historique restent accessibles.
+- Les actions collectives restent disponibles. Aucun changement de modèle, d’API, de calcul, de Docker ou de base de données.
+
+## Sprint 05.3.5.7.3 — Note provisoire représentative
+
+- La note manuelle provisoire rapporte les points acquis au barème total affecté (10/100 = 10 %), avec les critères en attente conservés sans note. La progression et la décision finale restent distinctes.
+- Le portail déplie les critères d’une publication intermédiaire et présente explicitement les états évalué/non évalué, les points et le nombre de critères évalués.
+- Les historiques et archives utilisent le barème original complet pour les mesures provisoires, y compris celles des anciennes publications intermédiaires. Aucun changement des points enregistrés ni des notes finales.
+
+## Sprint 05.3.5.7.2 — Publications intermédiaires (version simplifiée)
+
+- Publication partielle explicite d'une grille manuelle actuelle, lorsqu'au moins un critère est évalué et un autre reste en attente. Points provisoires calculés sur les seuls critères évalués ; aucun score définitif ni décision de réussite.
+- Reprise d'une publication partielle en nouveau brouillon ; historique et preuves conservés. Une grille terminée suit toujours Validate result puis Publish final result.
+- La grille affectée au participant est l'unique source de vérité pour le barème et la progression. Retirer un critère uniquement via Configure evaluation crée une version de grille distincte ; aucune exclusion dans la saisie.
+- Portail et archives HTML/CSV/JSON distinguent les résultats provisoires et définitifs. Sauvegarde/restauration V1 conservée, avec validation des nouvelles publications par cette version. Le futur connecteur Moodle doit sélectionner uniquement les publications finales.
+- Aucune migration SQLite, modification Docker ou réaffectation nécessaire. Les anciennes grilles incomplètes peuvent être publiées partiellement si elles sont encore actuelles.
+
+## Sprint 05.3.5.7.1 — Brouillon manuel partiel
+
+- Case explicite `Criterion assessed` par critère : décoché = non évalué, coché = points requis (zéro accepté).
+- Progression de saisie visible en nombre de critères et en pourcentage ; sauvegarde partielle et reprise de brouillon.
+- Aucun changement du contrat API, du barème, de la publication ou du schéma de données.
+- Les anciennes valeurs zéro restent évaluées. Décocher les critères non traités et sauvegarder une nouvelle révision pour rectifier la progression.
+
+## Sprint 05.3.5.7 — Progression par évaluateur et composite
+
+- Moteur de progression distinct des notes : challenges disponibles résolus et critères manuels évalués, y compris avec zéro point.
+- Pondérations relatives versionnées par affectation (égalité par défaut) ; configuration verrouillée selon les règles d'affectation.
+- Learning et portail participant affichent progression individuelle et globale ; le bouton d'actualisation réutilise la lecture directe existante.
+- Archive pédagogique : synthèse HTML par groupe et participant, et fichier `evaluations/progress.json` par participant.
+- Note composite, intégration Moodle et automatisation commerciale non livrées. Aucun changement Docker.
+
+
+## Sprint 05.3.5.6 — Pedagogical Archive & Reporting
+
+- Learning archive : sélection indépendante du workspace, des ressources, des corrections, des évaluations et des artefacts historiques.
+- ZIP pédagogique organisé par participant avec index HTML autonome, historique exhaustif, progression par version, CSV (résultats et critères), JSON et métadonnées de provenance.
+- Captures vérifiées, ressources partagées si les archives sources sont identiques, corrigés privés de référence à la date d’export, liens vers preuves incluses.
+- Le ZIP technique V1 et son import restent accessibles séparément dans Technical backup / restore. Aucun changement de notation ni d’image Docker.
+
+## Sprint 05.3.5.5.1 — Evaluation title, archive and collapsible sections
+
+- Titre générique de la grille APPSEC, personnalisable dans les règles du lab ou du participant. Les résultats passés gardent leur titre.
+- Raccordement effectif des boutons Export complete archive ZIP et Import archive dans Learning, avec affichage des erreurs.
+- Export JSON indépendant de tout l’historique des évaluations, y compris les brouillons, transitions, barèmes et métadonnées des preuves. Ce JSON n’est pas une archive restaurable.
+- Workspace files, Collected artifacts et Recent operations repliés par défaut et alignés sur Attempt history.
+
+## Sprint 05.3.5.5 — Multi-evaluator assignments
+
+- Manifeste V2 déclaratif, plusieurs instances avec identifiants distincts ; V1 compatible.
+- APPSEC : Juice Shop conservé (actif par défaut) et rapport technique manuel (optionnel).
+- Sélection individuelle révisée et persistée, y compris sélection vide ; règles indépendantes par instance.
+- Learning affiche un sélecteur d'évaluateur et les cartes par participant ; le portail affiche les publications distinctes et les évaluateurs en attente.
+- Désaffecter conserve les anciennes publications, invalide les brouillons non publiés et empêche le recalcul tant que désactivé.
+- Le passage V1 vers V2 conserve le contexte et les barèmes existants quand l'évaluateur reste inchangé.
+- Patch cumulatif incluant 05.3.5.4, sans rebuild Docker.
+
+## Sprint 05.3.5.4 — Manual rubric evaluator
+
+- Adaptateur enregistré `manual_rubric`, grille déclarative par lab, exemple IT/OT.
+- Éditeur catalogue et affectation, seuil facultatif, import/export JSON des grilles.
+- Notation individuelle sans collecteur ni Docker, commentaire par critère, preuves facultatives liées aux artefacts collectés.
+- Brouillons versionnés, note en pourcentage après saisie complète, validation/publication distinctes.
+- Historique participant publié et archive compatible, protection des artefacts référencés.
+- Aucun changement des images, du cycle de vie ou du moteur Juice Shop.
+
+## Sprint 05.3.5.3 — Learning archives and evaluation history
+
+- Participant: paginated history of published evaluations, feedback and criteria.
+- Trainer: versioned learning archive export/import, artifact deletion with audit and evidence protection.
+- Dashboard: bordered participant sections and sticky desktop sidebar.
+- Scoring v2: exclude disabled objectives in every selection; block missing/unknown and empty denominators.
+- Archive imports preserve original records and do not overwrite existing data. Imported drafts are historical.
+
+
+## Sprint 05.3.5.2.1 — Evaluation result validation hotfix
+- Fix false stale-deployment detection for legacy Docker observations that omitted container IDs. New lifecycle observations include the ID; known container mismatch still blocks transitions.
+- Open evaluation details inline below the chosen result; local loading/error/retry feedback, one show/hide control, retained expansion on validation/publication, explicit transition-block reasons.
+- No database migration or image rebuild. Existing scores and evidence remain unchanged.
+
+## Sprint 05.3.5.1–2 — Evaluation contract and Juice Shop
+- Add registered evaluation adapters and versioned lab evaluation manifests, normalized 0–100% scores, optional passing threshold, immutable rule/result snapshots and separate validation/publication events.
+- Juice Shop grades only officially collected assigned objectives, with equal, difficulty-weighted or custom difficulty weights. Missing evidence is not a zero; unavailable selected objectives block grading. All available mode explicitly excludes Docker-disabled objectives.
+- Configure at lab catalogue and override per participant. Group/individual evaluation, detail/history, explicit validation with feedback then publication, and a separate participant read-only published-result panel.
+- Additive SQLite tables; no Docker rebuild, reprovision or Moodle dependency. Manual rubric and composite evaluators remain future work; automatic code/files/configuration evaluation is excluded from current scope.
+
 ## Sprint 05.3.4.10 — Participant live progress hotfix
 - Both participant refresh controls and initial portal loading query the owned running Juice Shop instance, with the current assigned challenges and an explicit observation timestamp.
 - Live preview uses the existing bounded runtime adapter and normalization, a session-scoped same-origin endpoint, a shared lifecycle lock and a short per-session refresh interval. Stopped labs may show the last stored trainer observation, explicitly labelled.

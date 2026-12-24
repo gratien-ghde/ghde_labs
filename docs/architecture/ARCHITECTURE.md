@@ -1,10 +1,10 @@
 # Architecture GHDE-Labs — état de référence
 
-Référence applicative : **Sprint 05.3.4.10**, package `0.3.0.dev0`. Correctif de lecture directe de progression après la baseline documentaire 05.3.4.9.
+Référence applicative : **Sprint 05.3.6.3**, package `0.3.0.dev0`. Évaluateurs Juice Shop et manuel, notes et progression composites, archives pédagogiques et historique des publications.
 
 ## 1. Objet et frontière du produit
 
-GHDE-Labs orchestre des environnements de TP individuels, leur accès par navigateur et la collecte de preuves pédagogiques. Le formateur gère des groupes, des affectations participant/lab et les opérations sur les environnements. La plateforme n'est ni un LMS généraliste ni un système de notation automatique à ce stade. Elle doit fonctionner sans Moodle en présentiel ; le futur connecteur LMS ne doit pas imposer une réécriture des labs.
+GHDE-Labs orchestre des environnements de TP individuels, leur accès par navigateur et la collecte de preuves pédagogiques. Le formateur gère des groupes, des affectations participant/lab et les opérations sur les environnements. La plateforme n'est pas un LMS généraliste. Elle calcule des résultats pratiques via des évaluateurs spécifiques ; les adaptateurs livrés sont Juice Shop et la grille manuelle. Elle doit fonctionner sans Moodle en présentiel ; le futur connecteur LMS ne doit pas imposer une réécriture des labs.
 
 ![Architecture logique actuelle](../diagrams/architecture.png)
 
@@ -12,7 +12,7 @@ Le diagramme montre les processus actuels. Sur un seul hôte, deux serveurs Pyth
 
 ## 2. Briques réellement présentes
 
-| Brique | Situation au sprint 05.3.4.10 |
+| Brique | Situation au sprint 05.3.5.2 |
 |---|---|
 | Core Python | Modèles immuables, catalogue validé, groupes, inscriptions, cycle de vie |
 | Stockage | SQLite local ; fichiers artefacts sur le disque de l'hôte |
@@ -25,7 +25,7 @@ Le diagramme montre les processus actuels. Sur un seul hôte, deux serveurs Pyth
 | APPSEC | Juice Shop, WebGoat et WebWolf ; progression Juice Shop uniquement |
 | OT | Terminal et espace de travail ; topologie industrielle non réalisée |
 | Messagerie | Privée formateur/participant et groupe, compteurs rouges, SQLite |
-| Évaluation | Saisie manuelle CLI sur exercice doté d'un barème ; pas de moteur générique ni note publiée |
+| Évaluation | Registre d’évaluateurs, règles versionnées, Juice Shop en %, validation et publication explicites ; ancien assessment CLI conservé |
 | Moodle | Contrats de références externes uniquement ; pas de LTI, client Moodle ni synchronisation |
 
 ## 3. Séparation des responsabilités
@@ -38,7 +38,7 @@ Le package est dans `src/ghde_labs`. Les répertoires historiques `platform/`, `
 | `application/` | Cas d'usage, validation opérationnelle et projections |
 | `infrastructure/adapters/` | Accès concret SQLite, catalogue YAML, Docker |
 | `storage.py`, `session_manager.py`, `docker_backend.py` | Persistance, orchestration, runtime effectif |
-| `learning/` | Définition, collecte, historique, affectations et publication documentaire |
+| `learning/` | Définition, collecte, historique, affectations, publication documentaire et moteur d’évaluation spécifique |
 | `web/`, `cli.py` | Interfaces utilisateur et opérateur |
 | `wiring.py` | Assemblage des services et adaptateurs |
 | `labs/`, `images/`, `schemas/` | Définitions et ressources versionnées |

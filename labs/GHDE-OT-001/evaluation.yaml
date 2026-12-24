@@ -1,0 +1,27 @@
+schema_version: 1
+lab_id: GHDE-OT-001
+lab_version: 0.1.0-draft
+evaluation:
+  id: OT-MANUAL-RUBRIC
+  title: Segmentation IT/OT — évaluation pratique
+  evaluator: manual_rubric
+  passing_threshold: 70
+  publication:
+    mode: manual
+  criteria:
+    - id: architecture
+      title: Architecture et justification des zones
+      max_points: 30
+      description: Cohérence du schéma, justification des frontières et des besoins de communication.
+    - id: implementation
+      title: Cohérence de la segmentation proposée
+      max_points: 35
+      description: Adéquation des choix techniques avec les objectifs et exigences du TP.
+    - id: validation
+      title: Vérification et preuves
+      max_points: 20
+      description: Qualité des vérifications documentées et traçabilité des résultats.
+    - id: documentation
+      title: Qualité du livrable
+      max_points: 15
+      description: Clarté, complétude, reproductibilité et présentation du rapport.

@@ -80,6 +80,9 @@ class SessionsTests(unittest.TestCase):
         obs=self.client.get(f'{BASE}/{self.a}/inspect').json()
         self.assertEqual(obs['session']['state'],'RUNNING')
         self.assertEqual(obs['observed']['containers'][0]['health'],'healthy')
+        self.assertTrue(obs['observed']['containers'][0]['id'])
+        self.assertEqual(self.repo.resources(self.a)['observed']['containers'][0]['id'],
+                         obs['observed']['containers'][0]['id'])
         self.assertTrue(obs['access'][0]['url'].startswith('http://127.0.0.1:'))
         self.assertEqual(self.wait(self.action(self.a,'stop'))['state'],'SUCCEEDED')
         self.assertEqual(self.client.get(f'{BASE}/{self.a}/inspect').json()['access'],[])

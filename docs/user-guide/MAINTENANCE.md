@@ -62,3 +62,20 @@ Ne pas exécuter docker system prune -a --volumes ni supprimer l'ensemble runtim
 ## 5. Rétention et confidentialité
 
 Les participants, messages, artefacts, progrès et historique sont des données de formation. Définir une durée de conservation et un contrôle d'accès hôte, chiffrer le stockage si nécessaire. Une suppression via le dashboard peut archiver l'identité ; ce n'est pas une purge. Pas de procédure automatique de fusion, restauration granulaire, rotation des sauvegardes ni purge des données dans ce sprint. Tester la restauration régulièrement. Les licences et conditions de redistribution des images et contenus devront être vérifiées avant commercialisation.
+
+## Sauvegarde des poids de notation (05.3.6)
+
+Le ZIP de sauvegarde technique est V2 lorsque des révisions de poids de note composite font partie de la sélection. Les archives V1 restent importables avec le moteur actuel ; conserver le patch 05.3.6 ou ultérieur pour restaurer une V2. L'import vérifie les identités, les révisions et les poids et conserve les règles de conflit existantes. Il ne réaffecte pas les évaluateurs ni ne modifie les règles pédagogiques actives. Pour une sauvegarde complète, arrêter les serveurs et sauvegarder également SQLite, runtime et les manifestes/configurations. L'archive pédagogique HTML/JSON/CSV est un instantané lisible, non une sauvegarde restaurable.
+
+## Sauvegarde des publications automatiques intermédiaires (05.3.6.1)
+
+Les backups techniques contenant des marqueurs de publication automatique intermédiaire utilisent V3, avec la table `evaluation_interim_publications_v1`. Les V1 et V2 restent importables. V3 nécessite 05.3.6.1 ou ultérieur ; ne pas tenter de revenir à une version précédente après avoir créé des publications intermédiaires sans restaurer une sauvegarde antérieure. Le rapport pédagogique ne sert pas à restaurer la base. Sauvegarder SQLite et runtime avant la mise à jour ; aucune migration manuelle n'est requise.
+
+## Compatibilité des grilles manuelles complètes provisoires (05.3.6.2)
+
+Les marqueurs manuels complets sont ajoutés au format V3 existant, sans nouveau schéma. Les sauvegardes V1 et V2 et les anciennes V3 automatiques sont lisibles avec ce sprint. Une V3 contenant un marqueur manuel complet exige 05.3.6.2 ou ultérieur pour une restauration fidèle. Ne pas revenir au logiciel précédent après publication provisoire d'une grille complète sans restaurer une sauvegarde antérieure.
+
+
+## Sauvegarde des demandes de correction (05.3.6.3)
+
+L'archive pédagogique contient l'historique lisible des demandes avec les évaluations, et l'export JSON historique inclut les enregistrements associés. Le ZIP technique V3 reste compatible et ne restaure pas cette nouvelle file de demandes. Pour une restauration complète, arrêter dashboard et portail puis sauvegarder l’intégralité de `runtime/` (base SQLite et artefacts). La table est créée automatiquement ; aucun rebuild d’image Docker ni migration manuelle.

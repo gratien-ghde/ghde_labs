@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>{% block title %}GHDE-Labs{% endblock %}</title>
-  <link rel="stylesheet" href="{{ url_for('static', path='/css/dashboard.css') }}?v=05342">
+  <link rel="stylesheet" href="{{ url_for('static', path='/css/dashboard.css') }}?v=053642">
   <link rel="stylesheet" href="{{ url_for('static', path='/participant/chat.css') }}?v=05348">
   <script src="{{ url_for('static', path='/participant/chat.js') }}?v=05347" defer></script>
   <script src="{{ url_for('static', path='/js/message_badge.js') }}?v=05347" defer></script>
+  <script src="{{ url_for('static', path='/js/review_request_badge.js') }}?v=05364" defer></script>
 </head>
 <body>
   <div class="app-shell">
@@ -29,7 +30,16 @@
         <a class="nav-link {% if active_page == 'groups' %}active{% endif %}" href="/groups"><span class="nav-icon">♙</span><span>Groups &amp; participants</span></a>
         <a class="nav-link {% if active_page == 'sessions' %}active{% endif %}" href="/sessions"><span class="nav-icon">▣</span><span>Sessions</span></a>
         <a class="nav-link {% if active_page == 'participant-access' %}active{% endif %}" href="/participant-access"><span class="nav-icon">◇</span><span>Participant access</span></a>
-        <a class="nav-link {% if active_page == 'learning' %}active{% endif %}" href="/learning"><span class="nav-icon">▤</span><span>Learning</span></a>
+        <a class="nav-link {% if active_page == 'learning' %}active{% endif %}" href="/learning"><span class="nav-icon">▤</span><span>Learning</span><span id="evaluation-requests-unread" class="chat-badge" hidden></span></a>
+        {% if active_page == 'learning' %}
+        <div class="learning-sidebar-nav" aria-label="Learning sections">
+          <a href="/learning#requests" data-learning-nav="requests" aria-current="page"><span class="learning-nav-symbol">▤</span><span>Eval requests</span><span id="learning-nav-request-count" class="chat-badge" hidden></span></a>
+          <a href="/learning#progress" data-learning-nav="progress"><span class="learning-nav-symbol">▥</span><span>Progress</span></a>
+          <a href="/learning#evaluation" data-learning-nav="evaluation"><span class="learning-nav-symbol">✓</span><span>Evaluation</span></a>
+          <a href="/learning#artifacts" data-learning-nav="artifacts"><span class="learning-nav-symbol">▣</span><span>Artifacts</span></a>
+          <a href="/learning#archives" data-learning-nav="archives"><span class="learning-nav-symbol">▦</span><span>Archives</span></a>
+        </div>
+        {% endif %}
         <a class="nav-link {% if active_page == 'messages' %}active{% endif %}" href="/messages"><span class="nav-icon">◇</span><span>Messages</span><span id="messages-unread" class="chat-badge" hidden></span></a>
       </nav>
 

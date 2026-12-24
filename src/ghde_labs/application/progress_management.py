@@ -48,9 +48,14 @@ def progress_view(learning, group_id, lab_id, exercise_id, rows, *, definition=N
                 if (result.get('status') == 'collected' and result.get('type') == 'progress'
                         and metadata.get('provider') == spec['provider'] and metadata.get('progress')
                         and len(result.get('artifact_ids', [])) == 1):
-                    report.update({'status': 'collected', 'summary': metadata['progress'],
-                                   'artifact_id': result['artifact_ids'][0],
-                                   'container_id': metadata.get('container_id')})
+                    try:
+                        learning.repository.get_artifact(result['artifact_ids'][0])
+                    except ValidationError:
+                        report.update({'status':'failed','error':'Stored progress artifact was removed; collect again'})
+                    else:
+                        report.update({'status': 'collected', 'summary': metadata['progress'],
+                                       'artifact_id': result['artifact_ids'][0],
+                                       'container_id': metadata.get('container_id')})
                 else:
                     report.update({'status': 'failed', 'error': result.get('error', 'Progress result unavailable')})
         snapshots.append(report)

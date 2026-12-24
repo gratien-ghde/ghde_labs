@@ -1,6 +1,6 @@
 # Sécurité — état réel et critères bloquants
 
-Référence code : Sprint 05.3.4.10. Ce document est une analyse statique des mécanismes présents, pas une certification de sécurité.
+Référence code : Sprint 05.3.5.2. Ce document est une analyse statique des mécanismes présents, pas une certification de sécurité.
 
 ## Contrôles actuellement implémentés
 
@@ -42,3 +42,7 @@ Participant et VM de lab non fiables. Les règles nftables du TP sont volontaire
 - [ ] Supervision, procédure d'incident, mécanisme de désactivation et support. Recette formalisée signée par le responsable de mise en service.
 
 Les preuves et rapports de tests sont conservés hors Git s'ils contiennent des données sensibles. Le prototype Docker local n'est pas autorisé pour des utilisateurs publics.
+
+## Évaluation pratique (05.3.5.2)
+
+Le calcul et la validation ont lieu côté serveur formateur. Le portail participant ne lit que la dernière projection publiée de sa session après autorisation, sans IDs de preuve ni brouillon. Les règles et résultats sont historisés ; l’intégrité du blob est vérifiée avant validation/publication. Les données proviennent néanmoins d’un runtime volontairement vulnérable : un hash atteste la fidélité d’une copie, pas l’absence de fraude ni la maîtrise réelle. Le mécanisme ne constitue pas un dispositif d’examen certifiant. Les exigences de cloisonnement existantes restent applicables.

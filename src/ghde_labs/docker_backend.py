@@ -323,7 +323,7 @@ class DockerBackend:
             'networks': [{'name': item['name'], 'id': item['id'], 'subnets': item['subnets']}
                          for item in resources['networks']],
             'volumes': [item['name'] for item in resources['volumes']],
-            'containers': [{'name': item['name'], 'service': item['service'],
+            'containers': [{'id': item['id'], 'name': item['name'], 'service': item['service'],
                             'state': item['state'], 'health': item['health']}
                            for item in resources['containers']],
         }

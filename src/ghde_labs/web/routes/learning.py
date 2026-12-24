@@ -62,6 +62,11 @@ def overview(request: Request, group_id: str, lab_id: str):
     return call(service(request).overview, group_id, lab_id)
 
 
+@router.get(BASE + '/groups/{group_id}/labs/{lab_id}/artifacts')
+def artifacts(request: Request, group_id: str, lab_id: str, session_id: str | None = None, page: int = 1):
+    return call(service(request).artifacts, group_id, lab_id, session_id, page)
+
+
 @router.get(BASE + '/groups/{group_id}/labs/{lab_id}/corrections')
 def corrections(request: Request, group_id: str, lab_id: str):
     return call(service(request).correction_files, group_id, lab_id)
@@ -102,6 +107,50 @@ def artifact(request: Request, session_id: str, artifact_id: str):
 async def export(request: Request):
     data = await body(request, 'learning-export')
     return download(await run_in_threadpool(call, service(request).bundle_export, data))
+
+
+@router.post(BASE + '/archive/pedagogical/export')
+async def export_pedagogical_archive(request: Request):
+    data = await body(request, 'learning-pedagogical-archive-export')
+    return download(await run_in_threadpool(call, service(request).pedagogical_archive_export, data))
+
+
+@router.post(BASE + '/archive/export')
+async def export_archive(request: Request):
+    data = await body(request, 'learning-archive-export')
+    return download(await run_in_threadpool(call, service(request).archive_export, data))
+
+
+@router.post(BASE + '/archive/evaluations/export')
+async def export_evaluation_history(request: Request):
+    data = await body(request, 'learning-evaluation-history-export')
+    return download(await run_in_threadpool(call, service(request).evaluation_history_export, data))
+
+
+@router.post(BASE + '/groups/{group_id}/labs/{lab_id}/archive/import')
+async def import_archive(request: Request, group_id: str, lab_id: str):
+    from ...application.learning_archive import MAX_WIRE
+    require_write(request, 'learning-archive-import')
+    if request.headers.get('content-type','').split(';')[0].strip().lower() != 'application/zip':
+        raise HTTPException(415, 'Learning archive ZIP required')
+    with TemporaryDirectory(prefix='ghde-archive-upload-') as tmp:
+        wire=Path(tmp)/'archive.zip'
+        size=0
+        with wire.open('xb') as out:
+            async for chunk in request.stream():
+                size+=len(chunk)
+                if size>MAX_WIRE:
+                    raise HTTPException(413, 'Archive upload exceeds limit')
+                await run_in_threadpool(out.write,chunk)
+        return await run_in_threadpool(call, service(request).archive_import, wire, group_id, lab_id)
+
+
+@router.post(BASE + '/sessions/{session_id}/artifacts/{artifact_id}/delete')
+async def delete_artifact(request: Request, session_id: str, artifact_id: str):
+    data=await body(request,'learning-artifact-delete')
+    if data != {'confirmed': True}:
+        raise HTTPException(422,'Confirm artifact deletion')
+    return await run_in_threadpool(call,service(request).delete_artifact,session_id,artifact_id)
 
 
 @router.post(BASE + '/collect', status_code=202)

@@ -4,8 +4,8 @@
   const scope=location.pathname.match(/^\/participant\/s\/([a-f0-9-]{36})\/$/);
   const sessionId=scope?scope[1]:null, base=sessionId?location.pathname+'api/':'/participant/api/';
   async function api(path,action,data){const options={cache:'no-store',credentials:'same-origin'};if(action)Object.assign(options,{method:'POST',headers:{'Content-Type':'application/json','X-GHDE-Action':action},body:JSON.stringify(data)});const r=await fetch(base+path,options),v=await r.json();if(!r.ok){const e=Error(v.detail||`HTTP ${r.status}`);e.status=r.status;throw e;}return v;}
-  let progressRequest=0;
-  function signedOut(){window.GHDEParticipantChat?.disconnect();progressRequest++;$('progress-refresh').disabled=false;$('participant-progress').hidden=true;$('progress-results').replaceChildren(); $('session').hidden=true;$('logout').hidden=true;$('activation').hidden=false;$('apps').replaceChildren();$('apps-empty').hidden=true;$('assigned-objectives').replaceChildren();$('title').textContent='Votre espace de formation';$('subtitle').textContent='Accès individuel'; }
+  let progressRequest=0,evaluationRequest=0;
+  function signedOut(){window.GHDEParticipantChat?.disconnect();window.GHDEReviewRequests?.disconnect();progressRequest++;evaluationRequest++;$('participant-evaluation').hidden=true;$('evaluation-results').replaceChildren();$('evaluation-refresh').disabled=false;$('progress-refresh').disabled=false;$('participant-progress').hidden=true;$('progress-results').replaceChildren(); $('session').hidden=true;$('logout').hidden=true;$('activation').hidden=false;$('apps').replaceChildren();$('apps-empty').hidden=true;$('assigned-objectives').replaceChildren();$('title').textContent='Votre espace de formation';$('subtitle').textContent='Accès individuel'; }
   const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);if(cls)n.className=cls;return n;};
   function card(a){
     const div=node('article',undefined,'app');
@@ -74,33 +74,31 @@
   function renderProgress(data){
     if(data.session_id!==sessionId)throw Error('La progression ne correspond pas à cette invitation.');
     const root=$('progress-results');root.replaceChildren();root.hidden=true;
-    $('progress-provider').textContent=data.supported?(data.source==='stored'?'Juice Shop · dernier relevé enregistré':'Juice Shop · progression en direct'):'';
-    if(!data.supported){$('progress-status').textContent='Aucun suivi automatique de progression disponible pour ce laboratoire.';return;}
-    if(data.status!=='collected'||!data.summary){
-      $('progress-status').textContent=progressMessages[data.status]||progressMessages.unavailable;
-      return;
+    $('progress-provider').textContent='Suivi des objectifs · distinct de la note';
+    const status=$('progress-status');
+    if(!data.supported){status.textContent=data.global?.status==='unavailable'?progressMessages.unavailable:'Aucun évaluateur associé à ce parcours.';return;}
+    const labels={ready:'',partial:'Relevé partiel : certains objectifs sont indisponibles.',not_started:'En attente d’évaluation',not_applicable:'Aucun objectif mesurable',incomplete:'Progression globale en attente de mesures.',not_supported:'Suivi non disponible'};
+    const fmt=v=>v==null?'—':Number(v).toLocaleString('fr-FR',{maximumFractionDigits:2})+' %';
+    status.textContent=labels[data.global.status]||'Progression du parcours. Ceci n’est pas une note.';
+    function card(c,title){
+      const div=node('div',undefined,'progress-details composite-progress-card'),head=node('div',undefined,'progress-stat');
+      head.append(node('span',title,'muted'),node('strong',fmt(c.percent)));div.append(head);
+      if(c.percent!=null){const bar=node('progress');bar.max=100;bar.value=c.percent;bar.setAttribute('aria-label',title);div.append(bar);}
+      if(c.title){
+        const unit=c.unit==='criteria'?'critères évalués':'challenges résolus';
+        div.append(node('p',(c.completed==null?'Mesure en attente':c.completed+' / '+c.total+' '+unit)+' · Poids '+fmt(c.weight_percent),'progress-count'));
+      }
+      const msg=labels[c.status]||progressMessages[c.status];if(msg)div.append(node('p',msg,'muted'));
+      if(c.excluded){const excluded=[['désactivés',c.excluded.disabled],['introuvables',c.excluded.missing],['non vérifiés',c.excluded.unknown]].filter(([,n])=>n>0);if(excluded.length)div.append(node('p','Hors du calcul : '+excluded.map(([label,n])=>n+' '+label).join(' · '),'muted'));}
+      if(c.observed_at)div.append(node('small',(c.source==='live'?'Lecture en direct : ':'Dernier relevé enregistré : ')+new Date(c.observed_at).toLocaleString(),'muted'));
+      root.append(div);
     }
-    const s=data.summary;
-    $('progress-status').textContent=(data.source==='stored'?'Dernier relevé enregistré : ':'Dernière actualisation : ')+new Date(data.observed_at).toLocaleString()+' · Observation, pas une note.';
-    const metrics=node('div',undefined,'progress-metrics');
-    const hasAvailable=s.available_count>0;
-    const value=hasAvailable?Math.round(100*s.solved/s.available_count):null;
-    const stats=[
-      ['Challenges résolus',hasAvailable?s.solved+' / '+s.available_count:'—','is-solved'],
-      ['Progression',hasAvailable?value+' %':'—','']
-    ];
-    for(const [label,stat,cls] of stats){
-      const metric=node('div',undefined,'progress-stat'+(cls?' '+cls:''));
-      metric.append(node('span',label,'muted'),node('strong',stat));metrics.append(metric);
-    }
-    root.append(metrics);
-    if(hasAvailable){
-      const bar=node('progress');bar.max=s.available_count;bar.value=s.solved;bar.setAttribute('aria-label','Challenges résolus sur les challenges disponibles');
-      root.append(bar);
-    }else root.append(node('p','Aucun objectif disponible dans le dernier relevé.','muted'));
-    root.append(node('p',s.requested_count+' objectifs demandés · '+s.unsolved+' à réaliser','progress-count'));
-    const issues=[['désactivés',s.disabled],['introuvables',s.missing],['non vérifiés',s.unknown]].filter(([,n])=>n>0);
-    if(issues.length)root.append(node('p','Hors du calcul de progression : '+issues.map(([label,n])=>n+' '+label).join(' · '),'muted'));
+    card(data.global,'Progression globale');
+    for(const c of data.components)card(c,c.title);
+    root.hidden=false;
+    if(data.observation?.status==='collected'&&Array.isArray(data.observation.challenges))renderChallengeDetails(root,data.observation);
+  }
+  function renderChallengeDetails(root,data){
     const details=node('details',undefined,'progress-details');
     const summary=node('summary','Afficher les challenges ('+data.challenges.length+')');
     details.addEventListener('toggle',()=>{summary.textContent=(details.open?'Masquer les challenges':'Afficher les challenges')+' ('+data.challenges.length+')';});
@@ -112,7 +110,7 @@
       if(c.category||c.difficulty)identity.append(node('small',[c.category,c.difficulty?'Difficulté '+c.difficulty+'/6':null].filter(Boolean).join(' · '),'muted'));
       item.append(identity,node('span',challengeStates[c.state]||'Non vérifié','challenge-state state-'+(Object.hasOwn(challengeStates,c.state)?c.state:'unknown')));list.append(item);
     }
-    details.append(list);root.append(details);root.hidden=false;
+    details.append(list);root.append(details);
   }
   async function loadProgress(){
     const panel=$('participant-progress'),refresh=$('progress-refresh');
@@ -122,7 +120,7 @@
     $('progress-results').replaceChildren();$('progress-results').hidden=true;
     $('progress-status').textContent='Chargement de votre progression…';
     try{
-      const data=await api('progress/refresh','participant-progress-refresh',{});
+      const data=await api('composite-progress/refresh','participant-composite-progress-refresh',{});
       if(generation!==progressRequest)return;
       renderProgress(data);
     }catch(error){
@@ -133,12 +131,128 @@
       if(generation===progressRequest)refresh.disabled=false;
     }
   }
-  async function load(){try{const d=await api('session');if(d.session_id!==sessionId)throw Error('La session affichée ne correspond pas à cette invitation.');$('activation').hidden=true;$('session').hidden=false;$('logout').hidden=false;$('title').textContent=`Bienvenue, ${d.display_name}`;$('subtitle').textContent=d.group_name+' · Participant : '+d.participant_id;$('lab').textContent=`${d.lab_id} · ${d.lab_version}`;$('status').textContent=d.availability==='READY'?'Environnement disponible':`Environnement indisponible · ${d.state}`;$('status').classList.toggle('ready',d.availability==='READY');$('session-state').textContent=d.state;$('session-state').classList.toggle('ready',d.availability==='READY');$('expiry').textContent='Accès valable jusqu’au '+new Date(d.expires_at*1000).toLocaleString();assigned(d.appsec);showApplications(d.access);window.GHDEParticipantChat?.connect(sessionId);$('feedback').textContent='';void loadProgress();}catch(e){signedOut();$('feedback').textContent=e.status===401?'Une invitation valide est nécessaire.':e.message;}}
+  function renderCompositeGrade(root,grade){
+    if(!grade?.supported)return;
+    const g=grade.global,fmt=v=>v==null?'—':Number(v).toLocaleString('fr-FR',{maximumFractionDigits:2})+' %';
+    const states={final:'Définitive',partial:'Provisoire',pending:'En attente',definition_changed:'Configuration modifiée — nouvelle publication attendue',unavailable:'Indisponible',not_assigned:'Non affecté'};
+    const section=node('section',undefined,'progress-details composite-grade');
+    section.append(node('h3','Note globale du lab'));
+    const metrics=node('div',undefined,'progress-metrics'),score=node('div',undefined,'progress-stat');
+    score.append(node('span',states[g.status]||g.status,'muted'),node('strong',fmt(g.status==='final'?g.score_percent:g.provisional_score_percent)));
+    const ready=node('div',undefined,'progress-stat');
+    ready.append(node('span','Évaluations définitives requises','muted'),node('strong',g.final_count+' / '+g.required_count));
+    metrics.append(score,ready);section.append(metrics);
+    if(g.status!=='final')section.append(node('p','Note en cours — le barème total inclut les évaluations en attente. Aucun résultat définitif tant que toutes les évaluations requises ne sont pas publiées.','muted'));
+    const list=node('ul',undefined,'challenge-list');
+    for(const c of grade.components){
+      const li=node('li',undefined,'challenge-row'),identity=node('div');
+      identity.append(node('strong',c.title),node('small','Poids : '+fmt(c.weight_percent)+(c.weight===0?' · Hors note globale':''),'muted'));
+      li.append(identity,node('span',fmt(c.score_percent)+' · '+(states[c.status]||c.status),'challenge-state'+(c.status==='final'?'': ' state-unknown')));
+      list.append(li);
+    }
+    section.append(list);root.append(section);
+  }
+  async function loadEvaluation(){
+    void window.GHDEReviewRequests?.refresh();
+    const generation=++evaluationRequest,panel=$('participant-evaluation'),root=$('evaluation-results'),refresh=$('evaluation-refresh');
+    refresh.disabled=true;
+    try{
+      const data=await api('evaluation');
+      if(generation!==evaluationRequest)return;
+      if(data.session_id!==sessionId)throw Error('Évaluation de session incorrecte.');
+      root.replaceChildren();
+      const p=data.published;
+      panel.hidden=false;
+      renderCompositeGrade(root,data.composite_grade);
+      const pending=(data.assigned_evaluators||[]).filter(a=>!(data.published_evaluations||[]).some(r=>r.evaluation_id===a.evaluation_id));
+      function showPending(){for(const a of pending){
+        const card=node('div',undefined,'progress-details');card.append(node('strong',a.title),node('p','En attente d’un résultat publié','muted'));root.append(card);
+      }}
+      if(!p){$('evaluation-status').textContent='Aucun résultat publié par le formateur.';showPending();return;}
+      const latest=data.published_evaluations||[p],currentKeys=new Set(latest.map(x=>JSON.stringify([x.evaluation_id,x.version,x.published_at])));
+      $('evaluation-status').textContent=latest.length>1?latest.length+' évaluations publiées':'Résultat publié le '+new Date(p.published_at).toLocaleString()+' · Évaluation n° '+p.version;
+      function renderResult(p,target){
+      const partial=p.publication_kind==='partial',value=partial?p.provisional:p;
+      const manual=p.evaluator_kind==='manual_rubric'||(!p.evaluator_kind&&p.criteria.some(c=>['assessed','not_assessed'].includes(c.state)));
+      const metrics=node('div',undefined,'progress-metrics'),score=node('div',undefined,partial?'progress-stat':'progress-stat is-solved'),points=node('div',undefined,'progress-stat');
+      const pct=n=>n==null?'—':Number(n).toLocaleString('fr-FR',{maximumFractionDigits:2})+' %';
+      score.append(node('span',p.title+(partial?' · Note provisoire':' · Note définitive'),'muted'),node('strong',pct(value?.score_percent)));
+      points.append(node('span',partial?'Points obtenus / barème total':'Points obtenus','muted'),node('strong',(value?.earned_points??'—')+' / '+(value?.max_points??'—')));
+      metrics.append(score,points);target.append(metrics);
+      if(partial)target.append(node('p',manual?(p.criteria.every(c=>c.state==='assessed')?'Tous les critères sont évalués, mais la note reste provisoire. Vous pouvez améliorer votre travail avant la clôture par le formateur. Aucune note finale ni décision de réussite.':'Résultat intermédiaire publié — note calculée sur le barème complet. Les critères non évalués restent en attente. Aucune note finale ni décision de réussite.'):'Résultat intermédiaire publié — challenges non résolus comptés à zéro. La note reste provisoire jusqu’à la clôture par le formateur. Aucune note finale ni décision de réussite.','muted'));
+      if(!partial&&p.passed!==null)target.append(node('p',(p.passed?'Objectif atteint':'Objectif non atteint')+' · Seuil '+pct(p.passing_threshold),'muted'));
+      if(p.feedback)target.append(node('h3','Retour du formateur'),node('p',p.feedback));
+      const details=node('details',undefined,'progress-details'),list=node('ul',undefined,'challenge-list');
+      if(partial&&manual){
+        const assessed=p.criteria.filter(c=>c.state==='assessed').length;
+        target.append(node('p',assessed+' / '+p.criteria.length+' critères évalués','muted'));
+        details.open=true;
+      }else if(partial){
+        const eligible=p.criteria.filter(c=>['solved','unsolved'].includes(c.state)&&!c.excluded);
+        target.append(node('p',eligible.filter(c=>c.state==='solved').length+' / '+eligible.length+' challenges résolus','muted'));
+        details.open=true;
+      }
+      details.append(node('summary','Détail des critères ('+p.criteria.length+')'));
+      for(const c of p.criteria){
+        const li=node('li',undefined,'challenge-row');
+        const pointsText=(c.earned_points??'—')+' / '+(c.max_points??'—')+' points';
+        const text=c.excluded?'Exclu du barème (désactivé)':c.state==='not_assessed'?'Non évalué · '+pointsText:c.state==='assessed'?'Évalué · '+pointsText:c.state==='solved'?'Résolu · '+pointsText:c.state==='unsolved'?'Non résolu · '+pointsText:pointsText;
+        li.append(node('strong',c.title),node('span',text,c.state==='not_assessed'?'challenge-state state-unknown':c.state==='assessed'?'challenge-state':'muted'));
+        if(c.comment)li.append(node('p',c.comment,'muted'));list.append(li);
+      }
+      details.append(list);target.append(details);
+      }
+      if(latest.length===1){if(latest[0].assigned===false)root.append(node('p','Évaluateur retiré — résultat historique','muted'));renderResult(latest[0],root);}
+      else for(const entry of latest){
+        const card=node('section',undefined,'progress-details');
+        card.append(node('h3',entry.title),node('p','Évaluation n° '+entry.version+' · '+new Date(entry.published_at).toLocaleString()+(entry.assigned===false?' · Historique (évaluateur retiré)':''),'muted'));
+        renderResult(entry,card);root.append(card);
+      }
+      showPending();
+      const older=node('details',undefined,'progress-details');
+      older.append(node('summary','Historique des évaluations publiées'));
+      const items=node('div'),loadMore=node('button','Afficher les évaluations précédentes');
+      loadMore.type='button';
+      older.append(items,loadMore);root.append(older);
+      let offset=0;
+      function appendHistory(page,first){
+        const records=page.history||[];
+        const old=data.published_evaluations?records.filter(entry=>!currentKeys.has(JSON.stringify([entry.evaluation_id,entry.version,entry.published_at]))):(first?records.slice(1):records);
+        for(const entry of old){
+          const card=node('details',undefined,'progress-details');
+          card.append(node('summary',(data.published_evaluations?entry.title+' · ':'')+'Évaluation n° '+entry.version+' · '+(entry.publication_kind==='partial'?(entry.provisional?.score_percent??'—')+' % (provisoire)':entry.score_percent==null?'—':Number(entry.score_percent).toLocaleString('fr-FR')+' %')+' · '+new Date(entry.published_at).toLocaleString()));
+          renderResult(entry,card);items.append(card);
+        }
+        offset+=records.length;
+        loadMore.hidden=!page.has_more;
+        if(first&&!old.length&&!page.has_more)items.append(node('p','Aucun résultat antérieur publié.','muted'));
+      }
+      appendHistory(data,true);
+      loadMore.onclick=async()=>{
+        loadMore.disabled=true;
+        try{
+          const next=await api('evaluation?offset='+offset);
+          if(generation!==evaluationRequest)return;
+          if(next.session_id!==sessionId)throw Error('Évaluation de session incorrecte.');
+          appendHistory(next,false);
+        }catch(e){
+          if(generation!==evaluationRequest)return;
+          if(e.status===401)signedOut();
+          else $('evaluation-status').textContent='Impossible de charger les résultats antérieurs. Réessayez.';
+        }finally{loadMore.disabled=false;}
+      };
+    }catch(error){
+      if(generation!==evaluationRequest)return;
+      if(error.status===401){signedOut();$('feedback').textContent='Une invitation valide est nécessaire.';}
+      else {root.replaceChildren();panel.hidden=false;$('evaluation-status').textContent='Évaluation momentanément indisponible.';}
+    }finally{if(generation===evaluationRequest)refresh.disabled=false;}
+  }
+  async function load(){try{const d=await api('session');if(d.session_id!==sessionId)throw Error('La session affichée ne correspond pas à cette invitation.');$('activation').hidden=true;$('session').hidden=false;$('logout').hidden=false;$('title').textContent=`Bienvenue, ${d.display_name}`;$('subtitle').textContent=d.group_name+' · Participant : '+d.participant_id;$('lab').textContent=`${d.lab_id} · ${d.lab_version}`;$('status').textContent=d.availability==='READY'?'Environnement disponible':`Environnement indisponible · ${d.state}`;$('status').classList.toggle('ready',d.availability==='READY');$('session-state').textContent=d.state;$('session-state').classList.toggle('ready',d.availability==='READY');$('expiry').textContent='Accès valable jusqu’au '+new Date(d.expires_at*1000).toLocaleString();assigned(d.appsec);showApplications(d.access);window.GHDEParticipantChat?.connect(sessionId);window.GHDEReviewRequests?.connect(sessionId,api);$('feedback').textContent='';void loadProgress();void loadEvaluation();}catch(e){signedOut();$('feedback').textContent=e.status===401?'Une invitation valide est nécessaire.':e.message;}}
   async function start(){const token=location.hash.slice(1);if(token){history.replaceState(null,'',location.pathname);try{const activated=await api('activate','participant-activate',{token});
     const expected='/participant/s/'+activated.session_id+'/';
     if(activated.path!==expected||!/^\/participant\/s\/[a-f0-9-]{36}\/$/.test(expected)||(sessionId&&activated.session_id!==sessionId))throw Error('Invitation invalide pour cette session.');
     if(!sessionId){location.replace(expected);return;}
     }catch(e){signedOut();$('feedback').textContent=e.message;return;}}await load();}
   document.addEventListener('ghde-chat-expired',()=>{signedOut();$('feedback').textContent='Une invitation valide est nécessaire.';});
-  $('progress-refresh').onclick=loadProgress;$('refresh').onclick=load;$('logout').onclick=async()=>{try{await api('logout','participant-logout',{});signedOut();$('feedback').textContent='Vous êtes déconnecté. Demandez une nouvelle invitation pour vous reconnecter.';}catch(e){$('feedback').textContent=e.message;}};start();
+  $('progress-refresh').onclick=loadProgress;$('evaluation-refresh').onclick=loadEvaluation;$('refresh').onclick=load;$('logout').onclick=async()=>{try{await api('logout','participant-logout',{});signedOut();$('feedback').textContent='Vous êtes déconnecté. Demandez une nouvelle invitation pour vous reconnecter.';}catch(e){$('feedback').textContent=e.message;}};start();
 })();

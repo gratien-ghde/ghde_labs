@@ -43,6 +43,14 @@ class LearningManagement:
         self.correction_factory = correction_factory
         self.repository = learning.repository
         self.delivery_factory = delivery_factory
+        from ..learning.evaluation.engine import EvaluationEngine
+        self.evaluation = EvaluationEngine(learning, collection_factory)
+        from .evaluation_requests import EvaluationRequests
+        self.evaluation_requests = EvaluationRequests(learning,collection_factory,self.evaluation)
+        from .composite_progress import CompositeProgressEngine
+        self.composite = CompositeProgressEngine(learning)
+        from .composite_grade import CompositeGradeEngine
+        self.grading = CompositeGradeEngine(learning, self.evaluation)
 
     def refresh_juice_catalogue(self):
         return self.collection_factory().refresh_juice_catalogue()
@@ -50,6 +58,20 @@ class LearningManagement:
     def pedagogical_progress(self, group_id, lab_id):
         from .progress_management import pedagogical_view
         return pedagogical_view(self.learning,group_id,lab_id,self._scope(group_id,lab_id))
+
+    def composite_progress(self, group_id, lab_id):
+        rows=self._scope(group_id,lab_id)
+        return {'group_id':group_id,'lab_id':lab_id,'participants':[
+            {**self.composite.view(row['id']),'participant_id':row['participant_id'],
+             'display_name':row['display_name'],'withdrawn':bool(row.get('withdrawn'))}
+            for row in rows]}
+
+    def composite_grades(self, group_id, lab_id):
+        rows=self._scope(group_id,lab_id)
+        return {'group_id':group_id,'lab_id':lab_id,'participants':[
+            {**self.grading.view(row['id']),'participant_id':row['participant_id'],
+             'display_name':row['display_name'],'withdrawn':bool(row.get('withdrawn'))}
+            for row in rows]}
 
     def _scope(self, group_id, lab_id):
         rows = self.repository.dashboard_sessions(group_id, lab_id)
@@ -97,6 +119,13 @@ class LearningManagement:
         return {'group_id': group_id, 'lab_id': lab_id, 'sessions': rows,
                 'exercises': exercises, 'manifest_sha256': digest, 'definition_error': definition_error}
 
+    def artifacts(self, group_id, lab_id, session_id=None, page=1):
+        rows = self._scope(group_id, lab_id)
+        if session_id is not None and not any(row['id'] == session_id for row in rows):
+            raise ValidationError('Selected session must belong to this group and lab')
+        return {'group_id':group_id,'lab_id':lab_id,'session_id':session_id,
+                **self.repository.dashboard_artifacts(group_id, lab_id, session_id, page)}
+
     def progress(self, group_id, lab_id, exercise_id):
         from .progress_management import progress_view
         return progress_view(self.learning, group_id, lab_id, exercise_id, self._scope(group_id, lab_id))
@@ -118,7 +147,7 @@ class LearningManagement:
         attempts = self.learning.list_attempts(session_id)
         artifacts = self.repository.session_artifacts(session_id)
         from .workspace_export import workspace_preview
-        return {'session_id': session_id, 'workspace': workspace_preview(self.learning, session_id), 'attempts': [
+        return {'session_id': session_id, 'review_requests': self.evaluation_requests.queue(session_id=session_id)['requests'], 'workspace': workspace_preview(self.learning, session_id), 'attempts': [
             {k: a[k] for k in ('id', 'exercise_id', 'number', 'created_at', 'learning_version', 'manifest_sha256')}
             for a in attempts
         ], 'artifacts': artifacts, 'corrections': self.repository.list_correction_releases(session_id=session_id),
@@ -246,6 +275,33 @@ class LearningManagement:
     def workspace_export(self, data):
         from .workspace_export import export_workspaces
         return export_workspaces(self.learning, self._targets(data), data['group_id'], data['lab_id'])
+
+    def pedagogical_archive_export(self, data):
+        from .pedagogical_archive import export_pedagogical_archive, validate_contents
+        contents=validate_contents(data)
+        with self.learning.sessions.operation_lock():
+            return export_pedagogical_archive(self.learning, self._targets(data), data['group_id'],
+                                              data['lab_id'], contents, self.correction_factory)
+
+    def archive_export(self, data):
+        from .learning_archive import export_archive
+        with self.learning.sessions.operation_lock():
+            return export_archive(self.learning, self._targets(data))
+
+    def evaluation_history_export(self, data):
+        from .learning_archive import export_evaluation_history
+        return export_evaluation_history(self.learning, self._targets(data))
+
+    def archive_import(self, path, group_id, lab_id):
+        from .learning_archive import import_archive
+        self._scope(group_id, lab_id)
+        with self.learning.sessions.operation_lock():
+            return import_archive(self.learning, path, group_id, lab_id)
+
+    def delete_artifact(self, session_id, artifact_id):
+        from .learning_archive import delete_artifact
+        with self.learning.sessions.operation_lock():
+            return delete_artifact(self.learning, session_id, artifact_id)
 
     def bundle_export(self, data):
         targets = self._targets(data)

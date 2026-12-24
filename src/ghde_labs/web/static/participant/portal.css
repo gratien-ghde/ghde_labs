@@ -113,3 +113,26 @@ footer { text-align: center; color: #8395b0; font-size: 12px; margin: 40px 0; }
   .progress-heading button { width: 100%; }
   .challenge-row { flex-wrap: wrap; }
 }
+
+/* Per-evaluator completion cards keep their headings, meters and counts together. */
+.composite-progress-card { padding: 12px; margin: 12px 0 0; }
+.composite-progress-card .progress-stat { background: transparent; border: 0; padding: 0; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
+.composite-progress-card .progress-stat span { font-weight: 600; }
+.composite-progress-card progress { margin-top: 10px; }
+.composite-progress-card small { display: block; margin-top: 6px; }
+
+.composite-grade { margin-top:12px; padding:12px; }
+.composite-grade h3 { margin:0 0 8px; }
+.composite-grade .challenge-state { flex-shrink:1; white-space:normal; text-align:right; overflow-wrap:anywhere; }
+
+.review-request-card { display: grid; gap: 10px; margin: 12px 0; }
+.review-request-card p { margin: 0; overflow-wrap: anywhere; }
+.review-request-choice { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+.review-request-choice input { flex: 0 0 auto; margin: 4px 0 0; }
+.review-request-field { display: grid; gap: 6px; }
+.review-request-field textarea { width: 100%; padding: 10px; border: 1px solid var(--border); background: #101827; color: inherit; border-radius: 6px; font: inherit; resize: vertical; }
+.review-request-description { padding-left: 25px; font-size: .86rem; }
+.review-request-state { font-size: .78rem; padding: 4px 9px; border-radius: 20px; background: #2a3950; }
+.review-request-state.pending,.review-request-state.reviewing { color: #ffd58a; background: #4a3823; }
+.review-request-state.completed { color: var(--green); background: #214237; }
+.review-request-comment { white-space: pre-wrap; overflow-wrap: anywhere; }

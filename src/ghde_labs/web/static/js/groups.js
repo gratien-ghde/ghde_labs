@@ -156,6 +156,9 @@
         const assigned=el('div','','assigned-lab-card');
         assigned.append(el('strong',s.lab_id+' · '+s.lab_version),el('p',s.state+' · '+s.id,'group-row-id'));
         const actions=el('div','','detail-actions');
+        if(s.evaluation_supported)actions.append(button('Assign evaluators',()=>window.GHDEEvaluation.configureSelection(
+          s.id,p.display_name,
+          async()=>{await refresh();feedback('Evaluation rules saved. Existing results unchanged.');}),s.learning?.editable===false));
         if(s.learning){
           assigned.append(el('p',describeAssignment(s.learning),'panel-subtitle'));
           actions.append(button(s.learning.locked?'Autonomous — locked':'Configure lab',()=>openAssignment(s.learning,'APPSEC — '+p.display_name,
@@ -163,6 +166,7 @@
               await api(path(g.id)+'/learning-configurations','POST','learning-configure',{lab_id:s.lab_id,targets:[{session_id:s.id,revision:s.learning.revision}],learning:v});
               await refresh();feedback('Pedagogical scope updated. No Docker changes.');
             }),!s.learning.editable));
+
           actions.append(button('History',async()=>{
             const data=await api(path(g.id)+'/assignments/'+encodeURIComponent(s.id)+'/history');
             const history=$('assignment-history');history.replaceChildren();

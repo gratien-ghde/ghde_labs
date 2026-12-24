@@ -2,36 +2,146 @@
 {% block title %}Learning · GHDE-Labs{% endblock %}
 {% block content %}
 <div id="learning-page">
-  <div class="page-heading">
-    <div><h1>Learning</h1><p class="page-subtitle">Collect and export participant work, send documents and release reference corrections.</p></div>
+  <div class="page-heading learning-page-heading">
+    <div><p class="learning-breadcrumb">Learning</p><h1 id="learning-page-title">Evaluation requests</h1><p id="learning-page-subtitle" class="page-subtitle">Requests for manual evaluation or re-evaluation across all groups.</p></div>
     <button id="learning-refresh" class="action-button">Refresh</button>
   </div>
   <div id="learning-feedback" class="learning-feedback" role="status" aria-live="polite"></div>
-  <section class="panel learning-filters" aria-label="Training scope">
-    <label class="group-search-label">Training group<select id="learning-group" disabled></select></label>
-    <label class="group-search-label">Lab<select id="learning-lab" disabled></select></label>
-    <label class="group-search-label">Exercise / collector<select id="learning-exercise" disabled></select></label>
-  </section>
-  <div id="learning-metrics" class="learning-metrics" aria-live="polite"></div>
-  <div class="learning-grid">
-    <section class="panel">
-      <div class="panel-heading"><h2>Participants</h2><span id="learning-selection-count" class="count-pill">0 selected</span></div>
+  <div id="learning-scope" class="learning-context" hidden>
+    <section class="panel learning-filters" aria-label="Training scope">
+      <label class="group-search-label">Training group<select id="learning-group" disabled></select></label>
+      <label class="group-search-label">Lab<select id="learning-lab" disabled></select></label>
+      <label class="group-search-label"><span id="learning-participant-label">Participant detail</span><select id="learning-participant" disabled><option value="">All participants</option></select></label>
+      <label id="learning-exercise-control" class="group-search-label" hidden>Exercise / collector<select id="learning-exercise" disabled></select></label>
+    </section>
+    <details class="panel learning-targets" id="learning-targets">
+      <summary><strong>Action targets</strong><span id="learning-selection-count" class="count-pill">0 selected</span></summary>
+      <p class="panel-subtitle">Checked participants are used for group actions, collections and exports. The participant detail selector does not change this selection.</p>
       <div class="learning-actions">
         <button id="learning-all" class="action-button" disabled>Select all</button>
         <button id="learning-none" class="action-button" disabled>Clear</button>
-        <button id="learning-workspace-collect" class="action-button primary" disabled>Collect workspace</button>
-        <button id="learning-workspace-export" class="action-button" disabled>Download workspace ZIP</button>
-        <button id="learning-collect" class="action-button" disabled>Collect exercise</button>
-        <button id="learning-export" class="action-button" disabled>Download all artifacts</button>
+        <button id="learning-target-current" class="action-button" disabled>Select current participant</button>
       </div>
-      <p class="panel-subtitle">Collect workspace takes a new capture of the standard workspace and lab resources. Check the file count and latest capture in Participant history before downloading. Download workspace ZIP exports the latest complete capture; historical exercise artifacts remain separate.</p>
       <div class="learning-table-wrap"><table class="learning-table">
         <thead><tr><th scope="col">Select</th><th scope="col">Participant</th><th scope="col">State</th><th scope="col">Artifacts</th></tr></thead>
         <tbody id="learning-sessions"><tr><td colspan="4">Select a group and lab.</td></tr></tbody>
       </table></div>
       <p id="learning-definition-error" class="diag-error" role="status"></p>
-    </section>
-    <div class="learning-side">
+    </details>
+  </div>
+<div class="learning-view" data-learning-view="requests">
+  <section class="panel learning-detail-panel" id="learning-review-requests">
+    <div class="panel-heading"><h2>Evaluation requests <span id="learning-review-count" class="chat-badge" hidden></span></h2><button id="learning-review-refresh" class="action-button">Refresh requests</button></div>
+    <p class="panel-subtitle">All groups · participant requests for manual evaluation or re-evaluation. Close a request after publishing a new result for its criteria.</p>
+    <p id="learning-review-error" class="diag-error" role="status"></p>
+    <nav class="learning-subtabs" aria-label="Request status">
+      <button type="button" class="action-button" data-learning-request-filter="open" aria-pressed="true">Open</button>
+      <button type="button" class="action-button" data-learning-request-filter="closed" aria-pressed="false">Closed</button>
+      <button type="button" class="action-button" data-learning-request-filter="all" aria-pressed="false">All</button>
+    </nav>
+    <div id="learning-review-list"></div>
+    <section id="learning-review-closed" hidden><h3 class="learning-subhead">Closed requests (latest)</h3><div id="learning-review-history"></div></section>
+  </section>
+
+</div>
+<div class="learning-view" data-learning-view="progress" hidden>
+  <section id="learning-composite-panel" class="panel learning-detail-panel" hidden>
+    <div class="panel-heading"><h2>Composite progress</h2></div>
+    <p class="panel-subtitle">Completion per assigned evaluator and weighted overall progress — independent of grades. Manual criteria count once assessed, even with zero points.</p>
+    <div class="learning-table-wrap"><table class="learning-table"><thead><tr><th>Participant</th><th>Individual progress</th><th>Overall progress</th><th>Weights</th></tr></thead><tbody id="learning-composite-rows"></tbody></table></div>
+  </section>
+  <details id="learning-pedagogical-panel" class="panel learning-detail-panel learning-artifacts-collapse" hidden>
+    <summary class="learning-subhead">Provider observations — Juice Shop</summary>
+    <p class="panel-subtitle">Juice Shop requires a running session. Archived sessions are excluded from group totals.</p>
+    <div class="learning-actions"><button type="button" class="action-button" data-learning-jump="evaluation">Open evaluation and collection</button></div>
+    <div id="learning-pedagogical-summary" class="learning-provider-grid"></div>
+    <p id="learning-pedagogical-error" class="diag-error" role="status"></p>
+    <div class="learning-table-wrap"><table class="learning-table">
+      <thead><tr><th>Participant</th><th>Juice Shop challenges</th></tr></thead>
+      <tbody id="learning-pedagogical-rows"></tbody>
+    </table></div>
+  </details>
+  <details id="learning-progress-panel" class="panel learning-detail-panel learning-artifacts-collapse" hidden>
+    <summary class="learning-subhead" id="learning-progress-heading">Challenge progress</summary>
+    <div class="learning-actions"><button id="learning-progress-export" class="action-button" disabled>Download progress JSON</button><button type="button" class="action-button" data-learning-jump="collected">Open exercise collection</button></div>
+    <p id="learning-progress-info" class="panel-subtitle"></p>
+    <p class="panel-subtitle">Stored runtime observations, not live results or grades. Check action targets and use exercise collection to refresh. Missing, unknown or disabled objectives are not counted as failures.</p>
+    <div class="learning-table-wrap"><table class="learning-table">
+      <thead><tr><th>Participant</th><th>Collection</th><th>Solved / available</th><th>Exceptions</th><th>Observed at</th><th>Details</th></tr></thead>
+      <tbody id="learning-progress-rows"></tbody>
+    </table></div>
+    <div id="learning-progress-detail"></div>
+  </details>
+  <p id="learning-progress-empty" class="panel learning-detail-panel" hidden>No progression information is available for this lab assignment.</p>
+
+</div>
+<div class="learning-view" data-learning-view="evaluation" hidden>
+<div id="learning-evaluation-group">
+  <section id="learning-grade-panel" class="panel learning-detail-panel" hidden>
+    <div class="panel-heading"><h2>Composite evaluation — lab grade</h2></div>
+    <p class="panel-subtitle">Weighted published results, separate from completion. Provisional until all required evaluators publish final scores.</p>
+    <div class="learning-table-wrap"><table class="learning-table"><thead><tr><th>Participant</th><th>Lab grade</th><th>Grade weights</th></tr></thead><tbody id="learning-grade-rows"></tbody></table></div>
+  </section>
+  <section id="learning-evaluation-panel" class="panel learning-detail-panel" hidden>
+    <div class="panel-heading"><div><h2>Evaluation</h2><p id="learning-evaluation-title" class="panel-subtitle"></p></div><button id="learning-evaluate" class="action-button primary" disabled>Evaluate selected</button></div>
+    <label class="group-search-label">Evaluator<select id="learning-evaluator-choice"></select></label>
+    <p id="learning-evaluation-hint" class="panel-subtitle">Evaluate collects fresh evidence and creates a draft percentage. Validate, then publish each result to the participant. Live progress is not a grade.</p>
+    <p id="learning-evaluation-error" class="diag-error" role="status"></p>
+    <div class="learning-table-wrap"><table class="learning-table">
+      <thead><tr><th>Participant</th><th>Latest evaluation</th><th>Published result</th><th>Actions</th></tr></thead>
+      <tbody id="learning-evaluation-rows"></tbody>
+    </table></div>
+  </section>
+  <section id="learning-group-collection" class="panel learning-detail-panel" hidden>
+    <div class="panel-heading"><h2>Collect assigned objectives</h2></div>
+    <div class="detail-actions" id="learning-pedagogical-actions"></div>
+  </section>
+  <p id="learning-evaluation-empty" class="panel learning-detail-panel" hidden>No evaluation is available for this lab assignment.</p>
+</div>
+
+</div>
+<div class="learning-view" data-learning-view="artifacts" hidden>
+  <nav class="learning-subtabs" aria-label="Artifact sections">
+    <button type="button" class="action-button" data-learning-artifact-tab="workspace" aria-pressed="true">Workspace</button>
+    <button type="button" class="action-button" data-learning-artifact-tab="collected" aria-pressed="false">Collected artifacts</button>
+    <button type="button" class="action-button" data-learning-artifact-tab="exchange" aria-pressed="false">Documents &amp; corrections</button>
+    <button type="button" class="action-button" data-learning-artifact-tab="operations" aria-pressed="false">Operations</button>
+  </nav>
+<div class="learning-artifact-view" data-learning-artifact-view="workspace">
+  <div id="learning-metrics" class="learning-metrics" aria-live="polite"></div>
+  <section class="panel learning-detail-panel">
+    <div class="panel-heading"><h2>Workspace captures</h2></div>
+    <p class="panel-subtitle">Collect the standard workspace and lab resources for checked participants. Select a participant above to inspect the latest stored capture.</p>
+    <div class="learning-actions">
+      <button id="learning-workspace-collect" class="action-button primary" disabled>Collect workspace</button>
+      <button id="learning-workspace-export" class="action-button" disabled>Download workspace ZIP</button>
+    </div>
+  </section>
+
+</div>
+<div class="learning-artifact-view" data-learning-artifact-view="collected" hidden>
+  <section class="panel learning-detail-panel">
+    <div class="panel-heading"><h2>Exercise artifacts</h2></div>
+    <p class="panel-subtitle">Collect the selected exercise for checked participants. Historical artifacts and attempts remain separate from the latest workspace ZIP.</p>
+    <div class="learning-actions">
+      <button id="learning-collect" class="action-button primary" disabled>Collect exercise</button>
+      <button id="learning-export" class="action-button" disabled>Download artifacts of checked participants</button>
+    </div>
+  </section>
+  <section id="learning-artifact-browser" class="panel learning-detail-panel" aria-labelledby="learning-artifact-list-title">
+    <div class="panel-heading"><h2 id="learning-artifact-list-title">Collected artifacts</h2><div class="detail-actions"><span id="learning-artifact-list-count" class="count-pill">—</span><button type="button" id="learning-artifact-show-all" class="action-button" hidden>Show all participants</button><button type="button" id="learning-artifact-refresh" class="action-button">Refresh list</button></div></div>
+    <p id="learning-artifact-list-status" class="panel-subtitle" role="status" aria-live="polite">Select a group and lab.</p>
+    <div id="learning-artifact-list" class="learning-artifact-list" aria-label="Stored artifacts"></div>
+    <div id="learning-artifact-pagination" class="learning-actions learning-artifact-pagination" hidden>
+      <button type="button" id="learning-artifact-prev" class="action-button" disabled>Previous</button>
+      <span id="learning-artifact-page" class="panel-subtitle"></span>
+      <button type="button" id="learning-artifact-next" class="action-button" disabled>Next</button>
+    </div>
+  </section>
+
+</div>
+<div class="learning-artifact-view" data-learning-artifact-view="exchange" hidden>
+<div class="learning-side">
     <section class="panel" aria-labelledby="learning-correction-title">
       <div class="panel-heading"><h2 id="learning-correction-title">Reference corrections</h2></div>
       <p class="panel-subtitle">Reference files remain private until you publish selected files to the selected participants.</p>
@@ -51,39 +161,59 @@
       <button id="learning-send-documents" class="action-button primary" disabled>Send selected documents</button>
     </section>
     </div>
-  </div>
-  <section id="learning-pedagogical-panel" class="panel learning-detail-panel" hidden>
-    <div class="panel-heading"><h2>Pedagogical progress</h2></div>
-    <p class="panel-subtitle">Juice Shop requires a running session. Archived sessions are excluded from group totals.</p>
-    <div id="learning-pedagogical-summary" class="learning-provider-grid"></div>
-    <div class="detail-actions" id="learning-pedagogical-actions"></div>
-    <p id="learning-pedagogical-error" class="diag-error" role="status"></p>
-    <div class="learning-table-wrap"><table class="learning-table">
-      <thead><tr><th>Participant</th><th>Juice Shop challenges</th></tr></thead>
-      <tbody id="learning-pedagogical-rows"></tbody>
-    </table></div>
+</div>
+<div class="learning-artifact-view" data-learning-artifact-view="operations" hidden>
+  <details id="learning-operations-collapse" class="panel learning-detail-panel learning-artifacts-collapse" open>
+    <summary class="learning-subhead">Recent operations</summary>
+    <div class="detail-actions"><button id="learning-ops-refresh" class="action-button">Refresh operations</button></div>
+    <div id="learning-operations" class="learning-operations"></div>
+  </details>
+</div>
+
+</div>
+<div class="learning-view" data-learning-view="archives" hidden>
+  <section class="panel learning-detail-panel" aria-labelledby="learning-archive-title">
+    <div class="panel-heading"><h2 id="learning-archive-title">Learning archive</h2><span class="count-pill" id="learning-archive-count">0 selected</span></div>
+    <p class="panel-subtitle">Create a private offline training dossier for the participants checked in Action targets.</p>
+    <div class="learning-archive-scope">
+      <div><small>Training group</small><strong id="learning-archive-group">—</strong></div>
+      <div><small>Lab</small><strong id="learning-archive-lab">—</strong></div>
+    </div>
+    <fieldset class="learning-archive-options">
+      <legend>Archive content</legend>
+      <label class="learning-archive-option"><input id="learning-archive-content-workspace" type="checkbox" checked><span><strong>Participant workspace</strong><small>Latest stored workspace capture; collect first if needed.</small></span></label>
+      <label class="learning-archive-option"><input id="learning-archive-content-resources" type="checkbox" checked><span><strong>Lab resources</strong><small>Resources captured with the workspace, shared when identical.</small></span></label>
+      <label class="learning-archive-option"><input id="learning-archive-content-corrections" type="checkbox" checked><span><strong>Reference corrections</strong><small>Current private lab reference documents; no publication to participants.</small></span></label>
+      <label class="learning-archive-option"><input id="learning-archive-content-evaluations" type="checkbox" checked><span><strong>Complete evaluation history</strong><small>All evaluators, versions, scores, criteria and feedback. Offline HTML, CSV and JSON.</small></span></label>
+      <label class="learning-archive-option"><input id="learning-archive-content-artifacts" type="checkbox" checked><span><strong>Collected artifacts</strong><small>Historical collection files (including previous workspace/resource captures) and evaluation evidence.</small></span></label>
+    </fieldset>
+    <div class="learning-archive-export-row">
+      <div><strong>Pedagogical archive (.zip)</strong><p id="learning-archive-summary" class="panel-subtitle">5 content categories selected</p><p class="panel-subtitle">Extract the archive and open index.html. No server required.</p></div>
+      <button id="learning-pedagogical-archive-export" class="action-button primary" disabled>Export selected participants</button>
+    </div>
+    <div class="learning-actions"><button id="learning-evaluation-history-export" class="action-button" disabled>Export evaluation history (JSON)</button></div>
+    <details class="learning-artifacts-collapse">
+      <summary class="learning-subhead">Technical backup / restore</summary>
+      <p class="panel-subtitle">The readable dossier is not a restorable backup. Export a separate complete learning record backup (ZIP V1/V2/V3) to restore records into the same existing session identities. Import trusted backups only. Review request history is included in the readable evaluation dossier, not in this V3 restoration ZIP; use the full stopped-server runtime backup to preserve open and closed requests.</p>
+      <div class="learning-actions">
+        <button id="learning-archive-export" class="action-button" disabled>Export restoration ZIP</button>
+        <label class="group-search-label">Backup ZIP <input type="file" id="learning-archive-file" accept=".zip,application/zip" disabled></label>
+        <button id="learning-archive-import" class="action-button" disabled>Import backup</button>
+      </div>
+    </details>
+    <p id="learning-archive-status" role="status" aria-live="polite"></p>
   </section>
-  <section id="learning-progress-panel" class="panel learning-detail-panel" hidden>
-    <div class="panel-heading"><h2 id="learning-progress-heading">Challenge progress</h2><button id="learning-progress-export" class="action-button" disabled>Download progress JSON</button></div>
-    <p id="learning-progress-info" class="panel-subtitle"></p>
-    <p class="panel-subtitle">Stored runtime observations, not live results or grades. Select participants above and collect again to refresh. Missing, unknown or disabled objectives are not counted as failures.</p>
-    <div class="learning-table-wrap"><table class="learning-table">
-      <thead><tr><th>Participant</th><th>Collection</th><th>Solved / available</th><th>Exceptions</th><th>Observed at</th><th>Details</th></tr></thead>
-      <tbody id="learning-progress-rows"></tbody>
-    </table></div>
-    <div id="learning-progress-detail"></div>
-  </section>
-  <section class="panel learning-detail-panel">
-    <div class="panel-heading"><h2 id="learning-detail-title">Participant history</h2><span id="learning-detail-state" class="count-pill"></span></div>
+
+</div>
+  <section id="learning-detail-panel" class="panel learning-detail-panel" hidden>
+    <div class="panel-heading"><h2 id="learning-detail-title">Participant history</h2><div class="detail-actions"><span id="learning-detail-state" class="count-pill"></span><button id="learning-detail-back" type="button" class="action-button">All participants</button></div></div>
     <div id="learning-detail"><p class="panel-subtitle">Select a participant name to see artifacts, attempts, document deliveries and correction release history.</p></div>
   </section>
-  <section class="panel learning-detail-panel">
-    <div class="panel-heading"><h2>Recent operations</h2><button id="learning-ops-refresh" class="action-button">Refresh operations</button></div>
-    <div id="learning-operations" class="learning-operations"></div>
-  </section>
+
 </div>
 {% include 'assignment_dialog.html' %}
 <script src="{{ url_for('static', path='/js/appsec_objectives.js') }}?v=05342" defer></script>
 <script src="{{ url_for('static', path='/js/assignment_dialog.js') }}?v=05342" defer></script>
-<script src="{{ url_for('static', path='/js/learning.js') }}?v=05344" defer></script>
+<script src="{{ url_for('static', path='/js/evaluation.js') }}?v=05363" defer></script>
+<script src="{{ url_for('static', path='/js/learning.js') }}?v=053642" defer></script>
 {% endblock %}

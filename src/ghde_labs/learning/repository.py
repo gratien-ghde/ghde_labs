@@ -338,6 +338,30 @@ class SQLiteLearningStore:
                 ORDER BY a.exercise_id,a.number,f.created_at,f.id""", (session_id,)).fetchall()
             return [dict(row) for row in rows]
 
+    def dashboard_artifacts(self, group_id, lab_id, session_id=None, page=1, page_size=50):
+        """One read-only, scoped page of stored metadata; never reads artifact bytes."""
+        if type(page) is not int or page < 1 or type(page_size) is not int or not 1 <= page_size <= 100:
+            raise ValidationError('Invalid artifact page')
+        where = 'WHERE s.group_id=? AND s.lab_id=?'
+        args = [group_id, lab_id]
+        if session_id is not None:
+            where += ' AND s.id=?'
+            args.append(session_id)
+        joins = """FROM learning_artifacts f JOIN learning_attempts a ON a.id=f.attempt_id
+                   JOIN sessions s ON s.id=a.session_id JOIN participants p ON p.id=s.participant_id """
+        with self.connect() as db, db:
+            db.execute('BEGIN')
+            total = db.execute('SELECT COUNT(*) '+joins+where, args).fetchone()[0]
+            pages = max(1, (total + page_size - 1) // page_size)
+            page = min(page, pages)
+            rows = db.execute("""SELECT f.id,f.name,f.kind,f.label,f.source,f.created_at,f.size_bytes,
+                    a.session_id,a.exercise_id,a.number AS attempt_number,s.participant_id,p.display_name,
+                    EXISTS(SELECT 1 FROM withdrawn_lab_assignments w WHERE w.session_id=s.id) AS withdrawn
+                """+joins+where+" ORDER BY f.created_at DESC,f.id DESC LIMIT ? OFFSET ?",
+                [*args,page_size,(page-1)*page_size]).fetchall()
+            return {'artifacts':[dict(row) for row in rows], 'total':total,
+                    'page':page,'page_size':page_size,'pages':pages}
+
     def get_artifact(self, artifact_id):
         with self.connect() as db:
             row = db.execute('''SELECT id,name,kind,media_type,sha256,size_bytes,source_bytes,entry_count

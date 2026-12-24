@@ -6,8 +6,14 @@ flowchart TD
   C --> E[Événements et artefacts]
   E --> F[Learning formateur export]
   E --> P[Portail participant]
-  D --> L[Lecture directe Juice Shop]
+  D --> L[Lecture directe non notée]
   R --> L
   L --> P
-  A --> S[Assessment manuel CLI]
-  E -. futur .-> V[Évaluateurs / publication / Moodle]
+  A --> S[Assessment CLI historique]
+  E --> V[EvaluationEngine adaptateur Juice Shop]
+  Y[evaluation.yaml règles catalogue et affectation] --> V
+  R --> V
+  V --> N[Résultat figé points et pourcentage]
+  N --> B[Validation puis publication feedback]
+  B --> P
+  B -. futur .-> W[Moodle optionnel]

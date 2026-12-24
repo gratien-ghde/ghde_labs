@@ -120,6 +120,11 @@ Le dashboard écoute uniquement sur loopback. Les routes /api/v1 sont internes �
 | POST | `/api/v1/learning/progress/export` | `export_progress` |
 | GET | `/api/v1/learning/sessions/{session_id}/artifacts/{artifact_id}/download` | `artifact` |
 | POST | `/api/v1/learning/export` | `export` |
+| POST | `/api/v1/learning/archive/export` | ZIP technique V1 restaurable (sessions sélectionnées) |
+| POST | `/api/v1/learning/archive/pedagogical/export` | ZIP lisible hors ligne, privé formateur ; corps group_id, lab_id, session_ids, contents (workspace, resources, corrections, evaluations, artifacts) ; même origine ; non restaurable |
+| POST | `/api/v1/learning/archive/evaluations/export` | JSON de toutes les évaluations des sessions sélectionnées, avec contexte, critères, preuves référencées et transitions ; non restaurable |
+| POST | `/api/v1/learning/groups/{group_id}/labs/{lab_id}/archive/import` | Restauration same-origin, corps application/zip, identités existantes |
+| POST | `/api/v1/learning/sessions/{session_id}/artifacts/{artifact_id}/delete` | Suppression confirmée, preuve d’évaluation protégée |
 | POST | `/api/v1/learning/collect` | `collect` |
 | POST | `/api/v1/learning/workspaces/collect` | `collect_workspaces` |
 | POST | `/api/v1/learning/workspaces/export` | `export_workspaces` |
@@ -138,6 +143,24 @@ Le dashboard écoute uniquement sur loopback. Les routes /api/v1 sont internes �
 | POST | `/api/v1/messages/groups/{group_id}/settings` | `configure` |
 | POST | `/api/v1/messages/groups/{group_id}/send` | `send` |
 | POST | `/api/v1/messages/groups/{group_id}/read` | `read` |
+
+### routes/evaluation.py
+
+Routes privées du dashboard, sous le préfixe `/api/v1/evaluation`. Les mutations utilisent la protection same-origin existante et le jeton de version des règles ; Le serveur calcule le résultat ; pour la grille manuelle le formateur transmet uniquement les points par critère, commentaires et références de preuves.
+
+| Méthode | Route relative au préfixe | Rôle |
+|---|---|---|
+| GET / POST | `/labs/{lab_id}?evaluation_id=...` | Règles par instance, première instance par défaut (compatibilité V1) |
+| GET | `/labs/{lab_id}/instances` | Instances déclarées et règles |
+| GET / POST | `/sessions/{session_id}/selection` | Lecture et mise à jour des instances affectées, jeton de version |
+| GET / POST | `/sessions/{session_id}/configuration?evaluation_id=...` | Règles effectives / surcharge de l’affectation |
+| GET | `/groups/{group_id}/labs/{lab_id}` | Synthèses par instance avec dernier brouillon et publication |
+| POST | `/evaluate` | Déclenchement asynchrone automatique, cibles explicites |
+| GET / POST | `/sessions/{session_id}/manual-results?evaluation_id=...` | Grille, brouillon et choix de preuves / nouvelle révision manuelle (jeton de contexte et ID du dernier résultat attendus) |
+| GET | `/sessions/{session_id}/results?offset=0` | Historique paginé |
+| GET | `/sessions/{session_id}/results/{result_id}` | Détail et preuve de résultat |
+| POST | `/sessions/{session_id}/results/{result_id}/validate` | Validation et feedback |
+| POST | `/sessions/{session_id}/results/{result_id}/publish` | Publication explicitement confirmée |
 
 ### routes/participant_access.py
 
@@ -175,6 +198,7 @@ Le dashboard écoute uniquement sur loopback. Les routes /api/v1 sont internes �
 | POST | `/participant/api/launch` | `legacy_launch` |
 | POST | `/participant/api/logout` | `legacy_logout` |
 | GET | `/participant/s/{session_id}/api/session` | `session` |
+| GET | `/participant/s/{session_id}/api/evaluation` | Dernier résultat publié par instance, historique publié paginé (`offset`, 50 résultats) et feedback de la seule session autorisée (aucun brouillon) |
 | GET | `/participant/s/{session_id}/api/progress` | `progress` (observation persistée) |
 | POST | `/participant/s/{session_id}/api/progress/refresh` | `refresh_progress` (lecture directe, action participant-progress-refresh, objet JSON vide) |
 | GET | `/participant/s/{session_id}/api/chat` | `chat_conversations` |
@@ -197,3 +221,9 @@ Le dashboard écoute uniquement sur loopback. Les routes /api/v1 sont internes �
 ## 3. Conventions
 
 Les opérations longues répondent généralement 202 et le dashboard interroge /api/v1/operations et les logs. Les actions et erreurs sont validées dans les services. Le préfixe scoped /participant/s/{session_id} correspond à la session autorisée par le cookie ; une substitution de UUID ne confère pas d’accès. Les routes gateway sont dépendantes de l’origine applicative. Pour les appels et payloads exacts, lire les handlers listés, application/ et les tests.
+
+
+### Demandes d'évaluation (05.3.6.3)
+
+- Portail individuel : GET/POST `/participant/s/{session_id}/api/evaluation-requests`, POST `.../evaluation-requests/{request_id}/cancel`. Le serveur détermine la session à partir de la route et du cookie associé ; action JSON de même origine exigée.
+- Dashboard privé : GET `/api/v1/evaluation/requests` (filtre facultatif `session_id`), GET `.../requests/summary` (compteur ouvert), POST `.../requests/{session_id}/{request_id}/{review|complete|cancel}`. Motif obligatoire à l’annulation ; validation d’une publication récente lors de complete. GET manual-results accepte le request_id facultatif pour réinclure l’artefact joint dans la grille.
