@@ -680,6 +680,26 @@ class EvaluationEngine:
             'publication_kind':publication_kind(record),'provisional':interim,'evaluator_kind':cfg['evaluator'],
             'criteria':[{**{k:c[k] for k in ('title','state','earned_points','max_points','excluded')}, **({'comment':c['comment']} if cfg['evaluator']=='manual_rubric' else {})} for c in result['criteria']]}
 
+    def participant_data_contracts(self,sid):
+        """Internal read-only export dispatch; never expose trainer rules or tokens."""
+        with self.store.transaction() as db:
+            row=self.store.session(db,sid)
+            manifests,_=self.catalog.definitions(row['lab_id'])
+            result={}
+            if self.store.withdrawn(db,sid):return result
+            for manifest in manifests:
+                if not self._selection(db,row,manifest)['enabled']:continue
+                try:
+                    ctx,_,_=self._context(db,row,manifest)
+                except (ValueError,OSError):continue
+                evaluator=adapter(manifest['evaluation']['evaluator'])
+                capability=evaluator.workspace
+                result[manifest['evaluation']['id']]={
+                    'kind':capability.collection_kind,'format':capability.collection_format,
+                    'reader':getattr(evaluator,'participant_data_reader',None),
+                    'token':ctx['token']}
+            return result
+
     def participant(self,row,offset=0):
         # Published results only; never include host IDs, evidence, rules or drafts.
         if type(offset) is not int or not 0<=offset<=1000000:

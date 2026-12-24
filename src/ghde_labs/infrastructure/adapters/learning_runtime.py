@@ -224,9 +224,7 @@ class DockerCollectorRuntime:
             except ValidationError:
                 if created:raise
 
-    def capture(self, session, spec, staging):
-        if spec.get('type') == 'webgoat-snapshot':
-            raise ValidationError('WebGoat progress collection is disabled')
+    def _owned_container(self, session, service):
         if session.backend != 'docker':
             raise ValidationError('No collector adapter for this runtime')
         lab = self.catalog.get(session.lab_id)
@@ -237,7 +235,6 @@ class DockerCollectorRuntime:
         digest, services = backend.validate(session)
         if details.get('project') != project_name(session) or details.get('config_sha256') != digest:
             raise ValidationError('Runtime configuration mismatch; inspect/reprovision before collection')
-        service = spec['service']
         if service not in services:
             raise ValidationError('Collector service not declared in the deployed lab')
         cwd = lab.compose_file.parent
@@ -257,27 +254,71 @@ class DockerCollectorRuntime:
             raise ValidationError('Collector container ownership mismatch')
         if state not in ('running', 'exited') or (session.state == SessionState.RUNNING) != (state == 'running'):
             raise ValidationError('Live container state differs from the recorded session')
+        return lab, backend, cwd, cid, info, state
+
+    def _editor_endpoint(self, session, context):
+        lab, backend, cwd, cid, info, state=context
+        if state!='running' or not any(a.service=='workstation' and a.port==7682 and a.type=='editor' for a in lab.access):
+            raise ValidationError('A running owned workstation editor is required')
+        self._local_daemon(backend,cwd)
+        ports=((info.get('NetworkSettings') or {}).get('Ports') or {}).get('7682/tcp') or []
+        if len(ports)!=1 or ports[0].get('HostIp')!='127.0.0.1' or not str(ports[0].get('HostPort','')).isdigit():
+            raise ValidationError('A private loopback editor endpoint is required')
+        port=int(ports[0]['HostPort'])
+        if not 1<=port<=65535:raise ValidationError('Invalid editor port')
+        def recheck():
+            live=self._inspect(backend,cid,cwd)
+            if (live.get('Id')!=cid or (live.get('State') or {}).get('Status')!='running' or
+                    (((live.get('NetworkSettings') or {}).get('Ports') or {}).get('7682/tcp') or [])!=ports):
+                raise ValidationError('Editor endpoint changed during transfer')
+        return port,recheck
+
+    def workspace_transfer(self, session, operation, staging, source=None, confirmation=None, authorize=lambda:None):
+        from .workspace_transfer_runtime import transfer
+        from ...application.workspace_transfer import TransferRejected
+        try:
+            context=self._owned_container(session,'workstation')
+            port,recheck=self._editor_endpoint(session,context)
+            recheck()
+        except (ValidationError,OSError) as exc:
+            # Fixed diagnostic categories; do not expose runtime addresses or IDs.
+            messages={
+                'Runtime configuration mismatch; inspect/reprovision before collection':
+                    'Configuration Docker différente de celle enregistrée pour cette session. Vérifiez la session dans le Dashboard sans la réinitialiser.',
+                'Expected exactly one owned container for collector service':
+                    'Impossible de retrouver un unique conteneur workstation pour cette session.',
+                'Live container state differs from the recorded session':
+                    'État du conteneur différent de celui enregistré. Actualisez son état dans le Dashboard.',
+                'A private loopback editor endpoint is required':
+                    'Le port local de l’éditeur workstation n’est pas disponible ou conforme.',
+                'HTTP collector requires a local Docker socket; remote Docker needs a separate adapter':
+                    'Le transfert nécessite un moteur Docker local.'
+            }
+            raise TransferRejected(messages.get(str(exc),'Poste de travail non disponible ou accès local non vérifié. Vérifiez son état dans le Dashboard.')) from exc
+        authorize()
+        result=transfer(self.client_factory,port,operation,staging,source,confirmation)
+        try:recheck()
+        except (ValidationError,OSError) as exc:
+            raise TransferRejected('Le poste de travail a changé pendant le transfert. Vérifiez son état avant de réessayer.') from exc
+        return result
+
+    def capture(self, session, spec, staging):
+        if spec.get('type') == 'webgoat-snapshot':
+            raise ValidationError('WebGoat progress collection is disabled')
+        lab, backend, cwd, cid, info, state = self._owned_container(session, spec['service'])
+        service=spec['service']
         kind = spec['type']
         timeout = spec.get('timeout_seconds', 30)
         data = staging / 'data'
         data.mkdir()
         metadata = {'service': service, 'container_id': cid, 'format': spec.get('format'), 'type': kind}
         if kind=='deliverables':
-            if service!='workstation' or state!='running' or not any(
-                    a.service=='workstation' and a.port==7682 and a.type=='editor' for a in lab.access):
-                raise ValidationError('Deliverable collection requires a running owned workstation editor')
-            self._local_daemon(backend,cwd)
-            ports=((info.get('NetworkSettings') or {}).get('Ports') or {}).get('7682/tcp') or []
-            if len(ports)!=1 or ports[0].get('HostIp')!='127.0.0.1' or not str(ports[0].get('HostPort','')).isdigit():
-                raise ValidationError('Deliverables require a private loopback editor endpoint')
-            port=int(ports[0]['HostPort'])
-            if not 1<=port<=65535:raise ValidationError('Invalid editor port')
+            if service!='workstation':
+                raise ValidationError('Deliverable collection requires the workstation editor')
+            port,recheck=self._editor_endpoint(session,(lab,backend,cwd,cid,info,state))
             from .deliverables_runtime import capture_editor_deliverables
             capture=capture_editor_deliverables(self.client_factory,port,spec['targets'],data)
-            live=self._inspect(backend,cid,cwd)
-            if (live.get('Id')!=cid or (live.get('State') or {}).get('Status')!='running' or
-                    (((live.get('NetworkSettings') or {}).get('Ports') or {}).get('7682/tcp') or [])!=ports):
-                raise ValidationError('Editor endpoint changed during deliverable collection')
+            recheck()
             return Capture(capture.files,{**metadata,**capture.metadata})
         if kind in ('file', 'directory'):
             archive, errors = staging / 'evidence.tar', staging / 'docker.stderr'

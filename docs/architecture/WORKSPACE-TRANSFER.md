@@ -1,0 +1,41 @@
+# Sprints 05.4.2.3 / 05.4.2.3.1 / 05.4.2.3.2 / 05.4.2.3.3 — Transferts de fichiers participant
+
+## Responsabilités et frontières
+
+Le portail appelle les routes participant scellées à la session (cookie individuel, autorisation et origine/action). `WorkspaceTransfer` orchestre, sans connaître l'éditeur HTTP, Docker ou le moteur de notation. Le runtime vérifie le lab/version, le projet et conteneur Compose, l'état et la liaison locale existante. L'éditeur s'exécute avec l'utilisateur student ; il utilise les primitives existantes de parcours sans liens, téléchargement ZIP et verrou local. Les routes portail ne prennent jamais de chemin hôte, port, URL ni service arbitraire en entrée.
+
+| Opération | Périmètre | Effet |
+|---|---|---|
+| Workspace | Racine fixe /home/student/workspace | ZIP en lecture seule |
+| Ressources | Racine fixe /opt/ressources, sous l'identité student | ZIP en lecture seule |
+| Analyse ZIP | Archive temporaire privée, inventaire courant | Aucun fichier du workspace modifié |
+| Restauration | Même archive + empreintes de l'aperçu, révision du workspace | Remplacement complet, après confirmation |
+| Données d’évaluation | Contrat de format/lecteur et affectation de l’évaluateur ; activités pour les livrables | JSON d’observation ou ZIP des fichiers disponibles, ni note ni tentative |
+
+La lecture des activités résout les surcharges du Dashboard comme pour la collecte formateur. Les livrables manquants sont ignorés pour cet export participant (aucune altération du caractère obligatoire lors de la vraie évaluation). S'il n'y a rien à télécharger, l'export échoue. Les archives temporaires ne sont pas des artefacts pédagogiques. Les règles de publication, les historiques, les politiques et les notes ne sont pas touchés.
+
+## Export générique de données d’évaluation
+
+L'API participant expose une liste de capacités minimales (ID de l’évaluation attribuée, format). Les contrats internes du moteur indiquent format, type de collecte, lecteur déclaré et jeton de contexte, jamais transmis au navigateur. L'action unique `/api/evaluation/{evaluation_id}/data` recalcule ces capacités côté serveur. Le type observation est distribué à un lecteur enregistré ; le lecteur Juice Shop réutilise la progression participant et sérialise lui-même les champs autorisés. Le type livrables utilise la collecte de fichiers existante limitée aux activités effectives. Le moteur de notation, l'archive des preuves formateur et les politiques ne sont pas impliqués. Le lecteur d'observation possède son propre verrou ; l'orchestrateur ne le prend pas une seconde fois. L'affectation, la configuration et l'autorisation sont revérifiées avant de produire le téléchargement. La route historique `/deliverables` reste compatible mais vérifie également l'affectation.
+
+## Restauration
+
+Le poste de travail accepte uniquement un ZIP standard (sans ZIP64 ni multi-disque, méthode STORE ou DEFLATE uniquement) contenant directement les fichiers et dossiers ou, historiquement, la racine explicite workspace/ seule. Le préfixe workspace/ est réservé pour éviter une normalisation ambiguë ; une archive mélangeant les deux formats est rejetée. Les archives imbriquées sont de simples fichiers, jamais décompressés récursivement. Le portail exporte normalement le contenu direct à partir du snapshot validé, sans modifier le format interne utilisé par le Dashboard et l’éditeur. Si le contenu comporte lui-même un dossier ou fichier de premier niveau nommé workspace (insensible à la casse), le portail conserve le wrapper historique pour garantir un aller-retour exact. Avant l’envoi du ZIP, le runtime vérifie par une lecture HTTP bornée le contrat archive_api_version 2 sur l’éditeur local déjà authentifié et associé à la session. Une ancienne workstation est refusée sans upload. Validation du répertoire central, noms portables à tous niveaux, unicité, cohérence fichiers/dossiers, refus des liens et fichiers spéciaux, limites sur nombre/taille et taille réellement lue, CRC des fichiers et espace de stockage. La validation complète est réalisée dans un répertoire temporaire extérieur au workspace. Les dossiers standards sont créés s'ils manquent. Les permissions/UID du ZIP ne sont pas appliqués. L'inventaire du workspace actuel combine identité de la racine, chemins et empreintes de contenu. Le commit reçoit de nouveau l'archive et compare les deux empreintes avec le dernier inventaire, puis effectue un échange atomique des deux répertoires sur le même filesystem ; aucun fallback destructif. En cas d'échec avant l'échange, le workspace initial demeure en place. Le participant doit sauvegarder son ancien workspace et fermer les processus qui y écrivent. Le verrou de l'éditeur n'arrête pas les écritures directes du terminal ; la vérification de révision ne constitue pas un snapshot transactionnel de processus externes. Le succès d'un transfert n'est pas une garantie de sauvegarde d'un environnement complet.
+
+## Capacités et limites
+
+- 100 Mio de contenu, 10 000 entrées, 116 Mio de ZIP transféré ; au plus deux transferts portail simultanés par processus. Délais bornés et fichiers temporaires nettoyés. La sérialisation des opérations runtime réutilise le verrou de cycle de vie existant avec attente bornée lors de sa seule acquisition. Le portail prévalide la structure du ZIP et expose des diagnostics fixes, sans répéter une restauration déjà engagée ni relâcher la validation de l’éditeur.
+- L’export échoue sans fournir de ZIP partiel si une ressource est illisible. Les ressources sont uniquement celles montées sous la racine prévue et lisibles par student. La configuration existante ne fournit pas de ACL fichier par fichier supplémentaire. Pour différencier les ressources par participant, les montages/droits effectifs doivent être configurés en conséquence.
+- Aucun accès aux corrigés privés. Les copies explicitement publiées dans exchange/ restent les fichiers du participant.
+- Aucun import de ressources, pas de décompression sur un chemin choisi par le client, pas de restauration des permissions, pas de script exécuté. Les formats de fichiers du workspace restent libres ; aucun antivirus intégré.
+- Les transferts de fichiers fonctionnent avec le backend Docker local et un workstation en cours d'exécution ; un lecteur d’observations peut retourner une observation enregistrée valide si le lab est arrêté ; un futur backend distant doit fournir un adapter de transfert compatible. Pas de nouvelle politique commerciale ni intégration Moodle.
+- Un contrôle d'accès est fait avant et après les opérations et avant l'envoi au runtime ; une révocation pendant une restauration déjà engagée ne garantit pas l'annulation d'une opération en cours. Contrôler le contenu à la suite d'une erreur de transport.
+- La recette doit couvrir le vrai conteneur Linux, les permissions, les limites et la concurrence avant exposition commerciale. Les tests automatisés incluent un vrai serveur HTTP éditeur local isolé avec deux workspaces, sans Docker.
+
+La structure préserve la séparation application/infrastructure/transport. Les limites proposées sont celles du mécanisme de transfert de l'éditeur actuel ; elles pourront devenir configurables avec une politique de quotas indépendante.
+
+## Compatibilité OverlayFS (05.4.2.3.3)
+
+Le diagnostic Docker Desktop a confirmé EXDEV sur l’échange atomique du workspace hérité des couches de l’image, alors que le même échange sur un dossier créé au runtime fonctionne. Les Dockerfiles ne distribuent donc plus de workspace précréé. La recette offline retire le dossier éventuel de l’image de base pendant le build (pas dans un conteneur participant en fonctionnement). L’entrypoint crée les quatre dossiers en tant que student au démarrage et ne réinitialise jamais le workspace lors d’un restart.
+
+Le commit reste un échange atomique ; EXDEV ou l’absence de prise en charge donnent un refus explicite sans suppression des données courantes. Le test de recette d’image `scripts/check-workstation-restore.py` doit être exécuté exclusivement dans un conteneur jetable, avant le redéploiement. Cette correction ne rend pas le workspace persistant au-delà de la recréation du conteneur : la persistance et la migration contrôlée restent à traiter séparément.

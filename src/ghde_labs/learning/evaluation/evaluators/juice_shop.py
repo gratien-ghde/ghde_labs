@@ -16,6 +16,7 @@ class JuiceShopEvaluator:
     allows_interim_publication = True
     # Workflow declaration only; no self-service dispatch is enabled in 05.4.2.
     supports_automatic_policy = True
+    participant_data_reader = 'juice-shop'
     workspace = WorkspaceCapabilities('automatic','automatic_draft','difficulty_weights','assignment','observation','json')
 
     def describe_content(self, db, config, plan):

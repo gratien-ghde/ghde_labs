@@ -152,3 +152,15 @@ class OfflineRecipeTests(unittest.TestCase):
         self.assertIn('USER student',df)
         self.assertNotIn('apt-get',df)
         self.assertNotIn('pip install',df)
+
+
+    def test_workspace_is_created_at_runtime_not_baked_into_image(self):
+        images=Path(__file__).resolve().parents[2]/'images/terminal'
+        normal=(images/'Dockerfile').read_text()
+        offline=(images/'Dockerfile.offline').read_text()
+        entrypoint=(images/'entrypoint.sh').read_text()
+        self.assertNotIn('mkdir -p /home/student/workspace',normal)
+        self.assertNotIn('chown -R student:student /home/student/workspace',normal)
+        self.assertIn('RUN rm -rf /home/student/workspace',offline)
+        self.assertIn('mkdir -p "$WORKSPACE/exercises"',entrypoint)
+        self.assertNotIn('rm -rf',entrypoint)

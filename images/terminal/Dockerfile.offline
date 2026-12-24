@@ -3,6 +3,9 @@
 ARG BASE_IMAGE=ghde-terminal:0.2.1-dev
 FROM ${BASE_IMAGE}
 USER root
+# Remove the baked workspace inherited from older base images. This only
+# modifies the new image, never an existing participant container.
+RUN rm -rf /home/student/workspace
 RUN command -v python3 && command -v ttyd && command -v vim && command -v nano && command -v tree \
     && rm -rf /opt/ghde/editor
 COPY editor/ /opt/ghde/editor/

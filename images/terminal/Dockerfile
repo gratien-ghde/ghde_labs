@@ -7,16 +7,11 @@ RUN apt-get update \
       python3 python3-pip git openssl ttyd vim nano tree \
  && rm -rf /var/lib/apt/lists/*
 
+# Workspace must be created by the entrypoint in the writable container layer.
 RUN useradd -m -s /bin/bash student \
- && mkdir -p /home/student/workspace \
-      /home/student/workspace/exercises \
-      /home/student/workspace/projects \
-      /home/student/workspace/exchange \
-      /home/student/workspace/livrable \
-      /opt/ghde \
+ && mkdir -p /opt/ghde \
       /opt/ressources \
       /opt/correction \
- && chown -R student:student /home/student/workspace \
  && chown root:root /opt/ghde /opt/ressources /opt/correction \
  && chmod 0755 /opt/ghde /opt/ressources /opt/correction \
  && printf '\n# GHDE participant banner\nif [[ $- == *i* ]] && [[ -n "${GHDE_PARTICIPANT_NAME:-}" ]]; then\n  echo ""\n  echo "============================================================"\n  echo " GHDE Cyber Lab - ${GHDE_PARTICIPANT_NAME}"\n  echo "============================================================"\nfi\n' >> /home/student/.bashrc \

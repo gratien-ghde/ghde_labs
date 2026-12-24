@@ -50,7 +50,7 @@ def utc_now():
 
 
 class ParticipantAccess:
-    def __init__(self, adapter: AccessPort, sessions, clock=utc_now, deployment=None, progress_reader=None, messaging=None, progress_refresher=None, evaluation_reader=None, composite_reader=None, evaluation_requests=None, activity_reader=None):
+    def __init__(self, adapter: AccessPort, sessions, clock=utc_now, deployment=None, progress_reader=None, messaging=None, progress_refresher=None, evaluation_reader=None, composite_reader=None, evaluation_requests=None, activity_reader=None, workspace_transfer=None):
         self.adapter, self.sessions, self.clock = adapter, sessions, clock
         self.progress_reader = progress_reader
         self.progress_refresher = progress_refresher
@@ -59,6 +59,7 @@ class ParticipantAccess:
         self.messaging = messaging
         self.evaluation_requests = evaluation_requests
         self.activity_reader = activity_reader
+        self.workspace_transfer = workspace_transfer
         from ..deployment import Deployment
         self.deployment = deployment or Deployment()
 
@@ -218,10 +219,33 @@ class ParticipantAccess:
             raise AccessDenied('Participant session mismatch')
         result=((self.evaluation_reader(row,offset) if offset else self.evaluation_reader(row)) if self.evaluation_reader else
                 {'session_id':expected_session_id,'published':None,'history':[],'has_more':False})
+        if self.workspace_transfer is not None:
+            try:
+                options=self.workspace_transfer.evaluation_data_options(expected_session_id)
+                result={**result,'evaluation_data_exports':options,
+                        'deliverable_evaluations':[o['evaluation_id'] for o in options if o['format']=='zip']}
+            except (ValueError,OSError,KeyError,TypeError,sqlite3.Error):
+                result={**result,'evaluation_data_exports':[],'deliverable_evaluations':[]}
         current=self.adapter.authenticate(hashed,self.clock())
         if current['session_id']!=expected_session_id:
             raise AccessDenied('Participant session changed')
         return result
+ 
+    def transfer_authorize(self, token, expected_session_id):
+        session_scope(expected_session_id)
+        row=self.adapter.authenticate(digest(token),self.clock())
+        if row['session_id']!=expected_session_id:
+            raise AccessDenied('Participant session mismatch')
+        return row
+
+    def transfer(self, token, expected_session_id, operation, **kwargs):
+        def authorize():
+            return self.transfer_authorize(token,expected_session_id)
+        authorize()
+        if self.workspace_transfer is None:
+            raise ValueError('Workspace transfer not configured')
+        return self.workspace_transfer.execute(expected_session_id,operation,authorize,**kwargs)
+
 
     def review_requests(self, token, expected_session_id, operation='list', data=None, request_id=None):
         session_scope(expected_session_id)

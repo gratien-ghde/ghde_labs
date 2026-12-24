@@ -119,10 +119,10 @@ class ParticipantProgressTests(unittest.TestCase):
         self.setup_portal();self.activate('p1')
         page=self.portal.get(f'/participant/s/{self.s["p1"]}/')
         self.assertIn('Ma progression',page.text)
-        self.assertIn('portal.js?v=05.4.2.2.1',page.text)
+        self.assertIn('portal.js?v=05.4.2.3.1',page.text)
         self.assertIn('review_requests.js?v=05.3.6.3',page.text)
         self.assertIn('participant-review-requests',page.text)
-        self.assertIn('portal.css?v=05.4.2.2.1',page.text)
+        self.assertIn('portal.css?v=05.4.2.3',page.text)
         self.assertIn('progress-refresh',page.text)
         self.assertEqual(self.request('p1').headers['cache-control'],'no-store')
 
@@ -136,7 +136,8 @@ class ParticipantProgressTests(unittest.TestCase):
         for key, label, heading in (('pathway','Parcours','pathway-heading'),
                                     ('applications','Applications','applications-heading'),
                                     ('progress','Progression','progress-heading'),
-                                    ('grades','Évaluation','evaluation-heading')):
+                                    ('grades','Évaluation','evaluation-heading'),
+                                    ('files','Mes fichiers','files-heading')):
             button=html.split(f'data-participant-view="{key}" aria-controls="view-{key}">',1)[1].split('</button>',1)[0]
             self.assertIn(f'<span>{label}</span>',button)
             self.assertIn('<svg class="nav-icon"',button)
@@ -144,6 +145,8 @@ class ParticipantProgressTests(unittest.TestCase):
             self.assertIn(f'id="view-{key}" class="participant-view" aria-labelledby="{heading}" hidden',html)
         self.assertLess(html.index('id="view-grades"'),html.index('id="participant-review-requests"'))
         self.assertIn('Mes applications',html)
+        self.assertIn('transfers.js?v=05.4.2.3.1',html)
+        self.assertIn('id="workspace-restore"',html)
         self.assertIn('Mon évaluation',html)
         self.assertNotIn('Mes notes',html)
         self.assertLess(html.index('id="session-state"'),html.index('</header>'))
@@ -156,7 +159,7 @@ class ParticipantProgressTests(unittest.TestCase):
         self.assertIn('id="session" hidden',html)
         self.assertIn('navigation.js?v=05.4.2.2',html)
         self.assertEqual(self.portal.get('/participant/static/navigation.js').status_code,200)
-        css=self.portal.get('/participant/static/portal.css?v=05.4.2.2.1').text
+        css=self.portal.get('/participant/static/portal.css?v=05.4.2.3').text
         self.assertIn('position: sticky',css)
         self.assertIn('.nav-icon',css)
         self.assertIn('.portal-content.is-connected',css)
@@ -238,6 +241,19 @@ class ParticipantProgressTests(unittest.TestCase):
             self.assertEqual(self.learning.list_attempts(self.s[person]),[])
             self.assertEqual(self.learning.repository.session_artifacts(self.s[person]),[])
             self.assertEqual(self.request(person).json()['status'],'not_collected')
+
+    def test_evaluation_download_uses_valid_stored_observation_when_stopped(self):
+        self.configure('p1','first')
+        self.collect(appsec.JUICE,'p1')
+        self.setup_portal();self.activate('p1')
+        self.learning.sessions.update_session(self.s['p1'],SessionState.STOPPED,{})
+        with patch.object(self.access.progress_refresher,'runtime_factory',side_effect=AssertionError('No live runtime while stopped')):
+            r=self.portal.post(self.path('p1','evaluation/appsec-evaluation/data'),json={},
+                    headers={'Origin':PORTAL,'X-GHDE-Action':'participant-evaluation-data-export'})
+        self.assertEqual(r.status_code,200,r.text)
+        self.assertEqual(r.json()['source'],'stored')
+        self.assertEqual([c['key'] for c in r.json()['challenges']],['first'])
+        self.assertEqual(len(self.learning.list_attempts(self.s['p1'])),1)
 
     def test_live_refresh_preserves_teacher_snapshot(self):
         self.configure('p1','first')

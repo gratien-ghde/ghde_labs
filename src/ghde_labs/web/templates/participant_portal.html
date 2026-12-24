@@ -4,14 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GHDE-Labs · Espace participant</title>
-  <link rel="stylesheet" href="/participant/static/portal.css?v=05.4.2.2.1">
+  <link rel="stylesheet" href="/participant/static/portal.css?v=05.4.2.3">
   <link rel="stylesheet" href="/participant/static/chat.css?v=05.3.4.8">
   <script src="/participant/static/chat.js?v=05.3.4.7" defer></script>
   <script src="/participant/static/participant_chat.js?v=05.3.4.7" defer></script>
   <script src="/participant/static/review_requests.js?v=05.3.6.3" defer></script>
   <script src="/participant/static/activities.js?v=05.4.1" defer></script>
   <script src="/participant/static/navigation.js?v=05.4.2.2" defer></script>
-  <script src="/participant/static/portal.js?v=05.4.2.2.1" defer></script>
+  <script src="/participant/static/transfers.js?v=05.4.2.3.1" defer></script>
+  <script src="/participant/static/portal.js?v=05.4.2.3.1" defer></script>
 </head>
 <body>
   <header>
@@ -39,6 +40,10 @@
         <button type="button" data-participant-view="grades" aria-controls="view-grades">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1" fill="var(--surface)"/><path d="m9 13 2 2 4-4"/></svg>
           <span>Évaluation</span>
+        </button>
+        <button type="button" data-participant-view="files" aria-controls="view-files">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 7V5a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7zM8 14h8m-4-4v8"/></svg>
+          <span>Mes fichiers</span>
         </button>
       </nav>
     </aside>
@@ -98,6 +103,35 @@
             <div class="progress-heading"><h2 id="review-requests-heading">Demandes d’évaluation</h2><button id="review-requests-refresh" type="button">Actualiser</button></div>
             <p id="review-requests-status" class="muted" role="status" aria-live="polite"></p>
             <div id="review-requests-content"></div>
+          </section>
+        </section>
+        <section id="view-files" class="participant-view" aria-labelledby="files-heading" hidden>
+          <h2 id="files-heading">Mes fichiers</h2>
+          <p id="transfer-status" role="status" aria-live="polite"></p>
+          <section class="panel file-transfer-panel" aria-labelledby="workspace-export-heading">
+            <h3 id="workspace-export-heading">Exporter mon workspace</h3>
+            <p class="muted">Télécharger les fichiers et dossiers de votre espace de travail : exercices, projets, échanges et livrables.</p>
+            <button id="workspace-export" type="button">Télécharger le workspace (.zip)</button>
+          </section>
+          <section class="panel file-transfer-panel" aria-labelledby="workspace-import-heading">
+            <h3 id="workspace-import-heading">Restaurer mon workspace</h3>
+            <p class="muted">Sélectionnez un ZIP contenant directement les fichiers et dossiers du workspace (ancien format workspace/ également accepté). Fermez l’éditeur et les terminaux avant la restauration. Exportez votre workspace actuel pour conserver une sauvegarde.</p>
+            <label for="workspace-import-file">Archive ZIP (116 Mio maximum ; 100 Mio décompressés)</label>
+            <input type="file" id="workspace-import-file" accept=".zip,application/zip">
+            <button id="workspace-preview" type="button" disabled>Prévisualiser la restauration</button>
+            <p id="workspace-import-status" role="status" aria-live="polite"></p>
+            <div id="workspace-import-preview" class="progress-details" hidden>
+              <h4>Aperçu de la restauration</h4>
+              <p id="workspace-import-summary"></p>
+              <div id="workspace-import-differences"></div>
+              <label class="restore-confirmation"><input type="checkbox" id="workspace-confirm"> Je confirme le remplacement complet de mon workspace, y compris la suppression des fichiers absents du ZIP.</label>
+              <button id="workspace-restore" type="button" disabled>Restaurer le workspace</button>
+            </div>
+          </section>
+          <section class="panel file-transfer-panel" aria-labelledby="resources-export-heading">
+            <h3 id="resources-export-heading">Ressources pédagogiques</h3>
+            <p class="muted">Télécharger les ressources accessibles dans votre laboratoire. Les corrigés réservés au formateur ne sont pas inclus.</p>
+            <button id="resources-export" type="button">Télécharger les ressources (.zip)</button>
           </section>
         </section>
         <p class="muted" id="expiry"></p>

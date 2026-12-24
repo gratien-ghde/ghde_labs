@@ -5,7 +5,7 @@
   const sessionId=scope?scope[1]:null, base=sessionId?location.pathname+'api/':'/participant/api/';
   async function api(path,action,data){const options={cache:'no-store',credentials:'same-origin'};if(action)Object.assign(options,{method:'POST',headers:{'Content-Type':'application/json','X-GHDE-Action':action},body:JSON.stringify(data)});const r=await fetch(base+path,options),v=await r.json();if(!r.ok){const e=Error(v.detail||`HTTP ${r.status}`);e.status=r.status;throw e;}return v;}
   let progressRequest=0,evaluationRequest=0,sessionRequest=0;
-  function signedOut(){sessionRequest++;window.GHDEParticipantNavigation?.disconnect();window.GHDEParticipantActivities?.disconnect();window.GHDEParticipantChat?.disconnect();window.GHDEReviewRequests?.disconnect();progressRequest++;evaluationRequest++;$('participant-evaluation').hidden=true;$('evaluation-results').replaceChildren();$('evaluation-refresh').disabled=false;$('progress-refresh').disabled=false;$('participant-progress').hidden=true;$('progress-results').replaceChildren(); $('session').hidden=true;$('logout').hidden=true;$('session-state').hidden=true;$('session-state').textContent='';$('portal-content').classList.toggle('is-connected',false);$('activation').hidden=false;$('apps').replaceChildren();$('apps-empty').hidden=true;$('assigned-objectives').replaceChildren();$('title').textContent='Votre espace de formation';$('subtitle').textContent='Accès individuel'; }
+  function signedOut(){sessionRequest++;window.GHDEParticipantNavigation?.disconnect();window.GHDEParticipantTransfers?.disconnect();window.GHDEParticipantActivities?.disconnect();window.GHDEParticipantChat?.disconnect();window.GHDEReviewRequests?.disconnect();progressRequest++;evaluationRequest++;$('participant-evaluation').hidden=true;$('evaluation-results').replaceChildren();$('evaluation-refresh').disabled=false;$('progress-refresh').disabled=false;$('participant-progress').hidden=true;$('progress-results').replaceChildren(); $('session').hidden=true;$('logout').hidden=true;$('session-state').hidden=true;$('session-state').textContent='';$('portal-content').classList.toggle('is-connected',false);$('activation').hidden=false;$('apps').replaceChildren();$('apps-empty').hidden=true;$('assigned-objectives').replaceChildren();$('title').textContent='Votre espace de formation';$('subtitle').textContent='Accès individuel'; }
   const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);if(cls)n.className=cls;return n;};
   function card(a){
     const div=node('article',undefined,'app');
@@ -43,22 +43,9 @@
       root.append(node('p','Suivez les consignes de votre formateur pour les activités de ce laboratoire.','muted'));
       return;
     }
-    const selection=config.profile['juice-shop'];
-    const juice=node('div',undefined,'pathway-item');
-    juice.append(node('h3','Juice Shop'));
-    juice.append(node('p',selection.mode==='all'?'Tous les challenges disponibles':selection.mode==='none'?'Non demandé dans ce parcours':selection.keys.length+' challenges demandés','muted'));
-    if(selection.mode==='selected'&&selection.keys.length){
-      const details=node('details',undefined,'pathway-details'),list=node('ul');
-      details.append(node('summary','Objectifs attribués ('+selection.keys.length+')'));
-      for(const key of selection.keys){
-        const name=config.labels?.['juice-shop']?.[key];
-        list.append(node('li',name&&name!==key?name+' ('+key+')':key));
-      }
-      details.append(list);juice.append(details);
-    }
     const goat=node('div',undefined,'pathway-item');
     goat.append(node('h3','WebGoat'),node('p','Leçons pratiques de sécurité applicative. Créez votre propre compte dans WebGoat ; aucun mot de passe à transmettre au formateur.','muted'));
-    root.append(juice,goat);
+    root.append(goat);
   }
   const progressMessages={
     not_collected:'Aucun relevé disponible. Actualisez votre progression lorsque le laboratoire est démarré.',
@@ -165,9 +152,13 @@
       const p=data.published;
       panel.hidden=false;
       renderCompositeGrade(root,data.composite_grade);
+      const exports=new Map((data.evaluation_data_exports||[]).map(o=>[o.evaluation_id,o.format]));
+      function evaluationData(target,id){
+        if(exports.has(id))window.GHDEParticipantTransfers?.attachEvaluationData(target,id,exports.get(id));
+      }
       const pending=(data.assigned_evaluators||[]).filter(a=>!(data.published_evaluations||[]).some(r=>r.evaluation_id===a.evaluation_id));
       function showPending(){for(const a of pending){
-        const card=node('div',undefined,'progress-details');card.append(node('strong',a.title),node('p','En attente d’un résultat publié','muted'));root.append(card);
+        const card=node('div',undefined,'progress-details');card.append(node('strong',a.title),node('p','En attente d’un résultat publié','muted'));evaluationData(card,a.evaluation_id);root.append(card);
       }}
       if(!p){$('evaluation-status').textContent='Aucun résultat publié par le formateur.';showPending();return;}
       const latest=data.published_evaluations||[p],currentKeys=new Set(latest.map(x=>JSON.stringify([x.evaluation_id,x.version,x.published_at])));
@@ -203,11 +194,11 @@
       }
       details.append(list);target.append(details);
       }
-      if(latest.length===1){if(latest[0].assigned===false)root.append(node('p','Évaluateur retiré — résultat historique','muted'));renderResult(latest[0],root);}
+      if(latest.length===1){if(latest[0].assigned===false)root.append(node('p','Évaluateur retiré — résultat historique','muted'));renderResult(latest[0],root);if(latest[0].assigned!==false)evaluationData(root,latest[0].evaluation_id);}
       else for(const entry of latest){
         const card=node('section',undefined,'progress-details');
         card.append(node('h3',entry.title),node('p','Évaluation n° '+entry.version+' · '+new Date(entry.published_at).toLocaleString()+(entry.assigned===false?' · Historique (évaluateur retiré)':''),'muted'));
-        renderResult(entry,card);root.append(card);
+        renderResult(entry,card);if(entry.assigned!==false)evaluationData(card,entry.evaluation_id);root.append(card);
       }
       showPending();
       const older=node('details',undefined,'progress-details');
@@ -248,7 +239,7 @@
       else {root.replaceChildren();panel.hidden=false;$('evaluation-status').textContent='Évaluation momentanément indisponible.';}
     }finally{if(generation===evaluationRequest)refresh.disabled=false;}
   }
-  async function load(){const generation=++sessionRequest;try{const d=await api('session');if(generation!==sessionRequest)return;if(d.session_id!==sessionId)throw Error('La session affichée ne correspond pas à cette invitation.');$('activation').hidden=true;$('session').hidden=false;$('logout').hidden=false;$('title').textContent=`Bienvenue, ${d.display_name}`;$('subtitle').textContent=d.group_name+' · Participant : '+d.participant_id;$('lab').textContent=`${d.lab_id} · ${d.lab_version}`;$('status').textContent=d.availability==='READY'?'Environnement disponible':`Environnement indisponible · ${d.state}`;$('status').classList.toggle('ready',d.availability==='READY');$('session-state').textContent=d.state;$('session-state').classList.toggle('ready',d.availability==='READY');$('session-state').hidden=false;$('portal-content').classList.toggle('is-connected',true);$('expiry').textContent='Accès valable jusqu’au '+new Date(d.expires_at*1000).toLocaleString();assigned(d.appsec);showApplications(d.access);window.GHDEParticipantNavigation?.connect(sessionId);void window.GHDEParticipantActivities?.load(sessionId,api);window.GHDEParticipantChat?.connect(sessionId);window.GHDEReviewRequests?.connect(sessionId,api);$('feedback').textContent='';void loadProgress();void loadEvaluation();}catch(e){if(generation!==sessionRequest)return;signedOut();$('feedback').textContent=e.status===401?'Une invitation valide est nécessaire.':e.message;}}
+  async function load(){const generation=++sessionRequest;try{const d=await api('session');if(generation!==sessionRequest)return;if(d.session_id!==sessionId)throw Error('La session affichée ne correspond pas à cette invitation.');$('activation').hidden=true;$('session').hidden=false;$('logout').hidden=false;$('title').textContent=`Bienvenue, ${d.display_name}`;$('subtitle').textContent=d.group_name+' · Participant : '+d.participant_id;$('lab').textContent=`${d.lab_id} · ${d.lab_version}`;$('status').textContent=d.availability==='READY'?'Environnement disponible':`Environnement indisponible · ${d.state}`;$('status').classList.toggle('ready',d.availability==='READY');$('session-state').textContent=d.state;$('session-state').classList.toggle('ready',d.availability==='READY');$('session-state').hidden=false;$('portal-content').classList.toggle('is-connected',true);$('expiry').textContent='Accès valable jusqu’au '+new Date(d.expires_at*1000).toLocaleString();assigned(d.appsec);showApplications(d.access);window.GHDEParticipantNavigation?.connect(sessionId);window.GHDEParticipantTransfers?.connect(sessionId,d.state==='RUNNING'&&d.access.some(a=>a.type==='editor'),signedOut);void window.GHDEParticipantActivities?.load(sessionId,api);window.GHDEParticipantChat?.connect(sessionId);window.GHDEReviewRequests?.connect(sessionId,api);$('feedback').textContent='';void loadProgress();void loadEvaluation();}catch(e){if(generation!==sessionRequest)return;signedOut();$('feedback').textContent=e.status===401?'Une invitation valide est nécessaire.':e.message;}}
   async function start(){const token=location.hash.slice(1);if(token){history.replaceState(null,'',location.pathname);try{const activated=await api('activate','participant-activate',{token});
     const expected='/participant/s/'+activated.session_id+'/';
     if(activated.path!==expected||!/^\/participant\/s\/[a-f0-9-]{36}\/$/.test(expected)||(sessionId&&activated.session_id!==sessionId))throw Error('Invitation invalide pour cette session.');

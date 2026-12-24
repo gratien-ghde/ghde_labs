@@ -2,6 +2,8 @@
 set -eu
 
 WORKSPACE="${GHDE_WORKSPACE:-/home/student/workspace}"
+# Create the workspace in the writable container layer, not in the image.
+# Never remove or recreate it on restart: participant data must survive stops.
 mkdir -p "$WORKSPACE/exercises" "$WORKSPACE/projects" "$WORKSPACE/exchange" "$WORKSPACE/livrable"
 
 # Both processes run as student. If either fails, fail the workstation rather

@@ -155,6 +155,9 @@ def create_participant_app(access):
         except AccessDenied as exc:
             raise HTTPException(401, 'Invitation or valid access required for this session') from exc
 
+    from .routes.participant_transfer import install_transfer_routes
+    install_transfer_routes(app,access,SCOPED,COOKIE,checked_scope)
+
     def review_request_call(request,session_id,operation='list',data=None,request_id=None):
         checked_scope(session_id)
         try:

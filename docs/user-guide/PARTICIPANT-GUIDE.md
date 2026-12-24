@@ -4,14 +4,15 @@
 
 Le formateur transmet un lien individuel. Rejoindre le réseau de formation indiqué, ouvrir le lien dans le navigateur et attendre l'activation. Ne pas partager le lien. Il n'est utilisable qu'une fois ; le navigateur conserve ensuite l'accès. Si expiré, utilisé dans un autre navigateur ou après déconnexion, demander un renouvellement. Ne pas installer Python, Docker ni terminal local.
 
-Le portail présente l’état de l’environnement dans l’en-tête et les informations de session dans un résumé compact au-dessus du contenu. La barre latérale à gauche reste visible pendant le défilement, y compris sur les petits écrans. Elle donne accès à quatre vues :
+Le portail présente l’état de l’environnement dans l’en-tête et les informations de session dans un résumé compact au-dessus du contenu. La barre latérale à gauche reste visible pendant le défilement, y compris sur les petits écrans. Elle donne accès à cinq vues :
 
 | Onglet | Contenu |
 | --- | --- |
-| Parcours | Activités, objectifs attribués, consignes, ressources et livrables attendus. |
+| Parcours | Activités, consignes, ressources et livrables attendus ; le détail des challenges Juice Shop est dans Progression. |
 | Applications | Terminal, éditeur de fichiers et applications du lab. |
 | Progression | Indicateurs de suivi et détail, distincts des notes. |
-| Évaluation | Notes publiées, note globale, historique et demandes d'évaluation. |
+| Évaluation | Notes publiées, note globale, historique, demandes et téléchargement des données d’évaluation associées. |
+| Mes fichiers | Export du workspace, restauration complète ZIP, export des ressources accessibles. |
 
 Le portail s'ouvre sur Parcours. Changer de vue conserve le contenu et les saisies en cours sans lancer une nouvelle collecte ni modifier les résultats. Le bouton Actualiser relit l'environnement en conservant l'onglet courant ; les boutons d'actualisation des notes et de progression gardent leur fonctionnement. Si NEW/STOPPED ou indisponible, prévenir le formateur. Les applis peuvent s'ouvrir dans d'autres onglets. La messagerie reste accessible depuis chaque vue.
 
@@ -121,3 +122,15 @@ Le formateur peut publier une note provisoire de votre travail même si tous les
 4. Si le formateur publie un résultat partiel, vous pouvez améliorer le travail puis demander une nouvelle réévaluation lorsque la demande précédente est clôturée. Une note finale publiée ferme les nouvelles demandes sur cette grille ; contacter le formateur si une réouverture est nécessaire.
 
 Un message dans le chat reste possible, mais ne constitue pas une demande officielle. Les anciennes demandes et leurs statuts figurent dans l’historique.
+
+
+## Import / export du workspace (05.4.2.3)
+
+Dans **Mes fichiers**, lorsque le lab et son éditeur sont démarrés :
+
+- **Télécharger le workspace** : archive ZIP de `/home/student/workspace/`, fichiers et dossiers directement à la racine (format historique avec wrapper si un élément de premier niveau est nommé workspace), données y compris fichiers cachés portables, dossiers vides. Les dépendances installées, fichiers hors workspace et état des applications ne sont pas sauvegardés.
+- **Restaurer mon workspace** : télécharger d’abord une sauvegarde de l’espace actuel, fermer l’éditeur et les terminaux (ainsi que tout programme qui écrit dans le workspace), sélectionner un ZIP au format direct ou avec la seule racine historique workspace/, cliquer Prévisualiser la restauration, vérifier ajouts/modifications/suppressions, cocher la confirmation puis Restaurer. La restauration complète remplace le contenu courant : les fichiers absents de l’archive sont supprimés. Les quatre dossiers pédagogiques sont conservés/créés. Après succès, rouvrir les applications. En cas de message d’erreur ou de rupture de connexion, vérifier le contenu avant de recommencer.
+- **Télécharger les ressources** : archive de `/opt/ressources/` lisible depuis le conteneur étudiant. Aucun accès à `/opt/correction/` ni aux fichiers privés du formateur. Un corrigé explicitement publié dans `workspace/exchange/` est une copie accessible au participant et fait donc partie du workspace.
+- Dans **Évaluation**, chaque évaluateur actif et compatible affiche **Télécharger mes dernières données d’évaluation**, même avant publication. Juice Shop : JSON horodaté des données concernant les challenges attribués, en direct si le lab tourne ou dernière observation enregistrée valide si arrêté. Reporting : ZIP des productions présentes aux emplacements des activités associées, éventuellement incomplètes. Ce téléchargement ne correspond pas nécessairement à une ancienne version évaluée. Il ne déclenche aucune tentative, notation ni publication.
+
+Limites : ZIP classique sans chiffrement, 116 Mio au transport, 100 Mio décompressés, 10 000 entrées au maximum, chemins portables et uniquement fichiers ordinaires/dossiers. Les liens et fichiers spéciaux provoquent un refus, sans export incomplet présenté comme réussi. Le contenu des fichiers n’est pas exécuté ni analysé comme un antivirus ; les permissions Unix et propriétaires ne sont pas restaurés. La restauration demande une image workstation 05.4.2.3.2 (API archive v2) et un système de fichiers prenant en charge l’échange atomique de deux répertoires. Aucun import dans les ressources. Les fichiers individuels et dossiers restent gérés depuis l’éditeur.

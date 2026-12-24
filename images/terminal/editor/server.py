@@ -10,6 +10,7 @@ import json
 import os
 import re
 import stat
+import struct
 import shutil
 import tempfile
 import time
@@ -28,8 +29,11 @@ MAX_ENTRIES = 2000
 MAX_UPLOAD = 12 * 1024 * 1024  # below the existing gateway's 16 MiB request cap
 MAX_TRANSFER = 100 * 1024 * 1024
 MAX_TREE = 10000
+MAX_ARCHIVE = MAX_TRANSFER + 16 * 1024 * 1024
+RESOURCE_ROOT = Path("/opt/ressources")
 CHUNK = 64 * 1024
 STANDARD_DIRS = {'exercises', 'projects', 'exchange', 'livrable'}
+ARCHIVE_API_VERSION = 2
 
 ROOT = Path('/home/student/workspace')
 STATIC = Path(__file__).parent / 'static'
@@ -64,9 +68,42 @@ def parts(path, *, allow_root=False):
     return [name_ok(n) for n in p]
 
 
+def bounded_zip_layout(path, limit):
+    """Only single-disk, bounded, standard ZIPs; count real central entries first."""
+    with open(path,'rb') as stream:
+        stream.seek(0,2)
+        length=stream.tell()
+        stream.seek(max(0,length-65557))
+        tail=stream.read()
+        index=tail.rfind(b"PK\x05\x06")
+        if index<0 or len(tail)-index<22:
+            raise EditorError(400,'Structure ZIP invalide ou limite dépassée.')
+        end=length-len(tail)+index
+        _,disk,start_disk,on_disk,count,size,offset,comment=struct.unpack_from('<4s4H2IH',tail,index)
+        if (disk or start_disk or on_disk!=count or not 1<=count<=limit or
+                offset+size!=end or index+22+comment!=len(tail)):
+            raise EditorError(400,'Structure ZIP invalide ou limite dépassée.')
+        stream.seek(offset)
+        for _ in range(count):
+            header=stream.read(46)
+            if len(header)!=46 or header[:4]!=b"PK\x01\x02":
+                raise EditorError(400,'Structure ZIP invalide ou limite dépassée.')
+            flags,method=struct.unpack_from('<2H',header,8)
+            if flags&1 or method not in (0,8):
+                raise EditorError(400,'Compression ZIP non autorisée.')
+            name,extra,comment=struct.unpack_from('<3H',header,28)
+            if stream.tell()+name+extra+comment>end:
+                raise EditorError(400,'Structure ZIP invalide ou limite dépassée.')
+            stream.seek(name+extra+comment,1)
+        if stream.tell()!=end:
+            raise EditorError(400,'Structure ZIP invalide ou limite dépassée.')
+
+
 class Workspace:
-    def __init__(self, root=ROOT):
+    def __init__(self, root=ROOT, *, archive_root="workspace", staging_dir=None):
         self.root = Path(root).absolute()
+        self.archive_root = name_ok(archive_root)
+        self.staging_dir = Path(staging_dir) if staging_dir is not None else self.root.parent
         self.lock = threading.RLock()
         self.tickets = {}
         self.uploads = {}
@@ -466,7 +503,7 @@ class Workspace:
                 with self.directory(p[:-1]) as fd:
                     info = self.checked(fd, p[-1])
                     archive = archive or stat.S_ISDIR(info.st_mode)
-            filename = (p[-1] if p else 'workspace') + ('.zip' if archive else '')
+            filename = (p[-1] if p else self.archive_root) + ('.zip' if archive else '')
             now = time.monotonic()
             self.tickets = {k:v for k,v in self.tickets.items() if v[0] > now}
             if len(self.tickets) >= 128:
@@ -486,7 +523,7 @@ class Workspace:
             p = parts(path, allow_root=archive)
             # Stage a bounded snapshot before sending headers. It is not stored
             # in the participant workspace and never includes external resources.
-            tmp = tempfile.TemporaryFile(dir=self.root.parent)
+            tmp = tempfile.TemporaryFile(dir=self.staging_dir)
             try:
                 if archive:
                     def directory(rel, info):
@@ -501,7 +538,7 @@ class Workspace:
                                 self.tree(fd,p[-1],(p[-1],),budget,directory,file)
                         else:
                             # Include workspace/ as a single portable archive root.
-                            z.writestr('workspace/', b'')
+                            z.writestr(self.archive_root+'/', b'')
                             with self.directory([]) as fd, os.scandir(fd) as entries:
                                 seen = set()
                                 for e in entries:
@@ -510,7 +547,7 @@ class Workspace:
                                     if key in seen:
                                         raise EditorError(409, 'Noms incompatibles avec Windows.')
                                     seen.add(key)
-                                    self.tree(fd,e.name,('workspace',e.name),budget,directory,file)
+                                    self.tree(fd,e.name,(self.archive_root,e.name),budget,directory,file)
                 else:
                     with self.directory(p[:-1]) as fd:
                         info = self.checked(fd,p[-1])
@@ -529,6 +566,184 @@ class Workspace:
             yield tmp, size, filename, 'application/zip' if archive else 'application/octet-stream'
         finally:
             tmp.close()
+
+    def inventory(self):
+        """Content-based revision, not a client-supplied path or file timestamp."""
+        records = {}
+        budget = [0, 0]
+        def directory(rel, info):
+            records['/'.join(rel)] = ('directory', 0, '')
+        def file(rel, info, fd):
+            digest = hashlib.sha256()
+            class Sink:
+                def write(self, data): digest.update(data)
+            self.copy_bytes(fd, Sink(), info.st_size)
+            records['/'.join(rel)] = ('file', info.st_size, digest.hexdigest())
+        with self.directory([]) as fd, os.scandir(fd) as entries:
+            root = os.fstat(fd)
+            seen = set()
+            for e in entries:
+                name_ok(e.name)
+                key = self.key(e.name)
+                if key in seen:
+                    raise EditorError(409, 'Noms non portables dans le workspace.')
+                seen.add(key)
+                self.tree(fd,e.name,(e.name,),budget,directory,file)
+        revision = hashlib.sha256(json.dumps([root.st_dev,root.st_ino,sorted(records.items())],
+                                  ensure_ascii=True,separators=(',',':')).encode()).hexdigest()
+        return records, revision
+
+    def stage_archive(self, archive, destination):
+        """Normalize the two archive layouts, then validate and stage privately."""
+        seen, spellings, records = set(), {}, {}
+        total = 0
+        try:
+            bounded_zip_layout(archive,MAX_TREE+1)
+            with zipfile.ZipFile(archive) as z:
+                entries = z.infolist()
+                if not 1 <= len(entries) <= MAX_TREE + 1:
+                    raise EditorError(413,'Archive trop volumineuse ou vide.')
+                if sum(e.file_size for e in entries) > MAX_TRANSFER:
+                    raise EditorError(413,'Archive décompressée supérieure à 100 Mio.')
+                if shutil.disk_usage(destination).free < sum(e.file_size for e in entries):
+                    raise EditorError(507,'Espace de stockage insuffisant.')
+                # The historic wrapper is reserved at the top level. Never
+                # flatten a mixed archive or guess a different wrapper name.
+                rooted = any(self.key(e.filename.split('/')[0])=='workspace' for e in entries)
+                wrapped = rooted and all(e.filename.startswith('workspace/') for e in entries)
+                if rooted and not wrapped:
+                    raise EditorError(400,'Formats ZIP mélangés : utilisez une racine workspace/ seule ou le contenu direct.')
+                if wrapped and not any(e.filename=='workspace/' and e.is_dir() for e in entries):
+                    raise EditorError(400,'Racine workspace/ manquante.')
+                for entry in entries:
+                    if entry.orig_filename != entry.filename or entry.flag_bits & 1:
+                        raise EditorError(400,'Nom ou chiffrement ZIP non autorisé.')
+                    name = entry.filename[:-1] if entry.is_dir() else entry.filename
+                    components = parts(name)
+                    relative = components[1:] if wrapped else components
+                    mode = stat.S_IFMT(entry.external_attr >> 16)
+                    if mode not in (0,stat.S_IFDIR if entry.is_dir() else stat.S_IFREG):
+                        raise EditorError(400,'Liens et fichiers spéciaux interdits.')
+                    for i in range(1,len(relative)+1):
+                        spelling = '/'.join(relative[:i])
+                        key = self.key(spelling)
+                        if spellings.setdefault(key,spelling) != spelling:
+                            raise EditorError(400,'Noms ambigus dans l’archive.')
+                        if len(spellings)>MAX_TREE:
+                            raise EditorError(413,'Trop d’éléments dans l’archive.')
+                    key=self.key('/'.join(relative))
+                    if key in seen:
+                        raise EditorError(400,'Entrée ZIP dupliquée.')
+                    seen.add(key)
+                    if not relative:
+                        if not entry.is_dir() or entry.file_size:
+                            raise EditorError(400,'Racine ZIP invalide.')
+                        continue
+                    target = destination.joinpath(*relative)
+                    if entry.is_dir():
+                        if entry.file_size:
+                            raise EditorError(400,'Dossier ZIP invalide.')
+                        # Parent directories can precede or follow explicit entries.
+                        target.mkdir(parents=True,exist_ok=True)
+                    else:
+                        total += entry.file_size
+                        target.parent.mkdir(parents=True,exist_ok=True)
+                        digest = hashlib.sha256()
+                        remaining = entry.file_size
+                        with z.open(entry) as src,target.open('xb') as out:
+                            while remaining:
+                                block = src.read(min(CHUNK,remaining))
+                                if not block:
+                                    raise EditorError(400,'Archive tronquée.')
+                                out.write(block)
+                                digest.update(block)
+                                remaining -= len(block)
+                            if src.read(1):
+                                raise EditorError(400,'Taille ZIP invalide.')
+                        records['/'.join(relative)] = ('file',entry.file_size,digest.hexdigest())
+                for directory in STANDARD_DIRS:
+                    if spellings.get(self.key(directory),directory) != directory:
+                        raise EditorError(400,'Nom de dossier pédagogique invalide.')
+                    (destination/directory).mkdir(exist_ok=True)
+                # Count implicit directories too; no expansion beyond the limit.
+                if len(records)>MAX_TREE:raise EditorError(413,'Trop d’éléments dans l’archive.')
+                for parent,dirs,_ in os.walk(destination):
+                    for d in dirs:
+                        relative = (Path(parent)/d).relative_to(destination).as_posix()
+                        records[relative] = ('directory',0,'')
+                        if len(records)>MAX_TREE:
+                            raise EditorError(413,'Trop d’éléments dans l’archive.')
+        except (zipfile.BadZipFile,RuntimeError,NotImplementedError,ValueError,UnicodeError,EOFError,FileExistsError,NotADirectoryError) as exc:
+            raise EditorError(400,'Archive ZIP invalide ou chemins incompatibles.') from exc
+        return records,total
+
+    def restore_archive(self, stream, size, *, expected_archive=None, expected_revision=None):
+        """Preview or commit a complete restore. No current files modified until exchange."""
+        if not 0 < size <= MAX_ARCHIVE:
+            raise EditorError(413,'Archive supérieure à 116 Mio ou vide.')
+        if (expected_archive is None) != (expected_revision is None):
+            raise EditorError(400,'Confirmation invalide.')
+        if expected_archive is not None and not all(isinstance(x,str) and re.fullmatch('[a-f0-9]{64}',x)
+                                                   for x in (expected_archive,expected_revision)):
+            raise EditorError(400,'Empreintes de confirmation invalides.')
+        with self.lock, tempfile.TemporaryDirectory(prefix='.ghde-editor-',dir=self.root.parent,ignore_cleanup_errors=True) as temp:
+            stage=Path(temp)
+            incoming=stage/'incoming.zip'
+            if shutil.disk_usage(stage).free < size:
+                raise EditorError(507,'Espace de stockage insuffisant.')
+            digest=hashlib.sha256()
+            with incoming.open('xb') as out:
+                remaining=size
+                while remaining:
+                    block=stream.read(min(CHUNK,remaining))
+                    if not block:raise EditorError(400,'Archive incomplète.')
+                    out.write(block);digest.update(block);remaining-=len(block)
+            archive_sha=digest.hexdigest()
+            candidate=stage/'candidate'
+            candidate.mkdir(mode=0o700)
+            new,total=self.stage_archive(incoming,candidate)
+            old,revision=self.inventory()
+            added=sorted(new.keys()-old.keys())
+            removed=sorted(old.keys()-new.keys())
+            changed=sorted(k for k in old.keys()&new.keys() if old[k]!=new[k])
+            summary={'archive_sha256':archive_sha,'workspace_revision':revision,
+                     'files':sum(v[0]=='file' for v in new.values()),'bytes':total,
+                     'added':len(added),'removed':len(removed),'changed':len(changed),
+                     'examples':{'added':added[:30],'removed':removed[:30],'changed':changed[:30]}}
+            if expected_archive is None:
+                return {**summary,'status':'preview'}
+            if (archive_sha,revision)!=(expected_archive,expected_revision):
+                raise EditorError(409,'Le workspace ou l’archive a changé. Recommencez la prévisualisation.')
+            # Atomic exchange on the same filesystem. No destructive fallback.
+            # Recheck the current tree immediately before the commit.
+            if self.inventory()[1]!=revision:
+                raise EditorError(409,'Le workspace a changé pendant la restauration.')
+            libc=ctypes.CDLL(None,use_errno=True)
+            rename=getattr(libc,'renameat2',None)
+            if rename is None:
+                raise EditorError(503,'Restauration atomique non disponible.')
+            rename.argtypes=[ctypes.c_int,ctypes.c_char_p,ctypes.c_int,ctypes.c_char_p,ctypes.c_uint]
+            rename.restype=ctypes.c_int
+            tfd=os.open(stage,DIR_FLAGS)
+            try:
+                with self.directory([]) as rootfd:
+                    parentfd=os.open(self.root.parent,DIR_FLAGS)
+                    try:
+                        current=os.stat(self.root.name,dir_fd=parentfd,follow_symlinks=False)
+                        if (current.st_dev,current.st_ino)!=(os.fstat(rootfd).st_dev,os.fstat(rootfd).st_ino):
+                            raise EditorError(409,'Workspace modifié.')
+                        if rename(tfd,b'candidate',parentfd,os.fsencode(self.root.name),2):
+                            code=ctypes.get_errno()
+                            if code==errno.EXDEV:
+                                raise EditorError(503,'Échange atomique impossible sur ce workspace (EXDEV). Mettez à jour la workstation ; le contenu initial est intact.')
+                            if code in (errno.EINVAL,errno.ENOSYS,errno.EOPNOTSUPP,errno.EBUSY):
+                                raise EditorError(503,'Le système de fichiers ne permet pas la restauration atomique. Le contenu initial est intact.')
+                            raise OSError(code,os.strerror(code))
+                    finally:
+                        os.close(parentfd)
+            finally:
+                os.close(tfd)
+            return {**summary,'status':'restored'}
 
 
 class EditorServer(ThreadingHTTPServer):
@@ -630,6 +845,12 @@ class Handler(BaseHTTPRequestHandler):
             if u.path == '/healthz':
                 with self.server.workspace.directory([]): pass
                 return self.reply(200,{'status':'ok'})
+            if u.path == '/api/archive/capabilities':
+                self.api_guard()
+                if u.query:raise EditorError(400,'Paramètres invalides.')
+                return self.reply(200,{'archive_api_version':ARCHIVE_API_VERSION,
+                    'import_formats':['direct','workspace-root'],
+                    'operations':['preview','restore','resources']})
             if u.path == '/api/download':
                 # A short-lived unguessable ticket is issued only via guarded
                 # same-origin POST. Native browser drag-out cannot set headers.
@@ -650,6 +871,24 @@ class Handler(BaseHTTPRequestHandler):
                     raise EditorError(400,'Chemin manquant ou invalide.')
                 method = self.server.workspace.entries if u.path == '/api/list' else self.server.workspace.read
                 return self.reply(200,method(q['path'][0]))
+        if self.command == 'POST' and u.path in ('/api/archive/resources','/api/archive/preview','/api/archive/restore'):
+            self.api_guard()
+            if u.query:raise EditorError(400,'Paramètres invalides.')
+            if u.path == '/api/archive/resources':
+                if self.body_size(0)!=0:raise EditorError(400,'Paramètres invalides.')
+                resources=Workspace(RESOURCE_ROOT,archive_root='ressources',staging_dir=self.server.workspace.root.parent)
+                ticket=resources.download_ticket('',True)['url'].split('=')[1]
+                with resources.download(ticket) as (stream,size,filename,media):
+                    self.response_start(200,size,media,filename)
+                    shutil.copyfileobj(stream,self.wfile,CHUNK)
+                return
+            if self.headers.get('Content-Type','').split(';',1)[0].strip().lower()!='application/zip':
+                raise EditorError(415,'Archive ZIP requise.')
+            confirm=u.path.endswith('/restore')
+            return self.reply(200,self.server.workspace.restore_archive(
+                self.rfile,self.body_size(MAX_ARCHIVE),
+                expected_archive=self.headers.get('X-GHDE-Archive-SHA256','') if confirm else None,
+                expected_revision=self.headers.get('X-GHDE-Workspace-Revision','') if confirm else None))
         if self.command == 'POST' and u.path in ('/api/upload','/api/upload-chunk'):
             self.api_guard()
             if self.headers.get('Content-Type','').split(';',1)[0].strip().lower() != 'application/octet-stream':

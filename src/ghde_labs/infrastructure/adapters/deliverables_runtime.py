@@ -40,6 +40,8 @@ def unpack_editor_snapshot(archive, staging, expected_root, budget):
                     key=unicodedata.normalize('NFC',original).casefold()
                     if spellings.setdefault(key,original)!=original:
                         raise ValidationError('Ambiguous deliverable archive path')
+                    if len(spellings)>MAX_ENTRIES+1:
+                        raise ValidationError('Archive path entry limit exceeded')
                 if key in seen:
                     raise ValidationError('Duplicate deliverable archive entry')
                 seen.add(key)

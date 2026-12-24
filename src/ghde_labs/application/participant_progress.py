@@ -70,6 +70,17 @@ class ParticipantProgressRefresh:
         self._gate = Lock()
         self._last = {}
 
+    def export_data(self,row):
+        """Participant-only JSON projection, independent of scoring and evidence."""
+        result=self(row)
+        response={k:result.get(k) for k in ('session_id','provider','status')}
+        if result.get('status')=='collected':
+            response['data']={'schema_version':1,'provider':result['provider'],
+                'source':result['source'],'observed_at':result['observed_at'],
+                'summary':{k:result['summary'][k] for k in SUMMARY_FIELDS},
+                'challenges':[{k:c.get(k) for k in CHALLENGE_FIELDS} for c in result['challenges']]}
+        return response
+
     def __call__(self, row):
         sid = row['session_id']
         if row['lab_id'] != LAB:

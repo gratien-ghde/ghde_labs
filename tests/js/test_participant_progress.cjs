@@ -22,7 +22,7 @@ async function fetch(url,options){
   let result;
   if(url===base+'api/session'){if(sessionPending)await sessionPending;result={session_id:sid,display_name:'P1',group_name:'G',
     participant_id:'p1',lab_id:'GHDE-APPSEC-001',lab_version:'0.1.0-draft',state:'RUNNING',
-    availability:'READY',expires_at:2000000000,access:[]};}
+    availability:'READY',expires_at:2000000000,access:[],appsec:{profile:{'juice-shop':{mode:'selected',keys:['not-in-pathway']}},labels:{'juice-shop':{'not-in-pathway':'Do not duplicate'}}}};}
   else if(url===base+'api/evaluation')result={session_id:sid,published,history,has_more:hasMore,composite_grade:compositeGrade,...(multiple?{published_evaluations:multiple,assigned_evaluators:[{evaluation_id:'pending',title:'Pending rubric'}]}:{})};
   else if(url===base+'api/evaluation?offset=2')result={session_id:sid,published,history:[{...published,version:1,feedback:'Ancien retour'}],has_more:false};
   else if(url===base+'api/composite-progress/refresh'){
@@ -49,6 +49,8 @@ const ratio=()=>get('progress-results').children[1].children[2].textContent.spli
 (async()=>{
   await tick();assert.deepEqual(navEvents,[['connect',sid]]);assert.equal(count(),1);assert.equal(ratio(),'0 / 1');assert.equal(get('progress-results').children[0].children[0].children[1].textContent,'25 %');
   assert.equal(get('session-state').textContent,'RUNNING');assert(!get('session-state').hidden);
+  assert.equal(get('assigned-objectives').children.length,1);
+  assert.equal(get('assigned-objectives').children[0].children[0].textContent,'WebGoat');
   assert.match(get('evaluation-status').textContent,/Aucun résultat publié/);
   published={title:'Application Security',version:1,published_at:'2026-12-21T08:00:00Z',
     score_percent:50,earned_points:1,max_points:2,passing_threshold:70,passed:false,feedback:'Continuez',

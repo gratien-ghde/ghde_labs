@@ -1,6 +1,6 @@
-/* Presentation-only navigation: four mutually exclusive views, session lifecycle. */
+/* Presentation-only navigation: five mutually exclusive views, session lifecycle. */
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const keys=['pathway','applications','progress','grades'];
+const keys=['pathway','applications','progress','grades','files'];
 function element(key){
   const attrs=new Map([['aria-controls','view-'+key]]);
   return {hidden:false,dataset:{participantView:key},attrs,handlers:{},
@@ -22,8 +22,9 @@ assert(sidebar.hidden);assert(panels.every(p=>p.hidden));
 buttons[1].click();assert(panels.every(p=>p.hidden));
 nav.connect('session-A');selected('pathway');
 for(const key of keys.slice(1)){buttons[keys.indexOf(key)].click();selected(key);}
-assert.equal(scrolls.length,3);
-buttons[3].click();assert.equal(scrolls.length,3);
+assert.equal(scrolls.length,4);
+buttons[4].click();assert.equal(scrolls.length,4);
+buttons[3].click();
 const state=panels[3].state;state.value='unsent draft';
 nav.connect('session-A');selected('grades');
 buttons[0].click();selected('pathway');buttons[3].click();selected('grades');

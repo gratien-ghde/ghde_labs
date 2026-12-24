@@ -1,5 +1,30 @@
 # Changelog
 
+## Sprint 05.4.2.3.3 — Restauration atomique sur Docker OverlayFS
+
+- Cause confirmée sur Docker Desktop : échange atomique du dossier workspace hérité de l’image refusé avec EXDEV, alors qu’un dossier créé dans la couche inscriptible fonctionne.
+- Le Dockerfile normal ne crée plus le workspace ; l’image offline efface le dossier hérité au build. L’entrypoint crée les dossiers au premier démarrage, sans les supprimer aux redémarrages.
+- Refus explicite sans perte des données en cas d’échange impossible ; aucun fallback destructif. Test de recette de l’image sur conteneur temporaire et régression EXDEV.
+
+## Sprint 05.4.2.3.2 — Formats ZIP et compatibilité workstation
+
+- Export participant du contenu direct du workspace ; import des deux formats, sans double dossier ni assouplissement des validations. Le dossier top-level workspace est réservé : export historique dans ce cas exceptionnel.
+- Vérification de la version de l’API archive avant tout envoi d’un ZIP ; échec explicite sur un ancien conteneur. Aucun changement de l’évaluation, des politiques ou du schéma de données.
+- Mise à jour de l’image workstation nécessaire pour l’import v2 ; export historique interne et collectes formateur inchangés.
+
+## Sprint 05.4.2.3.1 — Correctifs transferts et données d’évaluation
+
+- Action participant identique pour les évaluateurs actifs, JSON d’observation ou ZIP des livrables déclarés dans les activités. Lecture seule, aucune note ni tentative ajoutée.
+- Prévisualisation : validation de la structure ZIP côté hôte, attente bornée du verrou de cycle de vie et diagnostics de transfert explicites ; confirmation et restauration atomique inchangées.
+- Aucun changement d’image, de manifeste, de politique ni de schéma de données par rapport au sprint 05.4.2.3.
+
+## Sprint 05.4.2.2.2 / 05.4.2.3 — Transferts du portail participant
+
+- Parcours : retrait du bloc historique Juice Shop, sans modification des affectations ni de la progression.
+- Mes fichiers : archive complète du workspace, export des ressources lisibles depuis le workstation, prévisualisation et restauration complète confirmée, limites et validations ZIP.
+- Évaluation : téléchargement des livrables réellement disponibles pour chaque évaluation active liée à des activités, sans tentative, note ou publication.
+- Réutilisation du périmètre authentifié du portail et de l’éditeur non-root ; service de transfert séparé. Rebuild local de l’image workstation nécessaire pour ressources et restauration.
+
 ## Sprint 05.4.2.2.1 — Présentation du portail participant
 
 - En-tête compact, état de l’environnement dans la barre supérieure et navigation latérale avec icônes ; titres des vues distincts des cartes.

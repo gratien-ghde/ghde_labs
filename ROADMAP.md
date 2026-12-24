@@ -34,6 +34,11 @@ Les sprints sont réalisés progressivement, sans date de livraison imposée. Le
 - [x] 05.4.2.1 — Contrat générique et interface commune des évaluateurs : consulter, collecter les données seules, configurer contenu/barème, évaluer ; recette utilisateur à effectuer.
 - [x] 05.4.2.2 — Portail participant : navigation latérale persistante, vues Parcours, Applications, Progression et Notes ; sans nouvelle action métier. Recette navigateur utilisateur à effectuer.
 - [x] 05.4.2.2.1 — Présentation du portail participant : en-tête compact avec état, navigation avec icônes et onglet Évaluation ; recette visuelle utilisateur à effectuer.
+- [x] 05.4.2.2.2 — Nettoyage de Parcours : les challenges Juice Shop restent dans Progression, les activités restent visibles.
+- [x] 05.4.2.3 — Mes fichiers : export workspace et ressources, analyse/restauration ZIP, téléchargement des livrables liés à chaque évaluation ; recette Docker et navigateur à réaliser.
+- [x] 05.4.2.3.1 — Correctifs de prévisualisation et action commune d’export des données d’évaluation ; recette Docker Desktop à confirmer.
+- [x] 05.4.2.3.2 — Formats ZIP direct/historique et vérification du contrat de restauration workstation ; recette Docker Desktop à confirmer.
+- [x] 05.4.2.3.3 — Correction OverlayFS du workspace créé à l’exécution ; validation du nouveau build Docker Desktop à confirmer.
 - [ ] 05.4.3 — Parcours autonome, selon les politiques validées.
 - [ ] 05.4.4 — Revue finale des responsabilités, contrats et manuels avant Moodle.
 - [ ] Après validation pédagogique : contrat de restitution de la note pratique finale indépendant du LMS.
