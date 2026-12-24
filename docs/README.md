@@ -4,6 +4,8 @@
 
 Cette documentation décrit l'archive de référence fournie par GHDE Formation, pas une architecture de production hypothétique. Les guides sont utilisables hors Moodle. Le prototype est réservé à un environnement maîtrisé.
 
+**Complément 05.4.1 :** [description pédagogique et contrat YAML](architecture/PEDAGOGY.md), [installation et recette](../INSTALL-SPRINT-05.4.1.md). Les manuels HTML restent à la version 05.4.0 en attendant la revue finale.
+
 ## Choisir un manuel HTML
 
 Chaque document a son propre sommaire, sa recherche et ses contenus intégrés.

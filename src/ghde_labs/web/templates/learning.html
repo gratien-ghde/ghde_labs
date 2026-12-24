@@ -44,6 +44,15 @@
   </section>
 
 </div>
+<div class="learning-view" data-learning-view="activities" hidden>
+  <section class="panel learning-detail-panel">
+    <div class="panel-heading"><h2>Practical activities</h2><button id="activity-refresh" class="action-button" type="button">Refresh activities</button></div>
+    <p class="panel-subtitle">Choose a participant in the shared context. Edit only activity descriptions and expected work; evaluation assignments, scoring and collection remain separate.</p>
+    <p id="activity-feedback" role="status" aria-live="polite" class="panel-subtitle"></p>
+    <div id="activity-editor"></div>
+    <details class="learning-artifacts-collapse" id="activity-history" hidden><summary>Activity revision history</summary><div id="activity-history-content"></div></details>
+  </section>
+</div>
 <div class="learning-view" data-learning-view="progress" hidden>
   <section id="learning-composite-panel" class="panel learning-detail-panel" hidden>
     <div class="panel-heading"><h2>Composite tracked progress</h2></div>
@@ -185,6 +194,7 @@
       <label class="learning-archive-option"><input id="learning-archive-content-resources" type="checkbox" checked><span><strong>Lab resources</strong><small>Resources captured with the workspace, shared when identical.</small></span></label>
       <label class="learning-archive-option"><input id="learning-archive-content-corrections" type="checkbox" checked><span><strong>Reference corrections</strong><small>Current private lab reference documents; no publication to participants.</small></span></label>
       <label class="learning-archive-option"><input id="learning-archive-content-evaluations" type="checkbox" checked><span><strong>Complete evaluation history</strong><small>All evaluators, versions, scores, criteria and feedback. Offline HTML, CSV and JSON.</small></span></label>
+      <label class="learning-archive-option"><input id="learning-archive-content-activities" type="checkbox" checked><span><strong>Practical activities</strong><small>Effective instructions, expected deliverables and description revisions (HTML / JSON).</small></span></label>
       <label class="learning-archive-option"><input id="learning-archive-content-artifacts" type="checkbox" checked><span><strong>Collected artifacts</strong><small>Historical collection files (including previous workspace/resource captures) and evaluation evidence.</small></span></label>
     </fieldset>
     <div class="learning-archive-export-row">
@@ -215,5 +225,6 @@
 <script src="{{ url_for('static', path='/js/appsec_objectives.js') }}?v=05342" defer></script>
 <script src="{{ url_for('static', path='/js/assignment_dialog.js') }}?v=05342" defer></script>
 <script src="{{ url_for('static', path='/js/evaluation.js') }}?v=0540" defer></script>
-<script src="{{ url_for('static', path='/js/learning.js') }}?v=0540" defer></script>
+<script src="{{ url_for('static', path='/js/activities.js') }}?v=0541" defer></script>
+<script src="{{ url_for('static', path='/js/learning.js') }}?v=0541" defer></script>
 {% endblock %}

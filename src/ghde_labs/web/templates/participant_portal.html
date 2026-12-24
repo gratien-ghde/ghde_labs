@@ -9,7 +9,8 @@
   <script src="/participant/static/chat.js?v=05.3.4.7" defer></script>
   <script src="/participant/static/participant_chat.js?v=05.3.4.7" defer></script>
   <script src="/participant/static/review_requests.js?v=05.3.6.3" defer></script>
-  <script src="/participant/static/portal.js?v=05.4.0" defer></script>
+  <script src="/participant/static/activities.js?v=05.4.1" defer></script>
+  <script src="/participant/static/portal.js?v=05.4.1" defer></script>
 </head>
 <body>
   <header>
@@ -42,6 +43,7 @@
         <div class="learning-column">
           <section id="assigned-appsec" class="panel pathway-panel" aria-labelledby="pathway-heading">
             <h2 id="pathway-heading">Votre parcours pratique</h2>
+            <div id="participant-activities" hidden><p id="participant-activity-status" role="status" class="muted"></p><div id="participant-activity-list"></div></div>
             <div id="assigned-objectives"></div>
           </section>
           <section id="participant-progress" class="panel progress-panel" aria-labelledby="progress-heading" hidden>

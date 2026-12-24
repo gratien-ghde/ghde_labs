@@ -1,8 +1,8 @@
 # GHDE-Labs
 
-**Package :** 0.3.0.dev0 • **Référence :** Sprint 05.4.0 (fonctionnalités 05.3.6.4.2) • **Documentation :** 05.4.0 (23 décembre 2026).
+**Package :** 0.3.0.dev0 • **Référence :** Sprint 05.4.1 • **Documentation :** 05.4.0 (23 décembre 2026).
 
-**Gate d’architecture :** [modèle conceptuel](docs/architecture/DOMAIN-MODEL.md), [revue de conception](docs/architecture/ARCHITECTURE-REVIEW.md), [installation et recette](INSTALL-SPRINT-05.4.0.md). La description pédagogique et Moodle sont reportés à la validation de cette étape.
+**Gate d’architecture :** [modèle conceptuel](docs/architecture/DOMAIN-MODEL.md), [revue de conception](docs/architecture/ARCHITECTURE-REVIEW.md), [installation et recette](INSTALL-SPRINT-05.4.0.md). Le sprint 05.4.1 ajoute le [contrat des activités pédagogiques](docs/architecture/PEDAGOGY.md) et sa [recette](INSTALL-SPRINT-05.4.1.md). Moodle reste reporté à la revue finale.
 
 Plateforme de travaux pratiques de GHDE Formation : catalogue, environnements Docker individuels, portail participant, espace de travail, collecte des livrables et progression pédagogique. Fonctionne indépendamment de Moodle. Prototype local/formation maîtrisée ; **non destiné à une exposition publique**.
 

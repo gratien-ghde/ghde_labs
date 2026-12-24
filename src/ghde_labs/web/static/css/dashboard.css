@@ -508,3 +508,13 @@ td { color: #b7c3d5; border-top: 1px solid #202c40; padding: 13px 16px; font-siz
 .learning-artifact-pagination { justify-content:center;align-items:center;margin-top:12px; }
 @media(max-width:850px) { .learning-artifact-list-row { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } }
 @media(max-width:560px) { .learning-artifact-list-row { grid-template-columns:minmax(0,1fr); } }
+
+/* Sprint 05.4.1 — activity configuration, scoped to the new view. */
+#activity-editor fieldset { min-width:0; border:1px solid var(--line); border-radius:8px; margin:12px 0; padding:12px; }
+#activity-editor fieldset > legend { color:var(--muted); font-size:12px; padding:0 6px; }
+#activity-editor > form > div > details > fieldset { border:0; padding:0 0 12px; }
+#activity-editor .group-search-label textarea,#activity-editor .group-search-label select { width:100%; background:#0b1220; color:var(--text); border:1px solid var(--line); border-radius:7px; padding:10px 12px; font:inherit; }
+#activity-editor .group-search-label:has(input[type=checkbox]) { display:flex; align-items:center; gap:8px; }
+#activity-editor .group-search-label input[type=checkbox] { width:auto; }
+#activity-editor .learning-actions { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+#activity-editor .learning-operation { margin:8px 0; padding:8px 0; border-bottom:1px solid var(--line); }

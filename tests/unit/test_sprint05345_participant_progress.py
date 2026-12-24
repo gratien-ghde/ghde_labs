@@ -119,7 +119,7 @@ class ParticipantProgressTests(unittest.TestCase):
         self.setup_portal();self.activate('p1')
         page=self.portal.get(f'/participant/s/{self.s["p1"]}/')
         self.assertIn('Ma progression',page.text)
-        self.assertIn('portal.js?v=05.4.0',page.text)
+        self.assertIn('portal.js?v=05.4.1',page.text)
         self.assertIn('review_requests.js?v=05.3.6.3',page.text)
         self.assertIn('participant-review-requests',page.text)
         self.assertIn('portal.css?v=05.3.6.3',page.text)

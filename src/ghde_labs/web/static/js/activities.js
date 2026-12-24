@@ -1,0 +1,101 @@
+/* Activity descriptions only. No score, collector, or runtime dispatch. */
+(() => {
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
+  const button=(label,fn,cls='action-button')=>{const b=el('button',label,cls);b.type='button';b.addEventListener('click',fn);return b;};
+  let sid=null, generation=0, saving=false, current=null;
+  const root=$('activity-editor'),feedback=$('activity-feedback'),hist=$('activity-history'),histContent=$('activity-history-content');
+  function path(id){return '/api/v1/learning/sessions/'+encodeURIComponent(id)+'/activities';}
+  async function api(url,data){
+    const opts={cache:'no-store',credentials:'same-origin'};
+    if(data!==undefined)Object.assign(opts,{method:'POST',headers:{'Content-Type':'application/json','X-GHDE-Action':'learning-activities-configure'},body:JSON.stringify(data)});
+    const r=await fetch(url,opts),v=await r.json();if(!r.ok)throw Error(typeof v.detail==='string'?v.detail:'Request failed');return v;
+  }
+  function field(parent,label,value,multiline=false){
+    const wrap=el('label',label,'group-search-label'),input=el(multiline?'textarea':'input');
+    if(multiline)input.rows=3;input.value=value??'';wrap.append(input);parent.append(wrap);return input;
+  }
+  const lines=s=>s.split('\n').map(x=>x.trim()).filter(Boolean);
+  function checkbox(parent,label,value){
+    const wrap=el('label',undefined,'group-search-label'),input=el('input');input.type='checkbox';input.checked=value;
+    wrap.append(input,el('span',label));parent.append(wrap);return input;
+  }
+  function pick(parent,title,choices,selected){
+    const wrap=el('fieldset');wrap.append(el('legend',title));const refs=[];
+    for(const c of choices){const tick=checkbox(wrap,c.label,selected.includes(c.id));refs.push([c.id,tick]);}
+    parent.append(wrap);return ()=>refs.filter(([,x])=>x.checked).map(([x])=>x);
+  }
+  function listRows(parent,title,initial,kind){
+    const section=el('div',undefined,'learning-artifacts-collapse'),list=el('div');const rows=[];
+    function add(value){
+      const row=el('div',undefined,'learning-operation'),title=field(row,'Title',value.title),file=field(row,kind==='resource'?'Path relative to source':'Path (workspace/livrable/…)',value.path);
+      let reader;
+      if(kind==='resource'){
+        const label=el('label','Source','group-search-label'),select=el('select');
+        for(const [id,name] of [['resources','Common resources (/opt/ressources)'],['exchange','Shared documents (workspace/exchange)']]){const item=el('option',name);item.value=id;select.append(item);}
+        select.value=value.source||'resources';label.append(select);row.append(label);
+        reader=()=>({title:title.value,path:file.value,source:select.value});
+      }else{
+        const id=field(row,'Stable deliverable ID',value.id),required=checkbox(row,'Required',value.required!==false);
+        reader=()=>({id:id.value,title:title.value,path:file.value,required:required.checked});
+      }
+      const entry={row,reader};rows.push(entry);
+      row.append(button('Remove',()=>{rows.splice(rows.indexOf(entry),1);row.remove();}));list.append(row);
+    }
+    section.append(el('h4',title),list,button('Add '+kind,()=>add(kind==='resource'?{title:'',source:'resources',path:''}:{id:'',title:'',path:'livrable/',required:true})));
+    initial.forEach(add);parent.append(section);return ()=>rows.map(r=>r.reader());
+  }
+  function render(data){
+    root.replaceChildren();current=data;
+    if(!data.supported){feedback.textContent=data.status==='version_mismatch'?'Lab version differs from the activity catalogue.':'No activity catalogue for this lab.';return;}
+    feedback.textContent='Revision '+data.revision+' · '+data.source+' · pedagogy '+data.pedagogy_version+
+      (data.status==='catalogue_changed'?' · Catalogue changed: review before saving.':data.status==='reset_required'?' · Catalogue references changed: reset to current defaults.':'');
+    const note=el('p','Evaluation links are descriptive. Unassigned evaluations are not enabled by linking an activity. Paths refer to the existing editor; no files are uploaded or collected here.','panel-subtitle');
+    root.append(note);const form=el('form'),cards=[],container=el('div');
+    function reorder(index,delta){const next=index+delta;if(next<0||next>=cards.length)return;[cards[index],cards[next]]=[cards[next],cards[index]];container.replaceChildren(...cards.map(c=>c.node));}
+    for(const a of data.activities){
+      const node=el('details',undefined,'learning-artifacts-collapse');node.append(el('summary',a.title+' · '+a.id+(a.enabled?'':' · disabled'),'learning-subhead'));
+      const fields=el('fieldset'),enabled=checkbox(fields,'Activity enabled',a.enabled),title=field(fields,'Title',a.title),description=field(fields,'Description',a.description,true),duration=field(fields,'Estimated minutes (empty = unspecified)',a.duration_minutes);
+      duration.type='number';duration.min=1;duration.max=10080;
+      const objectives=field(fields,'Objectives (one per line)',a.objectives.join('\n'),true),prereq=field(fields,'Prerequisites (one per line)',a.prerequisites.join('\n'),true),instructions=field(fields,'Instructions (one per line)',a.instructions.join('\n'),true);
+      const apps=pick(fields,'Applications',data.application_choices.map(id=>({id,label:id})),a.applications);
+      const ev=pick(fields,'Evaluation references',data.evaluation_choices.map(c=>({id:c.id,label:c.title+(c.enabled?'':' (not assigned)')})),a.evaluations);
+      const resources=listRows(fields,'Resources',a.resources,'resource'),deliverables=listRows(fields,'Expected deliverables',a.deliverables,'deliverable');
+      const card={node,read:()=>({id:a.id,enabled:enabled.checked,title:title.value,description:description.value,duration_minutes:duration.value===''?null:Number(duration.value),objectives:lines(objectives.value),prerequisites:lines(prereq.value),instructions:lines(instructions.value),applications:apps(),resources:resources(),deliverables:deliverables(),evaluations:ev()})};
+      const order=el('div',undefined,'learning-actions');order.append(button('Move up',()=>reorder(cards.indexOf(card),-1)),button('Move down',()=>reorder(cards.indexOf(card),1)));fields.append(order);
+      fields.disabled=!data.editable||data.status==='reset_required';node.append(fields);cards.push(card);container.append(node);
+    }
+    form.append(container);const actions=el('div',undefined,'learning-actions');
+    const save=button('Save activity configuration',()=>commit(cards.map(c=>c.read())),'action-button primary');
+    const reset=button('Restore catalogue defaults',()=>{if(confirm('Restore the current catalogue activity descriptions for this participant?'))commit(null);});
+    save.disabled=!data.editable||data.status==='reset_required';reset.disabled=!data.editable;
+    actions.append(save,reset);form.append(actions);form.addEventListener('submit',e=>e.preventDefault());root.append(form);
+    if(!data.editable)root.append(el('p','Read-only assignment.','panel-subtitle'));
+  }
+  async function refresh(){
+    const id=sid,g=++generation;current=null;root.replaceChildren();hist.hidden=true;histContent.replaceChildren();
+    if(!id){feedback.textContent='Select a participant to configure activities.';return;}
+    feedback.textContent='Loading activities…';
+    try{
+      const data=await api(path(id));if(g!==generation)return;if(data.session_id!==id)throw Error('Session mismatch');
+      render(data);
+      const h=await api(path(id)+'/history');if(g!==generation)return;
+      hist.hidden=!data.supported;
+      for(const r of h.revisions)histContent.append(el('p','#'+r.revision+' · '+r.source+' · '+new Date(r.created_at).toLocaleString(),'panel-subtitle'));
+      if(!h.revisions.length)histContent.append(el('p','No individual revisions yet.','panel-subtitle'));
+    }catch(e){if(g===generation)feedback.textContent=e.message;}
+  }
+  async function commit(activities){
+    if(saving||!current?.editable||!sid)return;const id=sid,g=generation;saving=true;
+    const buttons=[...root.querySelectorAll('button')].map(b=>[b,b.disabled]);buttons.forEach(([b])=>b.disabled=true);
+    try{
+      await api(path(id),{expected_token:current.expected_token,activities});
+      if(g===generation){await refresh();}
+    }catch(e){if(g===generation){feedback.textContent=e.message;buttons.forEach(([b,was])=>b.disabled=was);}}
+    finally{saving=false;}
+  }
+  $('activity-refresh').addEventListener('click',refresh);
+  window.GHDEActivities={scope(id){if(id===sid)return;sid=id;void refresh();}};
+  feedback.textContent='Select a participant to configure activities.';
+})();

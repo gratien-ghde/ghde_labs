@@ -50,7 +50,7 @@ def utc_now():
 
 
 class ParticipantAccess:
-    def __init__(self, adapter: AccessPort, sessions, clock=utc_now, deployment=None, progress_reader=None, messaging=None, progress_refresher=None, evaluation_reader=None, composite_reader=None, evaluation_requests=None):
+    def __init__(self, adapter: AccessPort, sessions, clock=utc_now, deployment=None, progress_reader=None, messaging=None, progress_refresher=None, evaluation_reader=None, composite_reader=None, evaluation_requests=None, activity_reader=None):
         self.adapter, self.sessions, self.clock = adapter, sessions, clock
         self.progress_reader = progress_reader
         self.progress_refresher = progress_refresher
@@ -58,6 +58,7 @@ class ParticipantAccess:
         self.composite_reader = composite_reader
         self.messaging = messaging
         self.evaluation_requests = evaluation_requests
+        self.activity_reader = activity_reader
         from ..deployment import Deployment
         self.deployment = deployment or Deployment()
 
@@ -189,6 +190,23 @@ class ParticipantAccess:
             current=self.adapter.authenticate(hashed,self.clock())
             if current['session_id']!=expected_session_id:
                 raise AccessDenied('Participant session changed')
+        return result
+
+    def activities(self, token, expected_session_id):
+        session_scope(expected_session_id)
+        hashed = digest(token)
+        row = self.adapter.authenticate(hashed, self.clock())
+        if row['session_id'] != expected_session_id:
+            raise AccessDenied('Participant session mismatch')
+        try:
+            result = self.activity_reader(expected_session_id, participant=True) if self.activity_reader else {
+                'session_id': expected_session_id, 'supported': False, 'activities': []}
+        except (ValueError, OSError, KeyError, TypeError, sqlite3.Error):
+            # Do not reveal server paths, catalogue errors or an invalid configuration.
+            result = {'session_id': expected_session_id, 'supported': False, 'status': 'unavailable', 'activities': []}
+        current = self.adapter.authenticate(hashed, self.clock())
+        if current['session_id'] != expected_session_id:
+            raise AccessDenied('Participant session changed')
         return result
 
     def evaluation(self, token, expected_session_id, offset=0):

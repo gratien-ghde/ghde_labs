@@ -21,7 +21,7 @@ from . import pedagogical_report as report
 from .composite_progress import CompositeProgressEngine
 from .composite_grade import CompositeGradeEngine
 
-CONTENTS = ('workspace','resources','corrections','evaluations','artifacts')
+CONTENTS = ('workspace','resources','corrections','evaluations','artifacts','activities')
 
 
 def validate_contents(data):
@@ -128,7 +128,7 @@ def _grade_section(grade):
             '<p>'+report.link('evaluations/composite-grade.json','Note composite JSON',True)+'</p></section>')
 
 
-def _participant_index(target, folder, snapshots, correction, chosen, records, artifacts, progress=None, grade=None):
+def _participant_index(target, folder, snapshots, correction, chosen, records, artifacts, progress=None, grade=None, activities=None):
     esc=report.esc
     body=['<p>'+report.link('../../index.html','Retour au groupe')+'</p>']
     body.append('<h2>Contenu archivé</h2><section class="panel">')
@@ -150,6 +150,8 @@ def _participant_index(target, folder, snapshots, correction, chosen, records, a
             body.append(report.table(['Nom','Tentative','Date (UTC)','Octets','SHA-256'],[
                 [report.link(a['archive_path'][len(folder)+1:],a['name'],True),esc(a['attempt_id']),esc(a['created_at']),esc(a['size_bytes']),esc(a['sha256'])] for a in artifacts]))
     body.append('</section><p class="muted">Les fichiers des participants sont archivés sans exécution. N’ouvrir les livrables que s’ils sont de confiance.</p>')
+    if activities is not None:
+        body.append('<h2>Activités pédagogiques</h2><p>'+report.link('activities.html','Programme et historique des révisions')+' · '+report.link('activities.json','JSON',True)+'</p>')
     body.append(_progress_section(progress))
     body.append(_grade_section(grade))
     if records:
@@ -175,6 +177,16 @@ def export_pedagogical_archive(learning, targets, group_id, lab_id, chosen, corr
                 grading.evaluation.catalog.definitions(t['lab_id'])[0]) for t in targets} if history is not None else {}
         if history is not None and len(_json(history))>MAX_MANIFEST:
             raise ValidationError('Evaluation history exceeds 32 MiB; select fewer participants')
+        activity_data={}
+        if 'activities' in chosen:
+            from .pedagogy import PedagogyService
+            activity_service=PedagogyService(learning)
+            size=0
+            for sid in ids:
+                snapshot=activity_service.export_view(db,sid)
+                size+=len(_json(snapshot))
+                if size>MAX_MANIFEST:raise ValidationError('Activity history exceeds 32 MiB; select fewer participants')
+                activity_data[sid]=snapshot
         attempts=_rows(db,'learning_attempts','session_id',ids) if 'artifacts' in chosen else []
         artifacts=_rows(db,'learning_artifacts','attempt_id',[a['id'] for a in attempts]) if attempts else []
         if len(artifacts)>MAX_ARTIFACTS or len(attempts)+len(artifacts)>MAX_ROWS:
@@ -256,7 +268,23 @@ def export_pedagogical_archive(learning, targets, group_id, lab_id, chosen, corr
 
                     _write(z,budget,prefix+'history.html',report.page('Historique des évaluations',target['display_name']+' · '+target['participant_id']+' · '+lab_id,content))
                     group_rows.extend(report.result_rows(target['participant_id'],records))
-                _write(z,budget,folder+'/index.html',_participant_index(target,folder,record['snapshot'],correction,chosen,records,record['artifacts'],record.get('progression'),record.get('composite_grade')))
+                if sid in activity_data:
+                    programme=activity_data[sid]
+                    _write(z,budget,folder+'/activities.json',_json(programme))
+                    effective=programme['effective']
+                    content='<p>'+report.link('index.html','Retour au participant')+' · '+report.link('activities.json','Révisions JSON',True)+'</p>'
+                    content+='<p>État : '+report.esc(effective.get('status','not_configured'))+' · Révision '+report.esc(effective.get('revision',0))+'</p>'
+                    for a in effective['activities']:
+                        content+='<h2>'+report.esc(a['title'])+'</h2><p>'+report.esc(a['description'])+'</p>'
+                        content+=report.plain_table(['Activité','Active','Durée'],[(a['id'],a['enabled'],a['duration_minutes'])])
+                        for label,items in [('Objectifs',a['objectives']),('Prérequis',a['prerequisites']),('Consignes',a['instructions']),('Applications',a['applications']),('Références d’évaluation',a['evaluations'])]:
+                            if items:content+='<h3>'+label+'</h3><ul>'+''.join('<li>'+report.esc(x)+'</li>' for x in items)+'</ul>'
+                        content+=report.plain_table(['Ressource','Source','Chemin'],[(r['title'],r['source'],r['path']) for r in a['resources']])
+                        content+=report.plain_table(['Livrable','Chemin','Attendu'],[(d['title'],d['path'],d['required']) for d in a['deliverables']])
+                    content+='<h2>Historique de configuration</h2>'+report.plain_table(['Révision','Source','Date','Empreinte'],[(r['revision'],r['source'],r['created_at'],r['manifest_sha256']) for r in programme['revisions']])
+                    _write(z,budget,folder+'/activities.html',report.page('Activités pédagogiques',target['display_name'],content))
+                    record['activities']={'revision':effective.get('revision',0),'status':effective.get('status','not_configured'),'history_count':len(programme['revisions']),'path':folder+'/activities.json'}
+                _write(z,budget,folder+'/index.html',_participant_index(target,folder,record['snapshot'],correction,chosen,records,record['artifacts'],record.get('progression'),record.get('composite_grade'),activity_data.get(sid)))
                 manifest['participants'].append(record)
             body=['<p class="muted">Export privé formateur · '+report.esc(timestamp)+' (UTC) · '+report.esc(lab_id)+'</p>']
             body.append('<section class="panel"><h2>Participants</h2><p>'+str(len(targets))+' participant(s) · '+report.esc(', '.join(chosen))+'</p>')

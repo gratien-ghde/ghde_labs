@@ -1,0 +1,24 @@
+schema_version: 1
+lab_id: GHDE-OT-001
+lab_version: 0.1.0-draft
+pedagogy_version: 1.0.0
+activities:
+  - id: OT-DESIGN
+    enabled: true
+    title: Étude documentaire de segmentation IT/OT
+    description: Proposer un dossier d'architecture argumenté. La topologie industrielle effective reste à réaliser.
+    duration_minutes: 60
+    objectives:
+      - Identifier les besoins de séparation et les principes de sécurité.
+    prerequisites: []
+    instructions:
+      - Identifier les zones et les besoins de communication d'un système fictif.
+      - Justifier les décisions d'architecture dans un dossier de synthèse.
+    applications: [workstation]
+    resources: []
+    deliverables:
+      - id: design
+        title: Dossier d'architecture
+        path: livrable/dossier.pdf
+        required: true
+    evaluations: [OT-MANUAL-RUBRIC]

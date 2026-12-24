@@ -1,0 +1,42 @@
+schema_version: 1
+lab_id: GHDE-APPSEC-001
+lab_version: 0.1.0-draft
+pedagogy_version: 1.0.0
+activities:
+  - id: APPSEC-TP01
+    enabled: true
+    title: Parcours pratique de sécurité applicative
+    description: Réaliser les objectifs attribués dans l'environnement de formation isolé.
+    duration_minutes: 90
+    objectives:
+      - Comprendre les risques applicatifs et les principes de prévention.
+      - Documenter les observations et les enseignements.
+    prerequisites: []
+    instructions:
+      - Consulter les objectifs attribués dans votre portail.
+      - Réaliser le travail demandé dans le périmètre de votre environnement pédagogique.
+      - Noter les observations utiles à la synthèse.
+    applications: [juice-shop, workstation]
+    resources: []
+    deliverables: []
+    evaluations: [appsec-evaluation]
+  - id: APPSEC-TP02
+    enabled: true
+    title: Reporting — rapport de synthèse
+    description: Présenter les constats et les recommandations dans un document structuré.
+    duration_minutes: 45
+    objectives:
+      - Synthétiser les observations et justifier les recommandations.
+    prerequisites: []
+    instructions:
+      - Rédiger une synthèse claire du travail réalisé et des limites de l'analyse.
+      - Présenter des recommandations argumentées et déposer le rapport dans livrable.
+      - Si une évaluation manuelle est attribuée, demander son examen au formateur.
+    applications: [workstation]
+    resources: []
+    deliverables:
+      - id: report
+        title: Rapport de synthèse
+        path: livrable/rapport.pdf
+        required: true
+    evaluations: [appsec-report]

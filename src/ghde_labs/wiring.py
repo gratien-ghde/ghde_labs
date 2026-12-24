@@ -54,13 +54,15 @@ def build_participant_access(root: Path, deployment=None):
     from .application.composite_progress import CompositeProgressEngine
     composite = CompositeProgressEngine(learning)
     from .application.evaluation_requests import EvaluationRequests
+    from .application.pedagogy import PedagogyService
     return ParticipantAccess(SQLiteParticipantAccessAdapter(root / 'runtime/ghde-labs.sqlite3'),
         build_session_management(root), deployment=deployment,
         progress_reader=lambda row: participant_progress(learning, row),
         messaging=build_messaging(root),
         progress_refresher=ParticipantProgressRefresh(learning, lambda: build_collection_engine(root, learning).runtime),
         evaluation_reader=evaluation.participant, composite_reader=composite.view,
-        evaluation_requests=EvaluationRequests(learning,lambda: build_collection_engine(root,learning),evaluation))
+        evaluation_requests=EvaluationRequests(learning,lambda: build_collection_engine(root,learning),evaluation),
+        activity_reader=PedagogyService(learning).view)
 
 
 def build_learning_engine(root: Path):

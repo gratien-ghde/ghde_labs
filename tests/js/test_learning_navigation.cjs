@@ -10,7 +10,7 @@ class Node {
   removeAttribute(k){delete this.attrs[k];}
   querySelectorAll(){return this.children||[];}
 }
-const pages=['requests','progress','evaluation','artifacts','archives'];
+const pages=['requests','activities','progress','evaluation','artifacts','archives'];
 const views=pages.map(learningView=>new Node({learningView}));
 const nav=pages.map(learningNav=>new Node({learningNav}));
 const art=['workspace','collected','exchange','operations'];
@@ -25,7 +25,8 @@ const selectors={'[data-learning-nav]':nav,'[data-learning-view]':views,'[data-l
 const document={querySelectorAll:s=>selectors[s]||[]};
 const chosen=new Set(['s2']);
 const scope={group_id:'g',lab_id:'l',sessions:[{id:'s1',display_name:'Alice'},{id:'s2',display_name:'Bob'}]};
-const window={location:{hash:'#progress'},scrollTo(){}};
+let activityScope=null;
+const window={location:{hash:'#progress'},scrollTo(){},GHDEActivities:{scope(id){activityScope=id;}}};
 let listSyncs=0;
 const context=vm.createContext({document,window,$,scope,syncCollectedArtifacts:()=>{listSyncs++;},detailId:'s1',selected:chosen});
 vm.runInContext(src.slice(start,end)+'\nfunction switchArtifact(name){artifactView=name;applyLearningView();}\nfunction switchReq(name){requestFilter=name;applyLearningView();}\napplyLearningView();',context);
@@ -41,6 +42,7 @@ for(const page of pages){
   assert.equal(nav.find(n=>n.attrs['aria-current']==='page').dataset.learningNav,page);
   assert.equal($('learning-scope').hidden,page==='requests');
   assert.equal(window.location.hash,'#'+page);
+  assert.equal(activityScope,page==='activities'?'s1':null);
   assert.equal(context.detailId,'s1');assert.equal(context.scope,scope);assert.deepEqual([...chosen],['s2']);
 }
 context.navigateLearning('artifacts');
@@ -68,4 +70,4 @@ assert.equal($('learning-evaluation-group').hidden,true);
 context.detailId=null;context.applyLearningView();
 assert.equal($('learning-evaluation-group').hidden,false);assert.equal($('learning-detail-panel').hidden,true);
 window.location.hash='#bogus';assert.equal(vm.runInContext('pageFromHash()',context),'requests');
-console.log('PASS: shared scope and targets, five navigation views, artifact subtabs, request filters, detail/group visibility and deep links');
+console.log('PASS: shared scope and targets, six navigation views, artifact subtabs, request filters, detail/group visibility and deep links');

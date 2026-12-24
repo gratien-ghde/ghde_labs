@@ -15,6 +15,7 @@
   // records and existing operation handlers stay in this single page.
   const learningPages={
     requests:['Evaluation requests','Requests for manual evaluation or re-evaluation across all groups.'],
+    activities:['Activities','Describe expected practical work, independent of collection and grading.'],
     progress:['Tracked progress','Resolved challenges and assessment coverage by participant, separate from grades.'],
     evaluation:['Evaluation','Assign evaluation definitions, configure scoring, assess work and publish results.'],
     artifacts:['Artifacts','Collect, inspect and exchange participant files.'],
@@ -55,6 +56,7 @@
         (learningView==='artifacts'&&node.dataset.learningDetailArtifact!==artifactView);
     }
     if(collected)syncCollectedArtifacts();
+    window.GHDEActivities?.scope(learningView==='activities'&&scope?.sessions.some(s=>s.id===detailId)?detailId:null);
   }
   function navigateLearning(view){
     if(!Object.hasOwn(learningPages,view))return;
@@ -87,7 +89,7 @@
     loading=true;controls();
     try{await fn();}catch(e){feedback(e.message);}finally{loading=false;controls();}
   }
-  const archiveCategories=['workspace','resources','corrections','evaluations','artifacts'];
+  const archiveCategories=['workspace','resources','corrections','evaluations','artifacts','activities'];
   const archiveContents=()=>archiveCategories.filter(c=>$('learning-archive-content-'+c).checked);
   function controls(){
     const locked=loading||busy;

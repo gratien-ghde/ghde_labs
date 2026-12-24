@@ -2,7 +2,7 @@
 
 **Version du Core :** `0.3.0.dev0`  
 **État :** prototype local  
-**Mise à jour :** 23 décembre 2026
+**Mise à jour :** 24 décembre 2026
 
 Les sprints sont réalisés progressivement, sans date de livraison imposée. Les critères de sécurité de `docs/security/SECURITY.md` restent obligatoires avant toute exposition à des utilisateurs non fiables ou toute commercialisation.
 
@@ -28,8 +28,11 @@ Les sprints sont réalisés progressivement, sans date de livraison imposée. Le
 - [x] 05.3.6.4 — Réorganisation Learning en cinq vues, sans changement des workflows ni des API.
 - [x] 05.3.6.4.1–2 — Visibilité de toutes les définitions affectées, navigateur global des artefacts.
 - [x] 05.4.0 — Revue conceptuelle, clarification du vocabulaire et documentation technique actualisée, libellés compatibles.
-- [ ] **Point d’arrêt :** validation du modèle conceptuel et recette locale par GHDE Formation.
-- [ ] 05.4.1+ — Description pédagogique : définir les activités, consignes, livrables et ressources ; références aux objets existants, personnalisation et visibilité. À concevoir après validation 05.4.0.
+- [x] **05.4.0 :** installation et tests confirmés par GHDE Formation ; recette fonctionnelle complète non attestée.
+- [x] 05.4.1 — Description pédagogique : activités, consignes, livrables et ressources ; références facultatives aux évaluations, personnalisation individuelle et visibilité. Recette utilisateur à effectuer.
+- [ ] 05.4.2 — Politique d’évaluation et publication indépendante du moteur.
+- [ ] 05.4.3 — Parcours autonome, selon les politiques validées.
+- [ ] 05.4.4 — Revue finale des responsabilités, contrats et manuels avant Moodle.
 - [ ] Après validation pédagogique : contrat de restitution de la note pratique finale indépendant du LMS.
 - [ ] 06 — Moodle optionnel, après validation des deux étapes précédentes ; instance de développement séparée, identités et résultats.
 - [ ] 05.5 — Soumission officielle des travaux.

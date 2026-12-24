@@ -77,6 +77,28 @@ def session(request: Request, session_id: str):
     return call(service(request).session, session_id)
 
 
+@router.get(BASE + '/sessions/{session_id}/activities')
+def activities(request: Request, session_id: str):
+    return call(service(request).activities.view, session_id)
+
+
+@router.post(BASE + '/sessions/{session_id}/activities')
+async def configure_activities(request: Request, session_id: str):
+    from ...application.pedagogy import ActivityConflict
+    data = await body(request, 'learning-activities-configure')
+    try:
+        return await run_in_threadpool(service(request).activities.configure, session_id, data)
+    except ActivityConflict as exc:
+        raise HTTPException(409, str(exc)) from exc
+    except (ValueError, OSError) as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+@router.get(BASE + '/sessions/{session_id}/activities/history')
+def activity_history(request: Request, session_id: str):
+    return call(service(request).activities.history, session_id)
+
+
 @router.get(BASE + '/sessions/{session_id}/attempts/{attempt_id}')
 def attempt(request: Request, session_id: str, attempt_id: str):
     return call(service(request).attempt, session_id, attempt_id)

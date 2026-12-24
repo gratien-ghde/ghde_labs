@@ -1,5 +1,11 @@
 # Changelog
 
+## Sprint 05.4.1 — Description pédagogique
+
+- Catalogue facultatif pedagogy.yaml, activités, consignes, ressources et livrables ; personnalisation individuelle versionnée dans Learning / Activities et affichage participant.
+- Références descriptives aux évaluations (facultatives), sans effet sur l’évaluation, les collectes, la progression ni le runtime Docker.
+- Export des descriptions et révisions dans le dossier pédagogique ; table SQLite additive. Contrat détaillé et recette dans les documents du sprint.
+
 ## Sprint 05.4.0 — Consolidation conceptuelle
 
 - Vocabulaire distinguant profils de collecte, relevés, évaluations, preuves, indicateurs de suivi et note composite ; clarifications visibles sans changement de signatures ou de données.

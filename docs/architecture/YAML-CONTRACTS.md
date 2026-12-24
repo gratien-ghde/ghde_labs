@@ -1,5 +1,7 @@
 # Contrats YAML : responsabilité de chaque fichier
 
+> Complément 05.4.1 : le nouveau manifeste facultatif `pedagogy.yaml` est implémenté. Voir [le contrat pédagogique](PEDAGOGY.md) pour son schéma, ses références et ses révisions. Les descriptions prospectives de ce fichier correspondent à 05.4.0.
+
 **Référence :** fichiers réellement présents à 05.4.0, inchangés par le sprint. Les YAML sont des définitions déclaratives conçues et versionnées par le concepteur de lab. Ils ne sont pas la base de données des participants ni des résultats. Les descriptions YAML historiques ne constituent pas encore un document de consignes participant.
 
 ## 1. Carte des fichiers
