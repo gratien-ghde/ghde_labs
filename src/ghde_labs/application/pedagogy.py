@@ -74,6 +74,16 @@ class PedagogyService:
                 'evaluation_choices':selection['evaluators'],
                 'application_choices':sorted({a.service for a in lab.access})}
 
+    def deliverables_for_evaluation(self, db, sid, eid):
+        """Resolve only effective, enabled activity references; no grading or file reads."""
+        from ..learning.deliverables import targets_from_activities
+        current=self._view(db,sid)
+        if not current['supported'] or current['status']=='reset_required':
+            raise ValidationError('Activity catalogue unavailable; review or restore Activities')
+        targets=targets_from_activities(current['activities'],eid)
+        return {'revision':current['revision'],'manifest_sha256':current['manifest_sha256'],
+                'source':current['source'],'targets':targets}
+
     def view(self, sid, participant=False):
         with self.store.transaction() as db:
             return self._view(db,sid,participant)

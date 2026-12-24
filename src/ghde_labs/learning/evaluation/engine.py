@@ -93,7 +93,7 @@ class EvaluationEngine:
         if manifest is None:return {'supported':False}
         with self.store.transaction() as db:
             rule=self._rule(db,manifest)
-        return {'supported':True,**rule,'editable':True}
+        return {'supported':True,**rule,'editable':True,'capabilities':adapter(rule['configuration']['evaluator']).workspace.json()}
 
     def configure_lab(self,lab_id,data,evaluation_id=None):
         exact(data,('expected_token','settings'))
@@ -196,13 +196,145 @@ class EvaluationEngine:
         context['token']=digest(context)
         return context,editable,error
 
+    def _collection_projection(self,db,row,manifest,context):
+        if context is None:return None,'Evaluation context unavailable'
+        try:
+            return adapter(manifest['evaluation']['evaluator']).collection_plan(self,db,row,context),None
+        except (ValueError,OSError) as exc:
+            return None,str(exc)
+
+    def workspace_actions(self,db,row,manifest,context,editable,error,active,projection=None):
+        evaluator=adapter(manifest['evaluation']['evaluator'])
+        capabilities=evaluator.workspace.json()
+        plan,collection_error=projection if projection is not None else self._collection_projection(db,row,manifest,context)
+        valid=context is not None and active and not error
+        collection_token=digest({'session_id':row['id'],'evaluation_id':manifest['evaluation']['id'],
+                                 'context_token':context['token'],'state':row['state'],'collection_plan':plan}) if context else None
+        available=plan is not None and evaluator.collection_available(row,plan)
+        if capabilities['collection_kind']=='deliverables' and not collection_error:
+            if not plan or not plan['targets']:
+                collection_error='No deliverables linked to this evaluator in enabled Activities.'
+            elif row['state']!='RUNNING':
+                collection_error='A RUNNING workstation is required to collect deliverables.'
+        return {**capabilities,'collection_token':collection_token,'collection_error':collection_error,
+                'collection_targets':plan.get('targets',[]) if plan else [],
+                'can_consult':context is not None,
+                'can_observe':True,  # Historical reads remain available even when locked.
+                'can_collect':bool(valid and available),
+                'can_configure':bool(context is not None and active and editable and
+                    row['state'] not in ('PROVISIONING','RESETTING','DESTROYING','EXPIRED')),
+                'can_evaluate':bool(valid)}
+
+    def participant_workspace(self,sid,eid):
+        """Describe the assigned content without collecting or calculating anything."""
+        with self.store.transaction() as db:
+            row=self.store.session(db,sid)
+            manifest=self._manifest(row['lab_id'],eid)
+            ctx,editable,error=self._context(db,row,manifest)
+            cfg=ctx['rule']['configuration']
+            active=self._selection(db,row,manifest)['enabled']
+            actions=self.workspace_actions(db,row,manifest,ctx,editable,error,active)
+            content=adapter(cfg['evaluator']).describe_content(db,cfg,ctx['plan'])
+            return {'schema_version':1,'session_id':sid,'evaluation_id':eid,
+                    'title':cfg['title'],'assigned':active,'error':error,'actions':actions,
+                    'context_token':ctx['token'],'source':ctx['rule']['source'],
+                    'passing_threshold':cfg['passing_threshold'],'content':content}
+
+    def last_observation(self,sid,eid):
+        """Read-only evaluator projection. No collection, grade or transition."""
+        with self.store.transaction() as db:
+            row=self.store.session(db,sid)
+            manifest=self._manifest(row['lab_id'],eid)
+            cfg=manifest['evaluation']
+            ctx=None;plan=None
+            try:
+                ctx,_,_=self._context(db,row,manifest)
+                plan,_=self._collection_projection(db,row,manifest,ctx)
+            except (ValueError,OSError):
+                # History remains readable when today's configuration is invalid.
+                pass
+            active=self._selection(db,row,manifest)['enabled']
+            withdrawn=self.store.withdrawn(db,sid)
+            latest=self.store.latest(db,sid,eid)
+            assessment=present_record(latest,{'current':bool(active and not withdrawn and ctx and
+                latest['context']['token']==ctx['token'])}) if latest else None
+        # Release the evaluation/SQLite transaction before reading stored artifacts.
+        # Each registered evaluator supplies its own observation, not a UI special case.
+        try:
+            observation=adapter(cfg['evaluator']).last_observation(self,row,cfg,ctx,plan)
+        except (ValueError,OSError) as exc:
+            # An unavailable capture must not hide the saved assessment.
+            observation={'kind':None,'status':'unavailable','attempt_id':None,
+                         'observed_at':None,'current':None,'error':str(exc),'data':None}
+        if not active or withdrawn:
+            if observation['attempt_id'] is not None:observation['current']=False
+        return {'schema_version':1,'session_id':sid,'evaluation_id':eid,
+                'assigned':active,'observation':observation,'assessment':assessment}
+
+    def collect_data(self,sid,eid,data):
+        """One selected participant/evaluator; no evaluation result or publication."""
+        exact(data,('collection_token',))
+        with self.learning.sessions.operation_lock():
+            with self.store.transaction() as db:
+                row=self.store.session(db,sid)
+                manifest=self._manifest(row['lab_id'],eid)
+                ctx,editable,error=self._context(db,row,manifest)
+                active=self._selection(db,row,manifest)['enabled']
+                projection=self._collection_projection(db,row,manifest,ctx)
+                actions=self.workspace_actions(db,row,manifest,ctx,editable,error,active,projection)
+                if data['collection_token']!=actions['collection_token']:
+                    raise ValidationError('Evaluation configuration or collection target changed; refresh')
+                if not actions['can_collect']:
+                    raise ValidationError(error or actions['collection_error'] or 'Evaluation data collection unavailable in this state')
+            evaluator=adapter(ctx['rule']['configuration']['evaluator'])
+            payload=evaluator.collect_data(self,row,ctx,projection[0])
+            with self.store.transaction() as db:
+                current=self.store.session(db,sid)
+                current_manifest=self._manifest(current['lab_id'],eid)
+                current_ctx,editable,error=self._context(db,current,current_manifest)
+                current_active=self._selection(db,current,current_manifest)['enabled']
+                current_actions=self.workspace_actions(db,current,current_manifest,current_ctx,editable,error,current_active)
+                if error or not current_actions['can_collect'] or current_actions['collection_token']!=actions['collection_token']:
+                    raise ValidationError('Evaluation configuration or activity changed during collection; retry')
+            return actions['collection_format'],{
+                'schema_version':1,'session_id':sid,'evaluation_id':eid,'participant_id':row['participant_id'],
+                'lab_id':row['lab_id'],'lab_version':row['lab_version'],
+                'context_token':ctx['token'],'data':payload}
+
+    def capture_deliverables(self,row,context,plan):
+        """Persist only declared deliverables as ordinary immutable learning artifacts."""
+        if self.collection_factory is None:raise ValidationError('Collection not configured')
+        eid=context['rule']['configuration']['id']
+        attempt=self.learning.start_evaluation_deliverables(row['id'],eid,plan)
+        capture=self.collection_factory().collect_locked(attempt['id'],'evaluation-deliverables')
+        if capture['status']!='collected':
+            result=capture['results'][0]
+            raise ValidationError(result.get('error','Deliverable collection failed; inspect collection history'))
+        result=capture['results'][0]
+        from ..deliverables import captured_records
+        records=captured_records(plan['targets'],result)
+        return {'attempt_id':attempt['id'],'activity_revision':plan['revision'],
+                'activity_manifest_sha256':plan['manifest_sha256'],'deliverables':records}
+
+    def capture_observation(self,row,context):
+        """Reuse the existing registered, pinned collection; caller holds lifecycle lock."""
+        config=context['rule']['configuration'];plan=context['plan']
+        if self.collection_factory is None:raise ValidationError('Collection not configured')
+        attempt=self.learning.start_attempt(row['id'],config['exercise_id'],expected_manifest_sha256=plan['manifest_sha256'])
+        if attempt['exercise_definition']!=plan['exercise_definition']:
+            raise ValidationError('Assignment changed before evaluation collection')
+        capture=self.collection_factory().collect_locked(attempt['id'],config['collector_id'])
+        if capture['status']!='collected':
+            raise ValidationError('Fresh progress collection failed; inspect collection history')
+        return adapter(config['evaluator']).observe(self.learning,attempt,config['collector_id'])
+
     def session_rule(self,sid,evaluation_id=None):
         with self.store.transaction() as db:
             row=self.store.session(db,sid)
             manifest=self.catalog.get(row['lab_id'],evaluation_id)
             if manifest is None:return {'supported':False}
             context,editable,error=self._context(db,row,manifest)
-            return {'supported':True,**context['rule'],'editable':editable,'error':error,
+            return {'supported':True,**context['rule'],'editable':editable,'error':error,'capabilities':adapter(context['rule']['configuration']['evaluator']).workspace.json(),
                     'context_token':context['token'],'mode':context['plan'].get('mode')}
 
     def configure_session(self,sid,data,evaluation_id=None):
@@ -215,7 +347,7 @@ class EvaluationEngine:
             settings=None if data['settings'] is None else adapter(manifest['evaluation']['evaluator']).settings(data['settings'])
             self.store.append_rule(db,'session',sid,manifest,settings)
             context,editable,error=self._context(db,row,manifest)
-            return {'supported':True,**context['rule'],'editable':editable,'error':error,
+            return {'supported':True,**context['rule'],'editable':editable,'error':error,'capabilities':adapter(context['rule']['configuration']['evaluator']).workspace.json(),
                     'context_token':context['token'],'mode':context['plan'].get('mode')}
 
     def scope(self,gid,lid,evaluation_id=None):
@@ -247,10 +379,10 @@ class EvaluationEngine:
                         'display_name':item['display_name'],'session_state':row['state'],'withdrawn':bool(item.get('withdrawn')),
                         'evaluation_id':eid,'evaluator_title':ctx['rule']['configuration']['title'] if ctx else cfg['title'],'enabled':active,
                         'configuration':ctx['rule'] if ctx else None,'context_token':ctx['token'] if ctx else None,
-                        'editable':editable,'error':error,'latest':latest_summary,
+                        'editable':editable,'error':error,'actions':self.workspace_actions(db,row,manifest,ctx,editable,error,active),'latest':latest_summary,
                         'published':summary(self.store.published(db,row['id'],eid),ctx if active else None)})
                 views.append({'supported':True,'participants':result,'title':self._rule(db,manifest)['configuration']['title'],
-                              'evaluation_id':eid,'evaluator':cfg['evaluator']})
+                              'evaluation_id':eid,'evaluator':cfg['evaluator'],'capabilities':adapter(cfg['evaluator']).workspace.json()})
         view=views[0] if evaluation_id is None else next((v for v in views if v['evaluation_id']==evaluation_id),None)
         if view is None:raise ValidationError('Unknown evaluation ID for this lab')
         return {**view,'evaluations':views}
@@ -465,13 +597,7 @@ class EvaluationEngine:
                 result=EvaluationResult.unavailable('unavailable','A RUNNING session is required for a fresh observation')
             else:
                 try:
-                    attempt=self.learning.start_attempt(sid,config['exercise_id'],expected_manifest_sha256=plan['manifest_sha256'])
-                    if attempt['exercise_definition']!=plan['exercise_definition']:
-                        raise ValidationError('Assignment changed before evaluation collection')
-                    capture=self.collection_factory().collect_locked(attempt['id'],config['collector_id'])
-                    if capture['status']!='collected':
-                        raise ValidationError('Fresh progress collection failed; inspect collection history')
-                    observation,evidence=evaluator.observe(self.learning,attempt,config['collector_id'])
+                    observation,evidence=self.capture_observation(row,context)
                     result=evaluator.evaluate(config,plan,observation)
                 except (ValueError,OSError,KeyError,TypeError) as exc:
                     evidence=None

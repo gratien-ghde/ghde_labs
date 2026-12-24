@@ -11,13 +11,15 @@
   const labUrl=(lab,eid)=>withEvaluator(base+'/labs/'+enc(lab),eid);
   const sessionUrl=(sid,eid)=>withEvaluator(base+'/sessions/'+enc(sid)+'/configuration',eid);
   const percent=v=>v==null?'—':Number(v).toLocaleString(undefined,{maximumFractionDigits:2})+' %';
-  const description=r=>r.configuration.title+' · '+(r.configuration.evaluator==='manual_rubric'?'Manual rubric':r.configuration.scoring.method.replaceAll('_',' '))+' · '+(r.configuration.passing_threshold==null?'No passing threshold':percent(r.configuration.passing_threshold)+' threshold')+' · '+r.source.replaceAll('_',' ');
+  const description=r=>r.configuration.title+' · '+(r.capabilities?.configuration_editor==='rubric'||r.configuration.evaluator==='manual_rubric'?'Manual rubric':(r.configuration.scoring?.method||'Configured rules').replaceAll('_',' '))+' · '+(r.configuration.passing_threshold==null?'No passing threshold':percent(r.configuration.passing_threshold)+' threshold')+' · '+r.source.replaceAll('_',' ');
   function label(name,child){const n=el('label',name,'group-search-label');n.append(child);return n;}
   function action(name,fn){const b=el('button',name,'action-button');b.type='button';b.onclick=fn;return b;}
   async function configure(url,title,onSaved=()=>{}){
     const r=await api(url);
     if(!r.supported)throw Error('No evaluation declared for this lab.');
-    if(r.configuration.evaluator==='manual_rubric')return configureRubric(r,url,title,onSaved);
+    const editor=r.capabilities?.configuration_editor||(r.configuration.evaluator==='manual_rubric'?'rubric':'difficulty_weights');
+    if(editor==='rubric')return configureRubric(r,url,title,onSaved);
+    if(editor!=='difficulty_weights')throw Error('No registered configuration editor for this evaluator.');
     const d=el('dialog',undefined,'panel appsec-dialog');
     d.setAttribute('aria-label','Evaluation configuration');
     const config=r.configuration,form=el('form',undefined,'group-form');
@@ -201,6 +203,56 @@
       el('p',data.truncated?'Showing latest 500 artifacts plus previous draft references.':'Artifacts are optional; only previously collected files for this participant are listed.','panel-subtitle'),feedback,buttons);
     const d=dialog('Manual evaluation — '+data.configuration.title+' — '+name,form);d.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
   }
+  const workspaceUrl=(sid,eid)=>base+'/sessions/'+enc(sid)+'/workspace/'+enc(eid);
+  async function consult(sid,eid,name){
+    const w=await api(workspaceUrl(sid,eid)),form=el('div',undefined,'group-form');
+    const content=w.content;
+    form.append(el('p',(w.assigned?'Assigned':'Not assigned')+' · '+content.mode.replaceAll('_',' ')+' · '+w.source.replaceAll('_',' '),'panel-subtitle'));
+    if(w.error)form.append(el('p',w.error,'diag-error'));
+    if(!content.complete)form.append(el('p','All available objectives are assigned, but the catalogue has not been loaded. The complete list is not known yet.','diag-error'));
+    if(content.source!=='effective_rubric')form.append(el('p','Catalogue source: '+content.source.replaceAll('_',' ')+'. Availability and points are confirmed by the next observation.','panel-subtitle'));
+    form.append(el('p','Passing threshold: '+(w.passing_threshold==null?'None':percent(w.passing_threshold)),'panel-subtitle'));
+    const list=el('div',undefined,'rubric-list');
+    for(const c of content.items){
+      const card=el('section',undefined,'rubric-card');
+      card.append(el('strong',c.title),el('small',c.id,'panel-subtitle'));
+      if(c.description)card.append(el('p',c.description,'panel-subtitle'));
+      const points=c.availability==='disabled'?'Excluded (catalogue)':c.max_points==null?'Points not known yet':c.max_points+' points maximum';
+      card.append(el('p',points+(c.difficulty?' · Difficulty '+c.difficulty:''),'panel-subtitle'));list.append(card);
+    }
+    form.append(list);
+    if(w.actions.collection_kind==='deliverables'){
+      form.append(el('h3','Linked deliverables','learning-subhead'));
+      for(const target of w.actions.collection_targets||[]){
+        form.append(el('p',target.path+' · '+(target.required?'Required':'Optional'),'panel-subtitle'));
+      }
+      if(w.actions.collection_error)form.append(el('p',w.actions.collection_error,'diag-error'));
+      form.append(el('p','Edit the expected deliverables and evaluation references in Activities. Collect data downloads the actual files, not this rubric.','panel-subtitle'));
+    }
+    if(!content.items.length)form.append(el('p',content.mode==='none'?'No objectives assigned.':'No items to display yet.','panel-subtitle'));
+    let d;form.append(action('Close',()=>d.close()));d=dialog('Consult evaluation — '+w.title+' — '+name,form);
+  }
+  async function configureWorkspace(sid,eid,name,onSaved,onContent){
+    const w=await api(workspaceUrl(sid,eid));
+    if(!w.actions.can_configure)throw Error('Evaluation configuration is read-only. Refresh the dashboard.');
+    const title=w.title+' — '+name;
+    if(!w.actions.content_editor)return configure(sessionUrl(sid,eid),title,onSaved);
+    const form=el('div',undefined,'group-form'),message=el('p','','diag-error');
+    let d;
+    function openEditor(fn){
+      return async()=>{
+        try{d.close();await fn();}catch(e){window.alert(e.message);}
+      };
+    }
+    const editors={assignment:onContent};
+    const content=editors[w.actions.content_editor];
+    if(typeof content!=='function')throw Error('No registered content editor for this evaluator.');
+    form.append(el('p','Content and scoring use their existing independent, revisioned configurations. Save each section as needed.','panel-subtitle'),
+      action('Configure content',openEditor(content)),
+      action('Configure scoring',openEditor(()=>configure(sessionUrl(sid,eid),title,onSaved))),
+      message,action('Close',()=>d.close()));
+    d=dialog('Configure evaluation — '+title,form);
+  }
   async function configureSelection(sid,name,onSaved=()=>{}){
     const url=base+'/sessions/'+enc(sid)+'/selection',data=await api(url);
     const form=el('form',undefined,'group-form'),fields=el('div',undefined,'rubric-list'),message=el('p','','diag-error'),checks=[];
@@ -234,5 +286,5 @@
     // if the assignment checkboxes were not changed.
     d.addEventListener('close',()=>{if(!committed&&changedRules)Promise.resolve(onSaved()).catch(()=>{});},{once:true});
   }
-  window.GHDEEvaluation={base,api,labUrl,sessionUrl,percent,description,configure,openManual,configureSelection};
+  window.GHDEEvaluation={base,api,labUrl,sessionUrl,percent,description,configure,openManual,configureSelection,workspaceUrl,consult,configureWorkspace};
 })();

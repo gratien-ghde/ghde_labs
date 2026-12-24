@@ -37,6 +37,12 @@ class LearningEngine:
         manifest = definition(session)
         return self.repository.create_attempt(session_id, manifest, manifest['exercises'][0])
 
+    def start_evaluation_deliverables(self, session_id, evaluation_id, plan):
+        from .deliverables import definition
+        session=self.sessions.get_session(session_id)
+        manifest=definition(session,evaluation_id,plan)
+        return self.repository.create_attempt(session_id,manifest,manifest['exercises'][0])
+
     def list_attempts(self, session_id):
         return self.repository.list_attempts(session_id)
 

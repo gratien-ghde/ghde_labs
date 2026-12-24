@@ -95,7 +95,9 @@ class PedagogyCatalog:
             for r in a['resources']:
                 portable_reference(r['path'])
             for d in a['deliverables']:
-                portable_reference(d['path'])
-                if not d['path'].startswith('livrable/'):
-                    raise ValidationError('Deliverables must be references under workspace/livrable')
+                from .deliverables import path_reference
+                path_reference(d['path'])
+        from .deliverables import targets_from_activities
+        for eid in eval_ids:
+            targets_from_activities(activities,eid)
         return activities

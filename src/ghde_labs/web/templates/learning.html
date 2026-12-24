@@ -47,7 +47,7 @@
 <div class="learning-view" data-learning-view="activities" hidden>
   <section class="panel learning-detail-panel">
     <div class="panel-heading"><h2>Practical activities</h2><button id="activity-refresh" class="action-button" type="button">Refresh activities</button></div>
-    <p class="panel-subtitle">Choose a participant in the shared context. Edit only activity descriptions and expected work; evaluation assignments, scoring and collection remain separate.</p>
+    <p class="panel-subtitle">Choose a participant in the shared context. Edit descriptions and expected deliverables. Linked, enabled activities define the collection scope for file-based evaluations; collecting and scoring remain separate actions.</p>
     <p id="activity-feedback" role="status" aria-live="polite" class="panel-subtitle"></p>
     <div id="activity-editor"></div>
     <details class="learning-artifacts-collapse" id="activity-history" hidden><summary>Activity revision history</summary><div id="activity-history-content"></div></details>
@@ -223,8 +223,9 @@
 </div>
 {% include 'assignment_dialog.html' %}
 <script src="{{ url_for('static', path='/js/appsec_objectives.js') }}?v=05342" defer></script>
-<script src="{{ url_for('static', path='/js/assignment_dialog.js') }}?v=05342" defer></script>
-<script src="{{ url_for('static', path='/js/evaluation.js') }}?v=0540" defer></script>
-<script src="{{ url_for('static', path='/js/activities.js') }}?v=0541" defer></script>
-<script src="{{ url_for('static', path='/js/learning.js') }}?v=0541" defer></script>
+<script src="{{ url_for('static', path='/js/assignment_dialog.js') }}?v=05421r2" defer></script>
+<script src="{{ url_for('static', path='/js/evaluation.js') }}?v=05421r2" defer></script>
+<script src="{{ url_for('static', path='/js/activities.js') }}?v=05421r2" defer></script>
+<script src="{{ url_for('static', path='/js/evaluation_policy.js') }}?v=0542" defer></script>
+<script src="{{ url_for('static', path='/js/learning.js') }}?v=05421r3" defer></script>
 {% endblock %}

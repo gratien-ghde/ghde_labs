@@ -1,5 +1,7 @@
 """Private, same-origin evaluation API. Participant transport is separate."""
 from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import Response
+import json
 from starlette.concurrency import run_in_threadpool
 from .learning import service, call
 from .catalog_management import operations
@@ -38,6 +40,36 @@ async def configure_session(request:Request,session_id:str,evaluation_id:str|Non
 @router.get(BASE+'/groups/{group_id}/labs/{lab_id}')
 def scope(request:Request,group_id:str,lab_id:str,evaluation_id:str|None=None):
     return call(engine(request).scope,group_id,lab_id,evaluation_id)
+
+
+@router.get(BASE+'/sessions/{session_id}/workspace/{evaluation_id}')
+def participant_workspace(request:Request,session_id:str,evaluation_id:str):
+    return call(engine(request).participant_workspace,session_id,evaluation_id)
+
+
+@router.get(BASE+'/sessions/{session_id}/workspace/{evaluation_id}/observation')
+def last_observation(request:Request,session_id:str,evaluation_id:str):
+    return call(engine(request).last_observation,session_id,evaluation_id)
+
+
+@router.post(BASE+'/sessions/{session_id}/workspace/{evaluation_id}/data')
+async def collect_data(request:Request,session_id:str,evaluation_id:str):
+    data=await body(request,'evaluation-collect-data')
+    fmt,payload=await run_in_threadpool(call,engine(request).collect_data,session_id,evaluation_id,data)
+    if fmt=='zip':
+        from ...application.deliverable_export import export_deliverables
+        from .learning import download
+        return download(await run_in_threadpool(call,export_deliverables,engine(request).learning,payload))
+    elif fmt=='json':
+        content=json.dumps(payload,ensure_ascii=False,indent=2)
+    else:
+        raise HTTPException(422,'Unsupported evaluation data format')
+    # Only validated server-side identifiers enter the attachment name.
+    from ...learning.evaluation.models import identifier
+    filename='evaluation-'+identifier(evaluation_id)+'-'+identifier(session_id)+'.'+fmt
+    return Response(content=content,media_type='application/octet-stream',
+                    headers={'Content-Disposition':f'attachment; filename="{filename}"',
+                             'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'})
 
 
 @router.get(BASE+'/sessions/{session_id}/results')
@@ -79,6 +111,28 @@ async def save_manual(request:Request,session_id:str,evaluation_id:str|None=None
 @router.get(BASE+'/labs/{lab_id}/instances')
 def lab_instances(request:Request,lab_id:str):
     return call(engine(request).lab_instances,lab_id)
+
+
+@router.get(BASE+'/sessions/{session_id}/policies/{evaluation_id}')
+def workflow_policy(request:Request,session_id:str,evaluation_id:str):
+    return call(service(request).policies.view,session_id,evaluation_id)
+
+
+@router.post(BASE+'/sessions/{session_id}/policies/{evaluation_id}')
+async def configure_workflow_policy(request:Request,session_id:str,evaluation_id:str):
+    from ...application.evaluation_policy import PolicyConflict
+    data=await body(request,'evaluation-policy-configure')
+    try:
+        return await run_in_threadpool(service(request).policies.configure,session_id,evaluation_id,data)
+    except PolicyConflict as exc:
+        raise HTTPException(409,str(exc)) from exc
+    except (ValueError,OSError) as exc:
+        raise HTTPException(422,str(exc)) from exc
+
+
+@router.get(BASE+'/sessions/{session_id}/policies/{evaluation_id}/history')
+def workflow_policy_history(request:Request,session_id:str,evaluation_id:str):
+    return call(service(request).policies.history,session_id,evaluation_id)
 
 
 @router.get(BASE+'/sessions/{session_id}/selection')

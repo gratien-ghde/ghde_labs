@@ -142,6 +142,24 @@ class SQLiteLearningStore:
             a['assessments'] = [dict(r) for r in db.execute('SELECT * FROM learning_assessments WHERE attempt_id=? ORDER BY created_at,id', (attempt_id,))]
             return a
 
+    def latest_collection_attempt(self, session_id, exercise_id, *, evaluation_id=None, learning_version=None):
+        """Latest pinned attempt, not merely the last successful capture.
+
+        A generated deliverable exercise is shared by evaluator instances;
+        filter its pinned evaluator ID before choosing the latest attempt.
+        """
+        with self.connect() as db:
+            self._session(db, session_id)
+            row = db.execute("""
+                SELECT id FROM learning_attempts
+                WHERE session_id=? AND exercise_id=?
+                  AND (? IS NULL OR learning_version=?)
+                  AND (? IS NULL OR json_extract(exercise_definition,'$.evaluation_id')=?)
+                ORDER BY number DESC LIMIT 1
+            """, (session_id, exercise_id, learning_version, learning_version,
+                  evaluation_id, evaluation_id)).fetchone()
+        return self.detail(row['id']) if row else None
+
     def latest_progress(self, group_id, lab_id, exercise_id, collector_id, *, session_id=None):
         """One scoped query; latest attempted capture, including failures."""
         with self.connect() as db:

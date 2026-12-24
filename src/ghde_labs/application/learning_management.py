@@ -53,6 +53,8 @@ class LearningManagement:
         self.grading = CompositeGradeEngine(learning, self.evaluation)
         from .pedagogy import PedagogyService
         self.activities = PedagogyService(learning)
+        from .evaluation_policy import EvaluationPolicyService
+        self.policies = EvaluationPolicyService(learning)
 
     def refresh_juice_catalogue(self):
         return self.collection_factory().refresh_juice_catalogue()

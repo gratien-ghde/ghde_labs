@@ -113,10 +113,15 @@ class AppsecStore:
 
     def catalogue(self):
         with self.sessions.connect() as db,db:
-            db.execute('BEGIN IMMEDIATE');ensure(db)
-            rows={r['provider']:r for r in db.execute('SELECT * FROM appsec_catalogues')}
-            return {p:({'source':rows[p]['source'],'observed_at':rows[p]['observed_at'],'image_id':rows[p]['image_id'],'items':json.loads(rows[p]['items'])}
-                    if p in rows else {'source':'starter_examples','observed_at':None,'items':STARTER[p]}) for p in PROVIDERS}
+            db.execute('BEGIN IMMEDIATE')
+            return self.catalogue_in_transaction(db)
+
+    @staticmethod
+    def catalogue_in_transaction(db):
+        ensure(db)
+        rows={r['provider']:r for r in db.execute('SELECT * FROM appsec_catalogues')}
+        return {p:({'source':rows[p]['source'],'observed_at':rows[p]['observed_at'],'image_id':rows[p]['image_id'],'items':json.loads(rows[p]['items'])}
+                if p in rows else {'source':'starter_examples','observed_at':None,'items':STARTER[p]}) for p in PROVIDERS}
 
     def remember_catalogue(self,document,*,source="runtime_catalogue",image_id=None):
         p=document['provider']

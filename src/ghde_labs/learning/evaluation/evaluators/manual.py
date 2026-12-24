@@ -1,5 +1,6 @@
 """Instructor-entered rubric; no execution or automatic analysis of artifacts."""
 from decimal import Decimal
+from ..workspace import WorkspaceCapabilities
 from ..models import EvaluationResult, exact, identifier, threshold
 from ....validation import ValidationError
 
@@ -7,6 +8,28 @@ from ....validation import ValidationError
 class ManualRubricEvaluator:
     version = '1'
     allows_interim_publication = True
+    workspace = WorkspaceCapabilities('manual','manual_rubric','rubric',None,'deliverables','zip')
+
+    def describe_content(self, db, config, plan):
+        return {'mode':'selected','source':'effective_rubric','complete':True,
+                'items':[{'id':c['id'],'title':c['title'],'description':c['description'],
+                          'max_points':c['max_points']} for c in config['criteria']]}
+
+    def collection_plan(self, engine, db, row, context):
+        from ....application.pedagogy import PedagogyService
+        return PedagogyService(engine.learning).deliverables_for_evaluation(
+            db,row['id'],context['rule']['configuration']['id'])
+
+    def collection_available(self, row, plan):
+        return row['state']=='RUNNING' and bool(plan['targets'])
+
+    def last_observation(self, engine, row, config, context, plan):
+        from ..observations import deliverable_observation
+        return deliverable_observation(engine.learning,row,config,plan)
+
+    def collect_data(self, engine, row, context, plan):
+        return engine.capture_deliverables(row,context,plan)
+
 
     def validate(self, config):
         return {**config, **self.settings({k:config[k] for k in ('criteria','passing_threshold')})}

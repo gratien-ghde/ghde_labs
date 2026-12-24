@@ -1,5 +1,11 @@
 # Description pédagogique — Sprint 05.4.1
 
+> Complément 05.4.2.1 révision 2 : pour un évaluateur basé sur les livrables,
+> les références d'évaluation des activités actives définissent le plan de
+> collecte. Les chemins restent ceux du catalogue ou de la surcharge du
+> participant ; la sauvegarde d'une activité ne collecte ni ne note. Voir
+> [EVALUATOR-WORKSPACE.md](EVALUATOR-WORKSPACE.md).
+
 **Statut :** premier incrément implémenté, recette locale par GHDE Formation à effectuer. Ce complément prévaut sur la description prospective de 05.4.0 pour les activités. Il ne refond pas les autres modules.
 
 ## Responsabilités et liens

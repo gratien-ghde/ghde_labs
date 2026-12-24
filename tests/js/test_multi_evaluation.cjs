@@ -26,6 +26,12 @@ async function fetch(url,opts){
   if(url.endsWith('/selection')){
     if(opts.method==='POST')result={};
     else result=selection;
+  }else if(url.includes('/workspace/')){
+    const report=url.endsWith('/report');
+    result={schema_version:1,title:report?'Report':'Automatic',assigned:true,source:'yaml',passing_threshold:70,
+      actions:{can_configure:true,content_editor:report?null:'assignment'},
+      content:{mode:'selected',source:report?'effective_rubric':'runtime_catalogue',complete:true,
+        items:[{id:'one',title:report?'Criterion':'Challenge',max_points:10}]}};
   }else if(url.endsWith('/configuration?evaluation_id=report')){
     result=opts.method==='POST'?{}:{supported:true,editable:true,token:'RULE',source:'yaml',
       configuration:{title:'Manual evaluation',evaluator:'manual_rubric',passing_threshold:70,
@@ -94,5 +100,22 @@ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../../src/ghde_labs/web/
   editForm.onsubmit({preventDefault(){}});
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal(JSON.parse(calls.at(-1).opts.body).settings.title,'Exercise review');
+  await window.GHDEEvaluation.consult('sid','automatic','Participant');
+  let workspace=body.children[0];
+  assert(workspace.find(x=>x.textContent==='Challenge').length);
+  assert(workspace.find(x=>x.textContent==='10 points maximum').length);
+  workspace.close();
+  await window.GHDEEvaluation.consult('sid','report','Participant');
+  workspace=body.children[0];assert(workspace.find(x=>x.textContent==='Criterion').length);workspace.close();
+  let contentOpened=0;
+  await window.GHDEEvaluation.configureWorkspace('sid','automatic','Participant',()=>{},()=>{contentOpened++;});
+  workspace=body.children[0];
+  assert(workspace.find(x=>x.textContent==='Configure scoring').length);
+  await workspace.find(x=>x.textContent==='Configure content')[0].onclick();
+  assert.equal(contentOpened,1);
+  await window.GHDEEvaluation.configureWorkspace('sid','report','Participant',()=>{},()=>{throw Error('Rubric has a single editor');});
+  workspace=body.children[0];
+  assert(workspace.find(x=>x.textContent==='Evaluation title').length);
+  workspace.close();
   console.log('PASS: independent evaluator selection, partial manual drafts, zero points, reopening, unassessing and customizable title');
 })().catch(error=>{console.error(error);process.exitCode=1;});

@@ -1,6 +1,13 @@
 # Contrats YAML : responsabilité de chaque fichier
 
+> Complément 05.4.2.1 révision 2 : les chemins deliverables de pedagogy.yaml
+> définissent les données à collecter pour les évaluateurs fichier liés aux
+> activités actives, sans duplication dans evaluation.yaml. Voir
+> [EVALUATOR-WORKSPACE.md](EVALUATOR-WORKSPACE.md).
+
 > Complément 05.4.1 : le nouveau manifeste facultatif `pedagogy.yaml` est implémenté. Voir [le contrat pédagogique](PEDAGOGY.md) pour son schéma, ses références et ses révisions. Les descriptions prospectives de ce fichier correspondent à 05.4.0.
+
+> Complément 05.4.2 : le manifeste facultatif `evaluation-policy.yaml` décrit des choix de workflow, sans déclenchement ni publication automatique. Voir [le contrat de politique](EVALUATION-POLICY.md).
 
 **Référence :** fichiers réellement présents à 05.4.0, inchangés par le sprint. Les YAML sont des définitions déclaratives conçues et versionnées par le concepteur de lab. Ils ne sont pas la base de données des participants ni des résultats. Les descriptions YAML historiques ne constituent pas encore un document de consignes participant.
 
@@ -15,9 +22,10 @@
 | `config/deployment.yaml` | Dans quel mode d'accès déployer cette instance ? | Administrateur | Profil de déploiement utilisé par défaut |
 | `config/deployment.local.example.yaml` | Exemple de déploiement autonome local | Administrateur (copie/personnalisation éventuelle) | Modèle de fichier, pas une définition de lab |
 | `config/deployment.lan.example.yaml` | Exemple de configuration d'un réseau de formation isolé | Administrateur | Modèle conditionnel ; ne prouve pas l'isolement |
-| `pedagogy.yaml` | Quelle activité, quelles consignes et quels livrables annoncer ? | Concepteur pédagogique | **Proposition future seulement, non présent et non chargé en 05.4.0.** |
+| `pedagogy.yaml` | Quelle activité, quelles consignes et quels livrables annoncer ? | Concepteur pédagogique | Description et références pédagogiques (05.4.1). |
+| `evaluation-policy.yaml` | Qui devrait déclencher, valider et publier les résultats ? | Concepteur d’évaluation | Intentions de workflow configurables (05.4.2), pas de permission ni de déclenchement. |
 
-Les deux labs APPSEC et OT ont chacun les quatre fichiers de définition actuels. Les schémas JSON dans schemas/ et les validations Python ne sont pas des YAML ; ils définissent les contraintes d'entrée. Ne pas réutiliser un seul fichier YAML pour toutes les responsabilités.
+Les deux labs APPSEC et OT ont chacun les quatre fichiers de définition de 05.4.0 et les deux manifestes complémentaires de 05.4.1–2. Les schémas JSON dans schemas/ et les validations Python ne sont pas des YAML ; ils définissent les contraintes d'entrée. Ne pas réutiliser un seul fichier YAML pour toutes les responsabilités.
 
 ![Dépendances des manifestes et état individuel](../diagrams/yaml-contracts.png)
 

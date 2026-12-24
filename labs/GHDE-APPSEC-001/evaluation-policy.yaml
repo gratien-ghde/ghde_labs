@@ -1,0 +1,17 @@
+schema_version: 1
+lab_id: GHDE-APPSEC-001
+lab_version: 0.1.0-draft
+policy_version: 1.0.0
+# Safe defaults: current trainer workflow. Automatic is configurable intent
+# for compatible evaluators; it does not enable self-service in 05.4.2.
+policies:
+  appsec-evaluation:
+    mode: manual
+    partial_publication: trainer
+    final_validation: trainer
+    final_publication: trainer
+  appsec-report:
+    mode: manual
+    partial_publication: trainer
+    final_validation: trainer
+    final_publication: trainer

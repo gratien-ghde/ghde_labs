@@ -13,7 +13,7 @@ from ..validation import ValidationError
 from ..models import SessionState
 from .manifest import retired_collector
 
-SUPPORTED = frozenset(('file', 'directory', 'command', 'test', 'api', 'progress'))
+SUPPORTED = frozenset(('file', 'directory', 'command', 'test', 'api', 'progress', 'deliverables'))
 
 
 @dataclass
@@ -83,6 +83,10 @@ class CollectionEngine:
         specs = [s for s in specs if s['type'] in SUPPORTED]
         if not specs:
             raise ValidationError('No automatic collectors in this attempt; manual/event inputs remain separate')
+        if any(s['type']=='deliverables' for s in specs):
+            from .deliverables import EXERCISE_ID, VERSION
+            if (attempt['exercise_id'],attempt['learning_version'])!=(EXERCISE_ID,VERSION):
+                raise ValidationError('Deliverables collector requires a generated evaluation attempt')
         batch = str(uuid4())
         results = []
         for spec in specs:

@@ -1,4 +1,5 @@
 """Score trusted, normalized collection records, never client-supplied scores."""
+from ..workspace import WorkspaceCapabilities
 from ..models import EvaluationResult, exact, threshold
 from ...appsec import AppsecStore, LAB, effective_exercise
 from ...assignments import current
@@ -13,6 +14,43 @@ STATES = ('solved','unsolved','missing','disabled','unknown')
 class JuiceShopEvaluator:
     version = '2'
     allows_interim_publication = True
+    # Workflow declaration only; no self-service dispatch is enabled in 05.4.2.
+    supports_automatic_policy = True
+    workspace = WorkspaceCapabilities('automatic','automatic_draft','difficulty_weights','assignment','observation','json')
+
+    def describe_content(self, db, config, plan):
+        selection=plan['selection']
+        catalogue=AppsecStore.catalogue_in_transaction(db)['juice-shop']
+        known={c['key']:c for c in catalogue['items']} if catalogue['source']!='starter_examples' else {}
+        mode=selection['mode']
+        keys=selection['keys'] if mode=='selected' else sorted(known) if mode=='all' else []
+        items=[]
+        for key in keys:
+            c=known.get(key)
+            difficulty=c.get('difficulty') if c else None
+            disabled=c is not None and c.get('availability')=='disabled'
+            items.append({'id':key,'title':c['name'] if c else key,
+                          'description':c.get('category','') if c else 'Not in cached catalogue',
+                          'difficulty':difficulty,'availability':'disabled' if disabled else 'unverified',
+                          'max_points':None if disabled else config['scoring']['weights'].get(str(difficulty))})
+        return {'mode':mode,'source':catalogue['source'],
+                'complete':mode!='all' or bool(known),'items':items}
+
+    def collection_plan(self, engine, db, row, context):
+        return context['plan']
+
+    def collection_available(self, row, plan):
+        return row['state']=='RUNNING' and plan['selection']['mode']!='none'
+
+    def last_observation(self, engine, row, config, context, plan):
+        from ..observations import challenge_observation
+        return challenge_observation(engine.learning,row,config,plan)
+
+    def collect_data(self, engine, row, context, plan):
+        observation,_=engine.capture_observation(row,context)
+        # The existing normalized lab observation is the export, not a score.
+        return {k:observation[k] for k in ('schema_version','provider','summary','challenges','observed_at')}
+
 
     def validate(self, config):
         if (config['exercise_id'],config['collector_id'],config['objectives']) != (

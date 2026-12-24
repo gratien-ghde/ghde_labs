@@ -75,7 +75,7 @@ class FakeDocker:
             return json.dumps([{'Id':actual, 'Config':{'Labels':{
                 'com.docker.compose.project': 'wrong' if self.wrong_owner else project,
                 'com.docker.compose.service': service}}, 'State':{'Status':self.state},
-                'NetworkSettings':{'Ports':{'3000/tcp':[{'HostIp':self.bind,'HostPort':'45678'}]}}}])
+                'NetworkSettings':{'Ports':{'3000/tcp':[{'HostIp':self.bind,'HostPort':'45678'}], '7682/tcp':[{'HostIp':self.bind,'HostPort':'12345'}]}}}])
         if args[:3] == ['docker','context','inspect']:
             return json.dumps('ssh://other' if self.remote else 'npipe:////./pipe/docker_engine')
         raise AssertionError(args)
@@ -136,6 +136,41 @@ class CollectorTests(unittest.TestCase):
         self.collector = CollectionEngine(self.engine,self.runtime)
         env = patch.dict(os.environ, {'DOCKER_HOST':'','DOCKER_CONTEXT':''})
         env.start(); self.addCleanup(env.stop)
+
+    def test_deliverables_use_only_owned_private_editor(self):
+        capture_calls=[]
+        def client(**kwargs):
+            def handler(req):
+                capture_calls.append(req)
+                self.assertEqual(req.url.host,'127.0.0.1')
+                self.assertEqual(req.url.port,12345)
+                if req.method=='POST':
+                    self.assertEqual(json.loads(req.content)['path'],'livrable/report.pdf')
+                    body=json.dumps({'url':'/api/download?ticket='+'a'*64}).encode()
+                else:
+                    buffer=io.BytesIO()
+                    with zipfile.ZipFile(buffer,'w') as z:
+                        z.writestr('report.pdf',b'participant report')
+                    body=buffer.getvalue()
+                return httpx.Response(200,stream=httpx.ByteStream(body))
+            return httpx.Client(transport=httpx.MockTransport(handler),**kwargs)
+        runtime=DockerCollectorRuntime(self.repo,self.catalog,self.docker.factory,self.docker.command,client)
+        session=self.repo.get_session(self.a.id)
+        spec={'type':'deliverables','service':'workstation','format':'zip',
+              'targets':[{'path':'livrable/report.pdf','required':True}]}
+        for failure in ('wrong_owner','public','remote'):
+            self.docker.wrong_owner=failure=='wrong_owner'
+            self.docker.bind='0.0.0.0' if failure=='public' else '127.0.0.1'
+            self.docker.remote=failure=='remote'
+            with self.subTest(failure=failure), self.assertRaises(ValidationError):
+                runtime.capture(session,spec,Path(tempfile.mkdtemp(dir=self.root)))
+        self.assertEqual(capture_calls,[])
+        self.docker.remote=False
+        result=runtime.capture(session,spec,Path(tempfile.mkdtemp(dir=self.root)))
+        self.assertEqual(result.files[0].read_bytes(),b'participant report')
+        self.assertEqual(result.metadata['container_id'],self.docker.sessions[(project_name(session),'workstation')])
+        self.assertEqual(len(capture_calls),2)
+        self.assertEqual(self.docker.commands,[])
 
     def test_all_collectors_and_provenance(self):
         result = self.collector.collect(self.attempt)

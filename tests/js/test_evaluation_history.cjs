@@ -55,6 +55,7 @@ const cfg={mode:'instructor_led',revision:7,editable:true,configuration:{'juice-
 const PROVIDERS={'juice-shop':{label:'Juice Shop',unit:'challenges',exercise:'APPSEC-JUICE-ASSIGNED'}};
 const selectors={'learning-group':{value:'group1'},'learning-lab':{value:'GHDE-APPSEC-001'}};
 let navigated;
+const policyDialogs=[];
 const sandbox={ev,PROVIDERS,detailId:null,evaluatorSelection:new Map(),navigateLearning:view=>{navigated=view;},$:id=>root.all(n=>n.id===id)[0]||selectors[id],scope:{group_id:'group1',lab_id:'GHDE-APPSEC-001'},pedagogy:null,challengeDetails:new WeakMap(),evaluationExpanded:new Map(),evaluationHistoryOpen:new Map(),composite:null,row,root,enc:encodeURIComponent,
   el:(tag,text,cls)=>new Element(tag,text,cls),
   date:v=>v,scoreLabel:r=>r.score_percent+' %',chip:s=>new Element('span',s),
@@ -67,7 +68,7 @@ const sandbox={ev,PROVIDERS,detailId:null,evaluatorSelection:new Map(),navigateL
     calls.push({url});assert.match(url,/\/sessions\/session1\/attempts\/obs\/progress$/);return {challenges:[]};
   },
   renderChallengeDetail:(target)=>target.append(new Element('p','Stored challenge detail')),
-  window:{GHDEAssignmentDialog:{open:async(config,title,opts,save)=>{assert.equal(config,cfg);await save({mode:'instructor_led',configuration:cfg.configuration});}}},
+  window:{GHDEAssignmentDialog:{open:async(config,title,opts,save)=>{assert.equal(config,cfg);await save({mode:'instructor_led',configuration:cfg.configuration});}},GHDEEvaluationPolicies:{open:async(sid,eid)=>{policyDialogs.push([sid,eid]);}}},
 
   confirm:()=>true,controls:()=>{},feedback:()=>{},run:fn=>fn(),
   evaluateTargets:()=>{},evaluationButton:(label,fn,disabled=false)=>{const b=new Element('button',label);b.disabled=disabled;b.dataset.unavailable=String(disabled);b.addEventListener('click',fn);return b;},
@@ -170,6 +171,11 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
   assert.equal(cards().length,2);
   const [juice,report]=cards();
   assert.equal(juice.hidden,false);assert.equal(report.hidden,false);
+  await getButton('Workflow policy',juice).click();
+  await getButton('Workflow policy',report).click();
+  assert.deepEqual(policyDialogs,[[row.id,'juice'],[row.id,'manual']]);
+  assert.match(juice.textContent,/Automatic scoring/);
+  assert.match(report.textContent,/Manual scoring/);
   const tabs=()=>root.all(n=>n.className.includes('learning-evaluator-tabs'))[0];
   await getButton('Manual grading',tabs()).click();
   assert.equal(juice.hidden,false);assert.equal(report.hidden,false);assert(report.scrolled);
@@ -212,7 +218,7 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
   // Assigned manual evaluators must be visible even when no historical result exists.
   sandbox.evaluationHistory={results:[],has_more:false};renderCards();
   assert.equal(cards().length,2);assert(cards().every(card=>!card.hidden));
-  assert(getButton('Grade manually',cards()[1]));
+  assert(getButton('Evaluate',cards()[1]));
   assert.match(cards()[1].textContent,/No evaluation yet/);
   // A locked assignment is read-only and an absent evaluator does not hide
   // the independent objective configuration/observation.
@@ -238,7 +244,7 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
   assert.equal(state,'published');
   manual.latest={...manual.latest,state:'published',publication_kind:'partial',ready_for_partial_publication:false,ready_for_transition:false};
   sandbox.evaluation=evaluationViews;renderCards();
-  assert(getButton('Continue evaluation',cards()[1]));
+  assert(getButton('Evaluate',cards()[1]));
   // Real trainer review card and transitions, mounted next to the correct
   // evaluator. Other sessions, automatic evaluators and closed history do not
   // get attached actions. The existing grade button keeps the request context.
@@ -285,7 +291,7 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
   assert(getButton('Complete request',attached()[0]).disabled);
   assert.equal(getButton('Complete request',attached()[0]).dataset.unavailable,'true');
   await getButton('Manual grading · Request',tabs()).click();
-  await getButton('Edit draft',cards()[1]).click();await tick();
+  await getButton('Evaluate',cards()[1]).click();await tick();
   assert.equal(cards()[1].hidden,false);assert.equal(navigated,'evaluation');
   assert.equal(request.status,'reviewing');assert.equal(openedRequest.artifact_id,'a1');
   assert.match(attached()[0].textContent,/In review/);
@@ -302,6 +308,50 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
   assert.match(attached()[0].textContent,/Rubric, assignment or session changed/);
   assert(!getButton('Cancel request',attached()[0]).disabled);
   attachedRequests=[];ev.api=oldAPI;sandbox.loadScope=savedLoad;
+  // Current API capability projections use the same four actions and retain
+  // the last observation separately from definition consultation.
+  const common={can_consult:true,can_collect:true,can_configure:true,can_evaluate:true,can_observe:true};
+  automatic.actions={...common,scoring_mode:'automatic',evaluation_handler:'automatic_draft',
+    collection_kind:'observation',collection_format:'json',collection_token:'juice-token'};
+  manual.actions={...common,scoring_mode:'manual',evaluation_handler:'manual_rubric',
+    collection_kind:'deliverables',collection_format:'zip',collection_token:'report-token'};
+  ev.workspaceUrl=(sid,eid)=>'/workspace/'+sid+'/'+eid;
+  ev.consult=async()=>{};ev.configureWorkspace=async()=>{};
+  sandbox.saveDownload=async()=>{};
+  renderCards();
+  for(const card of cards().slice(0,2)){
+    for(const label of ['Consult evaluation','Collect data','Configure evaluation'])assert(getButton(label,card));
+    assert(!card.all(n=>n.textContent==='Collect Juice Shop'&&n.tagName==='button').length);
+    assert(!card.all(n=>n.textContent==='Configure challenges'&&n.tagName==='button').length);
+  }
+  assert(getButton('Evaluate',cards()[0]));
+  const observationReads=[];
+  ev.api=async(url,action)=>{
+    assert.equal(action,undefined);observationReads.push(url);
+    const eid=url.split('/').at(-2);
+    const report=eid==='manual';
+    const latest=record('latest');
+    latest.context={rule:{configuration:report?{title:'Manual grading',evaluator:'manual_rubric',passing_threshold:70}:{title:'Juice Shop',evaluator:'juice_shop',scoring:{method:'weighted_difficulty'},passing_threshold:70}}};
+    latest.result.criteria=report?[{title:'Report quality',id:'quality',description:'Quality criteria',comment:'Detailed trainer feedback',artifact_ids:[],state:'assessed',earned_points:4,max_points:5}]:[{title:'Challenge status',id:'objective',difficulty:2,state:'solved',earned_points:2,max_points:2}];
+    return {session_id:row.id,evaluation_id:eid,assessment:latest,observation:report?
+      {kind:'deliverables',status:'collected',data:{deliverables:[{path:'livrable/rapport.pdf',required:true,status:'collected',artifact:{name:'rapport.pdf',kind:'file',source_bytes:10}}]}}:
+      {kind:'challenges',status:'collected',data:{challenges:[]}}};
+  };
+  for(const [i,expected] of [[0,'Challenge status'],[1,'Report quality']]){
+    const card=cards()[i],trigger=getButton('Show last observation',card);
+    assert.equal(trigger.parent.parent.className,'learning-evaluator-summary');
+    assert.equal(trigger.parent.parent.children[0].className,'learning-evaluator-scores');
+    await trigger.click();
+    assert.equal(trigger.textContent,'Hide last observation');
+    const detail=card.all(n=>n.className.includes('learning-evaluator-observation-details'))[0];
+    assert(!detail.hidden);assert.match(detail.textContent,/Latest evaluation result/);
+    assert(detail.textContent.includes(expected));
+    assert(!detail.all(n=>n.tagName==='button').length);
+    if(i===1){assert.match(detail.textContent,/Detailed trainer feedback/);assert.match(detail.textContent,/livrable\/rapport.pdf/);}
+    await trigger.click();assert(detail.hidden);assert.equal(trigger.textContent,'Show last observation');
+  }
+  assert.deepEqual(observationReads,['/workspace/session1/juice/observation','/workspace/session1/manual/observation']);
+  ev.api=oldAPI;
   cfg.editable=false;cfg.locked=true;sandbox.evaluation=null;sandbox.evaluationHistory=null;
   renderCards();
   assert.equal(cards().length,1);assert(getButton('Configure challenges').disabled);

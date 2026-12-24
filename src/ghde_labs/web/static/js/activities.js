@@ -1,4 +1,4 @@
-/* Activity descriptions only. No score, collector, or runtime dispatch. */
+/* Activity definitions, including expected deliverables. No runtime dispatch here. */
 (() => {
   'use strict';
   const $=id=>document.getElementById(id);
@@ -29,7 +29,7 @@
   function listRows(parent,title,initial,kind){
     const section=el('div',undefined,'learning-artifacts-collapse'),list=el('div');const rows=[];
     function add(value){
-      const row=el('div',undefined,'learning-operation'),title=field(row,'Title',value.title),file=field(row,kind==='resource'?'Path relative to source':'Path (workspace/livrable/…)',value.path);
+      const row=el('div',undefined,'learning-operation'),title=field(row,'Title',value.title),file=field(row,kind==='resource'?'Path relative to source':'Path relative to workspace (livrable/…) — file or folder',value.path);
       let reader;
       if(kind==='resource'){
         const label=el('label','Source','group-search-label'),select=el('select');
@@ -51,7 +51,7 @@
     if(!data.supported){feedback.textContent=data.status==='version_mismatch'?'Lab version differs from the activity catalogue.':'No activity catalogue for this lab.';return;}
     feedback.textContent='Revision '+data.revision+' · '+data.source+' · pedagogy '+data.pedagogy_version+
       (data.status==='catalogue_changed'?' · Catalogue changed: review before saving.':data.status==='reset_required'?' · Catalogue references changed: reset to current defaults.':'');
-    const note=el('p','Evaluation links are descriptive. Unassigned evaluations are not enabled by linking an activity. Paths refer to the existing editor; no files are uploaded or collected here.','panel-subtitle');
+    const note=el('p','Enabled activities link their expected deliverables to the referenced evaluations. Edit paths here to change the participant’s collection scope. Linking does not assign an evaluator or trigger collection.','panel-subtitle');
     root.append(note);const form=el('form'),cards=[],container=el('div');
     function reorder(index,delta){const next=index+delta;if(next<0||next>=cards.length)return;[cards[index],cards[next]]=[cards[next],cards[index]];container.replaceChildren(...cards.map(c=>c.node));}
     for(const a of data.activities){
@@ -91,7 +91,7 @@
     const buttons=[...root.querySelectorAll('button')].map(b=>[b,b.disabled]);buttons.forEach(([b])=>b.disabled=true);
     try{
       await api(path(id),{expected_token:current.expected_token,activities});
-      if(g===generation){await refresh();}
+      if(g===generation){await refresh();window.dispatchEvent?.(new CustomEvent('ghde-activities-changed'));}
     }catch(e){if(g===generation){feedback.textContent=e.message;buttons.forEach(([b,was])=>b.disabled=was);}}
     finally{saving=false;}
   }

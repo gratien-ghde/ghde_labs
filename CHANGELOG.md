@@ -1,5 +1,24 @@
 # Changelog
 
+## Sprint 05.4.2.1 — Dernière observation commune (révision 3)
+
+- Bouton Show last observation sous le résumé des résultats de chaque évaluateur. Dernière évaluation enregistrée avec critères dépliés, et collecte distincte, en lecture seule.
+- Contrat de lecture commun, réutilisation du rendu de l’historique et des tentatives/artefacts existants. Aucun changement de note, collecte, publication, tables ou politique.
+
+## Sprint 05.4.2.1 — Interface commune des évaluateurs (révision 2)
+
+- Capacités et projection commune par session/instance ; consultation de la définition indépendante des observations et des notes.
+- Collecte individuelle seule : JSON des observations pour Juice Shop, ZIP des fichiers effectivement produits pour les rubriques manuelles à partir des livrables attendus des activités liées. Aucune création de note.
+- Configuration contenu/barème et bouton Evaluate identique pour tous les évaluateurs ; réutilisation de l’éditeur sécurisé du workspace, révisions d’activités et artefacts ; mode commercial préservé.
+- Patch cumulatif incluant le sprint 05.4.2, tests ciblés et recette Windows.
+
+## Sprint 05.4.2 — Politiques d’évaluation
+
+- Nouveau manifeste facultatif evaluation-policy.yaml et politiques par session/évaluateur, révisionnées et configurables depuis Learning / Evaluation.
+- Modèle distinguant demande de calcul, publication provisoire, validation finale et publication finale ; capacités explicites des évaluateurs ; mode manuel par défaut.
+- Intentions automatiques configurables mais non activées. Aucun changement de calcul, collecteur, état de résultat, publication réelle ni permission du participant.
+- Politiques et révisions exportées avec les évaluations dans le dossier pédagogique ; documentation complémentaire et test de recette.
+
 ## Sprint 05.4.1 — Description pédagogique
 
 - Catalogue facultatif pedagogy.yaml, activités, consignes, ressources et livrables ; personnalisation individuelle versionnée dans Learning / Activities et affichage participant.

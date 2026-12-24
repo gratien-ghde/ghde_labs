@@ -1,0 +1,10 @@
+schema_version: 1
+lab_id: GHDE-OT-001
+lab_version: 0.1.0-draft
+policy_version: 1.0.0
+policies:
+  OT-MANUAL-RUBRIC:
+    mode: manual
+    partial_publication: trainer
+    final_validation: trainer
+    final_publication: trainer

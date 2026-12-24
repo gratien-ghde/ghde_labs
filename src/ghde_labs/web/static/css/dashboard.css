@@ -432,6 +432,17 @@ td { color: #b7c3d5; border-top: 1px solid #202c40; padding: 13px 16px; font-siz
 .learning-evaluator-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:10px; align-items:start; }
 .learning-evaluator-metrics > * { min-width:0; border:1px solid var(--line); background:var(--panel); border-radius:7px; padding:10px; margin:0; }
 .learning-evaluator-scores p { line-height:1.55; }
+/* Keep the common observation action directly below the score summary. */
+.learning-evaluator-metrics > .learning-evaluator-summary {
+  display:grid; gap:8px; align-content:start; border:0; background:transparent; padding:0;
+}
+.learning-evaluator-summary > .learning-evaluator-scores {
+  border:1px solid var(--line); border-radius:7px; background:var(--panel); padding:10px;
+}
+.learning-evaluator-observation-action { justify-content:flex-start; }
+.learning-evaluator-observation-details { min-width:0; overflow-wrap:anywhere; }
+.learning-evaluator-observation-details[hidden] { display:none; }
+
 .learning-evaluation-section > button[hidden] { display:none; }
 
 /* Composite evaluation is deliberately separate from completion. */

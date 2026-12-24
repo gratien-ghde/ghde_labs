@@ -177,6 +177,16 @@ def export_pedagogical_archive(learning, targets, group_id, lab_id, chosen, corr
                 grading.evaluation.catalog.definitions(t['lab_id'])[0]) for t in targets} if history is not None else {}
         if history is not None and len(_json(history))>MAX_MANIFEST:
             raise ValidationError('Evaluation history exceeds 32 MiB; select fewer participants')
+        policy_data={}
+        if history is not None:
+            from .evaluation_policy import EvaluationPolicyService
+            policies=EvaluationPolicyService(learning)
+            size=0
+            for sid in ids:
+                snapshot=policies.export_view(db,sid)
+                size+=len(_json(snapshot))
+                if size>MAX_MANIFEST:raise ValidationError('Workflow policy history exceeds 32 MiB; select fewer participants')
+                policy_data[sid]=snapshot
         activity_data={}
         if 'activities' in chosen:
             from .pedagogy import PedagogyService
@@ -266,6 +276,14 @@ def export_pedagogical_archive(learning, targets, group_id, lab_id, chosen, corr
                               r['comment'],r['status'],r['artifact_id'] or '—',
                               result_versions.get(r['result_id'],'—'),r['resolution']) for r in requests])
 
+                    workflow=policy_data[sid]
+                    _write(z,budget,prefix+'workflow-policies.json',_json(workflow))
+                    content+='<h2>Politiques d’évaluation (configuration au moment de l’export)</h2><p>Intentions configurées ; le parcours autonome reste inactif. Ces révisions ne constituent pas le contexte des notes historiques.</p><p>'+report.link('workflow-policies.json','Politiques et révisions JSON',True)+'</p>'
+                    def policy_row(p):
+                        v=p.get('configured_policy',{})
+                        return (p['evaluation_id'],p.get('revision'),p.get('source'),p['status'],v.get('mode'),v.get('partial_publication'),v.get('final_validation'),v.get('final_publication'))
+                    content+=report.plain_table(['Évaluateur','Révision','Source','État','Mode','Publication partielle','Validation finale','Publication finale'],[policy_row(p) for p in workflow['policies']])
+                    content+=report.plain_table(['Évaluateur','Révision','Date (UTC)','Mode','Publication partielle','Validation finale','Publication finale'],[(r['evaluation_id'],r['revision'],r['created_at'],r['policy']['mode'],r['policy']['partial_publication'],r['policy']['final_validation'],r['policy']['final_publication']) for r in workflow['revisions']])
                     _write(z,budget,prefix+'history.html',report.page('Historique des évaluations',target['display_name']+' · '+target['participant_id']+' · '+lab_id,content))
                     group_rows.extend(report.result_rows(target['participant_id'],records))
                 if sid in activity_data:

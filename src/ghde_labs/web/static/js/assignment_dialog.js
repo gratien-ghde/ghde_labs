@@ -22,8 +22,8 @@
     const mode=$('assignment-mode'),root=$('appsec-providers');
     mode.replaceChildren();
     const guided=el('option','Instructor-led — editable');guided.value='instructor_led';mode.append(guided);
-    if(opts.allowAutonomous){const locked=el('option','Autonomous — locks on provisioning');locked.value='autonomous';mode.append(locked);}
-    mode.value=config.mode||'instructor_led';
+    if(opts.allowAutonomous||opts.objectivesOnly&&config.mode==='autonomous'){const locked=el('option','Autonomous — locks on provisioning');locked.value='autonomous';mode.append(locked);}
+    mode.value=config.mode||'instructor_led';mode.disabled=!!opts.objectivesOnly;
     let catalogueRequest=null;
     const refreshJuice=()=>{
       if(!catalogueRequest)catalogueRequest=api('/api/v1/learning/juice-catalogue/refresh','learning-juice-catalogue',{})
@@ -48,13 +48,14 @@
         
         root.replaceChildren();
         save.onclick=null;cancel.onclick=null;reset.onclick=null;dialog.oncancel=null;dialog.onclose=null;
-        save.disabled=false;cancel.disabled=false;resolve();
+        save.disabled=false;cancel.disabled=false;mode.disabled=false;resolve();
       };
       save.onclick=async()=>{
         if(saving)return;
         saving=true;save.disabled=true;cancel.disabled=true;
         try{
-          const v={mode:mode.value,configuration:read()};
+          const selected=read();
+          const v={mode:opts.objectivesOnly?config.mode:mode.value,configuration:opts.objectivesOnly?{...config.configuration,'juice-shop':selected['juice-shop']}:selected};
           if(mode.value==='autonomous'&&v.configuration['juice-shop'].mode!=='selected')throw Error('Autonomous mode requires explicitly selected Juice Shop challenges.');
           await onSave(v);
           dialog.close();

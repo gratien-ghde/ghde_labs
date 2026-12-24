@@ -131,7 +131,7 @@
     });
     const targets=evaluation?.participants?.filter(r=>selected.has(r.session_id))||[];
     $('learning-evaluator-choice').disabled=locked||!evaluation?.supported;
-    $('learning-evaluate').disabled=evaluation?.evaluator==='manual_rubric'||locked||!targets.length||targets.length!==selected.size||targets.length>100||targets.some(r=>r.enabled===false||r.error||!r.context_token);
+    $('learning-evaluate').disabled=(evaluation?.capabilities?.scoring_mode|| (evaluation?.evaluator==='manual_rubric'?'manual':'automatic'))!=='automatic'||locked||!targets.length||targets.length!==selected.size||targets.length>100||targets.some(r=>r.enabled===false||r.error||!r.context_token);
     document.querySelectorAll('#learning-evaluation-rows button,#learning-composite-rows button,#learning-grade-rows button').forEach(n=>{n.disabled=locked||n.dataset.unavailable==='true';});
     $('learning-selection-count').textContent=selected.size+' selected';
     const pageData=collectedList?.data;
@@ -352,7 +352,7 @@
     const view=evaluation?.evaluations?.find(v=>v.evaluation_id===eid)||evaluation;
     const rows=view?.participants?.filter(r=>ids.includes(r.session_id))||[];
     if(!rows.length||rows.length!==ids.length||rows.some(r=>r.enabled===false||r.error||!r.context_token))throw Error('Refresh evaluation configurations first.');
-    if(!confirm('Collect fresh Juice Shop evidence and calculate draft results for '+rows.map(r=>r.display_name).join(', ')+'?'))return;
+    if(!confirm('Collect fresh evaluation evidence and calculate draft results for '+rows.map(r=>r.display_name).join(', ')+'?'))return;
     if(ids.length===1){detailId=ids[0];evaluatorSelection.set(detailId,view.evaluation_id);}
     await submit('evaluation-run',ev.base+'/evaluate',{group_id:scope.group_id,lab_id:scope.lab_id,evaluation_id:view.evaluation_id,
       targets:rows.map(r=>({session_id:r.session_id,context_token:r.context_token}))});
@@ -474,11 +474,42 @@
     const b=button(label,fn,disabled);b.dataset.unavailable=String(disabled);return b;
   }
   function gradeButton(row,sid,reviewRequest=null){
-    const manual=row.configuration?.configuration?.evaluator==='manual_rubric';
-    const label=manual?(row.latest?.state==='draft'&&row.latest?.current?'Edit draft':row.latest?.publication_kind==='partial'&&row.latest?.current?'Continue evaluation':reviewRequest?.current?'Evaluate request':'Grade manually'):'Evaluate';
+    const handler=row.actions?.evaluation_handler||(row.configuration?.configuration?.evaluator==='manual_rubric'?'manual_rubric':'automatic_draft');
+    const manual=handler==='manual_rubric';
+    const label='Evaluate';
+    if(!['manual_rubric','automatic_draft'].includes(handler))return evaluationButton('Evaluate',()=>{},true);
     return evaluationButton(label,()=>manual?(reviewRequest?.current?openRequest(reviewRequest):ev.openManual(sid,row.display_name,async result=>{
       detailId=sid;evaluatorSelection.set(sid,row.evaluation_id);evaluationExpanded.set(sid,result.id);await loadScope(true);feedback('Manual draft saved.');
-    },row.evaluation_id)):evaluateTargets([sid],row.evaluation_id),row.enabled===false||!!row.error||!row.context_token);
+    },row.evaluation_id)):evaluateTargets([sid],row.evaluation_id),row.actions? !row.actions.can_evaluate : row.enabled===false||!!row.error||!row.context_token);
+  }
+  async function configureEvaluationContent(row,sid){
+    const current=scope.sessions?.find(s=>s.id===sid)||row;
+    const cfg=current.learning;
+    if(!cfg?.editable||current.withdrawn)throw Error('Assignment content is read-only.');
+    const gid=scope.group_id,lid=scope.lab_id;
+    await window.GHDEAssignmentDialog.open(cfg,'Evaluation content — '+current.display_name,{user:true,objectivesOnly:true},async v=>{
+      await api('/api/v1/groups/'+enc(gid)+'/learning-configurations','learning-configure',{lab_id:lid,targets:[{session_id:sid,revision:cfg.revision}],learning:v});
+      await loadScope(true);feedback('Evaluation content saved. Existing results are preserved.');
+    });
+  }
+  function workspaceButtons(row,sid,name,reviewRequest=null){
+    const a=row.actions;
+    if(!a)return [gradeButton(row,sid,reviewRequest),
+      evaluationButton('Configure evaluation',()=>ev.configure(ev.sessionUrl(sid,row.evaluation_id),row.evaluator_title+' — '+name,
+          async()=>{await loadScope(true);feedback('Evaluation rules saved.');}),!row.editable)];
+    const url=ev.workspaceUrl(sid,row.evaluation_id);
+    return [
+      evaluationButton('Consult evaluation',()=>ev.consult(sid,row.evaluation_id,name),!a.can_consult),
+      evaluationButton('Collect data',async()=>{
+        const message=a.collection_kind==='observation'?'Collect a fresh observation and download its data for '+name+'? No grade will be calculated. Previous draft evidence may become historical.':'Collect the deliverables linked to this evaluation for '+name+'? No grade will be calculated.';
+        if(!confirm(message))return;
+        await saveDownload(url+'/data','evaluation-collect-data',{collection_token:a.collection_token},'evaluation-data.'+a.collection_format);
+        await loadScope(true);
+      },!a.can_collect),
+      evaluationButton('Configure evaluation',()=>ev.configureWorkspace(sid,row.evaluation_id,name,
+        async()=>{await loadScope(true);feedback('Evaluation rules saved.');},()=>configureEvaluationContent(row,sid)),!a.can_configure),
+      gradeButton(row,sid,reviewRequest)
+    ];
   }
   function showEvaluation(){
     const panel=$('learning-evaluation-panel'),root=$('learning-evaluation-rows');
@@ -488,13 +519,14 @@
     const chooser=$('learning-evaluator-choice');chooser.replaceChildren();
     for(const v of evaluation.evaluations||[evaluation])option(chooser,v.evaluation_id,v.title);
     chooser.value=evaluation.evaluation_id;
-    const manual=evaluation.evaluator==='manual_rubric';
+    const manual=(evaluation.capabilities?.scoring_mode|| (evaluation.evaluator==='manual_rubric'?'manual':'automatic'))!=='automatic';
     $('learning-evaluate').hidden=manual;
     $('learning-evaluation-hint').textContent=manual?'Grade each participant using the rubric. Publish a partial result even when all criteria are assessed, or validate and publish the final result when closing the evaluation. Collected artifacts may be attached as evidence.':'Evaluate calculates a provisional score. Publish partial results during training; validate and publish the final result only when closing the evaluation. Live progress is not a grade.';
     for(const row of evaluation.participants){
       const tr=el('tr'),name=el('td'),latest=el('td'),published=el('td'),actions=el('td');
       const link=button(row.display_name,()=>openParticipant(row.session_id,row.evaluation_id));link.className='learning-name';
       name.append(link,el('small',row.configuration?ev.description(row.configuration):'Configuration unavailable','panel-subtitle'));
+      if(row.enabled!==false&&row.actions?.collection_error)name.append(el('small',row.actions.collection_error,'panel-subtitle'));
       if(row.enabled===false)name.append(el('p','Not assigned','panel-subtitle'));
       else if(row.error)name.append(el('p',row.error,'diag-error'));
       for(const [cell,value] of [[latest,row.latest],[published,row.published]]){
@@ -502,10 +534,8 @@
         if(value){cell.append(el('div',value.state+' · #'+value.number+(!value.current?' · historical':''),'panel-subtitle'));
           if(value.message)cell.append(el('small',value.message,'panel-subtitle'));}
       }
-      actions.append(evaluationButton('Assign evaluators',()=>ev.configureSelection(row.session_id,row.display_name,async()=>{await loadScope(true);feedback('Evaluator selection saved.');}),!!row.withdrawn),
-        gradeButton(row,row.session_id),
-        evaluationButton('Configure',()=>ev.configure(ev.sessionUrl(row.session_id,row.evaluation_id),'Evaluation — '+row.display_name,
-          async()=>{await loadScope(true);feedback('Evaluation rules saved.');}),!row.editable));
+      actions.append(...workspaceButtons(row,row.session_id,row.display_name),
+        evaluationButton('Assign evaluators',()=>ev.configureSelection(row.session_id,row.display_name,async()=>{await loadScope(true);feedback('Evaluator selection saved.');}),!!row.withdrawn));
       if(row.latest||row.published)actions.append(button('Results',()=>openParticipant(row.session_id,row.evaluation_id)));
       tr.append(name,latest,published,actions);root.append(tr);
     }
@@ -525,6 +555,94 @@
     catch(e){$('learning-evaluation-panel').hidden=false;$('learning-evaluation-title').textContent='Evaluation unavailable';$('learning-evaluation-error').textContent=e.message;}
   }
   function evaluatorActionsId(sid,eid){return 'evaluation-actions-'+enc(JSON.stringify([sid,eid]));}
+  // One read-only result renderer for latest assessment and historical records.
+  function renderAssessmentDetails(target,record,expanded=false){
+    const r=record.result,cfg=record.context.rule.configuration,manual=cfg.evaluator==='manual_rubric';
+    target.append(el('h3',cfg.title+' · #'+record.number,'learning-subhead'),
+      el('strong',scoreLabel({...r,provisional:record.provisional})+(record.provisional?' · '+record.provisional.earned_points+' / '+record.provisional.max_points+' points (full rubric)':r.score_percent==null?'':' · '+r.earned_points+' / '+r.max_points+' points')),
+      el('p',record.state+(record.publication_kind?' · '+record.publication_kind+' result':'')+' · '+date(record.created_at)+(record.current?'':' · Historical configuration'),'panel-subtitle'),
+      el('p','Method: '+(manual?'Manual rubric':cfg.scoring.method)+' · Threshold: '+ev.percent(cfg.passing_threshold)+' · '+(record.provisional||r.passed==null?'Not determined':r.passed?'Passed':'Not passed'),'panel-subtitle'));
+    if(record.provisional)target.append(el('p',manual?(r.status==='complete'?'All criteria assessed — the score remains provisional until final publication. The participant may revise their work.':'Provisional score only — no final grade or pass/fail decision. Pending criteria are not scored yet; the full assigned rubric is the denominator.'):'Provisional score only — no final grade or pass/fail decision. Unsolved challenges count as zero; the trainer explicitly closes the evaluation.','panel-subtitle'));
+    else if(r.message)target.append(el('p',r.message,'panel-subtitle'));
+    if(manual)target.append(el('p',(record.evidence?.artifacts?.length||0)+' pinned artifact(s)','panel-subtitle'));
+    else if(record.evidence)target.append(el('p','Evidence collected '+date(record.evidence.observed_at)+' · '+(record.evidence.sha256||'').slice(0,12)+'…','panel-subtitle'));
+    if(record.feedback)target.append(el('p','Feedback: '+record.feedback));
+    // Publication is managed only in the evaluator card; history is read-only.
+    const details=el('details',undefined,'learning-operation');details.append(el('summary','Scoring criteria ('+r.criteria.length+')'));details.open=expanded;
+    const table=el('table',undefined,'learning-table'),head=el('thead'),hr=el('tr'),body=el('tbody');
+    for(const label of (manual?['Criterion','Feedback / evidence','State','Points']:['Challenge','Difficulty','State','Points']))hr.append(el('th',label));
+    head.append(hr);table.append(head,body);
+    for(const c of r.criteria){const tr=el('tr');if(manual){
+      const criterion=el('td',c.title);if(c.description)criterion.append(el('p',c.description,'panel-subtitle'));
+      const notes=el('td',c.comment||'—');
+      for(const a of record.evidence?.artifacts||[])if(c.artifact_ids.includes(a.artifact_id))notes.append(el('p',a.name,'panel-subtitle'));
+      tr.append(criterion,notes,el('td',c.state==='assessed'?'Assessed':'Not assessed'),el('td',(c.earned_points??'—')+' / '+c.max_points));body.append(tr);continue;
+    }tr.append(el('td',c.title+' · '+c.id),el('td',c.difficulty??'—'),el('td',c.excluded?'Excluded (Docker)':c.state),el('td',c.excluded?'—':(c.earned_points??'—')+' / '+(c.max_points??'—')));body.append(tr);}
+    const wrap=el('div',undefined,'learning-table-wrap');wrap.append(table);details.append(wrap);target.append(details);
+  }
+  function renderDeliverableObservation(root,data){
+    const wrap=el('div',undefined,'learning-table-wrap'),table=el('table',undefined,'learning-table'),head=el('thead'),hr=el('tr'),body=el('tbody');
+    for(const label of ['Deliverable','Required','Status','Collected artifact'])hr.append(el('th',label));
+    head.append(hr);table.append(head,body);wrap.append(table);
+    for(const item of data.deliverables||[]){
+      const tr=el('tr'),artifact=el('td',item.artifact?.name||'—');
+      if(item.artifact)artifact.append(el('small',item.artifact.kind+' · '+item.artifact.source_bytes+' B','panel-subtitle'));
+      tr.append(el('td',item.path),el('td',item.required?'Yes':'No'),el('td',item.status.replaceAll('_',' ')),artifact);
+      body.append(tr);
+    }
+    root.append(wrap);
+  }
+  const observationRenderers={
+    challenges:(root,data,name)=>renderChallengeDetail(root,data,name),
+    deliverables:renderDeliverableObservation
+  };
+  function renderLastObservation(root,payload,name){
+    root.append(el('h3','Latest evaluation result','learning-subhead'));
+    if(payload.assessment)renderAssessmentDetails(root,payload.assessment,true);
+    else root.append(el('p','No evaluation result recorded yet.','panel-subtitle'));
+    const observation=payload.observation;
+    if(!observation)return;
+    // Keep the last grade foremost; raw collected evidence is optional when
+    // an assessment exists, and immediately visible when it does not.
+    const section=el('details',undefined,'learning-operation');
+    section.open=!payload.assessment;
+    section.append(el('summary','Latest collected data — separate from the grade'));
+    const labels={not_collected:'No collection recorded yet',not_recorded:'Collection attempt has no recorded result',
+      collected:'Collection recorded',failed:'Latest collection failed',unavailable:'Collected evidence unavailable'};
+    section.append(el('p',(labels[observation.status]||observation.status)+
+      (observation.observed_at?' · '+date(observation.observed_at):'')+
+      (observation.current===false?' · Historical configuration':''),'panel-subtitle'));
+    if(observation.error)section.append(el('p',observation.error,'diag-error'));
+    const render=observationRenderers[observation.kind];
+    if(observation.data&&render)render(section,observation.data,name);
+    root.append(section);
+  }
+  function mountLastObservation(summary,card,status,row){
+    const details=el('div',undefined,'learning-evaluator-observation-details learning-operation');
+    details.hidden=true;
+    const trigger=evaluationButton('Show last observation',async()=>{
+      if(!details.hidden){
+        details.hidden=true;details.replaceChildren();trigger.textContent='Show last observation';
+        trigger.setAttribute('aria-expanded','false');return;
+      }
+      try{
+        const payload=await ev.api(ev.workspaceUrl(row.id,status.evaluation_id)+'/observation');
+        if(!card.isConnected)return;
+        if(payload.session_id!==row.id||payload.evaluation_id!==status.evaluation_id)throw Error('Unexpected observation scope');
+        details.replaceChildren();renderLastObservation(details,payload,row.display_name);
+        details.hidden=false;trigger.textContent='Hide last observation';trigger.setAttribute('aria-expanded','true');
+      }catch(e){
+        if(!card.isConnected)return;
+        details.replaceChildren(el('p','Unable to open last observation: '+e.message,'diag-error'));
+        details.hidden=false;trigger.textContent='Hide last observation';trigger.setAttribute('aria-expanded','true');
+      }
+    },status.actions?.can_observe===false);
+    details.id='evaluation-observation-'+row.id+'-'+status.evaluation_id;
+    trigger.setAttribute('aria-controls',details.id);trigger.setAttribute('aria-expanded','false');
+    const controls=el('div',undefined,'detail-actions learning-evaluator-observation-action');
+    controls.append(trigger);summary.append(controls);
+    card.append(details);
+  }
   function evaluatorCardId(sid,eid){return 'evaluation-card-'+enc(JSON.stringify([sid,String(eid)]));}
   function reviewAnchorId(req){return 'evaluation-request-'+enc(req.id);}
   function scrollToReview(req,requestFirst=false){
@@ -620,16 +738,16 @@
     let juiceMounted=false;
     for(const status of statuses){
       const card=el('section',undefined,'rubric-card learning-evaluator-card'),title=status.evaluator_title||status.configuration?.configuration?.title||'Evaluation';
-      const kind=status.evaluator_kind,manual=kind==='manual_rubric';
+      const kind=status.evaluator_kind,manual=status.actions?status.actions.scoring_mode!=='automatic':kind==='manual_rubric';
       const activeRequests=manual?requests.filter(req=>req.session_id===row.id&&req.evaluation_id===status.evaluation_id&&['pending','reviewing'].includes(req.status)):[];
       const activeRequest=activeRequests.find(req=>req.current);
       const heading=el('div',undefined,'panel-heading');
       heading.append(el('h4',title,'learning-subhead'));
-      if(kind)heading.append(chip(manual?'Manual':'Automatic'));
+      if(kind)heading.append(chip(manual?'Manual scoring':'Automatic scoring'));
       const metrics=el('div',undefined,'learning-evaluator-metrics');
       card.append(heading,metrics);
       if(kind==='juice_shop'&&hasJuice){
-        renderProviderControls(card,row,'juice-shop',metrics);juiceMounted=true;
+        renderProviderControls(card,row,'juice-shop',metrics,!!status.actions);juiceMounted=true;
       }
       const c=components.find(c=>c.id===status.evaluation_id);
       if(c&&kind!=='juice_shop')completion(metrics,c);
@@ -637,14 +755,22 @@
       scores.append(el('p',status.enabled===false?'Not assigned':status.latest?'Latest: '+scoreLabel(status.latest)+' · '+status.latest.state+(status.latest.current===false?' · historical':''):'Assigned — no evaluation','panel-subtitle'));
       if(status.published)scores.append(el('p','Published: '+scoreLabel(status.published)+' · '+(status.published.publication_kind==='partial'?'Partial result':'Final result')+' · '+date(status.published.published_at)+(status.published.current===false?' · historical':''),'panel-subtitle'));
       if(status.enabled!==false&&status.error)scores.append(el('p',status.error,'diag-error'));
-      metrics.append(scores);
+      if(status.enabled!==false&&status.actions?.collection_error)scores.append(el('p',status.actions.collection_error,'panel-subtitle'));
+      const summary=el('div',undefined,'learning-evaluator-summary');
+      summary.append(scores);metrics.append(summary);
+      if(status.actions)mountLastObservation(summary,card,status,row);
       const actions=el('div',undefined,'detail-actions learning-evaluator-actions');
       actions.id=evaluatorActionsId(row.id,status.evaluation_id);
-      if(status.enabled!==false)actions.append(gradeButton(status,row.id,activeRequest));
-      actions.append(evaluationButton('Configure evaluation',()=>ev.configure(ev.sessionUrl(row.id,status.evaluation_id),title+' — '+row.display_name,
-        async()=>{await loadScope(true);feedback('Evaluation rules saved.');}),!status.editable));
+      if(status.actions)actions.append(...workspaceButtons(status,row.id,row.display_name,activeRequest));
+      else {
+        if(status.enabled!==false)actions.append(gradeButton(status,row.id,activeRequest));
+        actions.append(evaluationButton('Configure evaluation',()=>ev.configure(ev.sessionUrl(row.id,status.evaluation_id),title+' — '+row.display_name,
+          async()=>{await loadScope(true);feedback('Evaluation rules saved.');}),!status.editable));
+      }
+      if(window.GHDEEvaluationPolicies)actions.append(evaluationButton('Workflow policy',()=>window.GHDEEvaluationPolicies.open(row.id,status.evaluation_id,title+' — '+row.display_name,
+        ()=>{feedback('Workflow policy saved. Active trainer workflow unchanged.');})));
       card.append(actions);
-      if((kind==='juice_shop'||manual)&&status.enabled!==false&&status.latest&&status.latest.state!=='published')
+      if(status.enabled!==false&&status.latest&&status.latest.state!=='published')
         publicationActions(card,status.latest,manual,activeRequest);
       for(const req of activeRequests)card.append(reviewCard(req,true,true));
       historyFor(status.evaluation_id,card);section.append(card);registerCard(status.evaluation_id,title+(activeRequests.length?' · Request':''),card);
@@ -686,28 +812,7 @@
         const record=await ev.api(resultPath(id));
         if(generation!==request||!detailBox.isConnected)return;
         detailBox.replaceChildren();
-        const r=record.result,cfg=record.context.rule.configuration,manual=cfg.evaluator==='manual_rubric';
-        detailBox.append(el('h3',cfg.title+' · #'+record.number,'learning-subhead'),
-          el('strong',scoreLabel({...r,provisional:record.provisional})+(record.provisional?' · '+record.provisional.earned_points+' / '+record.provisional.max_points+' points (full rubric)':r.score_percent==null?'':' · '+r.earned_points+' / '+r.max_points+' points')),
-          el('p',record.state+' · '+date(record.created_at)+(record.current?'':' · Historical configuration'),'panel-subtitle'),
-          el('p','Method: '+(manual?'Manual rubric':cfg.scoring.method)+' · Threshold: '+ev.percent(cfg.passing_threshold)+' · '+(record.provisional||r.passed==null?'Not determined':r.passed?'Passed':'Not passed'),'panel-subtitle'));
-        if(record.provisional)detailBox.append(el('p',manual?(r.status==='complete'?'All criteria assessed — the score remains provisional until final publication. The participant may revise their work.':'Provisional score only — no final grade or pass/fail decision. Pending criteria are not scored yet; the full assigned rubric is the denominator.'):'Provisional score only — no final grade or pass/fail decision. Unsolved challenges count as zero; the trainer explicitly closes the evaluation.','panel-subtitle'));
-        else if(r.message)detailBox.append(el('p',r.message,'panel-subtitle'));
-        if(manual)detailBox.append(el('p',(record.evidence?.artifacts?.length||0)+' pinned artifact(s)','panel-subtitle'));
-        else if(record.evidence)detailBox.append(el('p','Evidence collected '+date(record.evidence.observed_at)+' · '+record.evidence.sha256.slice(0,12)+'…','panel-subtitle'));
-        if(record.feedback)detailBox.append(el('p','Feedback: '+record.feedback));
-        // Publication is managed only in the evaluator card; history is read-only.
-        const details=el('details',undefined,'learning-operation');details.append(el('summary','Scoring criteria ('+r.criteria.length+')'));
-        const table=el('table',undefined,'learning-table'),head=el('thead'),hr=el('tr'),body=el('tbody');
-        for(const label of (manual?['Criterion','Feedback / evidence','State','Points']:['Challenge','Difficulty','State','Points']))hr.append(el('th',label));
-        head.append(hr);table.append(head,body);
-        for(const c of r.criteria){const tr=el('tr');if(manual){
-          const criterion=el('td',c.title);if(c.description)criterion.append(el('p',c.description,'panel-subtitle'));
-          const notes=el('td',c.comment||'—');
-          for(const a of record.evidence?.artifacts||[])if(c.artifact_ids.includes(a.artifact_id))notes.append(el('p',a.name,'panel-subtitle'));
-          tr.append(criterion,notes,el('td',c.state==='assessed'?'Assessed':'Not assessed'),el('td',(c.earned_points??'—')+' / '+c.max_points));body.append(tr);continue;
-        }tr.append(el('td',c.title+' · '+c.id),el('td',c.difficulty??'—'),el('td',c.excluded?'Excluded (Docker)':c.state),el('td',c.excluded?'—':(c.earned_points??'—')+' / '+(c.max_points??'—')));body.append(tr);}
-        const wrap=el('div',undefined,'learning-table-wrap');wrap.append(table);details.append(wrap);detailBox.append(details);
+        renderAssessmentDetails(detailBox,record);
       }catch(e){
         if(generation!==request||!detailBox.isConnected)return;
         detailBox.replaceChildren(el('p','Unable to open evaluation: '+e.message,'diag-error'),
@@ -764,7 +869,7 @@
   // Objective configuration is an assignment concern, distinct from scoring.
   // Mount its existing actions inside the matching evaluator without changing
   // revision checks, collection scope or the shared assignment editor.
-  function renderProviderControls(card,row,provider,metrics){
+  function renderProviderControls(card,row,provider,metrics,metricsOnly=false){
     const cfg=row.learning,desc=PROVIDERS[provider],configured=cfg?.configuration?.[provider];
     if(!desc||!configured)return;
     const block=el('div',undefined,'learning-evaluator-provider');
@@ -772,6 +877,12 @@
     const observation=pedagogy?.providers[provider]?.participants.find(p=>p.session_id===row.id);
     if(observation)block.append(progression(observation,provider));
     else block.append(el('p',configured.mode==='selected'?configured.keys.length+' selected':configured.mode==='all'?'All objectives':'Not assigned','panel-subtitle'),el('p','Observation unavailable','panel-subtitle'));
+    if(metricsOnly){
+      // Definition consultation and historical runtime observations are different.
+      // Keep the prior observation readable without duplicating the common actions.
+      metrics.append(block);
+      return;
+    }
     const actions=el('div',undefined,'detail-actions learning-evaluator-actions'),details=el('div',undefined,'learning-evaluator-challenges');
     if(observation?.status==='collected')actions.append(challengeToggle('Show '+desc.unit,'Hide '+desc.unit,
       ()=>details,()=>api(sessionPath(row.id)+'/attempts/'+enc(observation.attempt_id)+'/progress'),row.display_name));
@@ -1175,6 +1286,7 @@
     if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button!==0)return;
     event.preventDefault();navigateLearning(node.dataset.learningNav);
   });
+  window.addEventListener('ghde-activities-changed',()=>{if(scope)void run(async()=>{await loadEvaluation();renderDetail();});});
   window.addEventListener('hashchange',()=>{const next=pageFromHash();if(next===learningView)return;learningView=next;applyLearningView();window.scrollTo?.({top:0,behavior:'auto'});});
   for(const node of document.querySelectorAll('[data-learning-artifact-tab]'))node.addEventListener('click',()=>{
     artifactView=node.dataset.learningArtifactTab;applyLearningView();

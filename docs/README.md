@@ -6,6 +6,10 @@ Cette documentation décrit l'archive de référence fournie par GHDE Formation,
 
 **Complément 05.4.1 :** [description pédagogique et contrat YAML](architecture/PEDAGOGY.md), [installation et recette](../INSTALL-SPRINT-05.4.1.md). Les manuels HTML restent à la version 05.4.0 en attendant la revue finale.
 
+**Complément 05.4.2.1 :** [contrat générique](architecture/EVALUATOR-WORKSPACE.md), [installation cumulative](../INSTALL-SPRINT-05.4.2.1.md).
+
+**Complément 05.4.2 :** [politique d’évaluation et contrat YAML](architecture/EVALUATION-POLICY.md), [installation et recette](../INSTALL-SPRINT-05.4.2.md).
+
 ## Choisir un manuel HTML
 
 Chaque document a son propre sommaire, sa recherche et ses contenus intégrés.

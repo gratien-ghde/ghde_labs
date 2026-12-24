@@ -262,6 +262,23 @@ class DockerCollectorRuntime:
         data = staging / 'data'
         data.mkdir()
         metadata = {'service': service, 'container_id': cid, 'format': spec.get('format'), 'type': kind}
+        if kind=='deliverables':
+            if service!='workstation' or state!='running' or not any(
+                    a.service=='workstation' and a.port==7682 and a.type=='editor' for a in lab.access):
+                raise ValidationError('Deliverable collection requires a running owned workstation editor')
+            self._local_daemon(backend,cwd)
+            ports=((info.get('NetworkSettings') or {}).get('Ports') or {}).get('7682/tcp') or []
+            if len(ports)!=1 or ports[0].get('HostIp')!='127.0.0.1' or not str(ports[0].get('HostPort','')).isdigit():
+                raise ValidationError('Deliverables require a private loopback editor endpoint')
+            port=int(ports[0]['HostPort'])
+            if not 1<=port<=65535:raise ValidationError('Invalid editor port')
+            from .deliverables_runtime import capture_editor_deliverables
+            capture=capture_editor_deliverables(self.client_factory,port,spec['targets'],data)
+            live=self._inspect(backend,cid,cwd)
+            if (live.get('Id')!=cid or (live.get('State') or {}).get('Status')!='running' or
+                    (((live.get('NetworkSettings') or {}).get('Ports') or {}).get('7682/tcp') or [])!=ports):
+                raise ValidationError('Editor endpoint changed during deliverable collection')
+            return Capture(capture.files,{**metadata,**capture.metadata})
         if kind in ('file', 'directory'):
             archive, errors = staging / 'evidence.tar', staging / 'docker.stderr'
             code = self.command(['docker', 'cp', cid+':'+spec['path'], '-'], cwd, archive, errors,
