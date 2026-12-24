@@ -24,6 +24,9 @@ MANUALS = {
         "groups": {
             "Architecture": [
                 ("docs/architecture/ARCHITECTURE.md", "Architecture générale"),
+                ("docs/architecture/DOMAIN-MODEL.md", "Modèle conceptuel et vocabulaire"),
+                ("docs/architecture/YAML-CONTRACTS.md", "Contrats YAML : rôle et champs"),
+                ("docs/architecture/ARCHITECTURE-REVIEW.md", "Revue et critères de validation"),
                 ("docs/architecture/COMPONENTS.md", "Composants"),
                 ("docs/architecture/DATA-MODEL.md", "Modèle de données"),
                 ("docs/architecture/SESSION-CONTRACT.md", "Cycle de vie"),
@@ -35,11 +38,12 @@ MANUALS = {
             "Conception et évolution": [
                 ("docs/user-guide/LAB-DESIGN-GUIDE.md", "Conception de labs"),
                 ("docs/development/DOCUMENTATION.md", "Maintenance documentaire"),
+                ("INSTALL-SPRINT-05.4.0.md", "Installation et recette 05.4.0"),
                 ("ROADMAP.md", "Roadmap"),
                 ("CHANGELOG.md", "Changelog"),
             ],
             "Décisions historiques": [
-                (f"docs/architecture/ADR-000{i}.md", f"ADR-000{i}") for i in range(1, 5)
+                (f"docs/architecture/ADR-000{i}.md", f"ADR-000{i}") for i in range(1, 6)
             ],
         },
     },
@@ -210,7 +214,7 @@ def build(regenerate_diagrams: bool = False):
         page = f"""<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} · 05.3.5.5</title><style>{CSS}
 .subnav{{padding-left:22px;font-size:12px}}</style></head>
-<body><aside><div class="brand">GHDE-Labs</div><div class="version">Documentation · 05.3.6.3<br>Baseline fonctionnelle 05.3.6.3</div>
+<body><aside><div class="brand">GHDE-Labs</div><div class="version">Documentation · 05.4.0<br>Baseline fonctionnelle 05.3.6.4.2</div>
 {home}<label for="query">Rechercher dans ce manuel</label><input id="query" type="search" placeholder="Rechercher une rubrique"><div id="results" role="status" hidden></div><nav aria-label="Sommaire">{''.join(nav)}</nav></aside>
 <main id="top"><header class="hero"><h1>{title}</h1><p>{description} Référence : 18 décembre 2026.</p></header>
 {''.join(articles)}

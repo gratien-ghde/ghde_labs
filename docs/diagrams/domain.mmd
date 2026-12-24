@@ -1,0 +1,19 @@
+flowchart TD
+  C[Catalogue : lab versionné] --> S[Affectation / session]
+  I[Groupe + participant] --> S
+  C --> P[Profil de collecte]
+  C --> D[Définition d'évaluation]
+  S --> R[Runtime Docker]
+  S --> O[Objectifs suivis]
+  S --> A[Affectation et règles]
+  O --> A
+  D --> A
+  R --> E[Relevé et artefacts]
+  P --> E
+  A --> N[Résultat versionné]
+  E --> N
+  E --> PR[Indicateurs de suivi]
+  N --> PR
+  N --> G[Note composite : publications]
+  F[Activité pédagogique future] -.-> P
+  F -.-> D

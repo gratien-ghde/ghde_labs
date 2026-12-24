@@ -12,7 +12,7 @@
       <label class="group-search-label">Training group<select id="learning-group" disabled></select></label>
       <label class="group-search-label">Lab<select id="learning-lab" disabled></select></label>
       <label class="group-search-label"><span id="learning-participant-label">Participant detail</span><select id="learning-participant" disabled><option value="">All participants</option></select></label>
-      <label id="learning-exercise-control" class="group-search-label" hidden>Exercise / collector<select id="learning-exercise" disabled></select></label>
+      <label id="learning-exercise-control" class="group-search-label" hidden>Collection profile<select id="learning-exercise" disabled></select></label>
     </section>
     <details class="panel learning-targets" id="learning-targets">
       <summary><strong>Action targets</strong><span id="learning-selection-count" class="count-pill">0 selected</span></summary>
@@ -46,9 +46,9 @@
 </div>
 <div class="learning-view" data-learning-view="progress" hidden>
   <section id="learning-composite-panel" class="panel learning-detail-panel" hidden>
-    <div class="panel-heading"><h2>Composite progress</h2></div>
-    <p class="panel-subtitle">Completion per assigned evaluator and weighted overall progress — independent of grades. Manual criteria count once assessed, even with zero points.</p>
-    <div class="learning-table-wrap"><table class="learning-table"><thead><tr><th>Participant</th><th>Individual progress</th><th>Overall progress</th><th>Weights</th></tr></thead><tbody id="learning-composite-rows"></tbody></table></div>
+    <div class="panel-heading"><h2>Composite tracked progress</h2></div>
+    <p class="panel-subtitle">Weighted tracking indicators, not a grade or a measure of work done. Juice Shop counts resolved available challenges; manual evaluation counts criteria assessed by the trainer, even with zero points.</p>
+    <div class="learning-table-wrap"><table class="learning-table"><thead><tr><th>Participant</th><th>Tracking by evaluation</th><th>Composite tracked progress</th><th>Weights</th></tr></thead><tbody id="learning-composite-rows"></tbody></table></div>
   </section>
   <details id="learning-pedagogical-panel" class="panel learning-detail-panel learning-artifacts-collapse" hidden>
     <summary class="learning-subhead">Provider observations — Juice Shop</summary>
@@ -63,9 +63,9 @@
   </details>
   <details id="learning-progress-panel" class="panel learning-detail-panel learning-artifacts-collapse" hidden>
     <summary class="learning-subhead" id="learning-progress-heading">Challenge progress</summary>
-    <div class="learning-actions"><button id="learning-progress-export" class="action-button" disabled>Download progress JSON</button><button type="button" class="action-button" data-learning-jump="collected">Open exercise collection</button></div>
+    <div class="learning-actions"><button id="learning-progress-export" class="action-button" disabled>Download progress JSON</button><button type="button" class="action-button" data-learning-jump="collected">Open artifact collection</button></div>
     <p id="learning-progress-info" class="panel-subtitle"></p>
-    <p class="panel-subtitle">Stored runtime observations, not live results or grades. Check action targets and use exercise collection to refresh. Missing, unknown or disabled objectives are not counted as failures.</p>
+    <p class="panel-subtitle">Stored runtime observations, not live results or grades. Check action targets and use the collection profile to refresh. Missing, unknown or disabled objectives are not counted as failures.</p>
     <div class="learning-table-wrap"><table class="learning-table">
       <thead><tr><th>Participant</th><th>Collection</th><th>Solved / available</th><th>Exceptions</th><th>Observed at</th><th>Details</th></tr></thead>
       <tbody id="learning-progress-rows"></tbody>
@@ -78,7 +78,7 @@
 <div class="learning-view" data-learning-view="evaluation" hidden>
 <div id="learning-evaluation-group">
   <section id="learning-grade-panel" class="panel learning-detail-panel" hidden>
-    <div class="panel-heading"><h2>Composite evaluation — lab grade</h2></div>
+    <div class="panel-heading"><h2>Composite grade — lab grade</h2></div>
     <p class="panel-subtitle">Weighted published results, separate from completion. Provisional until all required evaluators publish final scores.</p>
     <div class="learning-table-wrap"><table class="learning-table"><thead><tr><th>Participant</th><th>Lab grade</th><th>Grade weights</th></tr></thead><tbody id="learning-grade-rows"></tbody></table></div>
   </section>
@@ -121,10 +121,10 @@
 </div>
 <div class="learning-artifact-view" data-learning-artifact-view="collected" hidden>
   <section class="panel learning-detail-panel">
-    <div class="panel-heading"><h2>Exercise artifacts</h2></div>
-    <p class="panel-subtitle">Collect the selected exercise for checked participants. Historical artifacts and attempts remain separate from the latest workspace ZIP.</p>
+    <div class="panel-heading"><h2>Collection profile artifacts</h2></div>
+    <p class="panel-subtitle">Run the selected collection profile for checked participants. Historical artifacts and collection records remain separate from the latest workspace ZIP.</p>
     <div class="learning-actions">
-      <button id="learning-collect" class="action-button primary" disabled>Collect exercise</button>
+      <button id="learning-collect" class="action-button primary" disabled>Run collection</button>
       <button id="learning-export" class="action-button" disabled>Download artifacts of checked participants</button>
     </div>
   </section>
@@ -207,13 +207,13 @@
 </div>
   <section id="learning-detail-panel" class="panel learning-detail-panel" hidden>
     <div class="panel-heading"><h2 id="learning-detail-title">Participant history</h2><div class="detail-actions"><span id="learning-detail-state" class="count-pill"></span><button id="learning-detail-back" type="button" class="action-button">All participants</button></div></div>
-    <div id="learning-detail"><p class="panel-subtitle">Select a participant name to see artifacts, attempts, document deliveries and correction release history.</p></div>
+    <div id="learning-detail"><p class="panel-subtitle">Select a participant to see artifacts, collection history, document deliveries and released corrections.</p></div>
   </section>
 
 </div>
 {% include 'assignment_dialog.html' %}
 <script src="{{ url_for('static', path='/js/appsec_objectives.js') }}?v=05342" defer></script>
 <script src="{{ url_for('static', path='/js/assignment_dialog.js') }}?v=05342" defer></script>
-<script src="{{ url_for('static', path='/js/evaluation.js') }}?v=05363" defer></script>
-<script src="{{ url_for('static', path='/js/learning.js') }}?v=053642" defer></script>
+<script src="{{ url_for('static', path='/js/evaluation.js') }}?v=0540" defer></script>
+<script src="{{ url_for('static', path='/js/learning.js') }}?v=0540" defer></script>
 {% endblock %}

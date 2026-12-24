@@ -1,0 +1,16 @@
+flowchart TD
+ L[lab.yaml : identité et accès] --> C[compose.yaml : services]
+ L --> P[learning.yaml : collecte]
+ L --> E[evaluation.yaml : barèmes]
+ C --> R[Runtime Docker]
+ D[deployment*.yaml] --> U[Portail et passerelle]
+ R --> U
+ P --> A[Relevés et preuves]
+ R --> A
+ E --> S[Révisions de la session dans SQLite]
+ S --> A
+ S --> N[Résultats et publications]
+ A --> N
+ N --> U
+ F[pedagogy.yaml ? — futur] -.-> P
+ F -.-> E

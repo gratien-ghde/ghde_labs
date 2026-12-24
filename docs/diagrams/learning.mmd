@@ -1,19 +1,18 @@
 flowchart TD
-  M[learning.yaml] --> A[Tentative définition et hash épinglés]
-  R[Révision affectation] --> A
-  A --> C[CollectionEngine]
-  D[Runtime Docker] --> C
-  C --> E[Événements et artefacts]
-  E --> F[Learning formateur export]
-  E --> P[Portail participant]
-  D --> L[Lecture directe non notée]
-  R --> L
-  L --> P
-  A --> S[Assessment CLI historique]
-  E --> V[EvaluationEngine adaptateur Juice Shop]
-  Y[evaluation.yaml règles catalogue et affectation] --> V
-  R --> V
-  V --> N[Résultat figé points et pourcentage]
-  N --> B[Validation puis publication feedback]
-  B --> P
-  B -. futur .-> W[Moodle optionnel]
+  R[Runtime] --> L[Lecture directe participant]
+  R --> S[Collecte formateur persistée]
+  P[Profil de collecte] --> S
+  S --> A[Calcul automatique]
+  S -. preuve facultative .-> M[Grille manuelle]
+  C[Contexte et règles] --> A
+  C --> M
+  A --> E[Résultat figé privé]
+  M --> E
+  E --> V[Publication partielle ou validation puis publication finale]
+  E --> T[Suivi composite : couverture manuelle]
+  L --> T
+  S --> T
+  V --> G[Note composite]
+  G --> U[Portail participant]
+  V --> U
+  T --> U

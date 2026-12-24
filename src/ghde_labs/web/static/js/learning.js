@@ -15,8 +15,8 @@
   // records and existing operation handlers stay in this single page.
   const learningPages={
     requests:['Evaluation requests','Requests for manual evaluation or re-evaluation across all groups.'],
-    progress:['Progress','Completion per participant and evaluator, separate from grades.'],
-    evaluation:['Evaluation','Configure evaluators, assess work and publish results.'],
+    progress:['Tracked progress','Resolved challenges and assessment coverage by participant, separate from grades.'],
+    evaluation:['Evaluation','Assign evaluation definitions, configure scoring, assess work and publish results.'],
     artifacts:['Artifacts','Collect, inspect and exchange participant files.'],
     archives:['Archives','Export pedagogical records or back up technical learning data.']
   };
@@ -47,7 +47,7 @@
     $('learning-participant-label').textContent=collected?'Participant filter':'Participant detail';
     const detailVisible=(learningView==='progress'&&!!detailId)||(learningView==='evaluation'&&!!detailId)||(learningView==='artifacts'&&artifactView!=='operations'&&(!collected||!!detailId));
     $('learning-detail-panel').hidden=!detailVisible;
-    const detailLabel=learningView==='progress'?'Participant progress':learningView==='evaluation'?'Participant evaluation':collected?'Participant attempt history':'Participant files and history';
+    const detailLabel=learningView==='progress'?'Participant progress':learningView==='evaluation'?'Participant evaluation':collected?'Participant collection history':'Participant files and history';
     const row=scope?.sessions.find(s=>s.id===detailId);
     $('learning-detail-title').textContent=detailLabel+(row?' — '+row.display_name:'');
     for(const node of $('learning-detail').querySelectorAll('[data-learning-detail-view]')){
@@ -184,7 +184,7 @@
     $('learning-progress-panel').hidden=true;
     closeChallengeDetail($('learning-progress-detail'));
     $('learning-progress-rows').replaceChildren();
-    $('learning-collect').textContent=progressSpec()?'Collect progress':'Collect exercise';
+    $('learning-collect').textContent=progressSpec()?'Collect progress':'Run collection';
   }
   function closeChallengeDetail(root){
     const active=challengeDetails.get(root);
@@ -359,9 +359,9 @@
   const progressPercent=v=>v==null?'—':Number(v).toLocaleString(undefined,{maximumFractionDigits:2})+' %';
   function completion(root,c){
     const line=el('div',undefined,'learning-operation learning-progress-cell');
-    line.append(el('strong',c.title||'Overall progress'),el('span',' · '+progressPercent(c.percent)),chip(c.status));
-    if(c.percent!=null){const bar=el('progress',undefined,'learning-progress-meter');bar.max=100;bar.value=c.percent;bar.setAttribute('aria-label',c.title||'Overall progress');line.append(bar);}
-    if(c.title)line.append(el('small',(c.completed==null?'No measurement':c.completed+' / '+c.total+' '+c.unit)+' · weight '+progressPercent(c.weight_percent),'panel-subtitle'));
+    line.append(el('strong',c.title||'Composite tracked progress'),el('span',' · '+progressPercent(c.percent)),chip(c.status));
+    if(c.percent!=null){const bar=el('progress',undefined,'learning-progress-meter');bar.max=100;bar.value=c.percent;bar.setAttribute('aria-label',c.title||'Composite tracked progress');line.append(bar);}
+    if(c.title)line.append(el('small',(c.completed==null?'No measurement':c.completed+' / '+c.total+' '+(c.unit==='criteria'?'criteria assessed':c.unit==='challenges'?'challenges solved':c.unit))+' · weight '+progressPercent(c.weight_percent),'panel-subtitle'));
     root.append(line);
   }
   async function editProgressWeights(row,kind='progress'){
@@ -371,7 +371,7 @@
     const d=el('dialog',undefined,'panel appsec-dialog');const form=el('form');
     const fields=new Map(),msg=el('p','','diag-error');
     d.append(el('h2',label+' weights — '+row.display_name));
-    form.append(el('p',grading?'Relative weights for the lab grade only (0 excludes an evaluator from the grade). Changing weights immediately recalculates the participant’s global grade; individual notes and completion remain unchanged.':'Relative weights for completion only (0 excludes an evaluator from the overall calculation). Evaluation scores are unchanged.','panel-subtitle'));
+    form.append(el('p',grading?'Relative weights for the lab grade only (0 excludes an evaluator from the grade). Changing weights immediately recalculates the participant’s global grade; individual notes and completion remain unchanged.':'Relative weights for tracking indicators only (0 excludes an evaluator from the overall calculation). Evaluation scores are unchanged.','panel-subtitle'));
     if(data.source==='selection_changed')form.append(el('p','Evaluator selection changed. Equal weights are active.','panel-subtitle'));
     for(const c of data.evaluators){
       const field=el('label',c.title+' ','group-search-label'), input=el('input');
@@ -408,13 +408,13 @@
   }
   async function loadComposite(){
     try{composite=await ev.api(compositeBase+'/groups/'+enc(scope.group_id)+'/labs/'+enc(scope.lab_id)+'/composite-progress');renderComposite();}
-    catch(e){composite=null;renderComposite();feedback('Composite progress: '+e.message);}
+    catch(e){composite=null;renderComposite();feedback('Composite tracked progress: '+e.message);}
   }
   function renderCompositeDetail(root,row){
     const current=composite?.participants.find(r=>r.session_id===row.id);
     if(!current?.supported)return;
     const section=el('section',undefined,'learning-artifacts-collapse');
-    section.append(el('h3','Composite progress','learning-subhead'));
+    section.append(el('h3','Composite tracked progress','learning-subhead'));
     completion(section,current.global);
     for(const c of current.components)completion(section,c);
     section.append(evaluationButton('Configure progress weights',()=>editProgressWeights(current),current.withdrawn||!current.editable));
@@ -464,7 +464,7 @@
     const current=grades?.participants.find(r=>r.session_id===row.id);
     if(!current?.supported)return;
     const section=el('section',undefined,'learning-detail-section learning-grade-section'),header=el('div',undefined,'panel-heading');
-    header.append(el('h3','Composite evaluation — lab grade','learning-subhead'),
+    header.append(el('h3','Composite grade — lab grade','learning-subhead'),
       evaluationButton('Configure grade weights',()=>editProgressWeights(current,'grade'),current.withdrawn||!current.editable));
     section.append(header);gradeSummary(section,current,true);root.append(section);
   }
@@ -845,7 +845,7 @@
       const sid=a.session_id;
       const filename=a.name+(a.kind==='directory'?'.zip':'');
       const line=el('div',undefined,'learning-artifact-row learning-artifact-list-row');
-      const name=el('div');name.append(el('strong',filename),el('small',a.exercise_id+' · attempt '+a.attempt_number+' · '+(a.label||a.source)));
+      const name=el('div');name.append(el('strong',filename),el('small',a.exercise_id+' · collection #'+a.attempt_number+' · '+(a.label||a.source)));
       const identity=el('div',undefined,'learning-artifact-owner');
       if(scope.sessions.some(s=>s.id===sid)){
         const link=button(a.display_name,()=>openParticipant(sid));link.className='learning-name';identity.append(link);
@@ -914,11 +914,11 @@
     }
     const attemptSection=el('details',undefined,'learning-artifacts-collapse learning-attempts-collapse');
     attemptSection.open=attemptExpanded.get(sid)===true;
-    attemptSection.append(el('summary','Attempt history ('+detail.attempts.length+')','learning-subhead'));
+    attemptSection.append(el('summary','Collection history ('+detail.attempts.length+')','learning-subhead'));
     attemptSection.addEventListener('toggle',()=>attemptExpanded.set(sid,attemptSection.open));
     attemptSection.dataset.learningDetailView='artifacts';attemptSection.dataset.learningDetailArtifact='collected';
     root.append(attemptSection);
-    if(!detail.attempts.length)attemptSection.append(el('p','No attempts yet.','panel-subtitle'));
+    if(!detail.attempts.length)attemptSection.append(el('p','No collection records yet.','panel-subtitle'));
     for(const a of [...detail.attempts].sort((a,b)=>b.created_at.localeCompare(a.created_at)||b.number-a.number)){
       const line=el('div',undefined,'learning-operation'),summary=el('div',a.exercise_id+' · #'+a.number+' · '+date(a.created_at));
       const output=el('div'),sid=detailId;
@@ -1124,7 +1124,7 @@
     if(!rows.length)root.append(el('p','No learning operations in this dashboard process.','panel-subtitle'));
     for(const op of rows){
       const item=el('details',undefined,'learning-operation'),summary=el('summary');
-      summary.append(chip(op.result?.status||op.state),document.createTextNode(' '+({LEARNING_EVALUATE:'Evaluate',LEARNING_COLLECT:'Collect exercise',LEARNING_WORKSPACE_COLLECT:'Collect workspace',LEARNING_RELEASE:'Release corrections',LEARNING_SEND_DOCUMENTS:'Send documents'}[op.kind]||op.kind)+' · '+op.target+' · '+date(op.created_at)));
+      summary.append(chip(op.result?.status||op.state),document.createTextNode(' '+({LEARNING_EVALUATE:'Evaluate',LEARNING_COLLECT:'Run collection',LEARNING_WORKSPACE_COLLECT:'Collect workspace',LEARNING_RELEASE:'Release corrections',LEARNING_SEND_DOCUMENTS:'Send documents'}[op.kind]||op.kind)+' · '+op.target+' · '+date(op.created_at)));
       item.append(summary);if(op.id===activeOperation)item.open=true;
       if(op.error)item.append(el('p',op.error,'diag-error'));
       for(const target of op.result?.targets||[]){
@@ -1216,7 +1216,7 @@
   $('learning-workspace-export').addEventListener('click',()=>run(()=>saveDownload(base+'/workspaces/export','learning-workspace-export',payload(),'ghde-workspaces.zip')));
   $('learning-collect').addEventListener('click',()=>run(async()=>{
     const exercise=$('learning-exercise').value;
-    if(!confirm('Collect '+exercise+' for '+targetNames()+'? A new attempt will be created for each eligible session.'))return;
+    if(!confirm('Collect '+exercise+' for '+targetNames()+'? A new collection record will be created for each eligible session.'))return;
     await submit('learning-collect',base+'/collect',{...payload(),exercise_id:exercise,manifest_sha256:scope.manifest_sha256});
   }));
   $('learning-export').addEventListener('click',()=>run(()=>saveDownload(base+'/export','learning-export',payload(),'ghde-learning-artifacts.zip')));

@@ -19,11 +19,15 @@
 | `application/operations.py` | Suivi des tâches locales | OperationService ; exécution asynchrone et logs bornés |
 | `application/participant_access.py`, `gateway.py` | Accès | invitation, autorisation, ticket et origine |
 | `application/learning_management.py` | Learning formateur | collecte, export, envoi, correction |
-| `application/progress_management.py`, `participant_progress.py` | Progression | synthèse groupe, observation individuelle filtrée |
+| `application/progress_management.py`, `participant_progress.py` | Observation de progression | synthèse groupe, observation individuelle filtrée |
+| `application/composite_progress.py` | Suivi composite | indicateurs et poids de suivi indépendants |
+| `application/composite_grade.py` | Note composite | projection des résultats publiés, poids de note indépendants |
+| `application/evaluation_requests.py` | Demandes | file, capture facultative, décision et clôture |
+| `application/pedagogical_archive.py`, `pedagogical_report.py`, `learning_archive.py` | Archives | rapport lisible et sauvegarde technique, contrats distincts |
 | `application/workspace_export.py` | Export standard | dernière capture complète vérifiée |
 | `application/messaging.py` | Chat | validation message, paramètres, contrôle des opérations |
 | `infrastructure/adapters/` | Adaptation locale | catalogue, groupes, sessions, Docker, learning, accès, chat |
-| `learning/manifest.py`, `models.py`, `engine.py` | Contrat pédagogique | LearningCatalog, LearningEngine, tentative, preuve, score manuel |
+| `learning/manifest.py`, `models.py`, `engine.py` | Définitions et historique de collecte | LearningCatalog, LearningEngine, enregistrements (attempt), preuves, ancien assessment CLI |
 | `learning/repository.py`, `artifacts.py` | Stockage pédagogique | SQLiteLearningStore, FilesystemArtifactStore |
 | `learning/collectors.py`, `progress.py` | Collecte | CollectionEngine, normalisation des challenges |
 | `learning/assignments.py`, `appsec.py` | Configuration affectée | registre de schémas, révisions et projection des objectifs |
@@ -47,8 +51,8 @@ Les deux processus utilisent le même répertoire racine. Le portail construit s
 |---|---|---|
 | lab.yaml | labs/<ID>/lab.yaml | Identité, version, runtime, services, accès |
 | compose.yaml | labs/<ID>/compose.yaml | Services, ports, limites, volumes |
-| learning.yaml | labs/<ID>/learning.yaml | Exercices et collecteurs |
-| evaluation.yaml | labs/GHDE-APPSEC-001/evaluation.yaml, labs/GHDE-OT-001/evaluation.yaml | Évaluateur, barème ou critères et seuil ; facultatif par lab |
+| learning.yaml | labs/<ID>/learning.yaml | Profils de collecte (clé historique exercises) et collecteurs |
+| evaluation.yaml | labs/GHDE-APPSEC-001/evaluation.yaml, labs/GHDE-OT-001/evaluation.yaml | Définitions d’évaluation, types, barèmes/critères, seuil et sélection par défaut ; facultatif par lab |
 | participants.example.json | config/ | Import de groupe (exemple, pas DB) |
 | deployment*.yaml | config/ | Adresse de publication et listener |
 | schemas/*.schema.json | schemas/ | Validation des manifestes |
@@ -57,6 +61,8 @@ Les deux processus utilisent le même répertoire racine. Le portail construit s
 Le catalogue correspond aux fichiers effectivement chargés, non aux anciens exemples de README. Le manifeste d’évaluation est validé par le code de l’adaptateur. Les révisions personnalisées sont stockées dans SQLite et la définition effective est figée dans chaque résultat.
 
 ## 4. Frontières d'évolution
+
+Voir le [modèle conceptuel](DOMAIN-MODEL.md) pour les responsabilités, sources de vérité et termes historiques. Pas de module de description des activités pédagogiques dans la baseline.
 
 Le moteur d’évaluation utilise des observations persistées, pas des scores transmis par le navigateur. Le mode de progression directe reste séparé. Le portail expose seulement le résultat publié de sa session autorisée. Les autres évaluateurs pourront étendre le registre sans déplacer le calcul dans le dashboard. L'intégration Moodle utilisera des références externes authentifiées ; le stockage des preuves doit rester indépendant du LMS. La configuration technique, pédagogique et commerciale ne doit pas être mélangée dans Compose.
 

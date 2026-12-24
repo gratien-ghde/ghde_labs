@@ -1,5 +1,11 @@
 # Changelog
 
+## Sprint 05.4.0 — Consolidation conceptuelle
+
+- Vocabulaire distinguant profils de collecte, relevés, évaluations, preuves, indicateurs de suivi et note composite ; clarifications visibles sans changement de signatures ou de données.
+- Documentation d’architecture détaillée, ADR-0005, relations et flux actualisés, revue des limites et critères de validation. Manuels HTML régénérés.
+- Aucun moteur, manifeste, schéma, conteneur, route ou calcul modifié. Description pédagogique et Moodle non implémentés ; point d’arrêt pour validation du concepteur.
+
 ## Sprint 05.3.6.4.2 — Liste globale des artefacts
 
 - Learning / Artifacts / Collected artifacts : affichage immédiat des artefacts du groupe et du lab, sans sélection obligatoire d’un participant. Filtre partagé, identité sur chaque ligne et pagination de 50 entrées ; historique des tentatives conservé pour le participant consulté.

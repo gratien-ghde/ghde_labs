@@ -79,7 +79,7 @@ Dans Learning → Artifacts, sélectionner Training group, Lab puis participants
 |---|---|
 | Collect workspace | Nouvelle capture standard workspace + ressources du lab |
 | Download workspace ZIP | Dernière capture complète ; structure workspace/ et ressources/ |
-| Collect exercise | Nouvelle tentative, uniquement collecteurs déclarés de l'exercice choisi |
+| Run collection | Nouveau relevé, uniquement collecteurs déclarés du profil choisi |
 | Download artifacts of checked participants | Export des artefacts historiques des participants cochés par exercice/tentative |
 | Download progress JSON | Données d'observation de progression, pas le workspace |
 | Download individuel | Un artefact dans la liste Collected artifacts, sans cocher de cible |
@@ -91,7 +91,7 @@ Procédure de contrôle :
 3. Cliquer sur le nom p1. Vérifier la date, le nombre de fichiers et développer Files dans Participant history.
 4. Download workspace ZIP. Vérifier les fichiers et manifest.json. Pour plusieurs participants, le ZIP contient une racine participant-<id> par personne.
 5. Si un résultat paraît ancien, actualiser la collecte. Un ZIP ne déclenche pas une collecte live. Si la dernière capture n'est pas complète, corriger la cause et recollecter ; ne pas supposer que le ZIP comprend le travail le plus récent.
-6. Dans Collected artifacts, la liste affiche les artefacts de tous les participants si Participant filter est sur All participants. Cliquer sur un nom ou utiliser le filtre pour ouvrir uniquement ses artefacts et son historique des tentatives. Show all participants rétablit la liste globale, sans modifier Action targets. La liste est paginée à 50 artefacts, du plus récent au plus ancien ; Refresh list actualise les données stockées, sans collecte. Chaque ligne propose Download et Delete (confirmation et protections des preuves d’évaluation inchangées). Attempt history, Correction release history et Document delivery history restent repliables ; Files est replié par défaut.
+6. Dans Collected artifacts, la liste affiche les artefacts de tous les participants si Participant filter est sur All participants. Cliquer sur un nom ou utiliser le filtre pour ouvrir uniquement ses artefacts et son historique des tentatives. Show all participants rétablit la liste globale, sans modifier Action targets. La liste est paginée à 50 artefacts, du plus récent au plus ancien ; Refresh list actualise les données stockées, sans collecte. Chaque ligne propose Download et Delete (confirmation et protections des preuves d’évaluation inchangées). Collection history, Correction release history et Document delivery history restent repliables ; Files est replié par défaut.
 
 Collect workspace inclut les sous-dossiers exercises, projects, exchange, livrable et /opt/ressources, pas les corrections privées de l'hôte. Les dossiers vides peuvent légitimement apparaître. Le nombre de fichiers doit correspondre au conteneur cible. Collecte fichier/répertoire possible sur RUNNING/STOPPED ; ne pas destroy avant collecte. Collecte Juice Shop exige RUNNING.
 
@@ -160,7 +160,7 @@ Dans Learning, sélectionner le groupe, le lab et cocher les participants. Dans 
 
 **Technical backup / restore** est une section repliable séparée : Export restoration ZIP exporte la sauvegarde technique V1 compatible avec les versions précédentes ; Import backup la restaure dans les mêmes sessions existantes, sans écrasement ni doublon. Le ZIP pédagogique lisible n’est pas un format de restauration. Export evaluation history (JSON) reste également disponible. N’importer que des sauvegardes de confiance. Ces fonctions ne constituent pas une sauvegarde intégrale du runtime ni un transfert automatique vers de nouvelles sessions.
 
-Les sections Workspace files, Collected artifacts et Recent operations sont initialement repliées ; cliquer sur le titre pour les ouvrir, comme Attempt history.
+Les sections Workspace files, Collected artifacts et Recent operations sont initialement repliées ; cliquer sur le titre pour les ouvrir, comme Collection history.
 
 Dans Collected artifacts, Delete supprime un artefact après confirmation et
 journalise l’opération. Les preuves liées aux évaluations sont protégées.
@@ -177,7 +177,7 @@ Collecter et vérifier chaque participant, exporter workspace et progression, pu
 
 ## Progression par évaluateur et globale
 
-Dans **Learning**, choisir le groupe et le lab. La section **Composite progress** affiche chaque évaluateur affecté, son taux de réalisation, son poids et la progression globale. La même synthèse figure dans le détail du participant.
+Dans **Learning**, choisir le groupe et le lab. La section **Composite tracked progress** affiche chaque évaluateur affecté, son indicateur de suivi, son poids et la progression globale. La même synthèse figure dans le détail du participant.
 
 - Juice Shop : challenges résolus / disponibles dans le dernier relevé valide. Collect Juice Shop ou Evaluate actualise le relevé enregistré. Les challenges désactivés sont exclus. Les objectifs introuvables/non vérifiés signalent un relevé partiel.
 - Manuel : critères évalués / critères attendus (un critère noté zéro est évalué). Une grille sans brouillon débute à 0 %. Un changement de contexte rend l'ancien brouillon non applicable au calcul.
@@ -198,7 +198,7 @@ Les archives distinguent les scores provisoires et définitifs. Le calcul du pro
 
 ## Organisation des évaluateurs (05.3.5.8)
 
-Dans Participant history, le bloc **Composite progress** précède **Evaluation**. Chaque carte d’évaluateur contient ses actions et son historique propre. Juice Shop présente les objectifs affectés, la collecte et son détail, le dernier brouillon et le résultat publié ; une grille manuelle présente la progression des critères et les commandes de notation. Les résultats restent distincts de la progression.
+Dans Participant history, le bloc **Composite tracked progress** précède **Evaluation**. Chaque carte d’évaluateur contient ses actions et son historique propre. Juice Shop présente les objectifs affectés, la collecte et son détail, le dernier brouillon et le résultat publié ; une grille manuelle présente la progression des critères et les commandes de notation. Les résultats restent distincts de la progression.
 
 Les historiques sont repliés par défaut et s’ouvrent automatiquement sur un brouillon enregistré ou un résultat en cours de validation/publication. **Load older results (all evaluators)** charge la page suivante du participant et répartit les résultats dans les bonnes cartes, y compris les évaluateurs retirés du catalogue. Ce bouton n’apparaît que lorsqu’une page suivante existe. L’absence de résultat dans une page partielle ne signifie pas l’absence d’historique.
 
@@ -206,7 +206,7 @@ Les actions de groupe restent dans Pedagogical progress et Evaluation. Si l’é
 
 ## Évaluation composite (05.3.6)
 
-Dans Learning, sélectionner le groupe et le lab, puis consulter **Composite evaluation — lab grade** dans l'historique du participant. La synthèse du groupe permet aussi de sélectionner un participant. Affecter d'abord les évaluateurs via **Assign evaluators**. Utiliser **Configure grade weights** pour définir les poids relatifs entiers de 0 à 1000 ; au moins un poids doit être positif. Par défaut ils sont égaux. Le poids 0 exclut seulement l'évaluateur du calcul global, sans retirer son affectation ni son historique. Les poids de progression restent indépendants. Sauvegarder la configuration des poids et publier les évaluations selon leurs workflows habituels : la note composite est recalculée, sans bouton distinct de publication globale.
+Dans Learning, sélectionner le groupe et le lab, puis consulter **Composite grade — lab grade** dans l'historique du participant. La synthèse du groupe permet aussi de sélectionner un participant. Affecter d'abord les évaluateurs via **Assign evaluators**. Utiliser **Configure grade weights** pour définir les poids relatifs entiers de 0 à 1000 ; au moins un poids doit être positif. Par défaut ils sont égaux. Le poids 0 exclut seulement l'évaluateur du calcul global, sans retirer son affectation ni son historique. Les poids de progression restent indépendants. Sauvegarder la configuration des poids et publier les évaluations selon leurs workflows habituels : la note composite est recalculée, sans bouton distinct de publication globale.
 
 | Juice Shop (60 %) | Manuel (40 %) | Note globale |
 |---|---|---|

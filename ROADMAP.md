@@ -2,11 +2,11 @@
 
 **Version du Core :** `0.3.0.dev0`  
 **État :** prototype local  
-**Mise à jour :** 22 décembre 2026
+**Mise à jour :** 23 décembre 2026
 
 Les sprints sont réalisés progressivement, sans date de livraison imposée. Les critères de sécurité de `docs/security/SECURITY.md` restent obligatoires avant toute exposition à des utilisateurs non fiables ou toute commercialisation.
 
-## Baseline 05.3.6.3 — Évaluations pratiques
+## Baseline 05.4.0 — Consolidation du modèle (fonctionnel 05.3.6.4.2)
 
 - [x] Actualiser l'architecture et les guides utilisateurs à partir du dépôt.
 - [x] Générer un portail documentaire statique consultable hors ligne.
@@ -26,11 +26,15 @@ Les sprints sont réalisés progressivement, sans date de livraison imposée. Le
 - [ ] Politique de finalisation autonome/commerciale (à définir avant commercialisation).
 - [x] 05.3.6.3 — Demandes d’évaluation et de réévaluation, capture facultative, file de correction et historique.
 - [x] 05.3.6.4 — Réorganisation Learning en cinq vues, sans changement des workflows ni des API.
-- [ ] 05.3.7 — Contrat de restitution de la note pratique définitive, indépendant du LMS et prêt pour un futur export Moodle.
-- [ ] 05.4 — Bilans, exports et publication avancée (validation/publication individuelle déjà livrées en 05.3.5.2).
+- [x] 05.3.6.4.1–2 — Visibilité de toutes les définitions affectées, navigateur global des artefacts.
+- [x] 05.4.0 — Revue conceptuelle, clarification du vocabulaire et documentation technique actualisée, libellés compatibles.
+- [ ] **Point d’arrêt :** validation du modèle conceptuel et recette locale par GHDE Formation.
+- [ ] 05.4.1+ — Description pédagogique : définir les activités, consignes, livrables et ressources ; références aux objets existants, personnalisation et visibilité. À concevoir après validation 05.4.0.
+- [ ] Après validation pédagogique : contrat de restitution de la note pratique finale indépendant du LMS.
+- [ ] 06 — Moodle optionnel, après validation des deux étapes précédentes ; instance de développement séparée, identités et résultats.
 - [ ] 05.5 — Soumission officielle des travaux.
 
-Puis labs OT, contenu pédagogique, Moodle optionnel et industrialisation. La [baseline](docs/README.md) distingue les fonctionnalités existantes des objectifs. Les listes de sprints plus anciennes ci-dessous sont conservées pour leur historique ; elles ne priment pas sur l'état courant documenté.
+Puis enrichissement des labs OT et industrialisation. La [baseline](docs/README.md) distingue les fonctionnalités existantes des objectifs. Les listes de sprints plus anciennes ci-dessous sont conservées pour leur historique ; elles ne priment pas sur l'état courant documenté.
 
 ## Sprint 01 — Terminal Web
 

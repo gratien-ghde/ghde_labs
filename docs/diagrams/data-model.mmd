@@ -1,17 +1,24 @@
-erDiagram
-  GROUPS ||--o{ MEMBERSHIPS : contains
-  PARTICIPANTS ||--o{ MEMBERSHIPS : joins
-  MEMBERSHIPS ||--o{ SESSIONS : assigns
-  GROUPS ||--o{ CHAT_V1_MESSAGES : hosts
-  SESSIONS ||--o| SESSION_RESOURCES : owns
-  SESSIONS ||--o| PARTICIPANT_ACCESS_V1 : grants
-  SESSIONS ||--o{ GATEWAY_GRANTS_V1 : launches
-  SESSIONS ||--o{ TEACHING_ASSIGNMENT_REVISIONS : versions
-  SESSIONS ||--o{ LEARNING_ATTEMPTS : records
-  SESSIONS ||--o{ LEARNING_CORRECTION_RELEASES : records
-  SESSIONS ||--o{ LEARNING_DOCUMENT_DELIVERIES : records
-  LEARNING_ATTEMPTS ||--o{ LEARNING_ARTIFACTS : collects
-  LEARNING_ATTEMPTS ||--o{ LEARNING_EVENTS : observes
-  LEARNING_ATTEMPTS ||--o{ LEARNING_ASSESSMENTS : scores
-  SESSIONS ||--o{ EVALUATION_RESULTS_V1 : evaluates
-  EVALUATION_RESULTS_V1 ||--o{ EVALUATION_TRANSITIONS_V1 : publishes
+flowchart TD
+ groups --> memberships
+ participants --> memberships
+ memberships --> sessions
+ groups --> chat[chat_v1 : messages, settings, reads]
+ sessions --> resources[session_resources]
+ sessions --> rights[participant_access_v1 / gateway_grants_v1]
+ sessions --> revisions[teaching_assignment_revisions]
+ sessions --> selection[evaluation_selection_revisions_v1]
+ sessions --> weights[progression_weight_revisions_v1 / grade_weight_revisions_v1]
+ sessions --> attempts[learning_attempts]
+ sessions --> deliveries[Corrections et documents]
+ attempts --> events[learning_events]
+ attempts --> artifacts[learning_artifacts]
+ attempts --> assessments[learning_assessments historique]
+ artifacts -.-> blob[Blobs sur disque]
+ sessions --> results[evaluation_results_v1]
+ rules[evaluation_rule_revisions_v1] -. contexte .-> results
+ artifacts -. preuve .-> results
+ results --> transitions[evaluation_transitions_v1]
+ results --> markers[evaluation_interim_publications_v1]
+ sessions --> requests[evaluation_requests_v1]
+ requests -. publication .-> results
+ artifacts -. capture .-> requests

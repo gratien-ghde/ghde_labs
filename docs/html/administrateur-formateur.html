@@ -28,7 +28,7 @@ footer{max-width:1050px;color:var(--muted);margin:12px auto;font-size:13px}
 @media print{aside,.copy,.back{display:none}main{margin:0;padding:0}.hero{background:white;color:black;border-bottom:1px solid #999}.hero h1,.hero p{color:black}article{border:0;padding:12px;break-before:page}pre{background:#eee;color:black;white-space:pre-wrap}a{color:black}}
 
 .subnav{padding-left:22px;font-size:12px}</style></head>
-<body><aside><div class="brand">GHDE-Labs</div><div class="version">Documentation · 05.3.6.3<br>Baseline fonctionnelle 05.3.6.3</div>
+<body><aside><div class="brand">GHDE-Labs</div><div class="version">Documentation · 05.4.0<br>Baseline fonctionnelle 05.3.6.4.2</div>
 <a href="index.html">← Accueil de la documentation</a><label for="query">Rechercher dans ce manuel</label><input id="query" type="search" placeholder="Rechercher une rubrique"><div id="results" role="status" hidden></div><nav aria-label="Sommaire"><h2>Administration et exploitation</h2><a href="#doc-docs-user-guide-installation">Installation et démarrage</a><a href="#doc-docs-user-guide-trainer-guide">Manuel formateur</a><a href="#doc-docs-user-guide-maintenance">Maintenance et sauvegarde</a><a href="#doc-docs-user-guide-troubleshooting">Diagnostic et recette</a></nav></aside>
 <main id="top"><header class="hero"><h1>Manuel administrateur et formateur GHDE-Labs</h1><p>Installation, exploitation du dashboard, animation pédagogique, sauvegarde et diagnostic. Référence : 18 décembre 2026.</p></header>
 <article id="doc-docs-user-guide-installation" data-label="Installation et démarrage"><p class="label">docs/user-guide/INSTALLATION.md</p><h1
@@ -495,8 +495,8 @@ participants dans Action targets. Ne pas confondre cliquer sur un nom
 <td>Dernière capture complète ; structure workspace/ et ressources/</td>
 </tr>
 <tr class="odd">
-<td>Collect exercise</td>
-<td>Nouvelle tentative, uniquement collecteurs déclarés de l'exercice
+<td>Run collection</td>
+<td>Nouveau relevé, uniquement collecteurs déclarés du profil
 choisi</td>
 </tr>
 <tr class="even">
@@ -538,8 +538,8 @@ globale, sans modifier Action targets. La liste est paginée à 50
 artefacts, du plus récent au plus ancien ; Refresh list actualise les
 données stockées, sans collecte. Chaque ligne propose Download et Delete
 (confirmation et protections des preuves d’évaluation inchangées).
-Attempt history, Correction release history et Document delivery history
-restent repliables ; Files est replié par défaut.</li>
+Collection history, Correction release history et Document delivery
+history restent repliables ; Files est replié par défaut.</li>
 </ol>
 <p>Collect workspace inclut les sous-dossiers exercises, projects,
 exchange, livrable et /opt/ressources, pas les corrections privées de
@@ -765,7 +765,7 @@ sauvegarde intégrale du runtime ni un transfert automatique vers de
 nouvelles sessions.</p>
 <p>Les sections Workspace files, Collected artifacts et Recent
 operations sont initialement repliées ; cliquer sur le titre pour les
-ouvrir, comme Attempt history.</p>
+ouvrir, comme Collection history.</p>
 <p>Dans Collected artifacts, Delete supprime un artefact après
 confirmation et journalise l’opération. Les preuves liées aux
 évaluations sont protégées.</p>
@@ -797,9 +797,9 @@ purge de données. Voir <a href="#doc-docs-user-guide-maintenance">maintenance</
 id="doc-docs-user-guide-trainer-guide-progression-par-évaluateur-et-globale">Progression
 par évaluateur et globale</h2>
 <p>Dans <strong>Learning</strong>, choisir le groupe et le lab. La
-section <strong>Composite progress</strong> affiche chaque évaluateur
-affecté, son taux de réalisation, son poids et la progression globale.
-La même synthèse figure dans le détail du participant.</p>
+section <strong>Composite tracked progress</strong> affiche chaque
+évaluateur affecté, son indicateur de suivi, son poids et la progression
+globale. La même synthèse figure dans le détail du participant.</p>
 <ul>
 <li>Juice Shop : challenges résolus / disponibles dans le dernier relevé
 valide. Collect Juice Shop ou Evaluate actualise le relevé enregistré.
@@ -864,13 +864,13 @@ seront éligibles.</p>
 <h2
 id="doc-docs-user-guide-trainer-guide-organisation-des-évaluateurs-05358">Organisation
 des évaluateurs (05.3.5.8)</h2>
-<p>Dans Participant history, le bloc <strong>Composite progress</strong>
-précède <strong>Evaluation</strong>. Chaque carte d’évaluateur contient
-ses actions et son historique propre. Juice Shop présente les objectifs
-affectés, la collecte et son détail, le dernier brouillon et le résultat
-publié ; une grille manuelle présente la progression des critères et les
-commandes de notation. Les résultats restent distincts de la
-progression.</p>
+<p>Dans Participant history, le bloc <strong>Composite tracked
+progress</strong> précède <strong>Evaluation</strong>. Chaque carte
+d’évaluateur contient ses actions et son historique propre. Juice Shop
+présente les objectifs affectés, la collecte et son détail, le dernier
+brouillon et le résultat publié ; une grille manuelle présente la
+progression des critères et les commandes de notation. Les résultats
+restent distincts de la progression.</p>
 <p>Les historiques sont repliés par défaut et s’ouvrent automatiquement
 sur un brouillon enregistré ou un résultat en cours de
 validation/publication. <strong>Load older results (all
@@ -888,7 +888,7 @@ restent applicables.</p>
 id="doc-docs-user-guide-trainer-guide-évaluation-composite-0536">Évaluation
 composite (05.3.6)</h2>
 <p>Dans Learning, sélectionner le groupe et le lab, puis consulter
-<strong>Composite evaluation — lab grade</strong> dans l'historique du
+<strong>Composite grade — lab grade</strong> dans l'historique du
 participant. La synthèse du groupe permet aussi de sélectionner un
 participant. Affecter d'abord les évaluateurs via <strong>Assign
 evaluators</strong>. Utiliser <strong>Configure grade weights</strong>

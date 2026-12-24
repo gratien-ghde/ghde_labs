@@ -1,8 +1,10 @@
-# Architecture pédagogique et extensibilité
+# Suivi pratique, évaluation et extensibilité
+
+**Convention 05.4.0 :** le chapitre [modèle conceptuel](DOMAIN-MODEL.md) fixe le vocabulaire. Les termes exercise, attempt et assessment ci-dessous décrivent des contrats historiques, pas des activités pédagogiques ou des notes du moteur moderne. La description des consignes/livrables reste à concevoir.
 
 ## 1. Contrat de base
 
-Le catalogue runtime (lab.yaml et Compose) est indépendant du catalogue learning (learning.yaml). Le lab est versionné. Un exercice possède un ID, un titre, éventuellement description/max_score et des collecteurs. L'affectation individuelle choisit les objectifs APPSEC, et sa révision détermine la définition effective. Une variante pédagogique ne nécessite pas une reconstruction Docker.
+Le catalogue runtime (lab.yaml et Compose) est indépendant du catalogue learning (learning.yaml). Le lab est versionné. Un profil de collecte (clé historique exercise) possède un ID, un titre, éventuellement description/max_score et des collecteurs. Ces métadonnées historiques ne forment pas un contrat d’activité pédagogique. L'affectation individuelle choisit les objectifs APPSEC, et sa révision détermine la définition effective. Une variante pédagogique ne nécessite pas une reconstruction Docker.
 
 ![Flux pédagogique](../diagrams/learning.png)
 

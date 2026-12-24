@@ -1,7 +1,7 @@
 flowchart TD
   F[Formateur sur hôte] --> A[Dashboard / CLI]
   P[Participant] --> G[Portail et passerelle]
-  A --> S[Services applicatifs]
+  A --> S[Services applicatifs : sessions, collecte, évaluation, suivi, note, archives, chat]
   G --> S
   S --> DB[(SQLite)]
   S --> B[Artefacts hôte]

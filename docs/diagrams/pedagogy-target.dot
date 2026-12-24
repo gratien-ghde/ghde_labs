@@ -1,0 +1,16 @@
+digraph G {
+graph [rankdir=TB,bgcolor="white",pad=.24,nodesep=.36,ranksep=.50,fontname="Arial"];
+node [shape=box,style="rounded,filled",fillcolor="#e8f0fd",color="#64748b",fontname="Arial",fontsize=12,margin=".18,.11"];
+edge [fontname="Arial",fontsize=10,color="#52677a"];
+ lab [label="Lab versionné\nExistant"];
+ activity [label="Activité pédagogique\nConsignes · livrables · ressources\nCIBLE",fillcolor="#fff8ed",style="rounded,dashed",color="#b45309"];
+ objectives [label="Objectifs suivis\nExistants"];
+ collection [label="Profils de collecte\nExistants"];
+ eval [label="Définitions d’évaluation\nExistantes"];
+ notes [label="Résultats publiés\nNote composite"];
+ learner [label="Vue participant\nConsignes (cible) + suivi + notes"];
+ contract [label="Contrat de note finale\nCIBLE",fillcolor="#fff8ed",style="rounded,dashed",color="#b45309"];
+ moodle [label="Moodle optionnel\nCours, QCM, H5P, carnet de notes\nCIBLE",fillcolor="#fff8ed",style="rounded,dashed",color="#b45309"];
+ lab -> activity [style=dashed]; activity -> objectives [style=dashed,label="références"]; activity -> collection [style=dashed]; activity -> eval [style=dashed]; activity -> learner [style=dashed]; eval -> notes; notes -> learner; notes -> contract [style=dashed]; contract -> moodle [style=dashed]; 
+ {rank=same; objectives; collection; eval}
+}

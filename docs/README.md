@@ -1,6 +1,6 @@
 # Documentation GHDE-Labs
 
-**Référence : Sprint 05.3.6.4 (code et documentation).** Package Python : `0.3.0.dev0`. Date de référence : 22 décembre 2026.
+**Référence : Sprint 05.4.0 (consolidation documentaire et libellés ; fonctionnement 05.3.6.4.2).** Package Python : `0.3.0.dev0`. Date de référence : 23 décembre 2026.
 
 Cette documentation décrit l'archive de référence fournie par GHDE Formation, pas une architecture de production hypothétique. Les guides sont utilisables hors Moodle. Le prototype est réservé à un environnement maîtrisé.
 
@@ -19,6 +19,10 @@ Ouvrir [index.html](html/index.html) pour choisir un manuel. Le fichier particip
 ## Architecture technique
 
 - [Architecture générale et état réel](architecture/ARCHITECTURE.md)
+- [Modèle conceptuel et vocabulaire normatif](architecture/DOMAIN-MODEL.md)
+- [Contrats YAML : rôles, champs, liens et versionnement](architecture/YAML-CONTRACTS.md)
+- [Revue de conception et recette](architecture/ARCHITECTURE-REVIEW.md)
+- [ADR-0005 : frontières du modèle](architecture/ADR-0005.md)
 - [Composants et interfaces](architecture/COMPONENTS.md)
 - [Modèle de données et persistance](architecture/DATA-MODEL.md)
 - [Contrat et cycle de vie des sessions](architecture/SESSION-CONTRACT.md)

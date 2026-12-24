@@ -79,13 +79,13 @@ Pour contacter le formateur : cliquer sur Chat en bas à droite. Choisir la conv
 
 ## 7. Remettre son travail
 
-Enregistrer tout travail dans workspace et les documents finaux dans livrable (les projets et autres sous-dossiers peuvent aussi être collectés). Prévenir le formateur que le travail est prêt. Ce dernier collecte et exporte. Il n'existe pas encore de bouton de soumission officielle ni de synchronisation Moodle dans le portail.
+Enregistrer tout travail dans workspace et les documents finaux dans livrable (les projets et autres sous-dossiers peuvent aussi être collectés). Prévenir le formateur que le travail est prêt. Ce dernier collecte et exporte. La demande d’évaluation manuelle permet de signaler les critères prêts à examiner, avec capture facultative ; elle n’est pas une soumission officielle à Moodle. Aucune synchronisation Moodle n’est livrée.
 
 Avant Reset/Recreate/Destroy, télécharger vos travaux si demandé. Une session STOPPED préserve normalement l'environnement, mais une recréation/destruction efface les données non sauvegardées. Une copie collectée sur l'hôte est distincte de votre espace de travail. Ne pas présumer que toutes vos modifications ont déjà été collectées.
 
 ## Progression globale et progression par évaluateur
 
-Dans **Ma progression**, la première barre correspond à la progression globale, suivie du détail de chaque évaluateur affecté. Le poids indique sa contribution au total. Le bouton **Actualiser la progression** lit la progression Juice Shop directement lorsque votre environnement fonctionne. Pour une évaluation manuelle, la progression indique combien de critères le formateur a évalués, indépendamment des points obtenus. Un taux de réalisation de 100 % n'implique pas la réussite de l'évaluation. Les notes et commentaires ne sont visibles dans **Mon évaluation** qu'après publication. Un tiret signifie qu'une mesure nécessaire n'est pas encore disponible.
+Dans **Ma progression**, la première barre correspond à la progression globale, suivie du détail de chaque évaluateur affecté. Le poids indique sa contribution au total. Le bouton **Actualiser la progression** lit la progression Juice Shop directement lorsque votre environnement fonctionne. Pour une évaluation manuelle, la progression indique combien de critères le formateur a évalués, indépendamment des points obtenus. Une progression de suivi à 100 % n’implique ni que tout le travail attendu a été réalisé, ni que l’évaluation est réussie. La première barre combine les challenges résolus et la couverture de correction ; elle n’est pas une note. Les notes et commentaires ne sont visibles dans **Mon évaluation** qu'après publication. Un tiret signifie qu'une mesure nécessaire n'est pas encore disponible.
 
 ## Résultats intermédiaires
 

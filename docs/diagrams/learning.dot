@@ -1,22 +1,25 @@
 digraph G {
- graph [rankdir=TB,bgcolor="#ffffff",pad=.25,nodesep=.35,ranksep=.5,fontname="Arial"];
- node [shape=box,style="rounded,filled",fillcolor="#eef4fd",color="#64748b",fontname="Arial",fontsize=11];
- edge [fontname="Arial",fontsize=9,color="#52677a"];
- yaml [label="learning.yaml\nExercices et collecteurs"];
- scope [label="Révision affectation\nObjectifs APPSEC"];
- attempt [label="Tentative\nDéfinition et hash épinglés",fillcolor="#dbeafe"];
- docker [label="Runtime Docker individuel"];
- collect [label="CollectionEngine"];
- evidence [label="Événements + artefacts\nSQLite et blobs",fillcolor="#dcfce7"];
- trainer [label="Learning formateur\nExport ZIP / JSON"];
- learner [label="Portail participant"];
- live [label="Lecture directe\nProgression non notée"];
- rules [label="evaluation.yaml\nRègles catalogue / affectation"];
- evaluator [label="EvaluationEngine\nAdaptateur Juice Shop"];
- result [label="Résultat figé\nPoints et %"];
- publish [label="Validation puis publication\nFeedback",fillcolor="#dcfce7"];
- manual [label="Assessment CLI\nHistorique"];
- future [label="Moodle optionnel\nFUTUR",style="rounded,dashed",color="#b45309"];
- yaml -> attempt; scope -> attempt; attempt -> collect; docker -> collect; collect -> evidence; evidence -> trainer; evidence -> learner [label="relevé arrêté"]; docker -> live; scope -> live; live -> learner; attempt -> manual;
- evidence -> evaluator; rules -> evaluator; scope -> evaluator; evaluator -> result; result -> publish; publish -> learner [label="note publiée"]; publish -> future [style=dashed];
+graph [rankdir=TB,bgcolor="white",pad=.22,nodesep=.28,ranksep=.48,fontname="Arial"];
+node [shape=box,style="rounded,filled",fillcolor="#e8f0fd",color="#64748b",fontname="Arial",fontsize=11,margin=".18,.11"];
+edge [color="#52677a",fontname="Arial",fontsize=9];
+ runtime [label="Runtime de la session"];
+ context [label="Affectation / règles\nContexte et objectifs"];
+ profile [label="Profil de collecte\nCollecteurs déclarés"];
+ live [label="Lecture directe\nPortail participant"];
+ stored [label="Collecte formateur\nRelevé et preuves persistés",fillcolor="#e8f5e9"];
+ manual [label="Grille manuelle\nPoints, commentaires, preuves"];
+ auto [label="Évaluation automatique\nCalcul depuis preuve"];
+ result [label="Nouveau résultat figé\nBrouillon (privé)",fillcolor="#e8f5e9"];
+ progress [label="Suivi composite\nChallenges résolus + critères évalués\n≠ note",fillcolor="#fff3d6"];
+ publish [label="Publication partielle\nou validation puis publication finale",fillcolor="#dcfce7"];
+ grade [label="Note composite\nRésultats publiés applicables",fillcolor="#dcfce7"];
+ portal [label="Portail de la session\nIndicateurs et notes publiées"];
+ {rank=same; profile; runtime; context}
+ {rank=same; live; stored}
+ {rank=same; manual; auto}
+ runtime -> live; runtime -> stored; profile -> stored; stored -> auto; stored -> manual [label="facultatif"];
+ context -> auto; context -> manual;
+ auto -> result; manual -> result; result -> publish;
+ live -> progress; stored -> progress [label="relevé"]; result -> progress [label="couverture manuelle"];
+ publish -> grade; publish -> portal; grade -> portal; progress -> portal;
 }

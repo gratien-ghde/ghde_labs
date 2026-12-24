@@ -1,0 +1,29 @@
+digraph G {
+graph [rankdir=TB,bgcolor="white",pad=.22,nodesep=.32,ranksep=.46,fontname="Arial",splines=polyline];
+node [shape=box,style="rounded,filled",fillcolor="#e8f0fd",color="#64748b",fontname="Arial",fontsize=12,margin=".16,.10"];
+edge [color="#52677a",fontname="Arial",fontsize=10];
+ catalogue [label="CATALOGUE\nLab ID / version"];
+ identities [label="Groupe + participant\nIdentités et appartenance"];
+ session [label="AFFECTATION / SESSION\nUUID stable et contexte individuel",fillcolor="#dceafe"];
+ runtime [label="Environnement Docker\nServices par session",fillcolor="#fff3d6"];
+ objectives [label="Objectifs APPSEC\nSélection révisable"];
+ profile [label="Profil de collecte\nlearning.yaml : exercises[]"];
+ evaluator [label="Définition d’évaluation\nevaluation.yaml + type"];
+ rules [label="Affectation + règles\nRévisions de la session"];
+ collection [label="Relevé de collecte\nÉvénements et artefacts",fillcolor="#e8f5e9"];
+ results [label="Résultats versionnés\nBrouillon / publication",fillcolor="#e8f5e9"];
+ progress [label="Indicateurs de suivi\nPoids de progression"];
+ grade [label="Note composite\nPoids de note"];
+ activity [label="Activité pédagogique\nCIBLE · non implémentée",fillcolor="#fff8ed",style="rounded,dashed",color="#b45309"];
+ {rank=same; catalogue; identities}
+ {rank=same; profile; runtime; objectives; evaluator}
+ {rank=same; collection; rules}
+ {rank=same; progress; grade}
+ catalogue -> session; identities -> session; session -> runtime; session -> objectives; session -> rules;
+ catalogue -> profile; catalogue -> evaluator; evaluator -> rules; objectives -> rules;
+ profile -> collection [label="déclare"]; runtime -> collection [label="observe"];
+ collection -> results [label="preuves"]; rules -> results [label="évalue"];
+ collection -> progress; results -> progress [label="couverture",constraint=false]; results -> grade [label="publiés"];
+ activity -> profile [style=dashed,label="liens",color="#b45309",constraint=false]; activity -> evaluator [style=dashed,color="#b45309",constraint=false];
+ {rank=same; activity; results}
+}

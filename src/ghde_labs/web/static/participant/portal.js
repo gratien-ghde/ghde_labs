@@ -74,12 +74,12 @@
   function renderProgress(data){
     if(data.session_id!==sessionId)throw Error('La progression ne correspond pas à cette invitation.');
     const root=$('progress-results');root.replaceChildren();root.hidden=true;
-    $('progress-provider').textContent='Suivi des objectifs · distinct de la note';
+    $('progress-provider').textContent='Indicateurs de suivi · distincts de la note';
     const status=$('progress-status');
     if(!data.supported){status.textContent=data.global?.status==='unavailable'?progressMessages.unavailable:'Aucun évaluateur associé à ce parcours.';return;}
     const labels={ready:'',partial:'Relevé partiel : certains objectifs sont indisponibles.',not_started:'En attente d’évaluation',not_applicable:'Aucun objectif mesurable',incomplete:'Progression globale en attente de mesures.',not_supported:'Suivi non disponible'};
     const fmt=v=>v==null?'—':Number(v).toLocaleString('fr-FR',{maximumFractionDigits:2})+' %';
-    status.textContent=labels[data.global.status]||'Progression du parcours. Ceci n’est pas une note.';
+    status.textContent=labels[data.global.status]||'Ce suivi combine les indicateurs disponibles ; il ne mesure ni la note ni la quantité de travail réalisée.';
     function card(c,title){
       const div=node('div',undefined,'progress-details composite-progress-card'),head=node('div',undefined,'progress-stat');
       head.append(node('span',title,'muted'),node('strong',fmt(c.percent)));div.append(head);
@@ -93,7 +93,7 @@
       if(c.observed_at)div.append(node('small',(c.source==='live'?'Lecture en direct : ':'Dernier relevé enregistré : ')+new Date(c.observed_at).toLocaleString(),'muted'));
       root.append(div);
     }
-    card(data.global,'Progression globale');
+    card(data.global,'Progression globale (indicateurs de suivi)');
     for(const c of data.components)card(c,c.title);
     root.hidden=false;
     if(data.observation?.status==='collected'&&Array.isArray(data.observation.challenges))renderChallengeDetails(root,data.observation);

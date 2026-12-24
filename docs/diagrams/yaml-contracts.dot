@@ -1,0 +1,22 @@
+digraph G {
+graph [rankdir=TB,bgcolor="white",pad=.22,nodesep=.30,ranksep=.50,fontname="Arial"];
+node [shape=box,style="rounded,filled",fillcolor="#e8f0fd",color="#64748b",fontname="Arial",fontsize=12,margin=".18,.11"];
+edge [fontname="Arial",fontsize=10,color="#52677a"];
+ lab [label="lab.yaml\nIdentité, version, accès"];
+ compose [label="compose.yaml\nServices du runtime",fillcolor="#fff3d6"];
+ learning [label="learning.yaml\nProfils et collecteurs"];
+ evaluation [label="evaluation.yaml\nDéfinitions et barèmes"];
+ deployment [label="deployment*.yaml\nProfil d'accès global"];
+ instance [label="Runtime Docker\npar session"];
+ capture [label="Relevés / preuves\nSQLite + blobs",fillcolor="#e8f5e9"];
+ results [label="Résultats et publications\nSQLite + historique",fillcolor="#e8f5e9"];
+ config [label="Affectation individuelle\nObjectifs, sélection, règles, poids\nSQLite (révisions)",fillcolor="#e8f5e9"];
+ portal [label="Portail / passerelle"];
+ activity [label="pedagogy.yaml ?\nConsignes et livrables\nCIBLE · non livré",style="rounded,dashed",color="#b45309",fillcolor="#fff8ed"];
+ lab -> compose [label="référence"]; lab -> learning [label="ID / version"]; lab -> evaluation [label="ID / version"];
+ compose -> instance; deployment -> portal; instance -> portal;
+ learning -> capture; instance -> capture; evaluation -> config [label="défauts"]; config -> results; config -> capture [label="objectifs"]; capture -> results [label="preuve"]; results -> portal [label="publications"];
+ activity -> learning [style=dashed,color="#b45309",label="références"]; activity -> evaluation [style=dashed,color="#b45309"];
+ {rank=same; lab; deployment; activity}
+ {rank=same; compose; learning; evaluation}
+}

@@ -174,7 +174,7 @@
     function update(){
       const done=rows.filter(r=>r.assessed.checked&&r.points.value!==''&&r.points.validity.valid);
       meter.value=done.length;
-      completionLabel.textContent='Completion: '+done.length+' / '+rows.length+' criteria · '+percent(rows.length?done.length*100/rows.length:0);
+      completionLabel.textContent='Criteria assessed: '+done.length+' / '+rows.length+' criteria · '+percent(rows.length?done.length*100/rows.length:0);
       if(!done.length){preview.textContent='No score yet — assess at least one criterion.';return;}
       const max=rows.reduce((n,r)=>n+r.criterion.max_points,0);
       const cents=done.reduce((n,r)=>n+Math.round(Number(r.points.value)*100),0);

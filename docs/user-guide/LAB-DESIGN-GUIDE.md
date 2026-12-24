@@ -88,7 +88,9 @@ Prendre comme base compose.yaml du lab OT actuel (seul workstation, montages de 
 
 Pour des services additionnels, déclarer les ports d'accès nécessaires et vérifier le comportement du proxy avec ses origines distinctes. Les réseaux entre services doivent rester confinés. Le code de validation runtime n'est pas une politique de sécurité complète contre des Compose non fiables ; seuls des manifestes de confiance sont autorisés.
 
-## 3. Définir les exercices
+## 3. Définir les profils de collecte
+
+Un profil dans `learning.yaml` déclare les données que GHDE-Labs peut recueillir. Le champ `exercises` et les IDs restent historiques. Il n’est pas une consigne de TP ni une grille de notation. Ne pas modifier ce manifeste pour une simple instruction à l’apprenant : sa définition canonique sert au contexte des relevés. Les futures activités descriptives auront leur propre contrat après validation de la revue. Voir [modèle conceptuel](../architecture/DOMAIN-MODEL.md) et [contrats YAML champ par champ](../architecture/YAML-CONTRACTS.md).
 
 Exemple learning.yaml pour le nouveau lab ci-dessus :
 

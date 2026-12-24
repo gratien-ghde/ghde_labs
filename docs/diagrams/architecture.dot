@@ -6,7 +6,7 @@ digraph G {
  subgraph cluster_host { label="Hôte de formation"; color="#a4b8cd"; style="rounded";
  admin [label="Dashboard / CLI\nAdministration locale",fillcolor="#dceafe"];
  portal [label="Portail + passerelle\nAccès scoped HTTP / WS",fillcolor="#dceafe"];
- app [label="Services applicatifs\nSessions · Learning · Chat"];
+ app [label="Services applicatifs\nSessions · Collecte · Évaluation\nSuivi · Note · Archives · Chat"];
  db [shape=cylinder,label="SQLite\nruntime/ghde-labs.sqlite3",fillcolor="#e8f5e9"];
  files [label="Artefacts sur disque\nruntime/learning/artifacts",fillcolor="#e8f5e9"];
  engine [label="Docker Engine / Compose"];

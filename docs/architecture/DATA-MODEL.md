@@ -18,6 +18,8 @@ Un fichier .blob n'est pas nécessairement un fichier texte : pour un artefact d
 
 ## 2. Schéma logique (tables réelles)
 
+Les identifiants historiques exercise et attempt désignent les profils et relevés de collecte. Les colonnes et clés restent inchangées en 05.4.0. Voir [vocabulaire et cardinalités](DOMAIN-MODEL.md).
+
 | Table | Clé et relations | Informations |
 |---|---|---|
 | participants | id PK | display_name, identité globale |
@@ -45,6 +47,11 @@ Un fichier .blob n'est pas nécessairement un fichier texte : pour un artefact d
 | evaluation_results_v1 | id PK, session_id FK, unique session/évaluation/number | Contexte figé (règles, affectation, définition), résultat normalisé, preuve, date |
 | evaluation_transitions_v1 | (result_id, state) PK/FK | Validation/publication, date, source, feedback |
 | evaluation_archive_origin_v1 | result_id PK/FK | Date d’import ; les brouillons/validations restaurés sont historiques |
+| evaluation_selection_revisions_v1 | (session_id, evaluation_id, revision) PK | Sélection enabled et date |
+| progression_weight_revisions_v1 | (session_id, revision) PK | selection_token, weights_json, created_at |
+| grade_weight_revisions_v1 | (session_id, revision) PK | selection_token, weights_json, created_at |
+| evaluation_interim_publications_v1 | result_id PK/FK | Marqueur de publication provisoire |
+| evaluation_requests_v1 | ID UUID | Demande, session, définition, contexte, critères, capture et publication associée, état |
 | chat_v1_settings | group_id PK/FK | enabled, allow_private, allow_group |
 | chat_v1_messages | id entier auto-incrémenté | group_id, channel, target_pid, sender_role/pid/name, texte, dates |
 | chat_v1_reads | (group_id, channel, target_pid, reader_pid) PK | last_id, curseur de lecture |
@@ -75,6 +82,10 @@ Les révisions de grille et résultats restent dans les tables evaluation_*_v1. 
 ### Sélection des évaluateurs
 
 `evaluation_selection_revisions_v1` : clé (session_id, evaluation_id, revision), état enabled et date. Une modification ajoute une révision de l’instance sans écraser ses barèmes ni notes. L’archive pédagogique conserve les résultats et leurs contextes historiques ; une sauvegarde SQLite reste nécessaire pour restaurer les sélections/règles actives.
+
+## Pondérations indépendantes de suivi et de note
+
+`progression_weight_revisions_v1` : clé (session_id, revision), selection_token, weights_json (null = égalité), created_at. Révision séparée de celle des notes. Le changement de sélection rend une ancienne configuration de poids non applicable ; la projection revient aux poids égaux. Aucune table de résultat composite supplémentaire, aucune table de consigne/livrable.
 
 ## Pondérations de note composite (05.3.6)
 
