@@ -216,3 +216,9 @@ Le passage d'un sprint au suivant ne vaut pas validation de sécurité pour la p
 - [x] Préserver le service existant, la politique d'éligibilité, le Dashboard formateur et les captures optionnelles.
 - [x] Actualisation commune, cloisonnement de session et catalogue FR/EN.
 - [ ] Recette visuelle sur un portail participant en conditions réelles.
+
+
+## Sprint 05.4.2.10.2 — Séparation du suivi pédagogique et technique
+- [x] Retirer le panneau d'observations techniques Juice Shop de Dashboard → Suivi de la progression.
+- [x] Conserver les indicateurs génériques par évaluateur et les actions de collecte dans l'onglet Évaluation.
+- [x] Aucun changement du moteur, des API ou des images Docker.

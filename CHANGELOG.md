@@ -1,3 +1,10 @@
+## Sprint 05.4.2.10.2 — Séparation du suivi pédagogique et des observations techniques
+- Suppression du bloc « Observations techniques — Juice Shop » dans Dashboard → Suivi pédagogique → Suivi de la progression, y compris le résumé technique et le tableau challenge par participant.
+- Conservation des cartes de progression génériques par évaluateur, des indicateurs agrégés et du détail par participant.
+- Conservation des actions de collecte du formateur dans l'onglet Évaluation ; seul l'affichage redondant dans Progression est retiré.
+- Aucun changement d'API, de service métier, de collecte, de notation, de schéma ou d'image Docker.
+- Tests de non-régression de la vue Progression et de la conservation des actions de collecte.
+
 ## Sprint 05.4.2.10.1 — Ajustements ergonomiques du portail participant
 - Demandes d’évaluation : panneau natif repliable par évaluation, fermé par défaut ; le compteur de demandes reste visible dans son intitulé.
 - Progression participant : suppression du détail challenge par challenge Juice Shop ; conservation des indicateurs agrégés par évaluateur.

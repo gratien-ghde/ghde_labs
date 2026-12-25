@@ -44,7 +44,7 @@
     $('learning-review-list').hidden=requestFilter==='closed';
     $('learning-review-closed').hidden=requestFilter==='open';
     $('learning-evaluation-group').hidden=!!detailId;
-    $('learning-progress-empty').hidden=!!detailId||!($('learning-evaluator-progress-panel').hidden&&$('learning-composite-panel').hidden&&$('learning-pedagogical-panel').hidden&&$('learning-progress-panel').hidden);
+    $('learning-progress-empty').hidden=!!detailId||!($('learning-evaluator-progress-panel').hidden&&$('learning-composite-panel').hidden&&$('learning-progress-panel').hidden);
     $('learning-evaluation-empty').hidden=!($('learning-grade-panel').hidden&&$('learning-evaluation-panel').hidden&&$('learning-group-collection').hidden);
     $('learning-detail-back').hidden=!detailId;
     const collected=learningView==='artifacts'&&artifactView==='collected';
@@ -132,7 +132,7 @@
       $(panel.input).disabled=locked||!scope||archived;
       $(panel.button).disabled=locked||!scope||archived||!selected.size||selected.size>100||!$(panel.input).files.length;
     }
-    document.querySelectorAll('#learning-page input[type=checkbox],#learning-detail button,.learning-name,#learning-pedagogical-panel button').forEach(n=>{
+    document.querySelectorAll('#learning-page input[type=checkbox],#learning-detail button,.learning-name').forEach(n=>{
       n.disabled=locked||n.dataset.unavailable==='true';
     });
     document.querySelectorAll('[data-collect-provider]').forEach(n=>{
@@ -314,36 +314,18 @@
     return box;
   }
   function renderPedagogy(){
-    const panel=$('learning-pedagogical-panel'),cards=$('learning-pedagogical-summary'),rows=$('learning-pedagogical-rows'),actions=$('learning-pedagogical-actions');
-    panel.hidden=scope?.lab_id!=='GHDE-APPSEC-001';
-    cards.replaceChildren();rows.replaceChildren();actions.replaceChildren();
-    $('learning-group-collection').hidden=panel.hidden||!pedagogy;
-    if(panel.hidden||!pedagogy)return;
-    for(const [provider,desc] of Object.entries(PROVIDERS)){
-      const view=pedagogy.providers[provider],a=view.aggregate;
-      const card=el('div',undefined,'learning-provider-card');card.append(el('h3',desc.label,'learning-subhead'));
-      card.append(el('strong',a.observed_participants?a.solved+' / '+a.available_count+' '+desc.unit:ghdeT("ui.no_current_observation_cbc025ff36","No current observation"),'learning-provider-value'));
-      if(a.available_count)card.append(progressBar(a.solved,a.available_count));
-      card.append(el('p',a.observed_participants+' / '+a.assigned_participants+ghdeT("ui.assigned_participants_observed_09e55473bd"," assigned participants observed"),'panel-subtitle'));
-      const pending=Object.entries(a.status_counts).filter(([k,n])=>n&&k!=='collected').map(([k,n])=>n+' '+k.replaceAll('_',' '));
-      const exceptions=['missing','disabled','unknown'].filter(k=>a[k]>0).map(k=>a[k]+' '+k);
-      if(pending.length)card.append(el('small',pending.join(' · '),'panel-subtitle'));
-      if(exceptions.length)card.append(el('small',exceptions.join(' · '),'panel-subtitle'));
-      cards.append(card);actions.append(collectButton(provider));
-    }
-    const maps=Object.fromEntries(Object.entries(pedagogy.providers).map(([p,v])=>[p,new Map(v.participants.map(r=>[r.session_id,r]))]));
-    for(const s of scope.sessions){
-      const tr=el('tr',undefined,s.id===detailId?'learning-current':''),name=el('td');
-      const link=button(s.display_name,()=>openParticipant(s.id));link.className='learning-name';
-      name.append(link,el('small',s.participant_id+(s.withdrawn?ghdeT("ui.withdrawn_87400d222a"," · WITHDRAWN"):'')+ghdeT("ui.revision_3b0e4579f5"," · revision ")+(s.learning?.revision??0),'panel-subtitle'));
-      tr.append(name);
-      for(const provider of Object.keys(PROVIDERS)){const cell=el('td');cell.append(progression(maps[provider].get(s.id),provider));tr.append(cell);}
-      rows.append(tr);
-    }
+    // Technical provider observations are intentionally kept out of the
+    // pedagogical Progress view. The API data is still used to expose the
+    // trainer's collection actions in the Evaluation view.
+    const actions=$('learning-pedagogical-actions');
+    actions.replaceChildren();
+    $('learning-group-collection').hidden=scope?.lab_id!=='GHDE-APPSEC-001'||!pedagogy;
+    if(!pedagogy||scope?.lab_id!=='GHDE-APPSEC-001')return;
+    for(const provider of Object.keys(PROVIDERS))actions.append(collectButton(provider));
     controls();
   }
   async function loadPedagogy(){
-    pedagogy=null;$('learning-pedagogical-error').textContent='';renderPedagogy();
+    pedagogy=null;renderPedagogy();
     if(scope?.lab_id!=='GHDE-APPSEC-001')return;
     try{
       pedagogy=await api(scopedPath()+'/pedagogical-progress');
@@ -352,7 +334,7 @@
       if(Object.values(pedagogy.providers).some(v=>v.participants.some(r=>!revisions.has(r.session_id)||revisions.get(r.session_id)!==r.assignment_context?.revision)||v.participants.length!==scope.sessions.length))
         throw Error(ghdeT("ui.assignments_changed_while_loading_refr_4e3a912a40","Assignments changed while loading. Refresh the dashboard."));
       renderPedagogy();
-    }catch(e){pedagogy=null;renderPedagogy();$('learning-pedagogical-error').textContent=e.message;}
+    }catch(e){pedagogy=null;renderPedagogy();$('learning-evaluation-error').textContent=e.message;}
   }
   function scoreLabel(record){
     if(!record)return '—';
