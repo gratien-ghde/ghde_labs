@@ -143,7 +143,6 @@
     section.append(list);root.append(section);
   }
   async function loadEvaluation(){
-    void window.GHDEReviewRequests?.refresh();
     const generation=++evaluationRequest,panel=$('participant-evaluation'),root=$('evaluation-results'),refresh=$('evaluation-refresh');
     panel.hidden=false;refresh.disabled=true;
     $('evaluation-status').textContent=ghdeT("ui.chargement_de_vos_notes_217f665bb8","Chargement de vos notes…");
@@ -151,7 +150,7 @@
       const data=await api('evaluation');
       if(generation!==evaluationRequest)return;
       if(data.session_id!==sessionId)throw Error(ghdeT("ui.evaluation_de_session_incorrecte_08a9f79df7","Évaluation de session incorrecte."));
-      root.replaceChildren();
+      window.GHDEReviewRequests?.unmount();root.replaceChildren();
       const p=data.published;
       panel.hidden=false;
       renderCompositeGrade(root,data.composite_grade);
@@ -159,11 +158,16 @@
       function evaluationData(target,id){
         if(exports.has(id))window.GHDEParticipantTransfers?.attachEvaluationData(target,id,exports.get(id));
       }
+      const reviewTargets=new Map();
+      function mountRequests(){
+        window.GHDEReviewRequests?.mount(reviewTargets,root);
+        void window.GHDEReviewRequests?.refresh();
+      }
       const pending=(data.assigned_evaluators||[]).filter(a=>!(data.published_evaluations||[]).some(r=>r.evaluation_id===a.evaluation_id));
       function showPending(){for(const a of pending){
-        const card=node('div',undefined,'progress-details');card.append(node('strong',a.title),node('p',ghdeT("ui.en_attente_dun_resultat_publie_e87151dd38","En attente d’un résultat publié"),'muted'));evaluationData(card,a.evaluation_id);root.append(card);
+        const card=node('section',undefined,'progress-details evaluation-card');card.append(node('h3',a.title),node('p',ghdeT("ui.en_attente_dun_resultat_publie_e87151dd38","En attente d’un résultat publié"),'muted'));evaluationData(card,a.evaluation_id);root.append(card);reviewTargets.set(a.evaluation_id,{element:card,assigned:true});
       }}
-      if(!p){$('evaluation-status').textContent=ghdeT("ui.aucun_resultat_publie_par_le_formateur_47db93f456","Aucun résultat publié par le formateur.");showPending();return;}
+      if(!p){$('evaluation-status').textContent=ghdeT("ui.aucun_resultat_publie_par_le_formateur_47db93f456","Aucun résultat publié par le formateur.");showPending();mountRequests();return;}
       const latest=data.published_evaluations||[p],currentKeys=new Set(latest.map(x=>JSON.stringify([x.evaluation_id,x.version,x.published_at])));
       $('evaluation-status').textContent=latest.length>1?latest.length+ghdeT("ui.evaluations_publiees_f5871087af"," évaluations publiées"):ghdeT("ui.resultat_publie_le_48e717ede7","Résultat publié le ")+new Date(p.published_at).toLocaleString(window.GHDEI18n?.intlLocale)+ghdeT("ui.evaluation_n_5e218d5b23"," · Évaluation n° ")+p.version;
       function renderResult(p,target){
@@ -197,11 +201,11 @@
       }
       details.append(list);target.append(details);
       }
-      if(latest.length===1){if(latest[0].assigned===false)root.append(node('p',ghdeT("ui.evaluateur_retire_resultat_historique_29888c78aa","Évaluateur retiré — résultat historique"),'muted'));renderResult(latest[0],root);if(latest[0].assigned!==false)evaluationData(root,latest[0].evaluation_id);}
-      else for(const entry of latest){
-        const card=node('section',undefined,'progress-details');
+      for(const entry of latest){
+        const card=node('section',undefined,'progress-details evaluation-card');
         card.append(node('h3',entry.title),node('p',ghdeT("ui.evaluation_n_70d0e4ebe7","Évaluation n° ")+entry.version+' · '+new Date(entry.published_at).toLocaleString(window.GHDEI18n?.intlLocale)+(entry.assigned===false?ghdeT("ui.historique_evaluateur_retire_d7172dc015"," · Historique (évaluateur retiré)"):''),'muted'));
         renderResult(entry,card);if(entry.assigned!==false)evaluationData(card,entry.evaluation_id);root.append(card);
+        reviewTargets.set(entry.evaluation_id,{element:card,assigned:entry.assigned!==false});
       }
       showPending();
       const older=node('details',undefined,'progress-details');
@@ -223,6 +227,7 @@
         if(first&&!old.length&&!page.has_more)items.append(node('p',ghdeT("ui.aucun_resultat_anterieur_publie_08aca98d4e","Aucun résultat antérieur publié."),'muted'));
       }
       appendHistory(data,true);
+      mountRequests();
       loadMore.onclick=async()=>{
         loadMore.disabled=true;
         try{
@@ -239,7 +244,7 @@
     }catch(error){
       if(generation!==evaluationRequest)return;
       if(error.status===401){signedOut();$('feedback').textContent=ghdeT("ui.une_invitation_valide_est_necessaire_f25b88e04f","Une invitation valide est nécessaire.");}
-      else {root.replaceChildren();panel.hidden=false;$('evaluation-status').textContent=ghdeT("ui.evaluation_momentanement_indisponible_c7f80a6da2","Évaluation momentanément indisponible.");}
+      else {window.GHDEReviewRequests?.unmount();root.replaceChildren();panel.hidden=false;$('evaluation-status').textContent=ghdeT("ui.evaluation_momentanement_indisponible_c7f80a6da2","Évaluation momentanément indisponible.");}
     }finally{if(generation===evaluationRequest)refresh.disabled=false;}
   }
   async function load(){const generation=++sessionRequest;try{const d=await api('session');if(generation!==sessionRequest)return;if(d.session_id!==sessionId)throw Error(ghdeT("ui.la_session_affichee_ne_correspond_pas__a92cbc0fec","La session affichée ne correspond pas à cette invitation."));$('activation').hidden=true;$('session').hidden=false;$('logout').hidden=false;$('title').textContent=ghdeT("ui.bienvenue_0_de74eb7726","Bienvenue, ⟦0⟧", [d.display_name]);$('subtitle').textContent=d.group_name+ghdeT("ui.participant_74ec0601f2"," · Participant : ")+d.participant_id;$('lab').textContent=`${d.lab_id} · ${d.lab_version}`;$('status').textContent=d.availability==='READY'?ghdeT("ui.environnement_disponible_b85cbe1d0c","Environnement disponible"):ghdeT("ui.environnement_indisponible_0_834549f6ac","Environnement indisponible · ⟦0⟧", [ghdeStatus(d.state)]);$('status').classList.toggle('ready',d.availability==='READY');$('session-state').textContent=ghdeStatus(d.state);$('session-state').classList.toggle('ready',d.availability==='READY');$('session-state').hidden=false;$('portal-content').classList.toggle('is-connected',true);$('expiry').textContent=ghdeT("ui.acces_valable_jusquau_0336179fba","Accès valable jusqu’au ")+new Date(d.expires_at*1000).toLocaleString(window.GHDEI18n?.intlLocale);assigned(d.appsec);showApplications(d.access);window.GHDEParticipantNavigation?.connect(sessionId);window.GHDEParticipantTransfers?.connect(sessionId,d.state==='RUNNING'&&d.access.some(a=>a.type==='editor'),signedOut);void window.GHDEParticipantActivities?.load(sessionId,api);window.GHDEParticipantChat?.connect(sessionId);window.GHDEReviewRequests?.connect(sessionId,api);$('feedback').textContent='';void loadProgress();void loadEvaluation();}catch(e){if(generation!==sessionRequest)return;signedOut();$('feedback').textContent=e.status===401?ghdeT("ui.une_invitation_valide_est_necessaire_f25b88e04f","Une invitation valide est nécessaire."):e.message;}}

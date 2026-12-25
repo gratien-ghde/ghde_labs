@@ -1,3 +1,24 @@
+## Sprint 05.4.2.10 — Demandes d’évaluation dans les cartes du participant
+- Déplacement du formulaire, des demandes ouvertes et des historiques dans chaque carte d'évaluation, y compris avant la première publication.
+- Rattachement par identifiant d'évaluation, conservation des demandes historiques d'évaluations retirées, même sans résultat.
+- Réutilisation du contrôleur et de l'API existants, sans extension des droits : seules les évaluations manuelles encadrées éligibles permettent une demande.
+- Conservation du commentaire, de la sélection des critères, de la capture optionnelle, de l'annulation et de la réponse du formateur.
+- Actualisation commune des résultats et des demandes, garde de session contre les réponses tardives, interface bilingue.
+- Aucun changement de service métier, de base de données, de Docker ou du Dashboard des demandes.
+
+## Sprint 05.4.2.9 — Progression commune par évaluateur
+- Vue groupe et détail par participant pour chaque évaluation affectée, notamment Juice Shop et Reporting.
+- Réutilisation des projections individuelles existantes ; agrégation des compteurs connus par identifiant d’évaluation, indépendante des notes et des poids.
+- Distinction des évaluations non affectées, des mesures indisponibles et des critères non encore évalués ; sessions retirées exclues de la synthèse active.
+- Conservation de la progression composite et des détails techniques Juice Shop. Aucun changement de schéma, de collecte, de publication ou d'image Docker.
+- Catalogue français/anglais et tests de la projection, du point d'accès Dashboard et de l’interface.
+
+## Sprint 05.4.2.8 — Consultation des évaluateurs dans le catalogue
+- Catalogue / détail laboratoire : affichage en lecture seule des évaluateurs disponibles et de leur caractère activé par défaut ou optionnel.
+- Suppression des actions de configuration des évaluateurs depuis le détail laboratoire.
+- L'affectation et la configuration individuelles restent dans Participants → Learning.
+- Aucun changement du moteur d'évaluation, du modèle de données ou des images Docker.
+
 ## Sprint 05.4.2.7.1 — Correctif exports des corrigés et export complet
 
 - Corrige le refus des dates de fichier antérieures à 1980 (corrigés publiés via TAR avec mtime 1970).

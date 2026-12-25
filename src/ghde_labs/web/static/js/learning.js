@@ -44,7 +44,7 @@
     $('learning-review-list').hidden=requestFilter==='closed';
     $('learning-review-closed').hidden=requestFilter==='open';
     $('learning-evaluation-group').hidden=!!detailId;
-    $('learning-progress-empty').hidden=!!detailId||!($('learning-composite-panel').hidden&&$('learning-pedagogical-panel').hidden&&$('learning-progress-panel').hidden);
+    $('learning-progress-empty').hidden=!!detailId||!($('learning-evaluator-progress-panel').hidden&&$('learning-composite-panel').hidden&&$('learning-pedagogical-panel').hidden&&$('learning-progress-panel').hidden);
     $('learning-evaluation-empty').hidden=!($('learning-grade-panel').hidden&&$('learning-evaluation-panel').hidden&&$('learning-group-collection').hidden);
     $('learning-detail-back').hidden=!detailId;
     const collected=learningView==='artifacts'&&artifactView==='collected';
@@ -403,7 +403,61 @@
     reset.addEventListener('click',()=>commit(null));cancel.addEventListener('click',()=>d.close());
     d.addEventListener('cancel',e=>{if(saving)e.preventDefault();});d.addEventListener('close',()=>d.remove());d.showModal();
   }
+  function renderEvaluatorProgress(){
+    const panel=$('learning-evaluator-progress-panel'),root=$('learning-evaluator-progress-cards');
+    root.replaceChildren();
+    const views=composite?.evaluators||[];
+    panel.hidden=!views.length;
+    if(panel.hidden)return;
+    const unitLabel=unit=>unit==='criteria'?ghdeT("ui.criteria_assessed_e4e12ea6c2","criteria assessed"):
+      unit==='challenges'?ghdeT("ui.challenges_solved_a77c2f09d7","challenges solved"):
+      unit||ghdeT("ui.progress_items_05429","items");
+    const countLabel=(c,unit)=>c.percent==null?ghdeT("ui.no_measurement_0a570fe64c","No measurement"):
+      c.completed+' / '+c.total+' '+unitLabel(unit);
+    const counter=(n,label)=>el('small',n+' '+label,'panel-subtitle');
+    const exceptions=c=>Object.entries(c.excluded||{}).filter(([,n])=>n>0).map(([key,n])=>n+' '+ghdeStatus(key)).join(' · ');
+    for(const view of views){
+      const a=view.aggregate,card=el('section',undefined,'learning-provider-card learning-evaluator-progress-card');
+      card.append(el('h3',view.title,'learning-subhead'),el('small',view.evaluation_id,'panel-subtitle'));
+      const global=el('div',undefined,'learning-progress-cell');
+      global.append(el('strong',countLabel(a,view.unit),'learning-provider-value'));
+      if(a.percent!=null){
+        global.append(el('span',progressPercent(a.percent)),progressBar(a.completed,a.total));
+      }
+      global.append(counter(a.measured_participants+' / '+a.assigned_participants,ghdeT("ui.progress_known_participants_05429","assigned participants with measurable counts")),
+        counter(a.observed_participants+' / '+a.assigned_participants,ghdeT("ui.progress_observed_participants_05429","assigned participants observed")),
+        counter(a.complete_participants+' / '+a.assigned_participants,ghdeT("ui.progress_completed_participants_05429","assigned participants completed")));
+      if(a.measured_participants<a.assigned_participants)
+        global.append(el('p',ghdeT("ui.progress_incomplete_coverage_05429","Partial coverage: unknown measurements are not counted as zero."),'panel-subtitle'));
+      const statuses=Object.entries(a.status_counts||{}).filter(([status])=>status!=='ready').map(([status,n])=>n+' '+ghdeStatus(status));
+      if(statuses.length)global.append(el('small',statuses.join(' · '),'panel-subtitle'));
+      if(exceptions(a))global.append(el('small',exceptions(a),'panel-subtitle'));
+      card.append(global,el('h4',ghdeT("ui.progress_participant_detail_05429","Participant detail"),'learning-subhead'));
+      const wrap=el('div',undefined,'learning-table-wrap'),table=el('table',undefined,'learning-table');
+      const thead=el('thead'),header=el('tr');
+      for(const label of [ghdeT("ui.participant_554f423511","Participant"),ghdeT("ui.progress_4664827f8e","Progress"),ghdeT("ui.observed_at_2f4add0f44","Observed at")])header.append(el('th',label));
+      thead.append(header);table.append(thead);const tbody=el('tbody');
+      for(const row of view.participants){
+        const tr=el('tr'),name=el('td'),value=el('td'),stamp=el('td',date(row.observed_at));
+        const link=button(row.display_name,()=>openParticipant(row.session_id));link.className='learning-name';
+        name.append(link,el('small',row.participant_id,'panel-subtitle'));
+        if(row.title&&row.title!==view.title)name.append(el('small',row.title,'panel-subtitle'));
+        const r=row.rule_revision;
+        if(r&&(r.participant!=null||r.lab!=null))name.append(el('small',ghdeT("ui.configuration_revision_6e7de0b1fa","Configuration revision ")+(r.participant??r.lab),'panel-subtitle'));
+        if(row.assignment_revision!=null)name.append(el('small',ghdeT("ui.progress_assignment_revision_05429","Assignment revision ")+row.assignment_revision,'panel-subtitle'));
+        value.append(row.assigned===false?el('span',ghdeT("ui.not_assigned_13075c2336","Not assigned"),'diag-status neutral'):chip(row.status));
+        if(row.assigned){
+          value.append(el('div',countLabel(row,row.unit||view.unit),'panel-subtitle'));
+          if(row.percent!=null)value.append(el('strong',progressPercent(row.percent)),progressBar(row.completed,row.total));
+          if(exceptions(row))value.append(el('small',exceptions(row),'panel-subtitle'));
+        }
+        tr.append(name,value,stamp);tbody.append(tr);
+      }
+      table.append(tbody);wrap.append(table);card.append(wrap);root.append(card);
+    }
+  }
   function renderComposite(){
+    renderEvaluatorProgress();
     const panel=$('learning-composite-panel'),root=$('learning-composite-rows');
     root.replaceChildren();panel.hidden=!composite?.participants.some(r=>r.supported);
     if(panel.hidden)return;

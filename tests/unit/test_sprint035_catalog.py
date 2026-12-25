@@ -138,6 +138,9 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(js.status_code, 200)
         self.assertIn('/api/v1/labs/', js.text)
         self.assertNotIn('innerHTML', js.text)
+        self.assertNotIn('lab-evaluation-configure', result.text)
+        self.assertIn('available_evaluators_read_only_05428', js.text)
+        self.assertNotIn('ev.configure(', js.text)
         self.assertEqual(self.runner.calls, [])
 
     def test_operation_history_is_bounded(self):

@@ -35,7 +35,7 @@ def unknown(status='unavailable',**extra):
 
 def manual_progress(ctx,record):
     criteria=ctx['rule']['configuration']['criteria']
-    if not criteria:return unknown('not_applicable')
+    if not criteria:return unknown('not_applicable',unit='criteria',observed_at=None)
     if not record:
         return measured(0,len(criteria),'not_started',unit='criteria',observed_at=None)
     if record['context']['token']!=ctx['token']:
@@ -79,6 +79,63 @@ def aggregate(components):
     return {'percent':float(value.quantize(Decimal('0.01'),rounding=ROUND_HALF_UP)),
             'status':'partial' if partial else 'ready',
             'complete':not partial and all(c['completed']==c['total'] for c in weighted)}
+
+
+def evaluator_group_progress(participants, titles=None):
+    """Summarize each assigned evaluation instance, never mix unlike units.
+
+    Counts are from current individual projections, independent of grading or
+    composite weights. Unknown measurements do not become zero. A known manual
+    rubric not yet assessed contributes its expected criteria and zero assessed.
+    Withdrawn sessions remain in the individual/history response, not here.
+    """
+    titles=titles or {}
+    active=[r for r in participants if not r.get('withdrawn')]
+    grouped={}
+    for row in active:
+        for c in row['components']:
+            key=c['id']
+            grouped.setdefault(key,{'evaluation_id':key,'title':titles.get(key,c['title']),
+                                    'evaluator':c['evaluator'],'by_session':{}})['by_session'][row['session_id']]=c
+    result=[]
+    for value in grouped.values():
+        by_session=value.pop('by_session')
+        rows=[]
+        for row in active:
+            c=by_session.get(row['session_id'])
+            identity={k:row[k] for k in ('session_id','participant_id','display_name')}
+            rows.append({**identity,'assigned':c is not None,
+                         **({k:c.get(k) for k in ('title','completed','total','percent','status','unit',
+                               'observed_at','excluded','rule_revision','assignment_revision')}
+                            if c is not None else {'status':'not_assigned','completed':None,'total':None,
+                                                   'percent':None,'unit':None,'observed_at':None})})
+        assigned=list(by_session.values())
+        units={c.get('unit') for c in assigned if c.get('unit')}
+        measured_rows=[c for c in assigned if c.get('unit') and
+                       type(c.get('completed')) is int and type(c.get('total')) is int and
+                       0<=c['completed']<=c['total'] and c['total']>0 and c.get('percent') is not None]
+        comparable=len(units)==1 and bool(measured_rows)
+        completed=sum(c['completed'] for c in measured_rows) if comparable else None
+        total=sum(c['total'] for c in measured_rows) if comparable else None
+        statuses={}
+        excluded={}
+        for c in assigned:
+            status=c['status'];statuses[status]=statuses.get(status,0)+1
+            for k,n in (c.get('excluded') or {}).items():
+                if type(n) is int and n>=0:excluded[k]=excluded.get(k,0)+n
+        result.append({**value,'unit':next(iter(units)) if len(units)==1 else None,
+                       'aggregate':{'completed':completed,'total':total,
+                           'percent':percent(completed,total) if comparable else None,
+                           'assigned_participants':len(assigned),
+                           'measured_participants':len(measured_rows) if comparable else 0,
+                           'observed_participants':sum(bool(c.get('observed_at')) for c in assigned),
+                           'complete_participants':sum(c['status']=='ready' and c.get('total') is not None
+                               and c['total']>0 and c['completed']==c['total'] for c in assigned),
+                           'status_counts':statuses,'excluded':excluded},
+                       'participants':rows})
+    # Respect declared order where available, then stable identifier order.
+    order={eid:i for i,eid in enumerate(titles)}
+    return sorted(result,key=lambda item:(order.get(item['evaluation_id'],len(order)),item['evaluation_id']))
 
 
 class CompositeProgressEngine:
@@ -140,6 +197,9 @@ class CompositeProgressEngine:
                 try:
                     ctx,_,error=self.evaluation._context(db,row,by_id[eid])
                     if error and error!='Withdrawn assignments are read-only.':raise ValidationError(error)
+                    c={**c,'rule_revision':{'lab':ctx['rule']['lab_revision'],
+                                             'participant':ctx['rule']['session_revision']},
+                         'assignment_revision':ctx['plan'].get('assignment_revision')}
                     if kind=='manual_rubric':
                         progress=STRATEGIES[kind](ctx,self.store.latest(db,sid,eid))
                     else:progress=None if kind=='juice_shop' else unknown('not_supported')

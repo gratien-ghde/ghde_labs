@@ -195,3 +195,23 @@ Le passage d'un sprint au suivant ne vaut pas validation de sécurité pour la p
 - [x] Ajouter l’export complet workspace + ressources autorisées + corrigés publiés.
 - [x] Conserver les contrôles d’accès par invitation/session et les limites d’archives.
 - [ ] Recette Windows/Docker Desktop et vérification sur plusieurs sessions.
+
+
+### 05.4.2.8 — Centralisation de la configuration des évaluateurs
+- [x] Catalogue et détail laboratoire en consultation seule des évaluateurs disponibles.
+- [x] Affectation et configuration individuelles conservées dans Participants → Learning.
+- [x] Préservation des configurations et résultats existants ; aucun changement de données.
+
+### 05.4.2.9 — Vue générique de la progression par évaluateur
+- [x] Synthèse du groupe par instance d'évaluation (pas par type d'évaluateur).
+- [x] Détail individuel pour les évaluations affectées ; états indisponibles ou non affectés explicites.
+- [x] Juice Shop et Reporting via les projections existantes, sans modification de la notation.
+- [x] Interface bilingue ; conservation du suivi composite et des observations techniques.
+- [ ] Recette visuelle sur Windows avec les sessions réelles.
+
+### 05.4.2.10 — Contextualisation des demandes d’évaluation dans le portail participant
+- [x] Rattacher les demandes ouvertes, le formulaire et l'historique à chaque carte, par identifiant.
+- [x] Afficher les demandes historiques même après retrait ou absence de publication.
+- [x] Préserver le service existant, la politique d'éligibilité, le Dashboard formateur et les captures optionnelles.
+- [x] Actualisation commune, cloisonnement de session et catalogue FR/EN.
+- [ ] Recette visuelle sur un portail participant en conditions réelles.

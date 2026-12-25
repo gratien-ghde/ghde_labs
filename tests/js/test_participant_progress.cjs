@@ -16,7 +16,7 @@ const document={getElementById:get,createElement:()=>new Element(),
 const sid='12345678-1234-1234-1234-123456789abc';
 const base='/participant/s/'+sid+'/';
 const calls=[];
-let solved=0,status='collected',pending,sessionPending,published=null,history=[],hasMore=false,multiple=null,compositeGrade=null;
+let solved=0,status='collected',pending,sessionPending,published=null,history=[],hasMore=false,multiple=[],compositeGrade=null;
 async function fetch(url,options){
   calls.push({url,options});
   let result;
@@ -40,9 +40,9 @@ async function fetch(url,options){
   }else throw Error('Unexpected request '+url);
   return {ok:true,json:async()=>result};
 }
-const navEvents=[];
+const navEvents=[];let mounted=new Map();
 vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../../src/ghde_labs/web/static/participant/portal.js'),'utf8'),
-  {window:{GHDEParticipantNavigation:{connect:id=>navEvents.push(['connect',id]),disconnect:()=>navEvents.push(['disconnect'])}},document,location:{pathname:base,hash:''},fetch,Date,JSON,console});
+  {window:{GHDEReviewRequests:{mount:cards=>{mounted=cards;},unmount:()=>{mounted=new Map();},connect(){},refresh(){},disconnect(){mounted=new Map();}},GHDEParticipantNavigation:{connect:id=>navEvents.push(['connect',id]),disconnect:()=>navEvents.push(['disconnect'])}},document,location:{pathname:base,hash:''},fetch,Date,JSON,console});
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 const count=()=>calls.filter(c=>c.url.endsWith('/composite-progress/refresh')).length;
 const ratio=()=>get('progress-results').children[1].children[2].textContent.split(' challenges')[0];
@@ -52,15 +52,18 @@ const ratio=()=>get('progress-results').children[1].children[2].textContent.spli
   assert.equal(get('assigned-objectives').children.length,1);
   assert.equal(get('assigned-objectives').children[0].children[0].textContent,'WebGoat');
   assert.match(get('evaluation-status').textContent,/Aucun résultat publié/);
-  published={title:'Application Security',version:1,published_at:'2026-12-21T08:00:00Z',
+  assert.equal(mounted.get('pending').element.children[0].textContent,'Pending rubric');
+  assert.equal(mounted.get('pending').assigned,true);
+  multiple=null;
+  published={evaluation_id:'auto',title:'Application Security',version:1,published_at:'2026-12-21T08:00:00Z',
     score_percent:50,earned_points:1,max_points:2,passing_threshold:70,passed:false,feedback:'Continuez',
     criteria:[{title:'First',excluded:false,earned_points:1,max_points:2,comment:'Critère évalué manuellement'}]};
   history=[published,{...published,version:0,feedback:'Retour précédent'}];hasMore=true;
   await get('evaluation-refresh').onclick();
   assert.match(get('evaluation-status').textContent,/Résultat publié/);
-  assert.match(get('evaluation-results').children[0].children[0].children[1].textContent,/50 %/);
-  assert(get('evaluation-results').children.some(c=>c.textContent==='Continuez'));
-  const detail=get('evaluation-results').children.find(c=>c.children[0]?.textContent==='Détail des critères (1)');
+  assert.match(get('evaluation-results').children[0].children[2].children[0].children[1].textContent,/50 %/);
+  assert(get('evaluation-results').children[0].children.some(c=>c.textContent==='Continuez'));
+  const detail=get('evaluation-results').children[0].children.find(c=>c.children[0]?.textContent==='Détail des critères (1)');
   assert(detail.children[1].children[0].children.some(c=>c.textContent==='Critère évalué manuellement'));
   const historical=get('evaluation-results').children.find(c=>c.children[0]?.textContent==='Historique des évaluations publiées');
   assert(historical);
@@ -76,13 +79,16 @@ const ratio=()=>get('progress-results').children[1].children[2].textContent.spli
   const latestCards=get('evaluation-results').children;
   assert(latestCards.some(c=>c.children[0]?.textContent==='Manual report'));
   assert(latestCards.some(c=>c.children[0]?.textContent==='Pending rubric'));
+  assert.equal(mounted.get('auto').element,latestCards[0]);
+  assert.equal(mounted.get('manual').assigned,false);
+  assert.equal(mounted.get('pending').element.children[0].textContent,'Pending rubric');
   multiple=null;published={...published,publication_kind:'partial',provisional:{score_percent:10,earned_points:10,max_points:100},score_percent:null,earned_points:null,max_points:null,passed:null,criteria:[{title:'First',state:'assessed',earned_points:10,max_points:30,excluded:false},{title:'Pending',state:'not_assessed',earned_points:null,max_points:40,excluded:false},{title:'Pending 2',state:'not_assessed',earned_points:null,max_points:30,excluded:false}]};history=[published];
   await get('evaluation-refresh').onclick();
-  assert.match(get('evaluation-results').children[0].children[0].children[1].textContent,/10 %/);
-  assert(get('evaluation-results').children.some(c=>c.textContent.includes('Aucune note finale')));
-  assert.equal(get('evaluation-results').children[0].children[1].children[1].textContent,'10 / 100');
-  assert(get('evaluation-results').children.some(c=>c.textContent==='1 / 3 critères évalués'));
-  const partialDetails=get('evaluation-results').children.find(c=>c.children[0]?.textContent==='Détail des critères (3)');
+  assert.match(get('evaluation-results').children[0].children[2].children[0].children[1].textContent,/10 %/);
+  assert(get('evaluation-results').children[0].children.some(c=>c.textContent.includes('Aucune note finale')));
+  assert.equal(get('evaluation-results').children[0].children[2].children[1].children[1].textContent,'10 / 100');
+  assert(get('evaluation-results').children[0].children.some(c=>c.textContent==='1 / 3 critères évalués'));
+  const partialDetails=get('evaluation-results').children[0].children.find(c=>c.children[0]?.textContent==='Détail des critères (3)');
   assert(partialDetails.open);
   assert.equal(partialDetails.children[1].children[0].children[1].textContent,'Évalué · 10 / 30 points');
   assert.equal(partialDetails.children[1].children[1].children[1].textContent,'Non évalué · — / 40 points');
@@ -91,8 +97,8 @@ const ratio=()=>get('progress-results').children[1].children[2].textContent.spli
   published={...published,evaluator_kind:'juice_shop',publication_kind:'partial',provisional:{score_percent:33.33,earned_points:1,max_points:3},score_percent:null,earned_points:null,max_points:null,passed:null,
     criteria:[{title:'First',state:'solved',earned_points:1,max_points:1,excluded:false},{title:'Second',state:'unsolved',earned_points:0,max_points:2,excluded:false}]};history=[published];
   await get('evaluation-refresh').onclick();
-  const interim=get('evaluation-results').children;
-  assert.equal(interim[0].children[0].children[1].textContent,'33,33 %');
+  const interim=get('evaluation-results').children[0].children;
+  assert.equal(interim[2].children[0].children[1].textContent,'33,33 %');
   assert(interim.some(c=>c.textContent==='1 / 2 challenges résolus'));
   assert(!interim.some(c=>c.textContent.includes('critères évalués')));
   assert(interim.some(c=>c.textContent.includes('Aucune note finale')));
@@ -101,8 +107,8 @@ const ratio=()=>get('progress-results').children[1].children[2].textContent.spli
   published={...published,evaluator_kind:'manual_rubric',publication_kind:'partial',provisional:{score_percent:60,earned_points:60,max_points:100},score_percent:null,earned_points:null,max_points:null,passed:null,
     criteria:[{title:'First',state:'assessed',earned_points:30,max_points:40,excluded:false},{title:'Second',state:'assessed',earned_points:30,max_points:60,excluded:false}]};history=[published];
   await get('evaluation-refresh').onclick();
-  const fullManual=get('evaluation-results').children;
-  assert.equal(fullManual[0].children[0].children[1].textContent,'60 %');
+  const fullManual=get('evaluation-results').children[0].children;
+  assert.equal(fullManual[2].children[0].children[1].textContent,'60 %');
   assert(fullManual.some(c=>c.textContent==='2 / 2 critères évalués'));
   assert(fullManual.some(c=>c.textContent.includes('Tous les critères sont évalués, mais la note reste provisoire')));
   assert(!fullManual.some(c=>c.textContent.includes('Objectif atteint')));

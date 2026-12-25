@@ -65,10 +65,15 @@ class LearningManagement:
 
     def composite_progress(self, group_id, lab_id):
         rows=self._scope(group_id,lab_id)
-        return {'group_id':group_id,'lab_id':lab_id,'participants':[
+        from .composite_progress import evaluator_group_progress
+        participants=[
             {**self.composite.view(row['id']),'participant_id':row['participant_id'],
              'display_name':row['display_name'],'withdrawn':bool(row.get('withdrawn'))}
-            for row in rows]}
+            for row in rows]
+        manifests,_=self.evaluation.catalog.definitions(lab_id)
+        titles={m['evaluation']['id']:m['evaluation']['title'] for m in manifests}
+        return {'group_id':group_id,'lab_id':lab_id,'participants':participants,
+                'evaluators':evaluator_group_progress(participants,titles)}
 
     def composite_grades(self, group_id, lab_id):
         rows=self._scope(group_id,lab_id)

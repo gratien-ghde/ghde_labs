@@ -133,7 +133,8 @@ class PedagogicalDashboardTests(unittest.TestCase):
         self.assertIn('challengeToggle',js)
         self.assertIn('aria-expanded',js)
         self.assertIn('listing.open=false;',js)
-        self.assertIn('learning.js?v=05425',self.client.get('/learning').text)
+        self.assertIn('learning.js?v=05429',self.client.get('/learning').text)
+        self.assertIn('learning-evaluator-progress-panel',self.client.get('/learning').text)
         self.assertIn('learning-review-requests',self.client.get('/learning').text)
         self.assertIn('evaluation-requests-unread',self.client.get('/learning').text)
         # All existing controls are mounted exactly once, in the new views.

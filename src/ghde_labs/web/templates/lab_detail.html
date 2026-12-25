@@ -11,11 +11,11 @@
   <section class="panel detail-panel" data-panel="manifest" hidden><h2>{{ tr("ui.manifeste_yaml_f31f1c2933") }}</h2><p class="page-subtitle">{{ tr("ui.configured_lecture_seule_e4f090319c") }}</p><pre id="manifest-content" class="detail-pre">{{ tr("ui.chargement_66474911d9") }}</pre></section>
   <section class="panel detail-panel" data-panel="images" hidden><div class="detail-actions"><h2>{{ tr("ui.images_docker_9969bde553") }}</h2><button id="refresh-images" class="action-button" type="button">{{ tr("ui.refresh_0e91610117") }}</button><button id="pull-images" class="action-button" type="button" disabled>{{ tr("ui.pull_missing_images_7991c67245") }}</button><button id="prepare-lab" class="action-button primary" type="button" disabled>{{ tr("ui.prepare_lab_391a4b9dbb") }}</button><button id="build-images" class="action-button primary" type="button" disabled>{{ tr("ui.build_images_a0ccb466a9") }}</button></div><p class="page-subtitle">{{ tr("ui.live_observation_ponctuelle_un_build_p_de022496c5") }}</p><p id="image-readiness" role="status">{{ tr("ui.image_readiness_unknown_d0bf11f8e5") }}</p><p id="image-message" role="status">{{ tr("ui.chargement_66474911d9") }}</p><div id="image-list" class="detail-stack"></div></section>
   <section class="panel detail-panel" data-panel="evaluation" hidden>
-    <div class="panel-heading"><h2>{{ tr("ui.evaluation_rules_091684a875") }}</h2><button class="action-button" type="button" id="lab-evaluation-configure" disabled>{{ tr("ui.configure_evaluation_ea69051b3f") }}</button></div>
+    <div class="panel-heading"><h2>{{ tr("ui.evaluation_rules_091684a875") }}</h2></div>
     <div id="lab-evaluation-summary"><p class="panel-subtitle">{{ tr("ui.loading_evaluation_9b4fbf68c0") }}</p></div>
   </section>
   <section class="panel detail-panel" data-panel="operations" hidden><div class="detail-actions"><h2>{{ tr("ui.operation_history_93bf535e83") }}</h2><button id="refresh-operations" class="action-button" type="button">{{ tr("ui.refresh_0e91610117") }}</button></div><p class="page-subtitle">{{ tr("ui.historique_local_au_processus_100_oper_68abb8b3af") }}</p><div id="operation-list" class="detail-stack"></div><h3>{{ tr("ui.operation_log_2c9796514a") }}</h3><pre id="operation-log" class="detail-pre">{{ tr("ui.selectionne_une_operation_73b85840dd") }}</pre></section>
 </div>
 <script src="{{ url_for('static', path='/js/evaluation.js') }}?v=05425" defer></script>
-<script src="{{ url_for('static', path='/js/lab_detail.js') }}?v=05425" defer></script>
+<script src="{{ url_for('static', path='/js/lab_detail.js') }}?v=05429" defer></script>
 {% endblock %}

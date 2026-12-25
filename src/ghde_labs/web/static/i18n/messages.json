@@ -5314,5 +5314,73 @@
   "error.Archive indisponible : vérifiez les droits, les fichiers et les limites de taille.": {
     "fr": "Archive indisponible : vérifiez les droits, les fichiers et les limites de taille.",
     "en": "Archive unavailable: check permissions, files and size limits."
+  },
+  "ui.available_evaluators_read_only_05428": {
+    "fr": "Évaluateurs disponibles pour ce laboratoire. Leur affectation et leur configuration sont gérées individuellement pour chaque participant dans Learning.",
+    "en": "Evaluators available for this laboratory. Assignment and configuration are managed individually for each participant in Learning."
+  },
+  "ui.evaluator_type_05428": {
+    "fr": "Type d’évaluateur",
+    "en": "Evaluator type"
+  },
+  "ui.availability_05428": {
+    "fr": "Disponibilité",
+    "en": "Availability"
+  },
+  "ui.group_evaluator_progress_05429": {
+    "fr": "Progression par évaluateur",
+    "en": "Progress by evaluator"
+  },
+  "ui.group_evaluator_progress_help_05429": {
+    "fr": "Pour chaque évaluation affectée, synthèse du groupe actif et détail individuel. Les sessions retirées sont exclues des totaux. Ces indicateurs ne sont pas des notes.",
+    "en": "For each assigned evaluation, active group summary and individual detail. Withdrawn sessions are excluded from totals. These indicators are not grades."
+  },
+  "ui.technical_juice_observations_05429": {
+    "fr": "Observations techniques — Juice Shop",
+    "en": "Technical observations — Juice Shop"
+  },
+  "ui.progress_items_05429": {
+    "fr": "éléments",
+    "en": "items"
+  },
+  "ui.progress_known_participants_05429": {
+    "fr": "participants affectés avec des compteurs connus",
+    "en": "assigned participants with measurable counts"
+  },
+  "ui.progress_observed_participants_05429": {
+    "fr": "participants affectés observés",
+    "en": "assigned participants observed"
+  },
+  "ui.progress_completed_participants_05429": {
+    "fr": "participants affectés ayant terminé",
+    "en": "assigned participants completed"
+  },
+  "ui.progress_incomplete_coverage_05429": {
+    "fr": "Couverture partielle : les mesures inconnues ne sont pas comptées comme zéro.",
+    "en": "Partial coverage: unknown measurements are not counted as zero."
+  },
+  "ui.progress_participant_detail_05429": {
+    "fr": "Détail par participant",
+    "en": "Participant detail"
+  },
+  "ui.progress_assignment_revision_05429": {
+    "fr": "Révision de l’affectation ",
+    "en": "Assignment revision "
+  },
+  "ui.review_history_only_054210": {
+    "fr": "Historique des demandes — évaluation non affichée.",
+    "en": "Request history — evaluation not displayed."
+  },
+  "ui.review_requests_loading_054210": {
+    "fr": "Actualisation des demandes…",
+    "en": "Refreshing evaluation requests…"
+  },
+  "ui.review_final_054210": {
+    "fr": "Évaluation finale publiée. Contactez le formateur pour une réouverture.",
+    "en": "Final evaluation published. Contact the instructor to reopen it."
+  },
+  "ui.review_not_available_054210": {
+    "fr": "Les demandes ne sont pas disponibles pour cette évaluation.",
+    "en": "Requests are not available for this evaluation."
   }
 }

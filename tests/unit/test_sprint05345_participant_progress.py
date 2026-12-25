@@ -119,10 +119,10 @@ class ParticipantProgressTests(unittest.TestCase):
         self.setup_portal();self.activate('p1')
         page=self.portal.get(f'/participant/s/{self.s["p1"]}/')
         self.assertIn('Ma progression',page.text)
-        self.assertIn('portal.js?v=05425',page.text)
-        self.assertIn('review_requests.js?v=05425',page.text)
-        self.assertIn('participant-review-requests',page.text)
-        self.assertIn('portal.css?v=05425',page.text)
+        self.assertIn('portal.js?v=054210',page.text)
+        self.assertIn('review_requests.js?v=054210',page.text)
+        self.assertNotIn('id="participant-review-requests"',page.text)
+        self.assertIn('portal.css?v=054210',page.text)
         self.assertIn('progress-refresh',page.text)
         self.assertEqual(self.request('p1').headers['cache-control'],'no-store')
 
@@ -143,7 +143,8 @@ class ParticipantProgressTests(unittest.TestCase):
             self.assertIn('<svg class="nav-icon"',button)
             self.assertIn('aria-hidden="true" focusable="false"',button)
             self.assertIn(f'id="view-{key}" class="participant-view" aria-labelledby="{heading}" hidden',html)
-        self.assertLess(html.index('id="view-grades"'),html.index('id="participant-review-requests"'))
+        self.assertLess(html.index('id="view-grades"'),html.index('id="evaluation-results"'))
+        self.assertNotIn('id="participant-review-requests"',html)
         self.assertIn('Mes applications',html)
         self.assertIn('transfers.js?v=05425',html)
         self.assertIn('id="workspace-restore"',html)
@@ -159,7 +160,7 @@ class ParticipantProgressTests(unittest.TestCase):
         self.assertIn('id="session" hidden',html)
         self.assertIn('navigation.js?v=05425',html)
         self.assertEqual(self.portal.get('/participant/static/navigation.js').status_code,200)
-        css=self.portal.get('/participant/static/portal.css?v=05425').text
+        css=self.portal.get('/participant/static/portal.css?v=054210').text
         self.assertIn('position: sticky',css)
         self.assertIn('.nav-icon',css)
         self.assertIn('.portal-content.is-connected',css)

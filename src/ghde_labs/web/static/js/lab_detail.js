@@ -83,23 +83,36 @@
     if (selectedOperation === selected) byId('operation-log').textContent = result.logs || ghdeT("ui.en_attente_fddcb91e8f","En attente…");
   }
   async function evaluation(){
-    const area=byId('lab-evaluation-summary'),action=byId('lab-evaluation-configure');
-    area.replaceChildren();action.disabled=true;
+    const area=byId('lab-evaluation-summary');
+    area.replaceChildren();
     const ev=window.GHDEEvaluation,data=await ev.api(ev.labUrl(id)+'/instances');
-    if(!data.evaluators.length){area.append(text('p',ghdeT("ui.no_evaluation_yaml_for_this_lab_7cdb1bda6f","No evaluation.yaml for this lab."),'panel-subtitle'));return;}
-    action.hidden=true;
+    if(!data.evaluators.length){
+      area.append(text('p',ghdeT("ui.no_evaluation_yaml_for_this_lab_7cdb1bda6f","No evaluation.yaml for this lab."),'panel-subtitle'));
+      return;
+    }
+    area.append(text('p',ghdeT("ui.available_evaluators_read_only_05428","Evaluators available for this laboratory. Assignment and configuration are managed for each participant in Learning."),'panel-subtitle'));
     for(const instance of data.evaluators){
       const r=instance.rule,cfg=r.configuration,card=text('section','', 'rubric-card');
-      card.append(text('h3',cfg.title),text('p',(instance.default_enabled?ghdeT("ui.assigned_by_default_f49c703814","Assigned by default"):ghdeT("ui.optional_evaluator_becfbc5934","Optional evaluator"))+' · '+ev.description(r),'panel-subtitle'));
-      const list=text('dl','', 'detail-properties');
-      if(cfg.evaluator==='manual_rubric'){
-        for(const c of cfg.criteria)list.append(text('dt',c.title+' · '+c.max_points+ghdeT("ui.points_bbbc02efdd"," points")),text('dd',c.description||'—'));
-      }else for(const [k,v] of Object.entries(cfg.scoring.weights))list.append(text('dt',ghdeT("ui.difficulty_275c1b0609","Difficulty ")+k),text('dd',v+ghdeT("ui.points_bbbc02efdd"," points")));
-      const button=text('button',ghdeT("ui.configure_evaluation_ea69051b3f","Configure evaluation"),'action-button');button.type='button';
-      button.onclick=()=>ev.configure(ev.labUrl(id,instance.id),cfg.title,evaluation).catch(error);
-      card.append(list,text('p',ghdeT("ui.rule_revision_35b8e07151","Rule revision ")+r.lab_revision+ghdeT("ui.historical_evaluations_are_unchanged_eb375898b7"," · Historical evaluations are unchanged."),'panel-subtitle'),button);area.append(card);
+      card.append(
+        text('h3',cfg.title),
+        text('p',(instance.default_enabled
+          ?ghdeT("ui.assigned_by_default_f49c703814","Assigned by default")
+          :ghdeT("ui.optional_evaluator_becfbc5934","Optional evaluator"))+' · '+ev.description(r),'panel-subtitle')
+      );
+      const meta=text('dl','', 'detail-properties');
+      meta.append(
+        text('dt',ghdeT("ui.evaluator_type_05428","Evaluator type")),
+        text('dd',cfg.evaluator==='manual_rubric'
+          ?ghdeT("ui.manual_b0b9fe24ff","Manual")
+          :ghdeT("ui.automatic_d461a493a3","Automatic")),
+        text('dt',ghdeT("ui.availability_05428","Availability")),
+        text('dd',ghdeT("ui.available_adfe61c2ce","Available"))
+      );
+      card.append(meta);
+      area.append(card);
     }
   }
+
   async function select(tab) {
     activeTab = tab; clearError();
     for (const b of root.querySelectorAll('[data-tab]')) b.setAttribute('aria-selected', String(b.dataset.tab === tab));

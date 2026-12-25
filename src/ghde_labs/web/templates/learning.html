@@ -68,13 +68,18 @@
   </section>
 </div>
 <div class="learning-view" data-learning-view="progress" hidden>
+  <section id="learning-evaluator-progress-panel" class="panel learning-detail-panel" hidden>
+    <div class="panel-heading"><h2>{{ tr("ui.group_evaluator_progress_05429") }}</h2></div>
+    <p class="panel-subtitle">{{ tr("ui.group_evaluator_progress_help_05429") }}</p>
+    <div id="learning-evaluator-progress-cards" class="detail-stack"></div>
+  </section>
   <section id="learning-composite-panel" class="panel learning-detail-panel" hidden>
     <div class="panel-heading"><h2>{{ tr("ui.composite_tracked_progress_a0adbbf173") }}</h2></div>
     <p class="panel-subtitle">{{ tr("ui.weighted_tracking_indicators_not_a_gra_c5dabe49fd") }}</p>
     <div class="learning-table-wrap"><table class="learning-table"><thead><tr><th>{{ tr("ui.participant_554f423511") }}</th><th>{{ tr("ui.tracking_by_evaluation_f986e293e1") }}</th><th>{{ tr("ui.composite_tracked_progress_a0adbbf173") }}</th><th>{{ tr("ui.weights_147ec15498") }}</th></tr></thead><tbody id="learning-composite-rows"></tbody></table></div>
   </section>
   <details id="learning-pedagogical-panel" class="panel learning-detail-panel learning-artifacts-collapse" hidden>
-    <summary class="learning-subhead">{{ tr("ui.provider_observations_juice_shop_4a6fa8fa0e") }}</summary>
+    <summary class="learning-subhead">{{ tr("ui.technical_juice_observations_05429") }}</summary>
     <p class="panel-subtitle">{{ tr("ui.juice_shop_requires_a_running_session__94bfedee5b") }}</p>
     <div class="learning-actions"><button type="button" class="action-button" data-learning-jump="evaluation">{{ tr("ui.open_evaluation_and_collection_a0f6f0ef6e") }}</button></div>
     <div id="learning-pedagogical-summary" class="learning-provider-grid"></div>
@@ -229,5 +234,5 @@
 <script src="{{ url_for('static', path='/js/evaluation.js') }}?v=05425" defer></script>
 <script src="{{ url_for('static', path='/js/activities.js') }}?v=05425" defer></script>
 <script src="{{ url_for('static', path='/js/evaluation_policy.js') }}?v=05425" defer></script>
-<script src="{{ url_for('static', path='/js/learning.js') }}?v=054251" defer></script>
+<script src="{{ url_for('static', path='/js/learning.js') }}?v=05429" defer></script>
 {% endblock %}

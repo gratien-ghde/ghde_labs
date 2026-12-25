@@ -200,3 +200,11 @@ footer { text-align: center; color: #8395b0; font-size: 12px; margin: 40px 0; }
 .file-transfer-grid > .file-transfer-panel { min-width:0; }
 @media (max-width:900px) { .file-export-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (max-width:640px) { .file-transfer-grid,.file-export-grid { grid-template-columns:minmax(0,1fr); } }
+
+/* Evaluator-local request controls, within the existing evaluation card. */
+.evaluation-card { padding: 16px; }
+.evaluation-card > h3 { margin: 0 0 8px; }
+.evaluation-review-section { border-top: 1px solid var(--border); margin-top: 18px; padding-top: 14px; }
+.evaluation-review-section > h4 { margin: 0 0 10px; }
+.evaluation-review-section .review-request-card { padding: 12px; }
+.evaluation-review-section > p { font-size: 13px; overflow-wrap: anywhere; }
