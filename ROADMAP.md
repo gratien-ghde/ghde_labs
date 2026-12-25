@@ -222,3 +222,16 @@ Le passage d'un sprint au suivant ne vaut pas validation de sécurité pour la p
 - [x] Retirer le panneau d'observations techniques Juice Shop de Dashboard → Suivi de la progression.
 - [x] Conserver les indicateurs génériques par évaluateur et les actions de collecte dans l'onglet Évaluation.
 - [x] Aucun changement du moteur, des API ou des images Docker.
+
+## GHDE Juice Shop Coding Challenges — évaluateur indépendant
+
+| Sprint | Périmètre |
+|---|---|
+| 05.4.2.11 | Socle technique et découverte : identité du runtime, métadonnées et catalogue en lecture seule. Correctif 05.4.2.11.1 : schéma réel 20.2.0 validé sur le relevé fourni ; recette du correctif sur Docker réel à faire. |
+| 05.4.2.12 | Source fiable des états Find It / Fix It, collecte distincte, observations historisées et isolation. |
+| 05.4.2.13 | Affectation individuelle, difficulté GHDE 1–6 par étape, barème (40 % / 60 % par défaut), règles de notation et prérequis. |
+| 05.4.2.14 | Dashboard et portail participant : contrat commun, progression, résultats, historique et FR/EN. |
+| 05.4.2.15 | Recette d'intégration multi-participant, non-régression, documentation et patch cumulatif. |
+
+L'évaluateur est activé seulement lorsque sa collecte et son calcul sont validés.
+L'évaluation autonome par le participant (05.4.3.1) reste séparée.

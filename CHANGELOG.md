@@ -1,3 +1,16 @@
+## Sprint 05.4.2.11.1 — Correction de découverte Juice Shop 20.2.0
+- Remplacement de l'ancienne lecture qui renvoyait du HTML par la métadonnée explicite du catalogue JSON déjà collecté.
+- Deux lectures de métadonnées contrôlées, codes bruts isolés de la notation, contrat de diagnostic v2 et refus des schémas incompatibles.
+- Test de normalisation sur le relevé réel fourni (116 classiques, 35 Coding Challenges), tests simulés des erreurs et de l'isolation.
+- Aucun nouveau Docker, aucune migration, aucune modification des autres évaluateurs. Recette Windows et validation de la sémantique des états en attente.
+
+## Sprint 05.4.2.11 — Socle technique et découverte des Coding Challenges
+- Commande locale de diagnostic en lecture seule sur une session APPSEC active : version applicative, identité du runtime, catalogue dynamique des clés des Coding Challenges.
+- Normalisation stricte et séparation de la difficulté classique et des futures difficultés GHDE Find It / Fix It.
+- Aucune affectation, collecte de réussite, notation, activation du registre, modification du Dashboard ou du portail, migration ou reconstruction Docker.
+- Tests avec métadonnées simulées ; recette de compatibilité réelle à effectuer sur Docker Desktop.
+- Mise à jour d’une assertion de non-régression héritée, pour vérifier le retrait du panneau technique 05.4.2.10.2 et la conservation des actions de collecte (sans changement du Dashboard).
+
 ## Sprint 05.4.2.10.2 — Séparation du suivi pédagogique et des observations techniques
 - Suppression du bloc « Observations techniques — Juice Shop » dans Dashboard → Suivi pédagogique → Suivi de la progression, y compris le résumé technique et le tableau challenge par participant.
 - Conservation des cartes de progression génériques par évaluateur, des indicateurs agrégés et du détail par participant.

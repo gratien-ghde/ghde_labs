@@ -256,6 +256,40 @@ class DockerCollectorRuntime:
             raise ValidationError('Live container state differs from the recorded session')
         return lab, backend, cwd, cid, info, state
 
+    def juice_coding_catalogue(self, session):
+        """Only fixed metadata reads from one owned, running Juice Shop instance."""
+        from ...learning.juice_shop_coding import IMAGE_ID, discovery_specs
+        from ...validation import unique_pairs
+
+        def identity():
+            _, _, _, cid, info, state = self._owned_container(session, 'juice-shop')
+            image_id = info.get('Image')
+            started_at = (info.get('State') or {}).get('StartedAt')
+            if (state != 'running' or not isinstance(image_id, str)
+                    or not IMAGE_ID.fullmatch(image_id)
+                    or not isinstance(started_at, str) or not started_at):
+                raise ValidationError('Cannot establish running Juice Shop image identity')
+            return cid, image_id, started_at
+
+        expected = identity()
+        documents = {}
+        for name, spec in discovery_specs().items():
+            with tempfile.TemporaryDirectory(prefix='ghde-coding-discovery-') as tmp:
+                try:
+                    capture = self.capture(session, spec, Path(tmp))
+                except (ValidationError, OSError) as exc:
+                    raise ValidationError(f'Coding discovery ({name}): {exc}') from exc
+                if (capture.metadata.get('container_id') != expected[0]
+                        or len(capture.files) != 1 or capture.files[0].stat().st_size > MAX_API):
+                    raise ValidationError('Invalid coding discovery capture')
+                try:
+                    documents[name] = json.loads(capture.files[0].read_bytes(), object_pairs_hook=unique_pairs)
+                except (ValueError, UnicodeError, RecursionError) as exc:
+                    raise ValidationError('Invalid coding discovery metadata') from exc
+        if identity() != expected:
+            raise ValidationError('Juice Shop runtime changed during coding discovery')
+        return {**documents, 'container_id': expected[0], 'image_id': expected[1]}
+
     def _editor_endpoint(self, session, context):
         lab, backend, cwd, cid, info, state=context
         if state!='running' or not any(a.service=='workstation' and a.port==7682 and a.type=='editor' for a in lab.access):

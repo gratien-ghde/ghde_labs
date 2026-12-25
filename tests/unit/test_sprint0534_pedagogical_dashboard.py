@@ -111,7 +111,11 @@ class PedagogicalDashboardTests(unittest.TestCase):
             html=self.client.get(page).text
             self.assertEqual(html.count('id="appsec-dialog"'),1)
             self.assertIn('assignment_dialog.js',html)
-        self.assertIn('learning-pedagogical-panel',self.client.get('/learning').text)
+        # Sprint 05.4.2.10.2 removed the redundant technical panel but kept the collection actions.
+        html=self.client.get('/learning').text
+        self.assertNotIn('id="learning-pedagogical-panel"',html)
+        self.assertIn('id="learning-group-collection"',html)
+        self.assertIn('id="learning-pedagogical-actions"',html)
         js=self.client.get('/static/js/learning.js').text
         self.assertIn('GHDEAssignmentDialog.open',js)
         self.assertIn('/learning-configurations',js)

@@ -82,6 +82,8 @@ def main(argv=None):
     collect = learning_sub.add_parser('collect', help='Collect declared runtime evidence for one attempt')
     collect.add_argument('attempt_id')
     collect.add_argument('--collector', help='Only run the selected declared collector')
+    coding = learning_sub.add_parser('coding-discover', help='Discover Coding Challenges metadata from one running APPSEC session (no grade)')
+    coding.add_argument('session_id')
     correction_list = learning_sub.add_parser('correction-list', help='List trainer-only reference corrections for a lab')
     correction_list.add_argument('lab_id')
     correction_release = learning_sub.add_parser('correction-release', help='Explicitly publish reference corrections to a participant or group')
@@ -178,6 +180,10 @@ def main(argv=None):
                 output = build_correction_engine(root).history(
                     session_id=args.session_id, group_id=args.group_id,
                     lab_id=args.lab_id, limit=args.limit)
+            elif args.action == 'coding-discover':
+                from .wiring import build_collection_engine
+                from .application.coding_discovery import CodingDiscovery
+                output = CodingDiscovery(engine.sessions, build_collection_engine(root, engine).runtime).discover(args.session_id)
             elif args.action == 'definition':
                 output = engine.definition(args.lab_id)
             elif args.action == 'attempt-start':
