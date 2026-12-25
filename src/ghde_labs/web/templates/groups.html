@@ -1,55 +1,55 @@
 {% extends 'base.html' %}
-{% block title %}Groups & participants · GHDE-Labs{% endblock %}
+{% block title %}{{ tr("ui.groups_participants_ghde_labs_4353b9771f") }}{% endblock %}
 {% block content %}
 <div id="groups-page">
-  <div class="page-heading"><div><div class="eyebrow">WORKSPACE / ADMINISTRATION</div><h1>Groups &amp; participants</h1><p class="page-subtitle">Manage training groups, participants and lab assignments. No containers are started here.</p></div><button id="group-refresh" class="action-button">Refresh</button></div>
+  <div class="page-heading"><div><div class="eyebrow">{{ tr("ui.workspace_administration_516868664f") }}</div><h1>{{ tr("ui.groups_participants_eb2a70de1f") }}</h1><p class="page-subtitle">{{ tr("ui.manage_training_groups_participants_an_7d7bac36ba") }}</p></div><button id="group-refresh" class="action-button">{{ tr("ui.refresh_0e91610117") }}</button></div>
   <p id="group-feedback" role="status" aria-live="polite"></p>
   <div class="group-workspace">
     <section class="panel group-browser" aria-labelledby="groups-heading">
-      <div class="panel-heading"><h2 id="groups-heading">Training groups</h2><span id="group-count" class="count-pill" aria-live="polite">0 groups</span></div>
-      <label class="group-search-label">Search groups<input id="group-search" type="search" placeholder="Name or group ID" autocomplete="off"></label>
-      <div id="group-list" class="group-scroll group-list-scroll" role="region" aria-label="Training groups list" tabindex="0"></div>
+      <div class="panel-heading"><h2 id="groups-heading">{{ tr("ui.training_groups_400b8ddeb5") }}</h2><span id="group-count" class="count-pill" aria-live="polite">{{ tr("ui.0_groups_7c79e72299") }}</span></div>
+      <label class="group-search-label">{{ tr("ui.search_groups_6b6482a28b") }}<input id="group-search" type="search" placeholder="{{ tr("ui.name_or_group_id_4dafb47853") }}" autocomplete="off"></label>
+      <div id="group-list" class="group-scroll group-list-scroll" role="region" aria-label="{{ tr("ui.training_groups_list_3b5ba10cc6") }}" tabindex="0"></div>
       <p id="group-empty" class="group-empty muted-cell" hidden></p>
-      <details class="group-disclosure"><summary>Create group</summary>
-        <form id="create-group" class="group-form"><label>Group ID<input name="id" required maxlength="64" pattern="[a-z0-9][a-z0-9_\-]{0,63}" placeholder="formation-2027-01"></label><label>Name<input name="name" required maxlength="160" placeholder="Secure Development – January"></label><button class="action-button primary">Create group</button></form>
+      <details class="group-disclosure"><summary>{{ tr("ui.create_group_35be9c541d") }}</summary>
+        <form id="create-group" class="group-form"><label>{{ tr("ui.group_id_625caf5ed1") }}<input name="id" required maxlength="64" pattern="[a-z0-9][a-z0-9_\-]{0,63}" placeholder="formation-2027-01"></label><label>{{ tr("ui.name_dcd1d5223f") }}<input name="name" required maxlength="160" placeholder="{{ tr("ui.secure_development_january_d57e81a5c8") }}"></label><button class="action-button primary">{{ tr("ui.create_group_35be9c541d") }}</button></form>
       </details>
-      <details class="group-disclosure"><summary>Import JSON</summary><p class="panel-subtitle">Select a schema version 1 file or paste its contents. Preview is read-only.</p>
-        <div class="group-form"><label>JSON file<input id="group-file" type="file" accept=".json,application/json"></label><label>JSON content<textarea id="group-json" rows="7" spellcheck="false" placeholder='{"schema_version":1,"group":...,"participants":[...]}'></textarea></label><div class="detail-actions"><button id="preview-import" class="action-button">Preview import</button><button id="apply-import" class="action-button primary" disabled>Confirm import</button></div><pre id="import-result" class="detail-pre" hidden></pre></div>
+      <details class="group-disclosure"><summary>{{ tr("ui.import_json_12dd2e2eda") }}</summary><p class="panel-subtitle">{{ tr("ui.select_a_schema_version_1_file_or_past_96c1558333") }}</p>
+        <div class="group-form"><label>{{ tr("ui.json_file_125829d7b5") }}<input id="group-file" type="file" accept=".json,application/json"></label><label>{{ tr("ui.json_content_1b9098aae1") }}<textarea id="group-json" rows="7" spellcheck="false" placeholder='{"schema_version":1,"group":...,"participants":[...]}'></textarea></label><div class="detail-actions"><button id="preview-import" class="action-button">{{ tr("ui.preview_import_ab5c8e55ce") }}</button><button id="apply-import" class="action-button primary" disabled>{{ tr("ui.confirm_import_4ca48b4230") }}</button></div><pre id="import-result" class="detail-pre" hidden></pre></div>
       </details>
     </section>
-    <section id="group-placeholder" class="panel empty-state"><strong>Select a training group</strong><span>Participants and lab assignments will appear here.</span></section>
+    <section id="group-placeholder" class="panel empty-state"><strong>{{ tr("ui.select_a_training_group_15a1b40ea1") }}</strong><span>{{ tr("ui.participants_and_lab_assignments_will__aa6efdb720") }}</span></section>
     <section id="group-detail" class="panel group-detail" hidden aria-labelledby="selected-group">
-      <div class="group-detail-heading"><div class="eyebrow">SELECTED GROUP</div><h2 id="selected-group"></h2><p id="selected-group-id" class="panel-subtitle"></p></div>
+      <div class="group-detail-heading"><div class="eyebrow">{{ tr("ui.selected_group_4bd2456a05") }}</div><h2 id="selected-group"></h2><p id="selected-group-id" class="panel-subtitle"></p></div>
       <div class="group-metrics"><div><strong id="participant-total">0</strong><span>Participants</span></div><div><strong id="session-total">0</strong><span>Sessions</span></div></div>
-      <details class="group-disclosure"><summary>Group settings</summary><form id="rename-group" class="group-form group-inline"><label>Group name<input name="name" required maxlength="160"></label><button class="action-button">Rename group</button></form><button id="delete-group" class="action-button group-delete">Delete group</button><p id="delete-group-note" class="panel-subtitle" hidden>Destroy provisioned sessions before deleting this group.</p></details>
-      <details class="group-disclosure"><summary>Messagerie pédagogique</summary>
+      <details class="group-disclosure"><summary>{{ tr("ui.group_settings_ba4062f844") }}</summary><form id="rename-group" class="group-form group-inline"><label>{{ tr("ui.group_name_762ebb70ef") }}<input name="name" required maxlength="160"></label><button class="action-button">{{ tr("ui.rename_group_98d254a311") }}</button></form><button id="delete-group" class="action-button group-delete">{{ tr("ui.delete_group_3f7374ac08") }}</button><p id="delete-group-note" class="panel-subtitle" hidden>{{ tr("ui.destroy_provisioned_sessions_before_de_cffff2f74f") }}</p></details>
+      <details class="group-disclosure"><summary>{{ tr("ui.messagerie_pedagogique_7ef0d34839") }}</summary>
         <form id="chat-settings-form" class="group-form">
-          <label class="chat-setting"><input type="checkbox" name="enabled"> Activer la messagerie pédagogique</label>
-          <label class="chat-setting"><input type="checkbox" name="private"> Autoriser les échanges privés avec le formateur</label>
-          <label class="chat-setting"><input type="checkbox" name="group"> Autoriser les discussions de groupe</label>
-          <div class="detail-actions"><button class="action-button primary" id="chat-settings-save" type="submit" disabled>Enregistrer</button><a class="action-button" id="group-messages-link" href="/messages">Ouvrir les messages</a></div>
+          <label class="chat-setting"><input type="checkbox" name="enabled"> {{ tr("ui.activer_la_messagerie_pedagogique_423004a505") }}</label>
+          <label class="chat-setting"><input type="checkbox" name="private"> {{ tr("ui.autoriser_les_echanges_prives_avec_le__840af58020") }}</label>
+          <label class="chat-setting"><input type="checkbox" name="group"> {{ tr("ui.autoriser_les_discussions_de_groupe_9951755519") }}</label>
+          <div class="detail-actions"><button class="action-button primary" id="chat-settings-save" type="submit" disabled>{{ tr("ui.enregistrer_71dc74873e") }}</button><a class="action-button" id="group-messages-link" href="/messages">{{ tr("ui.ouvrir_les_messages_8ed09b6b2d") }}</a></div>
           <p id="chat-settings-status" class="panel-subtitle" role="status"></p>
         </form>
       </details>
-      <details class="group-disclosure"><summary>Assign or update selected participants</summary>
-        <p class="panel-subtitle">Choose participants and apply one configuration to their APPSEC assignments. Other labs and saved results are unchanged.</p>
-        <label class="group-search-label">Action<select id="bulk-action"><option value="assign">Assign APPSEC to unassigned participants</option><option value="update">Update editable APPSEC assignments</option></select></label>
-        <div class="detail-actions"><button type="button" class="action-button" id="bulk-all">Select all</button><button type="button" class="action-button" id="bulk-clear">Clear</button></div>
-        <div class="appsec-choices" id="bulk-targets"></div><p id="bulk-empty" class="panel-subtitle" hidden>No eligible participants.</p>
-        <button id="bulk-configure" class="action-button primary" type="button">Configure selected assignments</button>
+      <details class="group-disclosure"><summary>{{ tr("ui.assign_or_update_selected_participants_3ae02cf70f") }}</summary>
+        <p class="panel-subtitle">{{ tr("ui.choose_participants_and_apply_one_conf_d07491d742") }}</p>
+        <label class="group-search-label">Action<select id="bulk-action"><option value="assign">{{ tr("ui.assign_appsec_to_unassigned_participan_07ea16ed36") }}</option><option value="update">{{ tr("ui.update_editable_appsec_assignments_93784f8ec7") }}</option></select></label>
+        <div class="detail-actions"><button type="button" class="action-button" id="bulk-all">{{ tr("ui.select_all_1fc9a38765") }}</button><button type="button" class="action-button" id="bulk-clear">{{ tr("ui.clear_83b12c2216") }}</button></div>
+        <div class="appsec-choices" id="bulk-targets"></div><p id="bulk-empty" class="panel-subtitle" hidden>{{ tr("ui.no_eligible_participants_650b8017da") }}</p>
+        <button id="bulk-configure" class="action-button primary" type="button">{{ tr("ui.configure_selected_assignments_637625105b") }}</button>
       </details>
-      <details class="group-disclosure"><summary>Add participant</summary><form id="add-participant" class="group-form"><div class="group-grid"><label>Participant ID<input name="id" required maxlength="64" pattern="[a-z0-9][a-z0-9_\-]{0,63}" placeholder="student01"></label><label>Display name<input name="display_name" required maxlength="160"></label></div><fieldset><legend>Assign labs (optional)</legend><div id="participant-labs" class="group-options"></div></fieldset><button class="action-button primary">Add participant</button></form></details>
-      <div class="panel-heading group-participant-heading"><h2>Participants</h2><span id="participant-count" class="count-pill" aria-live="polite">0 participants</span></div>
-      <label class="group-search-label">Search participants<input id="participant-search" type="search" placeholder="Name, ID or assigned lab" autocomplete="off"></label>
-      <div id="group-participants" class="group-scroll participant-list-scroll" role="region" aria-label="Participants list" tabindex="0"></div>
+      <details class="group-disclosure"><summary>{{ tr("ui.add_participant_464c355cc3") }}</summary><form id="add-participant" class="group-form"><div class="group-grid"><label>{{ tr("ui.participant_id_f486cbf996") }}<input name="id" required maxlength="64" pattern="[a-z0-9][a-z0-9_\-]{0,63}" placeholder="student01"></label><label>{{ tr("ui.display_name_2b7f6a84de") }}<input name="display_name" required maxlength="160"></label></div><fieldset><legend>{{ tr("ui.assign_labs_optional_d67aa177da") }}</legend><div id="participant-labs" class="group-options"></div></fieldset><button class="action-button primary">{{ tr("ui.add_participant_464c355cc3") }}</button></form></details>
+      <div class="panel-heading group-participant-heading"><h2>Participants</h2><span id="participant-count" class="count-pill" aria-live="polite">{{ tr("ui.0_participants_674fe46e78") }}</span></div>
+      <label class="group-search-label">{{ tr("ui.search_participants_17952c223a") }}<input id="participant-search" type="search" placeholder="{{ tr("ui.name_id_or_assigned_lab_ba0a4225b9") }}" autocomplete="off"></label>
+      <div id="group-participants" class="group-scroll participant-list-scroll" role="region" aria-label="{{ tr("ui.participants_list_eecd0fa867") }}" tabindex="0"></div>
       <p id="participant-empty" class="group-empty muted-cell" hidden></p>
     </section>
   </div>
 </div>
 {% include 'assignment_dialog.html' %}
-<dialog id="history-dialog" class="panel appsec-dialog"><div class="detail-actions"><h2>Assignment history</h2><button id="history-close" class="action-button" type="button">Close</button></div><div id="assignment-history"></div></dialog>
-<script src="{{ url_for('static', path='/js/appsec_objectives.js') }}?v=05342" defer></script>
-<script src="{{ url_for('static', path='/js/assignment_dialog.js') }}?v=05342" defer></script>
-<script src="{{ url_for('static', path='/js/evaluation.js') }}?v=05362" defer></script>
-<script src="{{ url_for('static', path='/js/groups.js') }}?v=05355" defer></script>
+<dialog id="history-dialog" class="panel appsec-dialog"><div class="detail-actions"><h2>{{ tr("ui.assignment_history_1892bae2c2") }}</h2><button id="history-close" class="action-button" type="button">{{ tr("ui.close_7d9eb7acb1") }}</button></div><div id="assignment-history"></div></dialog>
+<script src="{{ url_for('static', path='/js/appsec_objectives.js') }}?v=05425" defer></script>
+<script src="{{ url_for('static', path='/js/assignment_dialog.js') }}?v=05425" defer></script>
+<script src="{{ url_for('static', path='/js/evaluation.js') }}?v=05425" defer></script>
+<script src="{{ url_for('static', path='/js/groups.js') }}?v=05425" defer></script>
 {% endblock %}

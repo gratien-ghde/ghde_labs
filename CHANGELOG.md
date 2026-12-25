@@ -1,5 +1,12 @@
 # Changelog
 
+## Sprint 05.4.2.5 — Internationalisation des interfaces (05.4.2.5.1 à 05.4.2.5.4)
+
+- Catalogue bilingue partagé par Jinja et JavaScript ; français par défaut et anglais sélectionnable depuis chaque interface.
+- Préférences navigateur séparées pour le Dashboard et chacune des sessions participant ; aucune migration de données.
+- Navigation, libellés des actions, formulaires, confirmations, statuts présentés et erreurs connues des transferts traduits ; les identifiants et les données métier restent inchangés.
+- Tests du catalogue, du choix de langue, du cloisonnement de préférence et de la compatibilité des actions. Aucun changement des images, de Compose ou des workspaces.
+
 ## Sprint 05.4.2.3.3 — Restauration atomique sur Docker OverlayFS
 
 - Cause confirmée sur Docker Desktop : échange atomique du dossier workspace hérité de l’image refusé avec EXDEV, alors qu’un dossier créé dans la couche inscriptible fonctionne.

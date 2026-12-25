@@ -27,7 +27,8 @@ const sandbox={scope,detailId:null,selected:new Set(['s2']),collectedList:null,$
   saveDownload:async(...a)=>downloads.push(a),loadScope:async(preserve)=>{assert(preserve);refreshes++;},
   openParticipant:async sid=>{sandbox.detailId=sid;await sandbox.loadCollectedArtifacts(1);}
 };
-vm.createContext(sandbox);vm.runInContext(src.slice(start,end),sandbox);
+vm.createContext(sandbox);vm.runInContext(src.split('\n').filter(line=>line.includes('const ghdeT=')||line.includes('const ghdeStatus=')||line.includes('const ghdeError=')).join('\n'),sandbox);
+vm.runInContext(src.slice(start,end),sandbox);
 const root=$('learning-artifact-list'),buttons=label=>root.all(n=>n.tagName==='button'&&n.textContent===label);
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 (async()=>{

@@ -21,6 +21,7 @@ const row={session_id:'s1',display_name:'Participant 1',supported:true,editable:
 const ctx={el,$,button,evaluationButton:button,chip:x=>el('span',x),progressPercent:x=>x==null?'—':x+' %',
   grades:{participants:[row]},openParticipant:s=>selected.push(s),editProgressWeights:(r,k)=>selected.push([r.session_id,k])};
 vm.createContext(ctx);
+vm.runInContext(src.split('\n').filter(line=>line.includes('const ghdeT=')||line.includes('const ghdeStatus=')||line.includes('const ghdeError=')).join('\n'),ctx);
 vm.runInContext(src.slice(start,end)+';this.renderGrades=renderGrades;this.renderGradeDetail=renderGradeDetail;',ctx);
 ctx.renderGrades();
 assert(!$('learning-grade-panel').hidden);

@@ -39,6 +39,11 @@ Les sprints sont réalisés progressivement, sans date de livraison imposée. Le
 - [x] 05.4.2.3.1 — Correctifs de prévisualisation et action commune d’export des données d’évaluation ; recette Docker Desktop à confirmer.
 - [x] 05.4.2.3.2 — Formats ZIP direct/historique et vérification du contrat de restauration workstation ; recette Docker Desktop à confirmer.
 - [x] 05.4.2.3.3 — Correction OverlayFS du workspace créé à l’exécution ; validation du nouveau build Docker Desktop à confirmer.
+- [ ] 05.4.2.4 — Maintenance/versionnement des images et persistance : différé, non inclus dans ce patch.
+- [x] 05.4.2.5.1 — Architecture i18n commune et catalogue FR/EN.
+- [x] 05.4.2.5.2 — Internationalisation du Dashboard.
+- [x] 05.4.2.5.3 — Internationalisation du portail participant.
+- [x] 05.4.2.5.4 — Sélecteur, mémorisation et tests automatisés ; recette navigateur et Windows à confirmer.
 - [ ] 05.4.3 — Parcours autonome, selon les politiques validées.
 - [ ] 05.4.4 — Revue finale des responsabilités, contrats et manuels avant Moodle.
 - [ ] Après validation pédagogique : contrat de restitution de la note pratique finale indépendant du LMS.

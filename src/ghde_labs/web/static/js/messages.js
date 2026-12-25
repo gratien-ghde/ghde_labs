@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  const ghdeT=(key, fallback, values=[])=>(typeof window !== 'undefined' ? window.GHDEI18n?.t(key, fallback, values) : undefined) ?? fallback.replace(/⟦(\d+)⟧/g, (_,i)=>String(values[Number(i)]));
   const {ChatPanel,request,parameters,badge}=window.GHDEChat;
   const $=id=>document.getElementById(id);
   const base='/api/v1/messages';
@@ -27,13 +28,13 @@
         select.replaceChildren();
         for(const g of data.groups){
           const option=document.createElement('option');
-          option.value=g.id;option.textContent=g.name+(g.unread?' ('+g.unread+' non lus)':'')+(!g.settings.enabled?' — désactivée':'');select.append(option);
+          option.value=g.id;option.textContent=g.name+(g.unread?' ('+g.unread+ghdeT("ui.non_lus_58735b2526"," non lus)"):'')+(!g.settings.enabled?ghdeT("ui.desactivee_6c2298077d"," — désactivée"):'');select.append(option);
         }
         select.dataset.signature=signature;
       }
       select.disabled=!gid;if(gid)select.value=gid;
       $('trainer-chat').hidden=!gid;
-      $('messages-feedback').textContent=gid?'':'Aucun groupe de formation.';
+      $('messages-feedback').textContent=gid?'':ghdeT("ui.aucun_groupe_de_formation_7973fa5877","Aucun groupe de formation.");
       pick(gid);
     }catch(error){$('messages-feedback').textContent=error.message;badge($('messages-unread'),0);}
     finally{summaryBusy=false;}

@@ -53,12 +53,12 @@ class DashboardTests(unittest.TestCase):
             response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
         self.assertIn("GHDE-LABS", response.text)
-        self.assertIn("Overview", response.text)
+        self.assertIn("Vue d’ensemble", response.text)
         self.assertIn("test-engine", response.text)
-        self.assertIn("observation ponctuelle", response.text)
-        self.assertIn("CONFIGURED", response.text)
-        self.assertIn("PERSISTED", response.text)
-        self.assertIn("LIVE", response.text)
+        self.assertIn("Observation ponctuelle", response.text)
+        self.assertIn("CONFIGURÉ", response.text)
+        self.assertIn("PERSISTÉ", response.text)
+        self.assertIn("EN DIRECT", response.text)
 
     def test_dashboard_shows_empty_database_counts(self):
         with patch.object(DockerRuntimeAdapter, "snapshot", return_value=unavailable_snapshot()):
@@ -107,7 +107,7 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("s03-demo01", response.text)
         self.assertIn("GHDE-OT-001", response.text)
-        self.assertIn("NOT_PROVISIONED", response.text)
+        self.assertIn("NON PROVISIONNÉE", response.text)
 
     def test_api_overview_serializes_persisted_sessions(self):
         self._import_demo_group()

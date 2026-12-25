@@ -1,0 +1,5246 @@
+{
+  "ui.configure_appsec_597f4f3f4d": {
+    "fr": "Configurer APPSEC",
+    "en": "Configure APPSEC"
+  },
+  "ui.choose_juice_shop_objectives_webgoat_a_26bcc92fe5": {
+    "fr": "Choisissez les objectifs Juice Shop. WebGoat et WebWolf restent disponibles pour la pratique sans collecte automatique de progression. Aucune note ni configuration Moodle n’est créée.",
+    "en": "Choose Juice Shop objectives. WebGoat and WebWolf remain available for practice without automatic progress collection. No grade or Moodle configuration is created."
+  },
+  "ui.execution_mode_c21e7c7c38": {
+    "fr": "Mode d’exécution",
+    "en": "Execution mode"
+  },
+  "ui.use_lab_defaults_07318a25ee": {
+    "fr": "Utiliser les valeurs du laboratoire",
+    "en": "Use lab defaults"
+  },
+  "ui.cancel_19766ed6cc": {
+    "fr": "Annuler",
+    "en": "Cancel"
+  },
+  "ui.save_selection_dd183ea631": {
+    "fr": "Enregistrer la sélection",
+    "en": "Save selection"
+  },
+  "ui.ghde_labs_overview_1d32051512": {
+    "fr": "Vue d’ensemble GHDE-Labs",
+    "en": "GHDE-Labs Overview"
+  },
+  "ui.private_control_plane_fff413d56a": {
+    "fr": "PLAN DE CONTRÔLE PRIVÉ",
+    "en": "PRIVATE CONTROL PLANE"
+  },
+  "ui.workspace_5493ff8e93": {
+    "fr": "ESPACE DE TRAVAIL",
+    "en": "WORKSPACE"
+  },
+  "ui.overview_d4b1ea5708": {
+    "fr": "Vue d’ensemble",
+    "en": "Overview"
+  },
+  "ui.lab_catalog_a62610e8b0": {
+    "fr": "Catalogue des laboratoires",
+    "en": "Lab catalog"
+  },
+  "ui.groups_participants_eb2a70de1f": {
+    "fr": "Groupes et participants",
+    "en": "Groups & participants"
+  },
+  "ui.participant_access_6ab7c606d3": {
+    "fr": "Accès participant",
+    "en": "Participant access"
+  },
+  "ui.learning_8b45bb20e0": {
+    "fr": "Suivi pédagogique",
+    "en": "Learning"
+  },
+  "ui.learning_sections_c1de97c728": {
+    "fr": "Sections de suivi pédagogique",
+    "en": "Learning sections"
+  },
+  "ui.eval_requests_527f140f38": {
+    "fr": "Demandes d’évaluation",
+    "en": "Eval requests"
+  },
+  "ui.activities_4d0076e6b4": {
+    "fr": "Activités",
+    "en": "Activities"
+  },
+  "ui.tracked_progress_0d02dcebd7": {
+    "fr": "Suivi de la progression",
+    "en": "Tracked progress"
+  },
+  "ui.evaluation_163e44b102": {
+    "fr": "Évaluation",
+    "en": "Evaluation"
+  },
+  "ui.artifacts_314ae71b8c": {
+    "fr": "Artefacts",
+    "en": "Artifacts"
+  },
+  "ui.local_instance_f53c3fcd3a": {
+    "fr": "INSTANCE LOCALE",
+    "en": "LOCAL INSTANCE"
+  },
+  "ui.127_0_0_1_only_local_mode_09f60cc52c": {
+    "fr": "127.0.0.1 uniquement · mode local",
+    "en": "127.0.0.1 only · local mode"
+  },
+  "ui.private_mode_116a594446": {
+    "fr": "MODE PRIVÉ",
+    "en": "PRIVATE MODE"
+  },
+  "ui.overview_ghde_labs_fac6043a03": {
+    "fr": "Vue d’ensemble · GHDE-Labs",
+    "en": "Overview · GHDE-Labs"
+  },
+  "ui.control_center_f0459ab09a": {
+    "fr": "CENTRE DE CONTRÔLE",
+    "en": "CONTROL CENTER"
+  },
+  "ui.configured_f84bc92041": {
+    "fr": "CONFIGURÉ",
+    "en": "CONFIGURED"
+  },
+  "ui.persisted_76304a766b": {
+    "fr": "PERSISTÉ",
+    "en": "PERSISTED"
+  },
+  "ui.live_35e0d0360a": {
+    "fr": "EN DIRECT",
+    "en": "LIVE"
+  },
+  "ui.observed_running_878f47308a": {
+    "fr": "observés en cours d’exécution",
+    "en": "observed running"
+  },
+  "ui.runtime_observation_unavailable_f68b175125": {
+    "fr": "Observation de l’environnement indisponible",
+    "en": "Runtime observation unavailable"
+  },
+  "ui.running_d80ffc8dc0": {
+    "fr": "EN COURS",
+    "en": "RUNNING"
+  },
+  "ui.error_d98ee0e5f9": {
+    "fr": "ERREUR",
+    "en": "ERROR"
+  },
+  "ui.connected_22965568d2": {
+    "fr": "Connecté",
+    "en": "Connected"
+  },
+  "ui.unavailable_ca18449697": {
+    "fr": "Indisponible",
+    "en": "Unavailable"
+  },
+  "ui.session_monitor_16ffcecfe8": {
+    "fr": "SUIVI DES SESSIONS",
+    "en": "SESSION MONITOR"
+  },
+  "ui.activity_persisted_live_84d8a8a2ec": {
+    "fr": "ACTIVITÉ · ENREGISTRÉE ET EN DIRECT",
+    "en": "ACTIVITY · PERSISTED + LIVE"
+  },
+  "ui.docker_live_686c1df708": {
+    "fr": "Docker en direct",
+    "en": "Docker live"
+  },
+  "ui.mismatch_9b7b602d13": {
+    "fr": "ÉCART",
+    "en": "MISMATCH"
+  },
+  "ui.groups_participants_ghde_labs_4353b9771f": {
+    "fr": "Groupes et participants · GHDE-Labs",
+    "en": "Groups & participants · GHDE-Labs"
+  },
+  "ui.workspace_administration_516868664f": {
+    "fr": "ESPACE DE TRAVAIL / ADMINISTRATION",
+    "en": "WORKSPACE / ADMINISTRATION"
+  },
+  "ui.manage_training_groups_participants_an_7d7bac36ba": {
+    "fr": "Gérer les groupes de formation, les participants et les affectations de laboratoires. Aucun conteneur n’est démarré ici.",
+    "en": "Manage training groups, participants and lab assignments. No containers are started here."
+  },
+  "ui.refresh_0e91610117": {
+    "fr": "Actualiser",
+    "en": "Refresh"
+  },
+  "ui.training_groups_400b8ddeb5": {
+    "fr": "Groupes de formation",
+    "en": "Training groups"
+  },
+  "ui.0_groups_7c79e72299": {
+    "fr": "0 groupe",
+    "en": "0 groups"
+  },
+  "ui.search_groups_6b6482a28b": {
+    "fr": "Rechercher un groupe",
+    "en": "Search groups"
+  },
+  "ui.name_or_group_id_4dafb47853": {
+    "fr": "Nom ou identifiant du groupe",
+    "en": "Name or group ID"
+  },
+  "ui.training_groups_list_3b5ba10cc6": {
+    "fr": "Liste des groupes de formation",
+    "en": "Training groups list"
+  },
+  "ui.create_group_35be9c541d": {
+    "fr": "Créer un groupe",
+    "en": "Create group"
+  },
+  "ui.group_id_625caf5ed1": {
+    "fr": "Identifiant du groupe",
+    "en": "Group ID"
+  },
+  "ui.name_dcd1d5223f": {
+    "fr": "Nom",
+    "en": "Name"
+  },
+  "ui.secure_development_january_d57e81a5c8": {
+    "fr": "Développement sécurisé – Janvier",
+    "en": "Secure Development – January"
+  },
+  "ui.select_a_schema_version_1_file_or_past_96c1558333": {
+    "fr": "Sélectionnez un fichier au format de schéma 1 ou collez son contenu. La prévisualisation est en lecture seule.",
+    "en": "Select a schema version 1 file or paste its contents. Preview is read-only."
+  },
+  "ui.json_file_125829d7b5": {
+    "fr": "Fichier JSON",
+    "en": "JSON file"
+  },
+  "ui.json_content_1b9098aae1": {
+    "fr": "Contenu JSON",
+    "en": "JSON content"
+  },
+  "ui.preview_import_ab5c8e55ce": {
+    "fr": "Prévisualiser l’import",
+    "en": "Preview import"
+  },
+  "ui.confirm_import_4ca48b4230": {
+    "fr": "Confirmer l’import",
+    "en": "Confirm import"
+  },
+  "ui.select_a_training_group_15a1b40ea1": {
+    "fr": "Sélectionner un groupe de formation",
+    "en": "Select a training group"
+  },
+  "ui.participants_and_lab_assignments_will__aa6efdb720": {
+    "fr": "Les participants et les affectations de laboratoires apparaîtront ici.",
+    "en": "Participants and lab assignments will appear here."
+  },
+  "ui.selected_group_4bd2456a05": {
+    "fr": "GROUPE SÉLECTIONNÉ",
+    "en": "SELECTED GROUP"
+  },
+  "ui.group_settings_ba4062f844": {
+    "fr": "Paramètres du groupe",
+    "en": "Group settings"
+  },
+  "ui.group_name_762ebb70ef": {
+    "fr": "Nom du groupe",
+    "en": "Group name"
+  },
+  "ui.rename_group_98d254a311": {
+    "fr": "Renommer le groupe",
+    "en": "Rename group"
+  },
+  "ui.delete_group_3f7374ac08": {
+    "fr": "Supprimer le groupe",
+    "en": "Delete group"
+  },
+  "ui.destroy_provisioned_sessions_before_de_cffff2f74f": {
+    "fr": "Détruisez les sessions provisionnées avant de supprimer ce groupe.",
+    "en": "Destroy provisioned sessions before deleting this group."
+  },
+  "ui.assign_or_update_selected_participants_3ae02cf70f": {
+    "fr": "Affecter ou actualiser les participants sélectionnés",
+    "en": "Assign or update selected participants"
+  },
+  "ui.choose_participants_and_apply_one_conf_d07491d742": {
+    "fr": "Choisissez les participants et appliquez une configuration commune à leurs affectations APPSEC. Les autres laboratoires et les résultats enregistrés restent inchangés.",
+    "en": "Choose participants and apply one configuration to their APPSEC assignments. Other labs and saved results are unchanged."
+  },
+  "ui.assign_appsec_to_unassigned_participan_07ea16ed36": {
+    "fr": "Affecter APPSEC aux participants non affectés",
+    "en": "Assign APPSEC to unassigned participants"
+  },
+  "ui.update_editable_appsec_assignments_93784f8ec7": {
+    "fr": "Actualiser les affectations APPSEC modifiables",
+    "en": "Update editable APPSEC assignments"
+  },
+  "ui.select_all_1fc9a38765": {
+    "fr": "Tout sélectionner",
+    "en": "Select all"
+  },
+  "ui.clear_83b12c2216": {
+    "fr": "Effacer",
+    "en": "Clear"
+  },
+  "ui.no_eligible_participants_650b8017da": {
+    "fr": "Aucun participant éligible.",
+    "en": "No eligible participants."
+  },
+  "ui.configure_selected_assignments_637625105b": {
+    "fr": "Configurer les affectations sélectionnées",
+    "en": "Configure selected assignments"
+  },
+  "ui.add_participant_464c355cc3": {
+    "fr": "Ajouter un participant",
+    "en": "Add participant"
+  },
+  "ui.participant_id_f486cbf996": {
+    "fr": "Identifiant du participant",
+    "en": "Participant ID"
+  },
+  "ui.display_name_2b7f6a84de": {
+    "fr": "Nom affiché",
+    "en": "Display name"
+  },
+  "ui.assign_labs_optional_d67aa177da": {
+    "fr": "Affecter des laboratoires (facultatif)",
+    "en": "Assign labs (optional)"
+  },
+  "ui.search_participants_17952c223a": {
+    "fr": "Rechercher un participant",
+    "en": "Search participants"
+  },
+  "ui.name_id_or_assigned_lab_ba0a4225b9": {
+    "fr": "Nom, identifiant ou laboratoire affecté",
+    "en": "Name, ID or assigned lab"
+  },
+  "ui.participants_list_eecd0fa867": {
+    "fr": "Liste des participants",
+    "en": "Participants list"
+  },
+  "ui.assignment_history_1892bae2c2": {
+    "fr": "Historique des affectations",
+    "en": "Assignment history"
+  },
+  "ui.close_7d9eb7acb1": {
+    "fr": "Fermer",
+    "en": "Close"
+  },
+  "ui.lab_details_ghde_labs_3d52e83b5a": {
+    "fr": "Détails du laboratoire · GHDE-Labs",
+    "en": "Lab details · GHDE-Labs"
+  },
+  "ui.workspace_catalog_cb32336ebd": {
+    "fr": "ESPACE DE TRAVAIL / CATALOGUE",
+    "en": "WORKSPACE / CATALOG"
+  },
+  "ui.lab_catalog_f2d7cab524": {
+    "fr": "← Catalogue des laboratoires",
+    "en": "← Lab catalog"
+  },
+  "ui.unknown_23759997b3": {
+    "fr": "INCONNU",
+    "en": "UNKNOWN"
+  },
+  "ui.lab_details_4a047a5f40": {
+    "fr": "Détails du laboratoire",
+    "en": "Lab details"
+  },
+  "ui.manifest_3c99f1f336": {
+    "fr": "Manifeste",
+    "en": "Manifest"
+  },
+  "ui.operations_358cc201f8": {
+    "fr": "Opérations",
+    "en": "Operations"
+  },
+  "ui.configured_ne_prouve_pas_la_disponibil_f0598f8c5b": {
+    "fr": "CONFIGURÉ · ne prouve pas la disponibilité pédagogique.",
+    "en": "CONFIGURED · does not prove training availability."
+  },
+  "ui.configured_lecture_seule_e4f090319c": {
+    "fr": "CONFIGURÉ · lecture seule",
+    "en": "CONFIGURED · read-only"
+  },
+  "ui.pull_missing_images_7991c67245": {
+    "fr": "Télécharger les images manquantes",
+    "en": "Pull missing images"
+  },
+  "ui.prepare_lab_391a4b9dbb": {
+    "fr": "Préparer le laboratoire",
+    "en": "Prepare lab"
+  },
+  "ui.build_images_a0ccb466a9": {
+    "fr": "Construire les images",
+    "en": "Build images"
+  },
+  "ui.live_observation_ponctuelle_un_build_p_de022496c5": {
+    "fr": "EN DIRECT · observation ponctuelle. Une construction peut déplacer un tag de développement ; les conteneurs existants ne sont pas recréés.",
+    "en": "LIVE · point-in-time observation. A build can move a development tag; existing containers are not recreated."
+  },
+  "ui.image_readiness_unknown_d0bf11f8e5": {
+    "fr": "Disponibilité des images : INCONNUE",
+    "en": "Image readiness: UNKNOWN"
+  },
+  "ui.evaluation_rules_091684a875": {
+    "fr": "Règles d’évaluation",
+    "en": "Evaluation rules"
+  },
+  "ui.configure_evaluation_ea69051b3f": {
+    "fr": "Configurer l’évaluation",
+    "en": "Configure evaluation"
+  },
+  "ui.loading_evaluation_9b4fbf68c0": {
+    "fr": "Chargement de l’évaluation…",
+    "en": "Loading evaluation…"
+  },
+  "ui.operation_history_93bf535e83": {
+    "fr": "Historique des opérations",
+    "en": "Operation history"
+  },
+  "ui.operation_log_2c9796514a": {
+    "fr": "Journal de l’opération",
+    "en": "Operation log"
+  },
+  "ui.lab_catalog_ghde_labs_92761b718e": {
+    "fr": "Catalogue des laboratoires · GHDE-Labs",
+    "en": "Lab catalog · GHDE-Labs"
+  },
+  "ui.lab_s_a6e19bd67b": {
+    "fr": "laboratoire(s)",
+    "en": "lab(s)"
+  },
+  "ui.ready_5fa7aac537": {
+    "fr": "Prêt",
+    "en": "Ready"
+  },
+  "ui.development_21b6a79832": {
+    "fr": "En développement",
+    "en": "Development"
+  },
+  "ui.planned_fb6f7c93e6": {
+    "fr": "Planifié",
+    "en": "Planned"
+  },
+  "ui.available_adfe61c2ce": {
+    "fr": "DISPONIBLE",
+    "en": "AVAILABLE"
+  },
+  "ui.missing_8af1d328d7": {
+    "fr": "MANQUANT",
+    "en": "MISSING"
+  },
+  "ui.view_details_774a3a5960": {
+    "fr": "Voir les détails →",
+    "en": "View details →"
+  },
+  "ui.learning_ghde_labs_1662d9f7eb": {
+    "fr": "Suivi pédagogique · GHDE-Labs",
+    "en": "Learning · GHDE-Labs"
+  },
+  "ui.evaluation_requests_2c16734677": {
+    "fr": "Demandes d’évaluation",
+    "en": "Evaluation requests"
+  },
+  "ui.requests_for_manual_evaluation_or_re_e_1b84778a42": {
+    "fr": "Demandes d’évaluation manuelle ou de réévaluation pour tous les groupes.",
+    "en": "Requests for manual evaluation or re-evaluation across all groups."
+  },
+  "ui.training_scope_c6daec3be6": {
+    "fr": "Périmètre de formation",
+    "en": "Training scope"
+  },
+  "ui.training_group_6715f0e37e": {
+    "fr": "Groupe de formation",
+    "en": "Training group"
+  },
+  "ui.participant_detail_0b12fc9dfd": {
+    "fr": "Détail du participant",
+    "en": "Participant detail"
+  },
+  "ui.all_participants_e674ea1486": {
+    "fr": "Tous les participants",
+    "en": "All participants"
+  },
+  "ui.collection_profile_77c09f0de9": {
+    "fr": "Profil de collecte",
+    "en": "Collection profile"
+  },
+  "ui.action_targets_1ab69a8408": {
+    "fr": "Cibles des actions",
+    "en": "Action targets"
+  },
+  "ui.0_selected_08ff49a1bd": {
+    "fr": "0 sélectionné",
+    "en": "0 selected"
+  },
+  "ui.checked_participants_are_used_for_grou_31739656d7": {
+    "fr": "Les participants cochés sont utilisés pour les actions de groupe, les collectes et les exports. Le sélecteur de détail ne modifie pas cette sélection.",
+    "en": "Checked participants are used for group actions, collections and exports. The participant detail selector does not change this selection."
+  },
+  "ui.select_current_participant_21f84134b4": {
+    "fr": "Sélectionner le participant courant",
+    "en": "Select current participant"
+  },
+  "ui.select_2a78025de6": {
+    "fr": "Sélectionner",
+    "en": "Select"
+  },
+  "ui.state_a3b50c4767": {
+    "fr": "État",
+    "en": "State"
+  },
+  "ui.select_a_group_and_lab_a0635bf450": {
+    "fr": "Sélectionnez un groupe et un laboratoire.",
+    "en": "Select a group and lab."
+  },
+  "ui.refresh_requests_2ce6d3e734": {
+    "fr": "Actualiser les demandes",
+    "en": "Refresh requests"
+  },
+  "ui.all_groups_participant_requests_for_ma_054a3aea45": {
+    "fr": "Tous les groupes · demandes d’évaluation manuelle ou de réévaluation des participants. Clôturez une demande après publication d’un nouveau résultat pour ses critères.",
+    "en": "All groups · participant requests for manual evaluation or re-evaluation. Close a request after publishing a new result for its criteria."
+  },
+  "ui.request_status_a4a0d96f3d": {
+    "fr": "État de la demande",
+    "en": "Request status"
+  },
+  "ui.open_ed077f3d81": {
+    "fr": "Ouvertes",
+    "en": "Open"
+  },
+  "ui.closed_c21ead0614": {
+    "fr": "Clôturées",
+    "en": "Closed"
+  },
+  "ui.all_a52ace420f": {
+    "fr": "Toutes",
+    "en": "All"
+  },
+  "ui.closed_requests_latest_444b00e0ea": {
+    "fr": "Demandes clôturées (récentes)",
+    "en": "Closed requests (latest)"
+  },
+  "ui.practical_activities_4ffac5bbcb": {
+    "fr": "Activités pratiques",
+    "en": "Practical activities"
+  },
+  "ui.refresh_activities_dfdb2ca82b": {
+    "fr": "Actualiser les activités",
+    "en": "Refresh activities"
+  },
+  "ui.choose_a_participant_in_the_shared_con_1af5ccf871": {
+    "fr": "Choisissez un participant dans le contexte partagé. Modifiez les descriptions et les livrables attendus. Les activités liées et activées définissent le périmètre des collectes de fichiers ; collecte et notation restent indépendantes.",
+    "en": "Choose a participant in the shared context. Edit descriptions and expected deliverables. Linked, enabled activities define the collection scope for file-based evaluations; collecting and scoring remain separate actions."
+  },
+  "ui.activity_revision_history_b876f9d603": {
+    "fr": "Historique des révisions d’activité",
+    "en": "Activity revision history"
+  },
+  "ui.composite_tracked_progress_a0adbbf173": {
+    "fr": "Progression composite",
+    "en": "Composite tracked progress"
+  },
+  "ui.weighted_tracking_indicators_not_a_gra_c5dabe49fd": {
+    "fr": "Indicateurs de suivi pondérés, sans note ni mesure du travail réalisé. Juice Shop compte les défis disponibles résolus ; l’évaluation manuelle compte les critères évalués par le formateur, même à zéro point.",
+    "en": "Weighted tracking indicators, not a grade or a measure of work done. Juice Shop counts resolved available challenges; manual evaluation counts criteria assessed by the trainer, even with zero points."
+  },
+  "ui.tracking_by_evaluation_f986e293e1": {
+    "fr": "Suivi par évaluation",
+    "en": "Tracking by evaluation"
+  },
+  "ui.weights_147ec15498": {
+    "fr": "Pondérations",
+    "en": "Weights"
+  },
+  "ui.provider_observations_juice_shop_4a6fa8fa0e": {
+    "fr": "Observations de l’évaluateur — Juice Shop",
+    "en": "Provider observations — Juice Shop"
+  },
+  "ui.juice_shop_requires_a_running_session__94bfedee5b": {
+    "fr": "Juice Shop nécessite une session démarrée. Les sessions archivées sont exclues des totaux du groupe.",
+    "en": "Juice Shop requires a running session. Archived sessions are excluded from group totals."
+  },
+  "ui.open_evaluation_and_collection_a0f6f0ef6e": {
+    "fr": "Ouvrir l’évaluation et la collecte",
+    "en": "Open evaluation and collection"
+  },
+  "ui.juice_shop_challenges_def3474a15": {
+    "fr": "Défis Juice Shop",
+    "en": "Juice Shop challenges"
+  },
+  "ui.challenge_progress_34261fbe71": {
+    "fr": "Progression des défis",
+    "en": "Challenge progress"
+  },
+  "ui.download_progress_json_306b0fa24b": {
+    "fr": "Télécharger le JSON de progression",
+    "en": "Download progress JSON"
+  },
+  "ui.open_artifact_collection_23180c6f57": {
+    "fr": "Ouvrir la collecte d’artefacts",
+    "en": "Open artifact collection"
+  },
+  "ui.stored_runtime_observations_not_live_r_a9a56a6ff8": {
+    "fr": "Observations enregistrées, et non résultats en direct ni notes. Vérifiez les cibles et utilisez le profil de collecte pour actualiser. Les objectifs manquants, inconnus ou désactivés ne sont pas comptés comme des échecs.",
+    "en": "Stored runtime observations, not live results or grades. Check action targets and use the collection profile to refresh. Missing, unknown or disabled objectives are not counted as failures."
+  },
+  "ui.solved_available_6d54dd5d53": {
+    "fr": "Résolus / disponibles",
+    "en": "Solved / available"
+  },
+  "ui.observed_at_2f4add0f44": {
+    "fr": "Date d’observation",
+    "en": "Observed at"
+  },
+  "ui.details_45989de49f": {
+    "fr": "Détails",
+    "en": "Details"
+  },
+  "ui.no_progression_information_is_availabl_c491e3f4dc": {
+    "fr": "Aucune information de progression disponible pour cette affectation.",
+    "en": "No progression information is available for this lab assignment."
+  },
+  "ui.composite_grade_lab_grade_3bdd0aad4a": {
+    "fr": "Note composite — note du laboratoire",
+    "en": "Composite grade — lab grade"
+  },
+  "ui.weighted_published_results_separate_fr_3279bc141a": {
+    "fr": "Résultats publiés pondérés, distincts de l’avancement. Provisoires jusqu’à la publication des notes finales de tous les évaluateurs requis.",
+    "en": "Weighted published results, separate from completion. Provisional until all required evaluators publish final scores."
+  },
+  "ui.lab_grade_172ee96c9c": {
+    "fr": "Note du laboratoire",
+    "en": "Lab grade"
+  },
+  "ui.grade_weights_032d9276a4": {
+    "fr": "Pondération des notes",
+    "en": "Grade weights"
+  },
+  "ui.evaluate_selected_b3e51e6f06": {
+    "fr": "Évaluer la sélection",
+    "en": "Evaluate selected"
+  },
+  "ui.evaluator_f2a57bad3d": {
+    "fr": "Évaluateur",
+    "en": "Evaluator"
+  },
+  "ui.evaluate_collects_fresh_evidence_and_c_be2dd6bf53": {
+    "fr": "Évaluer collecte de nouvelles données et crée un pourcentage provisoire. Validez puis publiez chaque résultat au participant. La progression en direct n’est pas une note.",
+    "en": "Evaluate collects fresh evidence and creates a draft percentage. Validate, then publish each result to the participant. Live progress is not a grade."
+  },
+  "ui.latest_evaluation_8dec8b35db": {
+    "fr": "Dernière évaluation",
+    "en": "Latest evaluation"
+  },
+  "ui.published_result_e3affee589": {
+    "fr": "Résultat publié",
+    "en": "Published result"
+  },
+  "ui.collect_assigned_objectives_e2f8c327b9": {
+    "fr": "Collecter les objectifs attribués",
+    "en": "Collect assigned objectives"
+  },
+  "ui.no_evaluation_is_available_for_this_la_8b4cc5812f": {
+    "fr": "Aucune évaluation disponible pour cette affectation.",
+    "en": "No evaluation is available for this lab assignment."
+  },
+  "ui.artifact_sections_5a41764ff9": {
+    "fr": "Sections des artefacts",
+    "en": "Artifact sections"
+  },
+  "ui.workspace_87bb59ba2f": {
+    "fr": "Espace de travail",
+    "en": "Workspace"
+  },
+  "ui.collected_artifacts_9dc443ee79": {
+    "fr": "Artefacts collectés",
+    "en": "Collected artifacts"
+  },
+  "ui.documents_corrections_86a9dc5418": {
+    "fr": "Documents et corrigés",
+    "en": "Documents & corrections"
+  },
+  "ui.workspace_captures_5eec55d0fb": {
+    "fr": "Captures des espaces de travail",
+    "en": "Workspace captures"
+  },
+  "ui.collect_the_standard_workspace_and_lab_7a6c80889a": {
+    "fr": "Collecter l’espace de travail standard et les ressources du laboratoire des participants cochés. Sélectionnez un participant ci-dessus pour consulter la dernière capture.",
+    "en": "Collect the standard workspace and lab resources for checked participants. Select a participant above to inspect the latest stored capture."
+  },
+  "ui.collect_workspace_9c951400aa": {
+    "fr": "Collecter l’espace de travail",
+    "en": "Collect workspace"
+  },
+  "ui.download_workspace_zip_fd060500f1": {
+    "fr": "Télécharger le ZIP de l’espace de travail",
+    "en": "Download workspace ZIP"
+  },
+  "ui.collection_profile_artifacts_2da52dcac4": {
+    "fr": "Artefacts du profil de collecte",
+    "en": "Collection profile artifacts"
+  },
+  "ui.run_the_selected_collection_profile_fo_ffbfe7bf83": {
+    "fr": "Exécuter le profil de collecte sélectionné pour les participants cochés. Les artefacts historiques et les traces de collecte restent distincts du dernier ZIP de l’espace de travail.",
+    "en": "Run the selected collection profile for checked participants. Historical artifacts and collection records remain separate from the latest workspace ZIP."
+  },
+  "ui.run_collection_054d161101": {
+    "fr": "Exécuter la collecte",
+    "en": "Run collection"
+  },
+  "ui.download_artifacts_of_checked_particip_48666d4ef9": {
+    "fr": "Télécharger les artefacts des participants cochés",
+    "en": "Download artifacts of checked participants"
+  },
+  "ui.show_all_participants_b389169571": {
+    "fr": "Afficher tous les participants",
+    "en": "Show all participants"
+  },
+  "ui.refresh_list_3cf8d66227": {
+    "fr": "Actualiser la liste",
+    "en": "Refresh list"
+  },
+  "ui.stored_artifacts_ec67995fce": {
+    "fr": "Artefacts enregistrés",
+    "en": "Stored artifacts"
+  },
+  "ui.previous_a57b08a480": {
+    "fr": "Précédent",
+    "en": "Previous"
+  },
+  "ui.next_1ff57a29d7": {
+    "fr": "Suivant",
+    "en": "Next"
+  },
+  "ui.reference_corrections_27bbffdc24": {
+    "fr": "Corrigés de référence",
+    "en": "Reference corrections"
+  },
+  "ui.reference_files_remain_private_until_y_f01be28c46": {
+    "fr": "Les fichiers de référence restent privés jusqu’à la publication des fichiers sélectionnés aux participants sélectionnés.",
+    "en": "Reference files remain private until you publish selected files to the selected participants."
+  },
+  "ui.release_selected_corrections_a7d9851352": {
+    "fr": "Publier les corrigés sélectionnés",
+    "en": "Release selected corrections"
+  },
+  "ui.send_documents_2406649111": {
+    "fr": "Envoyer des documents",
+    "en": "Send documents"
+  },
+  "ui.send_feedback_or_files_to_the_checked__34bf29d289": {
+    "fr": "Envoyer des retours ou des fichiers aux participants cochés. Les sessions doivent être démarrées.",
+    "en": "Send feedback or files to the checked participants. Sessions must be running."
+  },
+  "ui.select_documents_326c872d6a": {
+    "fr": "Sélectionner des documents",
+    "en": "Select documents"
+  },
+  "ui.drop_files_here_or_choose_files_01b9f8c8d5": {
+    "fr": "Déposez les fichiers ici ou choisissez-les.",
+    "en": "Drop files here or choose files."
+  },
+  "ui.files_are_placed_directly_in_exchange__5b87171ebe": {
+    "fr": "Les fichiers sont placés directement dans exchange. Les noms existants ne sont pas écrasés ; renommez un fichier avant de le renvoyer.",
+    "en": "Files are placed directly in exchange. Existing names are not overwritten; rename a file before resending."
+  },
+  "ui.20_files_50_mib_per_file_100_mib_per_s_57f2e369e1": {
+    "fr": "20 fichiers · 50 Mio par fichier · 100 Mio par envoi",
+    "en": "20 files · 50 MiB per file · 100 MiB per send"
+  },
+  "ui.send_selected_documents_fa33c9aa6d": {
+    "fr": "Envoyer les documents sélectionnés",
+    "en": "Send selected documents"
+  },
+  "ui.recent_operations_da6d32a00f": {
+    "fr": "Opérations récentes",
+    "en": "Recent operations"
+  },
+  "ui.refresh_operations_6c761980b0": {
+    "fr": "Actualiser les opérations",
+    "en": "Refresh operations"
+  },
+  "ui.learning_archive_a8d93932ce": {
+    "fr": "Archive pédagogique",
+    "en": "Learning archive"
+  },
+  "ui.create_a_private_offline_training_doss_b8c581fda0": {
+    "fr": "Créer un dossier de formation privé hors ligne pour les participants cochés dans les cibles des actions.",
+    "en": "Create a private offline training dossier for the participants checked in Action targets."
+  },
+  "ui.archive_content_823eddb97f": {
+    "fr": "Contenu de l’archive",
+    "en": "Archive content"
+  },
+  "ui.participant_workspace_445c33c6ab": {
+    "fr": "Espace de travail du participant",
+    "en": "Participant workspace"
+  },
+  "ui.latest_stored_workspace_capture_collec_043770aacf": {
+    "fr": "Dernière capture enregistrée de l’espace de travail ; collectez-la au besoin.",
+    "en": "Latest stored workspace capture; collect first if needed."
+  },
+  "ui.lab_resources_04bdaa8205": {
+    "fr": "Ressources du laboratoire",
+    "en": "Lab resources"
+  },
+  "ui.resources_captured_with_the_workspace__7683c4ded9": {
+    "fr": "Ressources collectées avec l’espace de travail, partagées lorsqu’elles sont identiques.",
+    "en": "Resources captured with the workspace, shared when identical."
+  },
+  "ui.current_private_lab_reference_document_9bde5e0b71": {
+    "fr": "Documents de référence privés du laboratoire ; aucune publication aux participants.",
+    "en": "Current private lab reference documents; no publication to participants."
+  },
+  "ui.complete_evaluation_history_537e9bd126": {
+    "fr": "Historique complet des évaluations",
+    "en": "Complete evaluation history"
+  },
+  "ui.all_evaluators_versions_scores_criteri_22ff39d3f4": {
+    "fr": "Tous les évaluateurs, versions, notes, critères et retours. HTML, CSV et JSON hors ligne.",
+    "en": "All evaluators, versions, scores, criteria and feedback. Offline HTML, CSV and JSON."
+  },
+  "ui.effective_instructions_expected_delive_217c928c18": {
+    "fr": "Consignes effectives, livrables attendus et révisions des descriptions (HTML / JSON).",
+    "en": "Effective instructions, expected deliverables and description revisions (HTML / JSON)."
+  },
+  "ui.historical_collection_files_including__96446f9aaf": {
+    "fr": "Fichiers des collectes historiques (dont les captures précédentes) et preuves d’évaluation.",
+    "en": "Historical collection files (including previous workspace/resource captures) and evaluation evidence."
+  },
+  "ui.pedagogical_archive_zip_6e90ed517a": {
+    "fr": "Archive pédagogique (.zip)",
+    "en": "Pedagogical archive (.zip)"
+  },
+  "ui.5_content_categories_selected_c48b6d2b39": {
+    "fr": "5 catégories de contenu sélectionnées",
+    "en": "5 content categories selected"
+  },
+  "ui.extract_the_archive_and_open_index_htm_8c5329d712": {
+    "fr": "Extraire l’archive puis ouvrir index.html. Aucun serveur requis.",
+    "en": "Extract the archive and open index.html. No server required."
+  },
+  "ui.export_selected_participants_9e98b95cec": {
+    "fr": "Exporter les participants sélectionnés",
+    "en": "Export selected participants"
+  },
+  "ui.export_evaluation_history_json_fe76d450e8": {
+    "fr": "Exporter l’historique des évaluations (JSON)",
+    "en": "Export evaluation history (JSON)"
+  },
+  "ui.technical_backup_restore_035e6d3686": {
+    "fr": "Sauvegarde / restauration technique",
+    "en": "Technical backup / restore"
+  },
+  "ui.the_readable_dossier_is_not_a_restorab_14b010ed20": {
+    "fr": "Le dossier lisible n’est pas une sauvegarde restaurable. Exportez une sauvegarde complète distincte des données pédagogiques (ZIP V1/V2/V3) pour restaurer les enregistrements dans les mêmes identités de session existantes. Importez uniquement des sauvegardes de confiance. L’historique des demandes de révision figure dans le dossier lisible des évaluations, pas dans ce ZIP de restauration V3 ; utilisez la sauvegarde complète du serveur arrêté pour conserver les demandes ouvertes et clôturées.",
+    "en": "The readable dossier is not a restorable backup. Export a separate complete learning record backup (ZIP V1/V2/V3) to restore records into the same existing session identities. Import trusted backups only. Review request history is included in the readable evaluation dossier, not in this V3 restoration ZIP; use the full stopped-server runtime backup to preserve open and closed requests."
+  },
+  "ui.export_restoration_zip_763c8f51a7": {
+    "fr": "Exporter le ZIP de restauration",
+    "en": "Export restoration ZIP"
+  },
+  "ui.backup_zip_1aba134f87": {
+    "fr": "ZIP de sauvegarde",
+    "en": "Backup ZIP"
+  },
+  "ui.import_backup_a4c8f47c4d": {
+    "fr": "Importer la sauvegarde",
+    "en": "Import backup"
+  },
+  "ui.participant_history_3869097976": {
+    "fr": "Historique du participant",
+    "en": "Participant history"
+  },
+  "ui.select_a_participant_to_see_artifacts__6446488e57": {
+    "fr": "Sélectionnez un participant pour voir les artefacts, l’historique des collectes, les envois de documents et les corrigés publiés.",
+    "en": "Select a participant to see artifacts, collection history, document deliveries and released corrections."
+  },
+  "ui.participant_access_ghde_labs_a5819a52f5": {
+    "fr": "Accès participant · GHDE-Labs",
+    "en": "Participant access · GHDE-Labs"
+  },
+  "ui.workspace_access_cadf3e0a75": {
+    "fr": "ESPACE DE TRAVAIL / ACCÈS",
+    "en": "WORKSPACE / ACCESS"
+  },
+  "ui.issue_individual_one_use_invitations_t_4e137e0a4b": {
+    "fr": "Générer des invitations individuelles à usage unique pour le portail participant séparé.",
+    "en": "Issue individual, one-use invitations to the separate participant portal."
+  },
+  "ui.deployment_profile_9636181d22": {
+    "fr": "Profil de déploiement",
+    "en": "Deployment profile"
+  },
+  "ui.loading_deployment_profile_2537935edb": {
+    "fr": "Chargement du profil de déploiement…",
+    "en": "Loading deployment profile…"
+  },
+  "ui.session_browser_47d7460bab": {
+    "fr": "Explorateur de sessions",
+    "en": "Session browser"
+  },
+  "ui.search_49c266baaa": {
+    "fr": "Rechercher",
+    "en": "Search"
+  },
+  "ui.participant_lab_or_session_e0bf446849": {
+    "fr": "Participant, laboratoire ou session",
+    "en": "Participant, lab or session"
+  },
+  "ui.individual_invitation_be70bb5e39": {
+    "fr": "Invitation individuelle",
+    "en": "Individual invitation"
+  },
+  "ui.select_a_session_5d9351d13a": {
+    "fr": "Sélectionnez une session.",
+    "en": "Select a session."
+  },
+  "ui.access_duration_hours_1720_be9b2c07eb": {
+    "fr": "Durée d’accès (heures, 1–720)",
+    "en": "Access duration (hours, 1–720)"
+  },
+  "ui.the_one_use_invitation_expires_after_a_5741340fa6": {
+    "fr": "L’invitation à usage unique expire au bout de 24 heures au maximum. Un renouvellement révoque la session de navigateur précédente.",
+    "en": "The one-use invitation expires after at most 24 hours. Renewing revokes the previous browser session."
+  },
+  "ui.generate_invitation_d66ac0e85d": {
+    "fr": "Générer une invitation",
+    "en": "Generate invitation"
+  },
+  "ui.revoke_87e6d00bbf": {
+    "fr": "Révoquer",
+    "en": "Revoke"
+  },
+  "ui.copy_this_invitation_now_its_secret_ca_9ab4c8e37d": {
+    "fr": "Copiez cette invitation maintenant ; son secret ne pourra pas être récupéré.",
+    "en": "Copy this invitation now; its secret cannot be retrieved again."
+  },
+  "ui.invitation_url_8be2455323": {
+    "fr": "URL d’invitation",
+    "en": "Invitation URL"
+  },
+  "ui.copy_invitation_74554e40cd": {
+    "fr": "Copier l’invitation",
+    "en": "Copy invitation"
+  },
+  "ui.hide_invitation_148f70afa5": {
+    "fr": "Masquer l’invitation",
+    "en": "Hide invitation"
+  },
+  "ui.exporter_mon_workspace_337e910a8f": {
+    "fr": "Exporter mon espace de travail",
+    "en": "Export my workspace"
+  },
+  "ui.telecharger_le_workspace_zip_c37d3439d9": {
+    "fr": "Télécharger l’espace de travail (.zip)",
+    "en": "Download workspace (.zip)"
+  },
+  "ui.restaurer_mon_workspace_9ef904ddae": {
+    "fr": "Restaurer mon espace de travail",
+    "en": "Restore my workspace"
+  },
+  "ui.selectionnez_un_zip_contenant_directem_9606cac7e6": {
+    "fr": "Sélectionnez un ZIP contenant directement les fichiers et dossiers de l’espace de travail (ancien format workspace/ également accepté). Fermez l’éditeur et les terminaux avant la restauration. Exportez votre espace de travail actuel pour conserver une sauvegarde.",
+    "en": "Select a ZIP containing the workspace files and folders directly (legacy workspace/ format also accepted). Close the editor and terminals before restoring. Export your current workspace to keep a backup."
+  },
+  "ui.je_confirme_le_remplacement_complet_de_21ebd68b48": {
+    "fr": "Je confirme le remplacement complet de mon espace de travail, y compris la suppression des fichiers absents du ZIP.",
+    "en": "I confirm complete replacement of my workspace, including deletion of files absent from the ZIP."
+  },
+  "ui.restaurer_le_workspace_6712c370e5": {
+    "fr": "Restaurer l’espace de travail",
+    "en": "Restore workspace"
+  },
+  "ui.chat_460b3a7da0": {
+    "fr": "Messagerie",
+    "en": "Chat"
+  },
+  "ui.workspace_runtime_2cd191da1d": {
+    "fr": "ESPACE DE TRAVAIL / EXÉCUTION",
+    "en": "WORKSPACE / RUNTIME"
+  },
+  "ui.manage_participant_environments_stored_5cd17d4cd6": {
+    "fr": "Gérer les environnements des participants. L’état enregistré et les observations en direct sont distincts.",
+    "en": "Manage participant environments. Stored state and live observations are separate."
+  },
+  "ui.provision_new_sessions_3277ce0f28": {
+    "fr": "Provisionner les nouvelles sessions",
+    "en": "Provision NEW sessions"
+  },
+  "ui.select_a_group_to_provision_its_new_as_e4192d38d2": {
+    "fr": "Sélectionner un groupe pour provisionner ses nouvelles affectations.",
+    "en": "Select a group to provision its new assignments."
+  },
+  "ui.search_sessions_8cb650539e": {
+    "fr": "Rechercher des sessions",
+    "en": "Search sessions"
+  },
+  "ui.participant_lab_or_session_id_7bf043866f": {
+    "fr": "Participant, laboratoire ou identifiant de session",
+    "en": "Participant, lab or session ID"
+  },
+  "ui.session_details_caa57975e4": {
+    "fr": "Détails de la session",
+    "en": "Session details"
+  },
+  "ui.inspect_live_efc1551072": {
+    "fr": "Inspecter en direct",
+    "en": "Inspect live"
+  },
+  "ui.local_history_shared_with_image_operat_5eef5f8ef0": {
+    "fr": "Historique local, partagé avec les opérations sur les images. Les journaux sont disponibles à la fin des étapes du cycle de vie.",
+    "en": "Local history, shared with image operations. Logs are available as lifecycle steps finish."
+  },
+  "ui.navigation_principale_4ea15f9a0d": {
+    "fr": "Navigation principale",
+    "en": "Main navigation"
+  },
+  "ui.ghde_labs_presentation_independante_sq_c893709d73": {
+    "fr": "GHDE-Labs · Présentation indépendante · SQLite = état persisté · Docker = observation ponctuelle en direct · Aucun écart ne modifie automatiquement les données.",
+    "en": "GHDE-Labs · Independent presentation · SQLite = persisted state · Docker = point-in-time live observation · No discrepancy automatically changes data."
+  },
+  "ui.selectionner_une_conversation_7476660885": {
+    "fr": "Sélectionner une conversation",
+    "en": "Select a conversation"
+  },
+  "ui.messages_precedents_05bfe9e2b1": {
+    "fr": "Messages précédents",
+    "en": "Previous messages"
+  },
+  "ui.ecrire_un_message_e1529d35da": {
+    "fr": "Écrire un message…",
+    "en": "Write a message…"
+  },
+  "ui.envoyer_79075209f2": {
+    "fr": "Envoyer",
+    "en": "Send"
+  },
+  "ui.vue_generale_de_ton_environnement_de_t_ab524a4fa9": {
+    "fr": "Vue générale de ton environnement de travaux pratiques.",
+    "en": "Overview of your practical training environment."
+  },
+  "ui.administration_locale_d3f9b0bdfc": {
+    "fr": "Administration locale ·",
+    "en": "Local administration ·"
+  },
+  "ui.statistiques_generales_b82cf046b2": {
+    "fr": "Statistiques générales",
+    "en": "General statistics"
+  },
+  "ui.labs_catalogues_f0c98d0ad0": {
+    "fr": "Labs catalogués",
+    "en": "Catalogue labs"
+  },
+  "ui.definitions_presentes_dans_le_catalogu_160c6857cf": {
+    "fr": "Définitions présentes dans le catalogue",
+    "en": "Definitions in the catalogue"
+  },
+  "ui.groupes_0144dbff81": {
+    "fr": "Groupes",
+    "en": "Groups"
+  },
+  "ui.groupes_enregistres_dans_sqlite_dc176340a2": {
+    "fr": "Groupes enregistrés dans SQLite",
+    "en": "Groups stored in SQLite"
+  },
+  "ui.identites_enregistrees_a9e6acadd3": {
+    "fr": "Identités enregistrées",
+    "en": "Registered identities"
+  },
+  "ui.docker_engine_operationnel_dd1280a481": {
+    "fr": "Docker Engine opérationnel",
+    "en": "Docker Engine operational"
+  },
+  "ui.version_serveur_d646484ac0": {
+    "fr": "Version serveur",
+    "en": "Server version"
+  },
+  "ui.docker_engine_non_detecte_271ae4465d": {
+    "fr": "Docker Engine non détecté",
+    "en": "Docker Engine not detected"
+  },
+  "ui.verifie_que_docker_desktop_est_demarre_68d993dee2": {
+    "fr": "Vérifie que Docker Desktop est démarré et que le contexte Docker est accessible.",
+    "en": "Check that Docker Desktop is running and the Docker context is accessible."
+  },
+  "ui.observation_ponctuelle_f8f0b405ad": {
+    "fr": "Observation ponctuelle ·",
+    "en": "Point-in-time observation ·"
+  },
+  "ui.conteneurs_interroges_en_direct_a49f7794b9": {
+    "fr": "· Conteneurs interrogés en direct",
+    "en": "· Containers queried live"
+  },
+  "ui.observation_des_conteneurs_indisponibl_cda41d3f8a": {
+    "fr": "· Observation des conteneurs indisponible",
+    "en": "· Container observation unavailable"
+  },
+  "ui.etat_enregistre_sqlite_1dffc0dced": {
+    "fr": "État enregistré (SQLite)",
+    "en": "Persisted state (SQLite)"
+  },
+  "ui.aucune_session_enregistree_c0be187cbf": {
+    "fr": "Aucune session enregistrée.",
+    "en": "No sessions recorded."
+  },
+  "ui.sessions_recentes_c14263092e": {
+    "fr": "Sessions récentes",
+    "en": "Recent sessions"
+  },
+  "ui.etat_metier_issu_de_sqlite_compare_a_l_c3a04dd967": {
+    "fr": "État métier issu de SQLite, comparé à l'observation Docker ponctuelle.",
+    "en": "Persisted SQLite state compared with point-in-time Docker observation."
+  },
+  "ui.affichees_9d9135ac29": {
+    "fr": "affichées",
+    "en": "displayed"
+  },
+  "ui.groupe_c524a4f48d": {
+    "fr": "Groupe",
+    "en": "Group"
+  },
+  "ui.creation_f1d7d97108": {
+    "fr": "Création",
+    "en": "Created"
+  },
+  "ui.aucune_session_pour_le_moment_54a4baa59b": {
+    "fr": "Aucune session pour le moment",
+    "en": "No sessions yet"
+  },
+  "ui.les_sessions_creees_depuis_la_cli_appa_9e345193a6": {
+    "fr": "Les sessions créées depuis la CLI apparaîtront ici.",
+    "en": "Sessions created from the CLI will appear here."
+  },
+  "ui.messagerie_pedagogique_7ef0d34839": {
+    "fr": "Messagerie pédagogique",
+    "en": "Training messaging"
+  },
+  "ui.activer_la_messagerie_pedagogique_423004a505": {
+    "fr": "Activer la messagerie pédagogique",
+    "en": "Enable training messaging"
+  },
+  "ui.autoriser_les_echanges_prives_avec_le__840af58020": {
+    "fr": "Autoriser les échanges privés avec le formateur",
+    "en": "Allow private conversations with the trainer"
+  },
+  "ui.autoriser_les_discussions_de_groupe_9951755519": {
+    "fr": "Autoriser les discussions de groupe",
+    "en": "Allow group discussions"
+  },
+  "ui.enregistrer_71dc74873e": {
+    "fr": "Enregistrer",
+    "en": "Save"
+  },
+  "ui.ouvrir_les_messages_8ed09b6b2d": {
+    "fr": "Ouvrir les messages",
+    "en": "Open messages"
+  },
+  "ui.chargement_du_catalogue_109826adfb": {
+    "fr": "Chargement du catalogue…",
+    "en": "Loading catalogue…"
+  },
+  "ui.configuration_declaree_27207b4f9a": {
+    "fr": "Configuration déclarée",
+    "en": "Declared configuration"
+  },
+  "ui.points_dacces_080e6d6288": {
+    "fr": "Points d’accès",
+    "en": "Access points"
+  },
+  "ui.manifeste_yaml_f31f1c2933": {
+    "fr": "Manifeste YAML",
+    "en": "YAML manifest"
+  },
+  "ui.chargement_66474911d9": {
+    "fr": "Chargement…",
+    "en": "Loading…"
+  },
+  "ui.historique_local_au_processus_100_oper_68abb8b3af": {
+    "fr": "Historique local au processus (100 opérations maximum). Journaux Docker disponibles à la fin de la commande.",
+    "en": "Process-local history (maximum 100 operations). Docker logs available after the command finishes."
+  },
+  "ui.selectionne_une_operation_73b85840dd": {
+    "fr": "Sélectionne une opération.",
+    "en": "Select an operation."
+  },
+  "ui.definitions_de_labs_decouvertes_dans_l_06a882fba8": {
+    "fr": "Définitions de labs découvertes dans le dépôt GHDE-Labs.",
+    "en": "Lab definitions found in the GHDE-Labs repository."
+  },
+  "ui.points_d_acces_declares_2b368881d9": {
+    "fr": "Points d'accès déclarés",
+    "en": "Declared access points"
+  },
+  "ui.aucun_lab_detecte_96fc21c2c5": {
+    "fr": "Aucun lab détecté",
+    "en": "No labs detected"
+  },
+  "ui.verifie_le_dossier_labs_et_les_manifes_0728452bd8": {
+    "fr": "Vérifie le dossier labs/ et les manifestes lab.yaml.",
+    "en": "Check the labs/ directory and lab.yaml manifests."
+  },
+  "ui.conversations_privees_et_discussions_d_d2501f6d9a": {
+    "fr": "Conversations privées et discussions de groupe.",
+    "en": "Private conversations and group discussions."
+  },
+  "ui.actualiser_d7d646faae": {
+    "fr": "Actualiser",
+    "en": "Refresh"
+  },
+  "ui.groupe_de_formation_78dd3ffd94": {
+    "fr": "Groupe de formation",
+    "en": "Training group"
+  },
+  "ui.configuration_des_groupes_539f485576": {
+    "fr": "Configuration des groupes",
+    "en": "Group configuration"
+  },
+  "ui.messagerie_formateur_acbd79f796": {
+    "fr": "Messagerie formateur",
+    "en": "Trainer messaging"
+  },
+  "ui.ghde_labs_espace_participant_1752189766": {
+    "fr": "GHDE-Labs · Espace participant",
+    "en": "GHDE-Labs · Participant portal"
+  },
+  "ui.espace_participant_9140daa6e7": {
+    "fr": "ESPACE PARTICIPANT",
+    "en": "PARTICIPANT PORTAL"
+  },
+  "ui.se_deconnecter_b18aeed1a8": {
+    "fr": "Se déconnecter",
+    "en": "Log out"
+  },
+  "ui.navigation_de_lespace_participant_6f83070b2e": {
+    "fr": "Navigation de l’espace participant",
+    "en": "Participant portal navigation"
+  },
+  "ui.parcours_c88828d35c": {
+    "fr": "Parcours",
+    "en": "Learning pathway"
+  },
+  "ui.progression_f193d07c37": {
+    "fr": "Progression",
+    "en": "Progress"
+  },
+  "ui.evaluation_f20768c739": {
+    "fr": "Évaluation",
+    "en": "Evaluation"
+  },
+  "ui.mes_fichiers_944b6c93fc": {
+    "fr": "Mes fichiers",
+    "en": "My files"
+  },
+  "ui.votre_espace_de_formation_1232f00854": {
+    "fr": "Votre espace de formation",
+    "en": "Your training space"
+  },
+  "ui.acces_individuel_2872763e0d": {
+    "fr": "Accès individuel",
+    "en": "Individual access"
+  },
+  "ui.acces_individuel_aux_applications_du_l_4689b12209": {
+    "fr": "Accès individuel aux applications du laboratoire. Utilisez uniquement le réseau de formation indiqué par votre formateur.",
+    "en": "Individual access to lab applications. Use only the training network specified by your trainer."
+  },
+  "ui.demonstration_locale_uniquement_ne_pas_54cdc94254": {
+    "fr": "Démonstration locale uniquement — ne pas partager ces liens avec des stagiaires distants. Les accès Docker directs ne sont pas protégés par ce portail.",
+    "en": "Local demonstration only — do not share these links with remote learners. Direct Docker access is not protected by this portal."
+  },
+  "ui.activer_votre_invitation_c12c3a217e": {
+    "fr": "Activer votre invitation",
+    "en": "Activate your invitation"
+  },
+  "ui.ouvrez_le_lien_individuel_transmis_par_51ea453269": {
+    "fr": "Ouvrez le lien individuel transmis par le formateur. Chaque session possède son propre accès. Si votre invitation a été utilisée, a expiré ou provient de l’ancien portail, demandez son renouvellement.",
+    "en": "Open the individual link sent by your trainer. Each session has its own access. If your invitation was used, expired or came from the old portal, request a new one."
+  },
+  "ui.environnement_a188fc59c1": {
+    "fr": "ENVIRONNEMENT",
+    "en": "ENVIRONMENT"
+  },
+  "ui.votre_parcours_pratique_830c1a6a5e": {
+    "fr": "Votre parcours pratique",
+    "en": "Your practical pathway"
+  },
+  "ui.activites_et_objectifs_attribues_eb8d0db1ad": {
+    "fr": "Activités et objectifs attribués",
+    "en": "Assigned activities and objectives"
+  },
+  "ui.mes_applications_c095a09c79": {
+    "fr": "Mes applications",
+    "en": "My applications"
+  },
+  "ui.aucune_application_disponible_pour_le__ad37b44157": {
+    "fr": "Aucune application disponible pour le moment.",
+    "en": "No applications available at the moment."
+  },
+  "ui.ma_progression_6b701d4444": {
+    "fr": "Ma progression",
+    "en": "My progress"
+  },
+  "ui.actualiser_la_progression_36247f741d": {
+    "fr": "Actualiser la progression",
+    "en": "Refresh progress"
+  },
+  "ui.mon_evaluation_a1b0014955": {
+    "fr": "Mon évaluation",
+    "en": "My evaluation"
+  },
+  "ui.resultats_publies_3e2fb6e1d5": {
+    "fr": "Résultats publiés",
+    "en": "Published results"
+  },
+  "ui.demandes_devaluation_4106aeb96c": {
+    "fr": "Demandes d’évaluation",
+    "en": "Evaluation requests"
+  },
+  "ui.telecharger_les_fichiers_et_dossiers_d_b200715a11": {
+    "fr": "Télécharger les fichiers et dossiers de votre espace de travail : exercices, projets, échanges et livrables.",
+    "en": "Download your workspace files and folders: exercises, projects, exchange and deliverables."
+  },
+  "ui.archive_zip_116_mio_maximum_100_mio_de_d2f89f462c": {
+    "fr": "Archive ZIP (116 Mio maximum ; 100 Mio décompressés)",
+    "en": "ZIP archive (116 MiB maximum; 100 MiB uncompressed)"
+  },
+  "ui.previsualiser_la_restauration_c2bed4aa2e": {
+    "fr": "Prévisualiser la restauration",
+    "en": "Preview restoration"
+  },
+  "ui.apercu_de_la_restauration_1763ba92a7": {
+    "fr": "Aperçu de la restauration",
+    "en": "Restoration preview"
+  },
+  "ui.ressources_pedagogiques_6376c37301": {
+    "fr": "Ressources pédagogiques",
+    "en": "Learning resources"
+  },
+  "ui.telecharger_les_ressources_accessibles_1f929217c1": {
+    "fr": "Télécharger les ressources accessibles dans votre laboratoire. Les corrigés réservés au formateur ne sont pas inclus.",
+    "en": "Download resources accessible in your lab. Trainer-only corrections are not included."
+  },
+  "ui.telecharger_les_ressources_zip_d9833ecc66": {
+    "fr": "Télécharger les ressources (.zip)",
+    "en": "Download resources (.zip)"
+  },
+  "ui.messagerie_2c174b7d33": {
+    "fr": "Messagerie",
+    "en": "Messaging"
+  },
+  "ui.fermer_la_messagerie_075cbf2de2": {
+    "fr": "Fermer la messagerie",
+    "en": "Close messaging"
+  },
+  "ui.fermer_711e5f2e19": {
+    "fr": "Fermer",
+    "en": "Close"
+  },
+  "ui.ghde_formation_espace_de_formation_f2b7aacf7a": {
+    "fr": "GHDE Formation · Espace de formation",
+    "en": "GHDE Formation · Training space"
+  },
+  "ui.request_failed_cfce761bef": {
+    "fr": "La requête a échoué",
+    "en": "Request failed"
+  },
+  "ui.title_7e8cd2056d": {
+    "fr": "Titre",
+    "en": "Title"
+  },
+  "ui.path_relative_to_source_844417bdb7": {
+    "fr": "Chemin relatif à la source",
+    "en": "Path relative to source"
+  },
+  "ui.path_relative_to_workspace_livrable_fi_f96c36a3dc": {
+    "fr": "Chemin relatif à l’espace de travail (livrable/…) — fichier ou dossier",
+    "en": "Path relative to workspace (livrable/…) — file or folder"
+  },
+  "ui.common_resources_opt_ressources_88270c8df1": {
+    "fr": "Ressources communes (/opt/ressources)",
+    "en": "Common resources (/opt/ressources)"
+  },
+  "ui.shared_documents_workspace_exchange_fd99d0f3ed": {
+    "fr": "Documents partagés (workspace/exchange)",
+    "en": "Shared documents (workspace/exchange)"
+  },
+  "ui.stable_deliverable_id_8ecb5b7855": {
+    "fr": "Identifiant stable du livrable",
+    "en": "Stable deliverable ID"
+  },
+  "ui.required_4850b174b7": {
+    "fr": "Obligatoire",
+    "en": "Required"
+  },
+  "ui.remove_c3812fc4ac": {
+    "fr": "Retirer",
+    "en": "Remove"
+  },
+  "ui.lab_version_differs_from_the_activity__9c3ffc58bc": {
+    "fr": "La version du laboratoire diffère du catalogue d’activités.",
+    "en": "Lab version differs from the activity catalogue."
+  },
+  "ui.no_activity_catalogue_for_this_lab_4997e23545": {
+    "fr": "Aucun catalogue d’activités pour ce laboratoire.",
+    "en": "No activity catalogue for this lab."
+  },
+  "ui.pedagogy_9c80fa8c7c": {
+    "fr": " · pédagogie ",
+    "en": " · pedagogy "
+  },
+  "ui.catalogue_changed_review_before_saving_21ae9186c7": {
+    "fr": " · Catalogue modifié : vérifier avant d’enregistrer.",
+    "en": " · Catalogue changed: review before saving."
+  },
+  "ui.catalogue_references_changed_reset_to__6606ca8ba3": {
+    "fr": " · Références du catalogue modifiées : restaurer les valeurs actuelles.",
+    "en": " · Catalogue references changed: reset to current defaults."
+  },
+  "ui.enabled_activities_link_their_expected_d03dfa8c26": {
+    "fr": "Les activités activées associent leurs livrables attendus aux évaluations référencées. Modifiez ici les chemins pour adapter le périmètre de collecte du participant. Cette association n’affecte pas un évaluateur et ne déclenche pas de collecte.",
+    "en": "Enabled activities link their expected deliverables to the referenced evaluations. Edit paths here to change the participant’s collection scope. Linking does not assign an evaluator or trigger collection."
+  },
+  "ui.disabled_79fb364bd2": {
+    "fr": " · désactivé",
+    "en": " · disabled"
+  },
+  "ui.activity_enabled_b9309c4973": {
+    "fr": "Activité activée",
+    "en": "Activity enabled"
+  },
+  "ui.estimated_minutes_empty_unspecified_96e0b067ab": {
+    "fr": "Durée estimée en minutes (vide = non précisée)",
+    "en": "Estimated minutes (empty = unspecified)"
+  },
+  "ui.objectives_one_per_line_8e9a4c5aeb": {
+    "fr": "Objectifs (un par ligne)",
+    "en": "Objectives (one per line)"
+  },
+  "ui.prerequisites_one_per_line_d5f817296a": {
+    "fr": "Prérequis (un par ligne)",
+    "en": "Prerequisites (one per line)"
+  },
+  "ui.instructions_one_per_line_29763a4ca7": {
+    "fr": "Consignes (une par ligne)",
+    "en": "Instructions (one per line)"
+  },
+  "ui.evaluation_references_9abdd56cb9": {
+    "fr": "Références d’évaluation",
+    "en": "Evaluation references"
+  },
+  "ui.not_assigned_f7ff3ca7df": {
+    "fr": " (non affectée)",
+    "en": " (not assigned)"
+  },
+  "ui.resources_e89b30aa1d": {
+    "fr": "Ressources",
+    "en": "Resources"
+  },
+  "ui.expected_deliverables_2afd0e9ad6": {
+    "fr": "Livrables attendus",
+    "en": "Expected deliverables"
+  },
+  "ui.move_up_c66feb5eb8": {
+    "fr": "Monter",
+    "en": "Move up"
+  },
+  "ui.move_down_40bb50da16": {
+    "fr": "Descendre",
+    "en": "Move down"
+  },
+  "ui.save_activity_configuration_541ddf0d0a": {
+    "fr": "Enregistrer la configuration des activités",
+    "en": "Save activity configuration"
+  },
+  "ui.restore_catalogue_defaults_d82de65ce5": {
+    "fr": "Restaurer les valeurs du catalogue",
+    "en": "Restore catalogue defaults"
+  },
+  "ui.restore_the_current_catalogue_activity_bdf4176c50": {
+    "fr": "Restaurer les descriptions actuelles du catalogue d’activités pour ce participant ?",
+    "en": "Restore the current catalogue activity descriptions for this participant?"
+  },
+  "ui.read_only_assignment_be0e1b9ae6": {
+    "fr": "Affectation en lecture seule.",
+    "en": "Read-only assignment."
+  },
+  "ui.select_a_participant_to_configure_acti_3015a67de0": {
+    "fr": "Sélectionnez un participant pour configurer les activités.",
+    "en": "Select a participant to configure activities."
+  },
+  "ui.loading_activities_8d272db623": {
+    "fr": "Chargement des activités…",
+    "en": "Loading activities…"
+  },
+  "ui.session_mismatch_e4c27574d2": {
+    "fr": "Session incorrecte",
+    "en": "Session mismatch"
+  },
+  "ui.no_individual_revisions_yet_4d2e19c3de": {
+    "fr": "Aucune révision individuelle.",
+    "en": "No individual revisions yet."
+  },
+  "ui.all_available_objectives_5b5248c8ac": {
+    "fr": "Tous les objectifs disponibles",
+    "en": "All available objectives"
+  },
+  "ui.selected_objectives_810ba319cd": {
+    "fr": "Objectifs sélectionnés",
+    "en": "Selected objectives"
+  },
+  "ui.not_assigned_13075c2336": {
+    "fr": "Non affecté",
+    "en": "Not assigned"
+  },
+  "ui.0_objectives_observed_in_a_running_lab_6203cbe6e3": {
+    "fr": "⟦0⟧ objectifs · observés dans un laboratoire démarré · ⟦1⟧",
+    "en": "⟦0⟧ objectives · observed in a running lab · ⟦1⟧"
+  },
+  "ui.0_challenges_local_docker_image_1_avai_21bdbe9399": {
+    "fr": "⟦0⟧ défis · image Docker locale ⟦1⟧ · disponibilité variable à l’exécution",
+    "en": "⟦0⟧ challenges · local Docker image ⟦1⟧ · availability may vary at runtime"
+  },
+  "ui.catalogue_not_loaded_load_the_local_do_3085e288bb": {
+    "fr": "Catalogue non chargé. Chargez le catalogue de l’image Docker locale ou utilisez un laboratoire de référence démarré.",
+    "en": "Catalogue not loaded. Load the local Docker image catalogue or use a running reference lab."
+  },
+  "ui.search_by_name_category_or_key_11e6b0c9f3": {
+    "fr": "Rechercher par nom, catégorie ou clé",
+    "en": "Search by name, category or key"
+  },
+  "ui.previously_selected_not_in_current_cat_148a9b57e9": {
+    "fr": "Sélectionné précédemment ; absent du catalogue actuel",
+    "en": "Previously selected; not in current catalogue"
+  },
+  "ui.optional_known_technical_key_2bc9dac699": {
+    "fr": "Clé technique connue (facultative)",
+    "en": "Optional known technical key"
+  },
+  "ui.disabled_in_docker_10c7f0318e": {
+    "fr": " · désactivé dans Docker",
+    "en": " · disabled in Docker"
+  },
+  "ui.no_matching_objectives_bb8b4cc574": {
+    "fr": "Aucun objectif correspondant.",
+    "en": "No matching objectives."
+  },
+  "ui.no_catalogue_loaded_f79e94c2bf": {
+    "fr": "Aucun catalogue chargé.",
+    "en": "No catalogue loaded."
+  },
+  "ui.select_visible_70f58736b6": {
+    "fr": "Sélectionner les éléments visibles",
+    "en": "Select visible"
+  },
+  "ui.add_key_12626d65b2": {
+    "fr": "Ajouter la clé",
+    "en": "Add key"
+  },
+  "ui.enter_a_valid_technical_key_5b53511303": {
+    "fr": "Saisissez une clé technique valide.",
+    "en": "Enter a valid technical key."
+  },
+  "ui.manual_key_not_verified_37368a04a4": {
+    "fr": "Clé manuelle (non vérifiée)",
+    "en": "Manual key (not verified)"
+  },
+  "ui.load_challenge_catalogue_eea0941d9f": {
+    "fr": "Charger le catalogue des défis",
+    "en": "Load challenge catalogue"
+  },
+  "ui.refresh_challenge_catalogue_2bda1cba37": {
+    "fr": "Actualiser le catalogue des défis",
+    "en": "Refresh challenge catalogue"
+  },
+  "ui.reading_the_local_image_or_a_running_r_e59b374122": {
+    "fr": "Lecture de l’image locale ou d’un laboratoire de référence démarré…",
+    "en": "Reading the local image or a running reference lab…"
+  },
+  "ui.select_at_least_one_objective_or_choos_b247eec655": {
+    "fr": "Sélectionnez au moins un objectif ou choisissez Non affecté.",
+    "en": "Select at least one objective or choose Not assigned."
+  },
+  "ui.an_assignment_editor_is_already_open_b91b7e7d8e": {
+    "fr": "Un éditeur d’affectation est déjà ouvert.",
+    "en": "An assignment editor is already open."
+  },
+  "ui.this_lab_has_no_configurable_learning__961a07ef9f": {
+    "fr": "Ce laboratoire ne possède pas d’objectifs pédagogiques configurables.",
+    "en": "This lab has no configurable learning objectives."
+  },
+  "ui.instructor_led_editable_e18d172c80": {
+    "fr": "Encadré par le formateur — modifiable",
+    "en": "Instructor-led — editable"
+  },
+  "ui.autonomous_locks_on_provisioning_e6ba1693f6": {
+    "fr": "Autonome — verrouillé au provisionnement",
+    "en": "Autonomous — locks on provisioning"
+  },
+  "ui.select_explicit_juice_shop_challenges__de0be6cb3e": {
+    "fr": "Sélectionnez explicitement les défis Juice Shop. La modification est possible jusqu’au premier provisionnement, puis verrouillée.",
+    "en": "Select explicit Juice Shop challenges. Editing is allowed until first provisioning, then locked."
+  },
+  "ui.instructor_led_objectives_can_be_adapt_b80ea9c417": {
+    "fr": "Mode encadré : les objectifs peuvent être adaptés sans redémarrer Docker.",
+    "en": "Instructor-led: objectives can be adapted without restarting Docker."
+  },
+  "ui.autonomous_mode_requires_explicitly_se_f26d55fe44": {
+    "fr": "Le mode autonome exige une sélection explicite des défis Juice Shop.",
+    "en": "Autonomous mode requires explicitly selected Juice Shop challenges."
+  },
+  "ui.manual_rubric_f56c8e0d2b": {
+    "fr": "Grille manuelle",
+    "en": "Manual rubric"
+  },
+  "ui.configured_rules_907fb9a9a1": {
+    "fr": "Règles configurées",
+    "en": "Configured rules"
+  },
+  "ui.no_passing_threshold_3f61b4ce1d": {
+    "fr": "Aucun seuil de réussite",
+    "en": "No passing threshold"
+  },
+  "ui.no_evaluation_declared_for_this_lab_d643ad4ab8": {
+    "fr": "Aucune évaluation déclarée pour ce laboratoire.",
+    "en": "No evaluation declared for this lab."
+  },
+  "ui.no_registered_configuration_editor_for_d80f23aa65": {
+    "fr": "Aucun éditeur de configuration enregistré pour cet évaluateur.",
+    "en": "No registered configuration editor for this evaluator."
+  },
+  "ui.evaluation_configuration_72b3c1d484": {
+    "fr": "Configuration de l’évaluation",
+    "en": "Evaluation configuration"
+  },
+  "ui.weighted_by_difficulty_21787c9be6": {
+    "fr": "Pondération par difficulté",
+    "en": "Weighted by difficulty"
+  },
+  "ui.equal_points_d4470520cc": {
+    "fr": "Points identiques",
+    "en": "Equal points"
+  },
+  "ui.custom_difficulty_weights_7bf370f297": {
+    "fr": "Pondération personnalisée par difficulté",
+    "en": "Custom difficulty weights"
+  },
+  "ui.no_threshold_ea32491892": {
+    "fr": "Aucun seuil",
+    "en": "No threshold"
+  },
+  "ui.this_assignment_is_read_only_6bda67c7a3": {
+    "fr": "Cette affectation est en lecture seule.",
+    "en": "This assignment is read-only."
+  },
+  "ui.save_evaluation_rules_e941a17a7b": {
+    "fr": "Enregistrer les règles d’évaluation",
+    "en": "Save evaluation rules"
+  },
+  "ui.use_yaml_defaults_df978d8477": {
+    "fr": "Utiliser les valeurs YAML",
+    "en": "Use YAML defaults"
+  },
+  "ui.restore_inherited_defaults_existing_re_bfc001f278": {
+    "fr": "Restaurer les valeurs héritées ? Les résultats existants ne seront pas modifiés.",
+    "en": "Restore inherited defaults? Existing results will not be changed."
+  },
+  "ui.scoring_method_01f18b0802": {
+    "fr": "Méthode de notation",
+    "en": "Scoring method"
+  },
+  "ui.passing_threshold_empty_no_threshold_8c6c849745": {
+    "fr": "Seuil de réussite (%) — vide = aucun seuil",
+    "en": "Passing threshold (%) — empty = no threshold"
+  },
+  "ui.selected_unavailable_objectives_block__5050562d00": {
+    "fr": "Les objectifs sélectionnés indisponibles bloquent la notation. Tous les objectifs disponibles exclut explicitement les défis désactivés dans Docker.",
+    "en": "Selected unavailable objectives block scoring. All available explicitly excludes Docker-disabled challenges."
+  },
+  "ui.changes_apply_to_future_evaluations_pr_3dc593591d": {
+    "fr": "Les modifications s’appliquent aux futures évaluations. Les résultats publiés antérieurs sont conservés. Les affectations autonomes nécessitent des règles participant explicites avant provisionnement.",
+    "en": "Changes apply to future evaluations. Prior published results are preserved. Autonomous assignments require explicit participant rules before provisioning."
+  },
+  "ui.points_converted_to_93707e7104": {
+    "fr": " points (convertis en %)",
+    "en": " points (converted to %)"
+  },
+  "ui.remove_criterion_5a1f9631ac": {
+    "fr": "Retirer le critère",
+    "en": "Remove criterion"
+  },
+  "ui.criterion_id_8ba2c7769c": {
+    "fr": "Identifiant du critère",
+    "en": "Criterion ID"
+  },
+  "ui.maximum_points_c8d439ba1d": {
+    "fr": "Points maximum",
+    "en": "Maximum points"
+  },
+  "ui.add_criterion_1efb7935d7": {
+    "fr": "Ajouter un critère",
+    "en": "Add criterion"
+  },
+  "ui.maximum_50_criteria_b6987938e3": {
+    "fr": "50 critères maximum",
+    "en": "Maximum 50 criteria"
+  },
+  "ui.restore_inherited_defaults_existing_re_2c3b92f1c0": {
+    "fr": "Restaurer les valeurs héritées ? Les résultats existants ne changeront pas.",
+    "en": "Restore inherited defaults? Existing results will not change."
+  },
+  "ui.add_at_least_one_criterion_06ac8cec01": {
+    "fr": "Ajouter au moins un critère",
+    "en": "Add at least one criterion"
+  },
+  "ui.export_rubric_json_d8aa427a36": {
+    "fr": "Exporter la grille JSON",
+    "en": "Export rubric JSON"
+  },
+  "ui.import_rubric_json_d0378ffad2": {
+    "fr": "Importer la grille JSON",
+    "en": "Import rubric JSON"
+  },
+  "ui.rubric_file_must_be_at_most_64_kib_75a24b7376": {
+    "fr": "Le fichier de grille doit faire au maximum 64 Kio",
+    "en": "Rubric file must be at most 64 KiB"
+  },
+  "ui.invalid_rubric_json_79e2e05fac": {
+    "fr": "JSON de grille invalide",
+    "en": "Invalid rubric JSON"
+  },
+  "ui.invalid_evaluation_title_4662a90c31": {
+    "fr": "Titre de l’évaluation invalide",
+    "en": "Invalid evaluation title"
+  },
+  "ui.invalid_threshold_62d4069295": {
+    "fr": "Seuil invalide",
+    "en": "Invalid threshold"
+  },
+  "ui.invalid_or_duplicate_criterion_9444b553d6": {
+    "fr": "Critère invalide ou en double",
+    "en": "Invalid or duplicate criterion"
+  },
+  "ui.replace_the_rubric_in_this_editor_save_417b8f56cb": {
+    "fr": "Remplacer la grille dans cet éditeur ? Enregistrez les règles d’évaluation pour appliquer.",
+    "en": "Replace the rubric in this editor? Save evaluation rules to apply."
+  },
+  "ui.rubric_imported_into_editor_save_to_ap_f0f25d09b9": {
+    "fr": "Grille importée dans l’éditeur. Enregistrez pour appliquer.",
+    "en": "Rubric imported into editor. Save to apply."
+  },
+  "ui.evaluation_title_938698f167": {
+    "fr": "Titre de l’évaluation",
+    "en": "Evaluation title"
+  },
+  "ui.changes_apply_to_future_evaluations_ex_b8d4c63622": {
+    "fr": "Les modifications s’appliquent aux futures évaluations. Les résultats existants conservent leur grille originale.",
+    "en": "Changes apply to future evaluations. Existing results keep their original rubric."
+  },
+  "ui.the_requested_rubric_has_changed_refre_52b986ca46": {
+    "fr": "La grille demandée a changé. Actualisez les demandes.",
+    "en": "The requested rubric has changed. Refresh requests."
+  },
+  "ui.criteria_assessed_713099add0": {
+    "fr": "Critères évalués",
+    "en": "Criteria assessed"
+  },
+  "ui.criterion_assessed_1128a71f27": {
+    "fr": "Critère évalué",
+    "en": "Criterion assessed"
+  },
+  "ui.requested_c1dcfb6083": {
+    "fr": " · Demandé",
+    "en": " · Requested"
+  },
+  "ui.not_assessed_025761aaeb": {
+    "fr": "Non évalué",
+    "en": "Not assessed"
+  },
+  "ui.enter_points_including_0_5f71a257c5": {
+    "fr": "Saisir les points (0 inclus)",
+    "en": "Enter points (including 0)"
+  },
+  "ui.assessed_b50505c140": {
+    "fr": "Évalué",
+    "en": "Assessed"
+  },
+  "ui.points_required_dfeaef637f": {
+    "fr": "Points requis",
+    "en": "Points required"
+  },
+  "ui.criterion_feedback_b2c5bebd4d": {
+    "fr": "Retour sur le critère",
+    "en": "Criterion feedback"
+  },
+  "ui.collected_artifacts_optional_ctrl_shif_eede11c7c8": {
+    "fr": "Artefacts collectés (facultatif ; Ctrl / Maj pour sélectionner)",
+    "en": "Collected artifacts (optional; Ctrl / Shift to select)"
+  },
+  "ui.criteria_assessed_236c3913f2": {
+    "fr": "Critères évalués : ",
+    "en": "Criteria assessed: "
+  },
+  "ui.criteria_e82aa583bd": {
+    "fr": " critères · ",
+    "en": " criteria · "
+  },
+  "ui.no_score_yet_assess_at_least_one_crite_a88b229e90": {
+    "fr": "Pas encore de note — évaluez au moins un critère.",
+    "en": "No score yet — assess at least one criterion."
+  },
+  "ui.provisional_score_preview_2219e8413d": {
+    "fr": "Aperçu de la note provisoire : ",
+    "en": "Provisional score preview: "
+  },
+  "ui.all_criteria_assessed_publish_an_inter_c434dcef35": {
+    "fr": " · Tous les critères sont évalués ; publiez séparément un résultat intermédiaire ou définitif.",
+    "en": " · All criteria assessed; publish an interim or final result separately."
+  },
+  "ui.pending_criteria_earn_no_points_yet_th_25cfc5e90e": {
+    "fr": " · Les critères en attente n’obtiennent pas encore de points ; le barème complet reste le dénominateur.",
+    "en": " · Pending criteria earn no points yet; the full rubric remains the denominator."
+  },
+  "ui.save_draft_3de100106d": {
+    "fr": "Enregistrer le brouillon",
+    "en": "Save draft"
+  },
+  "ui.enter_valid_points_for_each_checked_cr_c8094d74e6": {
+    "fr": "Saisissez des points valides pour chaque critère coché, ou décochez-le pour le laisser non évalué.",
+    "en": "Enter valid points for each checked criterion, or uncheck it to leave it unassessed."
+  },
+  "ui.select_at_most_10_artifacts_per_criter_5223d11e52": {
+    "fr": "Sélectionnez au maximum 10 artefacts par critère.",
+    "en": "Select at most 10 artifacts per criterion."
+  },
+  "ui.review_request_011d948be0": {
+    "fr": "Demande de révision : ",
+    "en": "Review request: "
+  },
+  "ui.resume_the_latest_evaluation_saving_cr_858c5796ff": {
+    "fr": "Reprendre la dernière évaluation. L’enregistrement crée une nouvelle révision de brouillon ; les résultats déjà publiés restent inchangés.",
+    "en": "Resume the latest evaluation. Saving creates a new draft revision; previously published results stay unchanged."
+  },
+  "ui.create_a_new_draft_publish_an_interim__62c81163aa": {
+    "fr": "Créer un brouillon. Publiez séparément un résultat intermédiaire ou validez et publiez le résultat définitif.",
+    "en": "Create a new draft. Publish an interim result or validate and publish the final result separately."
+  },
+  "ui.check_only_criteria_already_assessed_z_120750d848": {
+    "fr": "Cochez uniquement les critères déjà évalués. Zéro est une note évaluée ; les critères décochés restent en attente. Pour modifier la grille affectée, utilisez Configurer l’évaluation.",
+    "en": "Check only criteria already assessed. Zero is an assessed score; unchecked criteria remain pending. To change the assigned rubric, use Configure evaluation."
+  },
+  "ui.showing_latest_500_artifacts_plus_prev_1859e8cd5a": {
+    "fr": "Affichage des 500 derniers artefacts et des références du brouillon précédent.",
+    "en": "Showing latest 500 artifacts plus previous draft references."
+  },
+  "ui.artifacts_are_optional_only_previously_799c562e72": {
+    "fr": "Les artefacts sont facultatifs ; seuls les fichiers déjà collectés pour ce participant sont listés.",
+    "en": "Artifacts are optional; only previously collected files for this participant are listed."
+  },
+  "ui.manual_evaluation_b26deb95c7": {
+    "fr": "Évaluation manuelle — ",
+    "en": "Manual evaluation — "
+  },
+  "ui.assigned_8191888dd9": {
+    "fr": "Affecté",
+    "en": "Assigned"
+  },
+  "ui.all_available_objectives_are_assigned__18117e55ed": {
+    "fr": "Tous les objectifs disponibles sont affectés, mais le catalogue n’est pas chargé. La liste complète n’est pas encore connue.",
+    "en": "All available objectives are assigned, but the catalogue has not been loaded. The complete list is not known yet."
+  },
+  "ui.catalogue_source_19a63d7f48": {
+    "fr": "Source du catalogue : ",
+    "en": "Catalogue source: "
+  },
+  "ui.passing_threshold_b44f8bda0e": {
+    "fr": "Seuil de réussite : ",
+    "en": "Passing threshold: "
+  },
+  "ui.none_dc937b5989": {
+    "fr": "Aucun",
+    "en": "None"
+  },
+  "ui.excluded_catalogue_bb126d6546": {
+    "fr": "Exclu (catalogue)",
+    "en": "Excluded (catalogue)"
+  },
+  "ui.points_not_known_yet_e665105e2d": {
+    "fr": "Points encore inconnus",
+    "en": "Points not known yet"
+  },
+  "ui.points_maximum_1736b7a625": {
+    "fr": " points maximum",
+    "en": " points maximum"
+  },
+  "ui.difficulty_f71ed492df": {
+    "fr": " · Difficulté ",
+    "en": " · Difficulty "
+  },
+  "ui.linked_deliverables_b638534a16": {
+    "fr": "Livrables associés",
+    "en": "Linked deliverables"
+  },
+  "ui.optional_59be71333c": {
+    "fr": "Facultatif",
+    "en": "Optional"
+  },
+  "ui.edit_the_expected_deliverables_and_eva_5a81ac0d62": {
+    "fr": "Modifiez les livrables attendus et les références d’évaluation dans Activités. Collecter les données télécharge les fichiers réels, pas cette grille.",
+    "en": "Edit the expected deliverables and evaluation references in Activities. Collect data downloads the actual files, not this rubric."
+  },
+  "ui.no_objectives_assigned_b0e621acb0": {
+    "fr": "Aucun objectif affecté.",
+    "en": "No objectives assigned."
+  },
+  "ui.no_items_to_display_yet_f4dc07a22f": {
+    "fr": "Aucun élément à afficher.",
+    "en": "No items to display yet."
+  },
+  "ui.consult_evaluation_b93fd39a22": {
+    "fr": "Consulter l’évaluation — ",
+    "en": "Consult evaluation — "
+  },
+  "ui.evaluation_configuration_is_read_only__4207a46437": {
+    "fr": "Configuration d’évaluation en lecture seule. Actualisez le tableau de bord.",
+    "en": "Evaluation configuration is read-only. Refresh the dashboard."
+  },
+  "ui.no_registered_content_editor_for_this__46dd67a2d3": {
+    "fr": "Aucun éditeur de contenu enregistré pour cet évaluateur.",
+    "en": "No registered content editor for this evaluator."
+  },
+  "ui.content_and_scoring_use_their_existing_607e8eec76": {
+    "fr": "Le contenu et le barème utilisent leurs configurations indépendantes et révisionnées. Enregistrez chaque section selon les besoins.",
+    "en": "Content and scoring use their existing independent, revisioned configurations. Save each section as needed."
+  },
+  "ui.configure_content_e3a9fad7c6": {
+    "fr": "Configurer le contenu",
+    "en": "Configure content"
+  },
+  "ui.configure_scoring_befb6c8a80": {
+    "fr": "Configurer le barème",
+    "en": "Configure scoring"
+  },
+  "ui.configure_evaluation_374ae95bbc": {
+    "fr": "Configurer l’évaluation — ",
+    "en": "Configure evaluation — "
+  },
+  "ui.configure_rules_0bc0c3dbf3": {
+    "fr": "Configurer les règles",
+    "en": "Configure rules"
+  },
+  "ui.manual_b0b9fe24ff": {
+    "fr": "Manuel",
+    "en": "Manual"
+  },
+  "ui.automatic_d461a493a3": {
+    "fr": "Automatique",
+    "en": "Automatic"
+  },
+  "ui.lab_default_5d99abaed9": {
+    "fr": " · Valeur du laboratoire",
+    "en": " · Lab default"
+  },
+  "ui.select_lab_defaults_eb59533d0a": {
+    "fr": "Sélectionner les valeurs du laboratoire",
+    "en": "Select lab defaults"
+  },
+  "ui.select_any_number_of_evaluators_removi_acf2e32c0e": {
+    "fr": "Sélectionnez autant d’évaluateurs que nécessaire. Retirer un évaluateur conserve tous les résultats antérieurs.",
+    "en": "Select any number of evaluators. Removing an evaluator preserves all earlier results."
+  },
+  "ui.evaluation_selection_is_read_only_5724f53ff2": {
+    "fr": "La sélection des évaluations est en lecture seule.",
+    "en": "Evaluation selection is read-only."
+  },
+  "ui.assigned_evaluators_c2ad73cf12": {
+    "fr": "Évaluateurs affectés — ",
+    "en": "Assigned evaluators — "
+  },
+  "ui.trainer_9f085ee951": {
+    "fr": "Formateur",
+    "en": "Trainer"
+  },
+  "ui.workflow_policy_scope_changed_e6d5fd96c0": {
+    "fr": "Le périmètre de la politique de déroulement a changé",
+    "en": "Workflow policy scope changed"
+  },
+  "ui.evaluation_workflow_policy_38155d1638": {
+    "fr": "Politique de déroulement de l’évaluation",
+    "en": "Evaluation workflow policy"
+  },
+  "ui.policy_6ed51a6bfb": {
+    "fr": " · politique ",
+    "en": " · policy "
+  },
+  "ui.active_workflow_trainer_led_self_servi_53551391e0": {
+    "fr": "Déroulement actif : encadré par le formateur. Le libre-service n’est pas activé dans ce sprint ; la configuration enregistrée prépare une activation future. Les règles de notation, les résultats et les boutons existants restent inchangés.",
+    "en": "Active workflow: trainer-led. Self-service is not enabled in this sprint; the saved configuration prepares a future activation. Scoring rules, existing results and current buttons are unchanged."
+  },
+  "ui.policy_status_27340bbda4": {
+    "fr": "État de la politique : ",
+    "en": "Policy status: "
+  },
+  "ui.evaluation_workflow_d512c09881": {
+    "fr": "Déroulement de l’évaluation",
+    "en": "Evaluation workflow"
+  },
+  "ui.automatic_participant_requested_planne_f9c33197aa": {
+    "fr": "Automatique / à la demande du participant (prévu)",
+    "en": "Automatic / participant-requested (planned)"
+  },
+  "ui.provisional_publication_2adb249ee1": {
+    "fr": "Publication provisoire",
+    "en": "Provisional publication"
+  },
+  "ui.final_validation_3fa519aa4b": {
+    "fr": "Validation définitive",
+    "en": "Final validation"
+  },
+  "ui.final_publication_e2c0eee0de": {
+    "fr": "Publication définitive",
+    "en": "Final publication"
+  },
+  "ui.participant_explicit_confirmation_plan_780c85e72a": {
+    "fr": "Confirmation explicite du participant (prévue)",
+    "en": "Participant explicit confirmation (planned)"
+  },
+  "ui.save_policy_57ee14ce14": {
+    "fr": "Enregistrer la politique",
+    "en": "Save policy"
+  },
+  "ui.use_catalogue_policy_f1307faf9c": {
+    "fr": "Utiliser la politique du catalogue",
+    "en": "Use catalogue policy"
+  },
+  "ui.restore_the_inherited_workflow_policy__49c9dab42c": {
+    "fr": "Restaurer la politique héritée ? Les résultats existants restent inchangés.",
+    "en": "Restore the inherited workflow policy? Existing results are unchanged."
+  },
+  "ui.this_evaluator_needs_human_scoring_no__edbafeee93": {
+    "fr": "Cet évaluateur nécessite une notation humaine. Aucune politique automatique disponible.",
+    "en": "This evaluator needs human scoring. No automatic policy is available."
+  },
+  "ui.catalogue_defaults_467e0e7030": {
+    "fr": "Valeurs du catalogue : ",
+    "en": "Catalogue defaults: "
+  },
+  "ui.policy_revision_history_ac900b7378": {
+    "fr": "Historique des révisions de politique",
+    "en": "Policy revision history"
+  },
+  "ui.history_scope_changed_fd75dadd6a": {
+    "fr": "Le périmètre de l’historique a changé",
+    "en": "History scope changed"
+  },
+  "ui.no_saved_policy_revisions_5fa851229d": {
+    "fr": "Aucune révision de politique enregistrée.",
+    "en": "No saved policy revisions."
+  },
+  "ui.policy_history_unavailable_0db41cc86d": {
+    "fr": "Historique de la politique indisponible : ",
+    "en": "Policy history unavailable: "
+  },
+  "ui.autonomous_locked_00be19eec9": {
+    "fr": "Autonome · verrouillé",
+    "en": "Autonomous · locked"
+  },
+  "ui.autonomous_locks_on_provision_d36028e599": {
+    "fr": "Autonome · verrouillé au provisionnement",
+    "en": "Autonomous · locks on provision"
+  },
+  "ui.assigned_c1273bfda2": {
+    "fr": " · Affecté",
+    "en": " · Assigned"
+  },
+  "ui.previously_assigned_restore_2e6af0bd4f": {
+    "fr": " · Affecté précédemment — restaurer",
+    "en": " · Previously assigned — restore"
+  },
+  "ui.revision_3b0e4579f5": {
+    "fr": " · révision ",
+    "en": " · revision "
+  },
+  "ui.select_1100_participants_b2dd84c028": {
+    "fr": "Sélectionnez 1 à 100 participants.",
+    "en": "Select 1–100 participants."
+  },
+  "ui.select_assignments_of_the_same_lab_ver_65a996be07": {
+    "fr": "Sélectionnez les affectations de la même version du laboratoire.",
+    "en": "Select assignments of the same lab version."
+  },
+  "ui.assign_8ece895c9b": {
+    "fr": "Affecter",
+    "en": "Assign"
+  },
+  "ui.update_c1c1009d3f": {
+    "fr": "Actualiser",
+    "en": "Update"
+  },
+  "ui.assign_the_lab_to_152003e6e4": {
+    "fr": "Affecter le laboratoire à ",
+    "en": "Assign the lab to "
+  },
+  "ui.replace_objectives_for_625c4d7bda": {
+    "fr": "Remplacer les objectifs de ",
+    "en": "Replace objectives for "
+  },
+  "ui.selected_participant_s_existing_result_8a53e83d67": {
+    "fr": " participant(s) sélectionné(s) ? Les résultats existants sont conservés.",
+    "en": " selected participant(s)? Existing results are kept."
+  },
+  "ui.operation_cancelled_386cf3b4f8": {
+    "fr": "Opération annulée.",
+    "en": "Operation cancelled."
+  },
+  "ui.assignment_s_saved_no_docker_changes_027d58ccde": {
+    "fr": " affectation(s) enregistrée(s). Aucune modification Docker.",
+    "en": " assignment(s) saved. No Docker changes."
+  },
+  "ui.no_matching_f7953ef2fe": {
+    "fr": "Aucun résultat correspondant : ",
+    "en": "No matching "
+  },
+  "ui.no_groups_yet_bc86aeacdf": {
+    "fr": "Aucun groupe pour le moment.",
+    "en": "No groups yet."
+  },
+  "ui.no_participants_in_this_group_bb87af00ea": {
+    "fr": "Aucun participant dans ce groupe.",
+    "en": "No participants in this group."
+  },
+  "ui.0_participants_1_sessions_864f10e107": {
+    "fr": "⟦0⟧ participants · ⟦1⟧ sessions",
+    "en": "⟦0⟧ participants · ⟦1⟧ sessions"
+  },
+  "ui.0_session1_fa0d1a229f": {
+    "fr": "⟦0⟧ session⟦1⟧",
+    "en": "⟦0⟧ session⟦1⟧"
+  },
+  "ui.assign_evaluators_b9635ee619": {
+    "fr": "Affecter les évaluateurs",
+    "en": "Assign evaluators"
+  },
+  "ui.evaluation_rules_saved_existing_result_09527f0d18": {
+    "fr": "Règles d’évaluation enregistrées. Résultats existants inchangés.",
+    "en": "Evaluation rules saved. Existing results unchanged."
+  },
+  "ui.autonomous_locked_d9bea075b8": {
+    "fr": "Autonome — verrouillé",
+    "en": "Autonomous — locked"
+  },
+  "ui.configure_lab_f0b7ea3cc2": {
+    "fr": "Configurer le laboratoire",
+    "en": "Configure lab"
+  },
+  "ui.pedagogical_scope_updated_no_docker_ch_504ee13c24": {
+    "fr": "Périmètre pédagogique actualisé. Aucune modification Docker.",
+    "en": "Pedagogical scope updated. No Docker changes."
+  },
+  "ui.history_0e76960093": {
+    "fr": "Historique",
+    "en": "History"
+  },
+  "ui.previous_configuration_84d8c03716": {
+    "fr": "Configuration précédente",
+    "en": "Previous configuration"
+  },
+  "ui.remove_lab_0b62decdf2": {
+    "fr": "Retirer le laboratoire",
+    "en": "Remove lab"
+  },
+  "ui.destroy_this_session_from_sessions_fir_c8afa02206": {
+    "fr": "Détruisez d’abord cette session depuis Sessions, puis retirez le laboratoire. Les artefacts restent disponibles.",
+    "en": "Destroy this session from Sessions first, then remove the lab. Artifacts remain available."
+  },
+  "ui.invitations_will_be_revoked_history_wi_4d6d4fb3c8": {
+    "fr": " ? Les invitations seront révoquées. L’historique sera conservé.",
+    "en": "? Invitations will be revoked. History will be kept."
+  },
+  "ui.lab_withdrawn_history_preserved_7076f01f99": {
+    "fr": "Laboratoire retiré. Historique conservé.",
+    "en": "Lab withdrawn. History preserved."
+  },
+  "ui.no_lab_assignments_a6019303be": {
+    "fr": "Aucune affectation de laboratoire.",
+    "en": "No lab assignments."
+  },
+  "ui.rename_participant_6c883588fc": {
+    "fr": "Renommer le participant",
+    "en": "Rename participant"
+  },
+  "ui.new_display_name_applies_to_this_ident_7c627a99cf": {
+    "fr": "Nouveau nom affiché (s’applique à cette identité dans tous les groupes) :",
+    "en": "New display name (applies to this identity in all groups):"
+  },
+  "ui.participant_renamed_fe8c1434af": {
+    "fr": "Participant renommé.",
+    "en": "Participant renamed."
+  },
+  "ui.remove_participant_54b3a67153": {
+    "fr": "Retirer le participant",
+    "en": "Remove participant"
+  },
+  "ui.remove_this_participant_from_the_group_b078ab4c3c": {
+    "fr": "Retirer ce participant du groupe ? Les sessions doivent d’abord être détruites. Les travaux collectés et l’historique seront archivés.",
+    "en": "Remove this participant from the group? Sessions must be destroyed first. Existing collected work and history will be archived."
+  },
+  "ui.participant_removed_e438ea8180": {
+    "fr": "Participant retiré.",
+    "en": "Participant removed."
+  },
+  "ui.destroy_provisioned_sessions_before_re_efccf00f0f": {
+    "fr": "Détruisez les sessions provisionnées avant de retirer ce participant.",
+    "en": "Destroy provisioned sessions before removing this participant."
+  },
+  "ui.assign_selected_labs_d312cd67f5": {
+    "fr": "Affecter les laboratoires sélectionnés",
+    "en": "Assign selected labs"
+  },
+  "ui.restore_previously_assigned_labs_with__4836f35b37": {
+    "fr": "Restaurer les laboratoires précédemment affectés avec leur historique d’origine ? Une nouvelle invitation est requise.",
+    "en": "Restore previously assigned labs with their original history? A new invitation is required."
+  },
+  "ui.0_new_1_restored_2_already_assigned_no_8362f21395": {
+    "fr": "⟦0⟧ nouveau(x), ⟦1⟧ restauré(s), ⟦2⟧ déjà affecté(s). Aucun conteneur démarré.",
+    "en": "⟦0⟧ new, ⟦1⟧ restored, ⟦2⟧ already assigned. No containers started."
+  },
+  "ui.group_created_8714f568dc": {
+    "fr": "Groupe créé.",
+    "en": "Group created."
+  },
+  "ui.group_renamed_821eab9a18": {
+    "fr": "Groupe renommé.",
+    "en": "Group renamed."
+  },
+  "ui.delete_this_group_and_remove_its_parti_71c2573790": {
+    "fr": "Supprimer ce groupe et retirer ses participants ? Les sessions doivent d’abord être détruites. Les travaux collectés et l’historique seront archivés.",
+    "en": "Delete this group and remove its participants? Sessions must be destroyed first. Collected work and history will be archived."
+  },
+  "ui.group_deleted_f30aebe47b": {
+    "fr": "Groupe supprimé.",
+    "en": "Group deleted."
+  },
+  "ui.participant_saved_0_new_session_s_1_ex_1b5b00ff83": {
+    "fr": "Participant enregistré. ⟦0⟧ nouvelle(s) session(s), ⟦1⟧ existante(s).",
+    "en": "Participant saved. ⟦0⟧ new session(s), ⟦1⟧ existing."
+  },
+  "ui.json_exceeds_2_mib_a2eb6c9e2d": {
+    "fr": "Le JSON dépasse 2 Mio.",
+    "en": "JSON exceeds 2 MiB."
+  },
+  "ui.preview_only_0_new_session_s_1_existin_5644b2f1a3": {
+    "fr": "Prévisualisation uniquement : ⟦0⟧ nouvelle(s) session(s), ⟦1⟧ existante(s). Aucune donnée modifiée.",
+    "en": "Preview only: ⟦0⟧ new session(s), ⟦1⟧ existing. No data changed."
+  },
+  "ui.preview_the_current_json_first_0b15f194a7": {
+    "fr": "Prévisualisez d’abord le JSON actuel.",
+    "en": "Preview the current JSON first."
+  },
+  "ui.import_this_group_and_its_assignments__d2dd572b30": {
+    "fr": "Importer ce groupe et ses affectations ? Aucun conteneur ne sera démarré.",
+    "en": "Import this group and its assignments? No containers will be started."
+  },
+  "ui.import_completed_0_new_session_s_1_exi_4309e8b77c": {
+    "fr": "Import terminé : ⟦0⟧ nouvelle(s) session(s), ⟦1⟧ existante(s).",
+    "en": "Import completed: ⟦0⟧ new session(s), ⟦1⟧ existing."
+  },
+  "ui.image_readiness_0_1_2_services_availab_4c0f0bd0ae": {
+    "fr": "Disponibilité des images : ⟦0⟧ · ⟦1⟧/⟦2⟧ services disponibles",
+    "en": "Image readiness: ⟦0⟧ · ⟦1⟧/⟦2⟧ services available"
+  },
+  "ui.no_image_declared_5d58c28659": {
+    "fr": "Aucune image déclarée",
+    "en": "No image declared"
+  },
+  "ui.build_context_declared_51151416ab": {
+    "fr": "Contexte de construction déclaré",
+    "en": "Build context declared"
+  },
+  "ui.external_image_caf171f360": {
+    "fr": "Image externe",
+    "en": "External image"
+  },
+  "ui.rebuild_95aefb081e": {
+    "fr": "Reconstruire",
+    "en": "Rebuild"
+  },
+  "ui.build_image_327d5cc12d": {
+    "fr": "Construire l’image",
+    "en": "Build image"
+  },
+  "ui.pull_update_37ec082804": {
+    "fr": "Télécharger / Actualiser",
+    "en": "Pull / Update"
+  },
+  "ui.pull_image_77733ec644": {
+    "fr": "Télécharger l’image",
+    "en": "Pull image"
+  },
+  "ui.no_evaluation_yaml_for_this_lab_7cdb1bda6f": {
+    "fr": "Aucun evaluation.yaml pour ce laboratoire.",
+    "en": "No evaluation.yaml for this lab."
+  },
+  "ui.assigned_by_default_f49c703814": {
+    "fr": "Affecté par défaut",
+    "en": "Assigned by default"
+  },
+  "ui.optional_evaluator_becfbc5934": {
+    "fr": "Évaluateur facultatif",
+    "en": "Optional evaluator"
+  },
+  "ui.rule_revision_35b8e07151": {
+    "fr": "Révision des règles ",
+    "en": "Rule revision "
+  },
+  "ui.historical_evaluations_are_unchanged_eb375898b7": {
+    "fr": " · Les évaluations historiques restent inchangées.",
+    "en": " · Historical evaluations are unchanged."
+  },
+  "ui.describe_expected_practical_work_indep_af0e028cb8": {
+    "fr": "Décrire le travail pratique attendu, indépendamment de la collecte et de la notation.",
+    "en": "Describe expected practical work, independent of collection and grading."
+  },
+  "ui.resolved_challenges_and_assessment_cov_8bc7700b2b": {
+    "fr": "Défis résolus et couverture des évaluations par participant, indépendamment des notes.",
+    "en": "Resolved challenges and assessment coverage by participant, separate from grades."
+  },
+  "ui.assign_evaluation_definitions_configur_410c31e4fb": {
+    "fr": "Affecter les définitions d’évaluation, configurer le barème, évaluer et publier les résultats.",
+    "en": "Assign evaluation definitions, configure scoring, assess work and publish results."
+  },
+  "ui.collect_inspect_and_exchange_participa_ba323acec2": {
+    "fr": "Collecter, consulter et échanger les fichiers des participants.",
+    "en": "Collect, inspect and exchange participant files."
+  },
+  "ui.export_pedagogical_records_or_back_up__a673373605": {
+    "fr": "Exporter les dossiers pédagogiques ou sauvegarder les données techniques de formation.",
+    "en": "Export pedagogical records or back up technical learning data."
+  },
+  "ui.participant_filter_d295983dcb": {
+    "fr": "Filtre par participant",
+    "en": "Participant filter"
+  },
+  "ui.participant_progress_fb67948f27": {
+    "fr": "Progression du participant",
+    "en": "Participant progress"
+  },
+  "ui.participant_evaluation_52e246e550": {
+    "fr": "Évaluation du participant",
+    "en": "Participant evaluation"
+  },
+  "ui.participant_collection_history_1190717d07": {
+    "fr": "Historique des collectes du participant",
+    "en": "Participant collection history"
+  },
+  "ui.participant_files_and_history_fd05beeaf3": {
+    "fr": "Fichiers et historique du participant",
+    "en": "Participant files and history"
+  },
+  "ui.content_categories_selected_baf5537411": {
+    "fr": " catégories de contenu sélectionnées",
+    "en": " content categories selected"
+  },
+  "ui.with_stored_artifacts_743d5608b2": {
+    "fr": "Avec artefacts enregistrés",
+    "en": "With stored artifacts"
+  },
+  "ui.stored_snapshots_b78061a3a1": {
+    "fr": "Captures enregistrées",
+    "en": "Stored snapshots"
+  },
+  "ui.withdrawn_87400d222a": {
+    "fr": " · RETIRÉ",
+    "en": " · WITHDRAWN"
+  },
+  "ui.no_sessions_in_this_group_lab_dc428d1cf3": {
+    "fr": "Aucune session pour ce groupe / laboratoire.",
+    "en": "No sessions in this group / lab."
+  },
+  "ui.no_automatic_collectors_3cc7a3a9ce": {
+    "fr": "Aucun collecteur automatique",
+    "en": "No automatic collectors"
+  },
+  "ui.collect_progress_0495f45dfb": {
+    "fr": "Collecter la progression",
+    "en": "Collect progress"
+  },
+  "ui.stored_observation_2c36cc6f0b": {
+    "fr": "Observation enregistrée · ",
+    "en": "Stored observation · "
+  },
+  "ui.container_b50f2edb6c": {
+    "fr": " · conteneur ",
+    "en": " · container "
+  },
+  "ui.filter_by_objective_key_category_or_st_84f59aae38": {
+    "fr": "Filtrer par objectif, clé, catégorie ou état",
+    "en": "Filter by objective, key, category or state"
+  },
+  "ui.filter_challenges_bdbdf5efca": {
+    "fr": "Filtrer les défis",
+    "en": "Filter challenges"
+  },
+  "ui.lesson_key_c734d239e5": {
+    "fr": "Leçon / clé",
+    "en": "Lesson / key"
+  },
+  "ui.challenge_key_d891b1d37d": {
+    "fr": "Défi / clé",
+    "en": "Challenge / key"
+  },
+  "ui.category_292c06f004": {
+    "fr": "Catégorie",
+    "en": "Category"
+  },
+  "ui.assignments_2c7e21f63a": {
+    "fr": "Affectations",
+    "en": "Assignments"
+  },
+  "ui.difficulty_be44133ed5": {
+    "fr": "Difficulté",
+    "en": "Difficulty"
+  },
+  "ui.loading_stored_observations_9f926d8959": {
+    "fr": "Chargement des observations enregistrées…",
+    "en": "Loading stored observations…"
+  },
+  "ui.learning_definition_changed_refresh_th_e328583a1e": {
+    "fr": "La définition pédagogique a changé ; actualisez le tableau de bord.",
+    "en": "Learning definition changed; refresh the dashboard."
+  },
+  "ui.individual_assigned_objectives_7ba1fc2d1a": {
+    "fr": "Objectifs individuels affectés",
+    "en": "Individual assigned objectives"
+  },
+  "ui.all_reported_objectives_bf7d1f2e12": {
+    "fr": "Tous les objectifs relevés",
+    "en": "All reported objectives"
+  },
+  "ui.configured_objective_s_038ec11eaa": {
+    "fr": " objectif(s) configuré(s)",
+    "en": " configured objective(s)"
+  },
+  "ui.configuration_revision_6e7de0b1fa": {
+    "fr": "Révision de configuration ",
+    "en": "Configuration revision "
+  },
+  "ui.assigned_objectives_36dc12da2c": {
+    "fr": " objectifs affectés",
+    "en": " assigned objectives"
+  },
+  "ui.all_objectives_6a5574e4fb": {
+    "fr": "Tous les objectifs",
+    "en": "All objectives"
+  },
+  "ui.collect_with_the_current_definition_dad6dbb15a": {
+    "fr": "Collecter avec la définition actuelle.",
+    "en": "Collect with the current definition."
+  },
+  "ui.show_challenges_6060b03a3f": {
+    "fr": "Afficher les défis",
+    "en": "Show challenges"
+  },
+  "ui.hide_challenges_72f85dadec": {
+    "fr": "Masquer les défis",
+    "en": "Hide challenges"
+  },
+  "ui.select_1100_eligible_running_sessions_89527abeca": {
+    "fr": "Sélectionnez 1 à 100 sessions éligibles en cours d’exécution.",
+    "en": "Select 1–100 eligible RUNNING sessions."
+  },
+  "ui.progress_for_07a6370204": {
+    "fr": " progression pour ",
+    "en": " progress for "
+  },
+  "ui.ineligible_selection_s_will_be_skipped_d7d04d087f": {
+    "fr": " sélection(s) non éligible(s) seront ignorées.",
+    "en": " ineligible selection(s) will be skipped."
+  },
+  "ui.a_new_observation_will_be_recorded_31e06b5c4a": {
+    "fr": " Une nouvelle observation sera enregistrée.",
+    "en": " A new observation will be recorded."
+  },
+  "ui.observed_completion_c44437920e": {
+    "fr": "Avancement observé",
+    "en": "Observed completion"
+  },
+  "ui.configuration_changed_collect_again_f4377eeaec": {
+    "fr": "Configuration modifiée — collecter à nouveau.",
+    "en": "Configuration changed — collect again."
+  },
+  "ui.no_current_observation_cbc025ff36": {
+    "fr": "Aucune observation actuelle",
+    "en": "No current observation"
+  },
+  "ui.assigned_participants_observed_09e55473bd": {
+    "fr": " participants affectés observés",
+    "en": " assigned participants observed"
+  },
+  "ui.assignments_changed_while_loading_refr_4e3a912a40": {
+    "fr": "Les affectations ont changé pendant le chargement. Actualisez le tableau de bord.",
+    "en": "Assignments changed while loading. Refresh the dashboard."
+  },
+  "ui.refresh_evaluation_configurations_firs_6a23f7126e": {
+    "fr": "Actualisez d’abord les configurations d’évaluation.",
+    "en": "Refresh evaluation configurations first."
+  },
+  "ui.collect_fresh_evaluation_evidence_and__ddd66c7482": {
+    "fr": "Collecter de nouvelles preuves d’évaluation et calculer des brouillons pour ",
+    "en": "Collect fresh evaluation evidence and calculate draft results for "
+  },
+  "ui.no_measurement_0a570fe64c": {
+    "fr": "Aucune mesure",
+    "en": "No measurement"
+  },
+  "ui.criteria_assessed_e4e12ea6c2": {
+    "fr": "critères évalués",
+    "en": "criteria assessed"
+  },
+  "ui.challenges_solved_a77c2f09d7": {
+    "fr": "défis résolus",
+    "en": "challenges solved"
+  },
+  "ui.weight_6e8b0f51d2": {
+    "fr": " · poids ",
+    "en": " · weight "
+  },
+  "ui.grade_839e20fb35": {
+    "fr": "Note",
+    "en": "Grade"
+  },
+  "ui.progress_4664827f8e": {
+    "fr": "Progression",
+    "en": "Progress"
+  },
+  "ui.weights_45008c0731": {
+    "fr": " pondérations — ",
+    "en": " weights — "
+  },
+  "ui.relative_weights_for_the_lab_grade_onl_0857a3252e": {
+    "fr": "Pondérations relatives pour la note du laboratoire uniquement (0 exclut un évaluateur de la note). Une modification recalcule immédiatement la note globale du participant ; les notes individuelles et l’avancement restent inchangés.",
+    "en": "Relative weights for the lab grade only (0 excludes an evaluator from the grade). Changing weights immediately recalculates the participant’s global grade; individual notes and completion remain unchanged."
+  },
+  "ui.relative_weights_for_tracking_indicato_e397898979": {
+    "fr": "Pondérations relatives pour les seuls indicateurs de suivi (0 exclut un évaluateur du calcul global). Les notes d’évaluation restent inchangées.",
+    "en": "Relative weights for tracking indicators only (0 excludes an evaluator from the overall calculation). Evaluation scores are unchanged."
+  },
+  "ui.evaluator_selection_changed_equal_weig_0d33bfc3e6": {
+    "fr": "La sélection des évaluateurs a changé. Des poids égaux sont actifs.",
+    "en": "Evaluator selection changed. Equal weights are active."
+  },
+  "ui.save_weights_f0f6b1987c": {
+    "fr": "Enregistrer les pondérations",
+    "en": "Save weights"
+  },
+  "ui.equal_weights_5ad229bd75": {
+    "fr": "Pondérations égales",
+    "en": "Equal weights"
+  },
+  "ui.apply_these_grade_weights_the_particip_ec19fa87f3": {
+    "fr": "Appliquer ces pondérations ? La note globale du participant sera recalculée à partir des résultats publiés.",
+    "en": "Apply these grade weights? The participant’s global grade will be recalculated from published results."
+  },
+  "ui.weights_saved_25dac2aac0": {
+    "fr": " pondérations enregistrées.",
+    "en": " weights saved."
+  },
+  "ui.use_integer_weights_01000_at_least_one_2f94deb70a": {
+    "fr": "Utilisez des poids entiers de 0 à 1000, dont au moins un positif.",
+    "en": "Use integer weights 0–1000, at least one positive."
+  },
+  "ui.no_assigned_evaluators_1c09ed034a": {
+    "fr": "Aucun évaluateur affecté",
+    "en": "No assigned evaluators"
+  },
+  "ui.selection_changed_equal_weights_c79e42243b": {
+    "fr": "Sélection modifiée — pondérations égales",
+    "en": "Selection changed — equal weights"
+  },
+  "ui.configure_weights_54ad5f013b": {
+    "fr": "Configurer les pondérations",
+    "en": "Configure weights"
+  },
+  "ui.composite_tracked_progress_779da81253": {
+    "fr": "Progression composite : ",
+    "en": "Composite tracked progress: "
+  },
+  "ui.configure_progress_weights_8ce5bff26a": {
+    "fr": "Configurer la pondération de progression",
+    "en": "Configure progress weights"
+  },
+  "ui.final_f4ed8fa656": {
+    "fr": "Définitif",
+    "en": "Final"
+  },
+  "ui.provisional_9b46c2e6d6": {
+    "fr": "Provisoire",
+    "en": "Provisional"
+  },
+  "ui.awaiting_publication_dc22802239": {
+    "fr": "En attente de publication",
+    "en": "Awaiting publication"
+  },
+  "ui.previous_result_publish_again_2a48e81729": {
+    "fr": "Résultat précédent — publier à nouveau",
+    "en": "Previous result — publish again"
+  },
+  "ui.required_final_results_cd9e5ef719": {
+    "fr": " résultats définitifs requis",
+    "en": " required final results"
+  },
+  "ui.evaluator_selection_changed_equal_grad_142fc1d571": {
+    "fr": "La sélection des évaluateurs a changé — des pondérations de notes égales sont actives.",
+    "en": "Evaluator selection changed — equal grade weights are active."
+  },
+  "ui.published_results_only_provisional_gra_87959ecc08": {
+    "fr": "Uniquement les résultats publiés. Les notes provisoires utilisent le poids total affecté ; les évaluations manquantes restent en attente. Les poids de progression sont distincts.",
+    "en": "Published results only. Provisional grades use the full assigned weight; missing evaluations remain pending. Progress weights are separate."
+  },
+  "ui.grade_weight_1b5ca9ff9b": {
+    "fr": "Poids de la note",
+    "en": "Grade weight"
+  },
+  "ui.published_score_80e06f4e22": {
+    "fr": "Note publiée",
+    "en": "Published score"
+  },
+  "ui.status_920e413c7d": {
+    "fr": "Statut",
+    "en": "Status"
+  },
+  "ui.not_counted_46fb6ec7d6": {
+    "fr": "Non compté · ",
+    "en": "Not counted · "
+  },
+  "ui.configure_grade_weights_1edf3f08b2": {
+    "fr": "Configurer la pondération des notes",
+    "en": "Configure grade weights"
+  },
+  "ui.composite_grade_caaf8646ca": {
+    "fr": "Note composite : ",
+    "en": "Composite grade: "
+  },
+  "ui.evaluate_966591fe7e": {
+    "fr": "Évaluer",
+    "en": "Evaluate"
+  },
+  "ui.manual_draft_saved_18ef5e21e9": {
+    "fr": "Brouillon manuel enregistré.",
+    "en": "Manual draft saved."
+  },
+  "ui.assignment_content_is_read_only_3c5ce8ad9e": {
+    "fr": "Contenu de l’affectation en lecture seule.",
+    "en": "Assignment content is read-only."
+  },
+  "ui.evaluation_content_1d63739bc8": {
+    "fr": "Contenu de l’évaluation — ",
+    "en": "Evaluation content — "
+  },
+  "ui.evaluation_content_saved_existing_resu_e0b677a681": {
+    "fr": "Contenu de l’évaluation enregistré. Les résultats existants sont conservés.",
+    "en": "Evaluation content saved. Existing results are preserved."
+  },
+  "ui.evaluation_rules_saved_5f23388803": {
+    "fr": "Règles d’évaluation enregistrées.",
+    "en": "Evaluation rules saved."
+  },
+  "ui.consult_evaluation_bcf1ae43ad": {
+    "fr": "Consulter l’évaluation",
+    "en": "Consult evaluation"
+  },
+  "ui.collect_data_9458b88f38": {
+    "fr": "Collecter les données",
+    "en": "Collect data"
+  },
+  "ui.collect_a_fresh_observation_and_downlo_f4af071b2d": {
+    "fr": "Collecter une nouvelle observation et télécharger ses données pour ",
+    "en": "Collect a fresh observation and download its data for "
+  },
+  "ui.no_grade_will_be_calculated_previous_d_4426aab8e1": {
+    "fr": " ? Aucune note ne sera calculée. Les preuves du brouillon précédent peuvent devenir historiques.",
+    "en": "? No grade will be calculated. Previous draft evidence may become historical."
+  },
+  "ui.collect_the_deliverables_linked_to_thi_9a9968bbcc": {
+    "fr": "Collecter les livrables associés à cette évaluation pour ",
+    "en": "Collect the deliverables linked to this evaluation for "
+  },
+  "ui.no_grade_will_be_calculated_b79489b846": {
+    "fr": " ? Aucune note ne sera calculée.",
+    "en": "? No grade will be calculated."
+  },
+  "ui.grade_each_participant_using_the_rubri_bb98a7f610": {
+    "fr": "Notez chaque participant avec la grille. Publiez un résultat partiel même si tous les critères sont évalués, ou validez et publiez le résultat définitif à la clôture. Les artefacts collectés peuvent servir de preuves.",
+    "en": "Grade each participant using the rubric. Publish a partial result even when all criteria are assessed, or validate and publish the final result when closing the evaluation. Collected artifacts may be attached as evidence."
+  },
+  "ui.evaluate_calculates_a_provisional_scor_8bb5c4666c": {
+    "fr": "Évaluer calcule une note provisoire. Publiez des résultats partiels pendant la formation ; validez et publiez le résultat définitif à la clôture seulement. La progression en direct n’est pas une note.",
+    "en": "Evaluate calculates a provisional score. Publish partial results during training; validate and publish the final result only when closing the evaluation. Live progress is not a grade."
+  },
+  "ui.configuration_unavailable_22936bd431": {
+    "fr": "Configuration indisponible",
+    "en": "Configuration unavailable"
+  },
+  "ui.historical_ae04b8f252": {
+    "fr": " · historique",
+    "en": " · historical"
+  },
+  "ui.evaluator_selection_saved_ac8317443b": {
+    "fr": "Sélection des évaluateurs enregistrée.",
+    "en": "Evaluator selection saved."
+  },
+  "ui.results_219c4a6c86": {
+    "fr": "Résultats",
+    "en": "Results"
+  },
+  "ui.evaluation_unavailable_773fb52613": {
+    "fr": "Évaluation indisponible",
+    "en": "Evaluation unavailable"
+  },
+  "ui.points_full_rubric_0f30da201a": {
+    "fr": " points (barème complet)",
+    "en": " points (full rubric)"
+  },
+  "ui.historical_configuration_d56f75f8dd": {
+    "fr": " · Configuration historique",
+    "en": " · Historical configuration"
+  },
+  "ui.threshold_2aad1874f5": {
+    "fr": " · Seuil : ",
+    "en": " · Threshold: "
+  },
+  "ui.not_determined_4465acfd74": {
+    "fr": "Non déterminé",
+    "en": "Not determined"
+  },
+  "ui.passed_436fe71bb9": {
+    "fr": "Réussi",
+    "en": "Passed"
+  },
+  "ui.not_passed_519157af29": {
+    "fr": "Non réussi",
+    "en": "Not passed"
+  },
+  "ui.all_criteria_assessed_the_score_remain_59c624110b": {
+    "fr": "Tous les critères évalués — la note reste provisoire jusqu’à publication définitive. Le participant peut revoir son travail.",
+    "en": "All criteria assessed — the score remains provisional until final publication. The participant may revise their work."
+  },
+  "ui.provisional_score_only_no_final_grade__f4501feb0d": {
+    "fr": "Note provisoire uniquement — ni note finale ni décision de réussite. Les critères en attente ne sont pas encore notés ; le barème complet affecté est le dénominateur.",
+    "en": "Provisional score only — no final grade or pass/fail decision. Pending criteria are not scored yet; the full assigned rubric is the denominator."
+  },
+  "ui.provisional_score_only_no_final_grade__71f9ba2325": {
+    "fr": "Note provisoire uniquement — ni note finale ni décision de réussite. Les défis non résolus valent zéro ; le formateur clôture explicitement l’évaluation.",
+    "en": "Provisional score only — no final grade or pass/fail decision. Unsolved challenges count as zero; the trainer explicitly closes the evaluation."
+  },
+  "ui.pinned_artifact_s_51322543b2": {
+    "fr": " artefact(s) épinglé(s)",
+    "en": " pinned artifact(s)"
+  },
+  "ui.evidence_collected_8ff559670d": {
+    "fr": "Données collectées ",
+    "en": "Evidence collected "
+  },
+  "ui.scoring_criteria_e2c818b330": {
+    "fr": "Critères de notation (",
+    "en": "Scoring criteria ("
+  },
+  "ui.criterion_3162a17a51": {
+    "fr": "Critère",
+    "en": "Criterion"
+  },
+  "ui.feedback_evidence_a988b188dc": {
+    "fr": "Retour / preuve",
+    "en": "Feedback / evidence"
+  },
+  "ui.challenge_27cf1792f7": {
+    "fr": "Défi",
+    "en": "Challenge"
+  },
+  "ui.excluded_docker_0d670fdb34": {
+    "fr": "Exclu (Docker)",
+    "en": "Excluded (Docker)"
+  },
+  "ui.deliverable_b8b3662698": {
+    "fr": "Livrable",
+    "en": "Deliverable"
+  },
+  "ui.collected_artifact_af1e3eaca2": {
+    "fr": "Artefact collecté",
+    "en": "Collected artifact"
+  },
+  "ui.yes_85a39ab345": {
+    "fr": "Oui",
+    "en": "Yes"
+  },
+  "ui.no_1ea442a134": {
+    "fr": "Non",
+    "en": "No"
+  },
+  "ui.latest_evaluation_result_7e52d4ca95": {
+    "fr": "Dernier résultat d’évaluation",
+    "en": "Latest evaluation result"
+  },
+  "ui.no_evaluation_result_recorded_yet_69f80fe160": {
+    "fr": "Aucun résultat d’évaluation enregistré.",
+    "en": "No evaluation result recorded yet."
+  },
+  "ui.latest_collected_data_separate_from_th_7301c01189": {
+    "fr": "Dernières données collectées — distinctes de la note",
+    "en": "Latest collected data — separate from the grade"
+  },
+  "ui.no_collection_recorded_yet_d2c3952e7a": {
+    "fr": "Aucune collecte enregistrée",
+    "en": "No collection recorded yet"
+  },
+  "ui.collection_attempt_has_no_recorded_res_53c4fc53f0": {
+    "fr": "La tentative de collecte n’a pas de résultat enregistré",
+    "en": "Collection attempt has no recorded result"
+  },
+  "ui.collection_recorded_a3b8ca3a48": {
+    "fr": "Collecte enregistrée",
+    "en": "Collection recorded"
+  },
+  "ui.latest_collection_failed_69052ad706": {
+    "fr": "Échec de la dernière collecte",
+    "en": "Latest collection failed"
+  },
+  "ui.collected_evidence_unavailable_972c5d0348": {
+    "fr": "Données collectées indisponibles",
+    "en": "Collected evidence unavailable"
+  },
+  "ui.show_last_observation_68be592d2e": {
+    "fr": "Afficher la dernière observation",
+    "en": "Show last observation"
+  },
+  "ui.unexpected_observation_scope_cb3be82e5c": {
+    "fr": "Périmètre d’observation inattendu",
+    "en": "Unexpected observation scope"
+  },
+  "ui.hide_last_observation_d2963bcd57": {
+    "fr": "Masquer la dernière observation",
+    "en": "Hide last observation"
+  },
+  "ui.unable_to_open_last_observation_1dd4281601": {
+    "fr": "Impossible d’ouvrir la dernière observation : ",
+    "en": "Unable to open last observation: "
+  },
+  "ui.assigned_evaluator_e805e263d4": {
+    "fr": " évaluateur affecté",
+    "en": " assigned evaluator"
+  },
+  "ui.evaluator_list_unavailable_5719cfc436": {
+    "fr": "Liste des évaluateurs indisponible : ",
+    "en": "Evaluator list unavailable: "
+  },
+  "ui.refresh_the_dashboard_to_retry_de4cdb195b": {
+    "fr": " — Actualisez le tableau de bord pour réessayer.",
+    "en": " — Refresh the dashboard to retry."
+  },
+  "ui.jump_to_evaluator_36d579ba2f": {
+    "fr": "Accéder à un évaluateur",
+    "en": "Jump to evaluator"
+  },
+  "ui.jump_to_evaluator_786bb9d32f": {
+    "fr": "Accéder à un évaluateur :",
+    "en": "Jump to evaluator:"
+  },
+  "ui.evaluation_history_e1ed21591a": {
+    "fr": "Historique des évaluations",
+    "en": "Evaluation history"
+  },
+  "ui.no_results_in_the_loaded_history_38933e0ce9": {
+    "fr": "Aucun résultat dans l’historique chargé.",
+    "en": "No results in the loaded history."
+  },
+  "ui.history_unavailable_refresh_to_retry_82372d6dc6": {
+    "fr": "Historique indisponible. Actualisez pour réessayer.",
+    "en": "History unavailable. Refresh to retry."
+  },
+  "ui.feedback_for_participant_optional_bbab0de287": {
+    "fr": "Retour au participant (facultatif)",
+    "en": "Feedback for participant (optional)"
+  },
+  "ui.feedback_aac77df347": {
+    "fr": "Retour",
+    "en": "Feedback"
+  },
+  "ui.publish_partial_result_a5080417d1": {
+    "fr": "Publier le résultat partiel",
+    "en": "Publish partial result"
+  },
+  "ui.publish_this_provisional_score_and_fee_3fd523d193": {
+    "fr": "Publier cette note provisoire et ce retour à ",
+    "en": "Publish this provisional score and feedback to "
+  },
+  "ui.no_final_result_will_be_published_60647caae2": {
+    "fr": " ? Aucun résultat définitif ne sera publié.",
+    "en": "? No final result will be published."
+  },
+  "ui.partial_result_published_continue_the__36c28ebc00": {
+    "fr": "Résultat partiel publié. Poursuivez l’évaluation ultérieurement.",
+    "en": "Partial result published. Continue the evaluation later."
+  },
+  "ui.validate_final_result_a6a8668b91": {
+    "fr": "Valider le résultat définitif",
+    "en": "Validate final result"
+  },
+  "ui.validate_this_result_as_the_final_eval_4b651d8df8": {
+    "fr": "Valider ce résultat comme évaluation définitive pour ",
+    "en": "Validate this result as the final evaluation for "
+  },
+  "ui.publish_a_partial_result_instead_if_th_3b3a19e113": {
+    "fr": "Publiez plutôt un résultat partiel si le participant peut encore revoir son travail.",
+    "en": "Publish a partial result instead if the participant may revise the work."
+  },
+  "ui.unsolved_challenges_will_count_as_zero_2fc7576e96": {
+    "fr": "Les défis non résolus compteront pour zéro.",
+    "en": "Unsolved challenges will count as zero."
+  },
+  "ui.final_result_validated_publish_it_when_088d457757": {
+    "fr": "Résultat définitif validé. Publiez-le lorsqu’il est prêt.",
+    "en": "Final result validated. Publish it when ready."
+  },
+  "ui.publish_final_result_3d3abf7fca": {
+    "fr": "Publier le résultat définitif",
+    "en": "Publish final result"
+  },
+  "ui.publish_this_final_percentage_and_feed_cbf14c727f": {
+    "fr": "Publier ce pourcentage définitif et ce retour à ",
+    "en": "Publish this final percentage and feedback to "
+  },
+  "ui.previous_published_history_is_preserve_d6c16533ed": {
+    "fr": " ? L’historique publié précédent est conservé.",
+    "en": "? Previous published history is preserved."
+  },
+  "ui.final_result_published_8620d897c6": {
+    "fr": "Résultat définitif publié.",
+    "en": "Final result published."
+  },
+  "ui.this_result_cannot_be_validated_or_pub_e1921736f8": {
+    "fr": "Ce résultat ne peut pas être validé ou publié. Évaluez à nouveau.",
+    "en": "This result cannot be validated or published. Evaluate again."
+  },
+  "ui.manual_scoring_589c3c5bbd": {
+    "fr": "Notation manuelle",
+    "en": "Manual scoring"
+  },
+  "ui.automatic_scoring_3123b24f60": {
+    "fr": "Notation automatique",
+    "en": "Automatic scoring"
+  },
+  "ui.assigned_no_evaluation_133ee3bf62": {
+    "fr": "Affecté — aucune évaluation",
+    "en": "Assigned — no evaluation"
+  },
+  "ui.partial_result_9b1aedb929": {
+    "fr": "Résultat partiel",
+    "en": "Partial result"
+  },
+  "ui.final_result_aead3fa0b5": {
+    "fr": "Résultat définitif",
+    "en": "Final result"
+  },
+  "ui.workflow_policy_0866e122fd": {
+    "fr": "Politique de déroulement",
+    "en": "Workflow policy"
+  },
+  "ui.workflow_policy_saved_active_trainer_w_3e66167312": {
+    "fr": "Politique de déroulement enregistrée. Le déroulement actif du formateur reste inchangé.",
+    "en": "Workflow policy saved. Active trainer workflow unchanged."
+  },
+  "ui.request_f19866bafc": {
+    "fr": " · Demande",
+    "en": " · Request"
+  },
+  "ui.evaluation_unavailable_or_not_declared_81ea4ca517": {
+    "fr": "Évaluation indisponible ou non déclarée.",
+    "en": "Evaluation unavailable or not declared."
+  },
+  "ui.view_details_d1bf045bb5": {
+    "fr": "Voir les détails",
+    "en": "View details"
+  },
+  "ui.hide_details_c9722a7a96": {
+    "fr": "Masquer les détails",
+    "en": "Hide details"
+  },
+  "ui.loading_evaluation_details_d24d7ce2e2": {
+    "fr": "Chargement des détails de l’évaluation…",
+    "en": "Loading evaluation details…"
+  },
+  "ui.unable_to_open_evaluation_de02eef4f9": {
+    "fr": "Impossible d’ouvrir l’évaluation : ",
+    "en": "Unable to open evaluation: "
+  },
+  "ui.retry_details_ffcac3158c": {
+    "fr": "Réessayer les détails",
+    "en": "Retry details"
+  },
+  "ui.historical_evaluation_17605478f0": {
+    "fr": "Évaluation historique",
+    "en": "Historical evaluation"
+  },
+  "ui.historical_evaluator_37cced3a56": {
+    "fr": "Évaluateur historique",
+    "en": "Historical evaluator"
+  },
+  "ui.evaluation_history_590667b7e7": {
+    "fr": "Historique des évaluations (",
+    "en": "Evaluation history ("
+  },
+  "ui.no_evaluation_yet_d15f2d4a4c": {
+    "fr": "Aucune évaluation pour le moment.",
+    "en": "No evaluation yet."
+  },
+  "ui.load_older_results_all_evaluators_141c3ed107": {
+    "fr": "Charger les résultats plus anciens (tous les évaluateurs)",
+    "en": "Load older results (all evaluators)"
+  },
+  "ui.autonomous_a8aa1f6bfe": {
+    "fr": "Autonome",
+    "en": "Autonomous"
+  },
+  "ui.withdrawn_ba61bd376a": {
+    "fr": " · Retiré",
+    "en": " · Withdrawn"
+  },
+  "ui.locked_24a6ef5b19": {
+    "fr": " · Verrouillé",
+    "en": " · Locked"
+  },
+  "ui.observation_unavailable_c3bda1fe90": {
+    "fr": "Observation indisponible",
+    "en": "Observation unavailable"
+  },
+  "ui.learning_configuration_updated_no_dock_5e62eda783": {
+    "fr": "Configuration pédagogique actualisée. Aucune modification Docker. Collectez de nouveau pour la révision actuelle.",
+    "en": "Learning configuration updated. No Docker changes. Collect again for the current revision."
+  },
+  "ui.configuration_saved_refresh_the_dashbo_77929dfcef": {
+    "fr": "Configuration enregistrée ; actualisez le tableau de bord. ",
+    "en": "Configuration saved; refresh the dashboard. "
+  },
+  "ui.historical_assignment_is_read_only_7589dd524d": {
+    "fr": "Affectation historique en lecture seule.",
+    "en": "Historical assignment is read-only."
+  },
+  "ui.autonomous_configuration_is_locked_aft_7fd3b7f764": {
+    "fr": "La configuration autonome est verrouillée après provisionnement.",
+    "en": "Autonomous configuration is locked after provisioning."
+  },
+  "ui.configuration_not_editable_in_this_sta_6688a6e276": {
+    "fr": "Configuration non modifiable dans cet état.",
+    "en": "Configuration not editable in this state."
+  },
+  "ui.no_reference_files_in_this_lab_correct_1e4c7d5678": {
+    "fr": "Aucun fichier de référence dans le dossier des corrigés de ce laboratoire.",
+    "en": "No reference files in this lab correction folder."
+  },
+  "ui.loading_stored_artifacts_a7c0135494": {
+    "fr": "Chargement des artefacts enregistrés…",
+    "en": "Loading stored artifacts…"
+  },
+  "ui.unable_to_load_artifacts_1033007bea": {
+    "fr": "Impossible de charger les artefacts : ",
+    "en": "Unable to load artifacts: "
+  },
+  "ui.refresh_list_to_retry_964dae0695": {
+    "fr": " — Actualisez la liste pour réessayer.",
+    "en": " — Refresh list to retry."
+  },
+  "ui.select_collected_artifacts_to_load_sto_a6ff9195bd": {
+    "fr": "Sélectionnez Artefacts collectés pour charger les fichiers enregistrés.",
+    "en": "Select Collected artifacts to load stored files."
+  },
+  "ui.no_stored_artifacts_6a446bef9d": {
+    "fr": " · Aucun artefact enregistré.",
+    "en": " · No stored artifacts."
+  },
+  "ui.stored_artifact_6e69a75d40": {
+    "fr": " artefact enregistré",
+    "en": " stored artifact"
+  },
+  "ui.newest_first_c0783fd4f8": {
+    "fr": " · Du plus récent au plus ancien",
+    "en": " · Newest first"
+  },
+  "ui.collection_1f025253e9": {
+    "fr": " · collecte n° ",
+    "en": " · collection #"
+  },
+  "ui.download_d6eafe8235": {
+    "fr": "Télécharger",
+    "en": "Download"
+  },
+  "ui.delete_e2d0a54968": {
+    "fr": "Supprimer",
+    "en": "Delete"
+  },
+  "ui.permanently_delete_194d867366": {
+    "fr": "Supprimer définitivement ",
+    "en": "Permanently delete "
+  },
+  "ui.collection_history_will_remain_evidenc_20894ec9a9": {
+    "fr": ") ? L’historique des collectes sera conservé. Les preuves épinglées à une évaluation ne peuvent pas être supprimées.",
+    "en": ")? Collection history will remain. Evidence pinned to an evaluation cannot be deleted."
+  },
+  "ui.artifact_deleted_da7f078ade": {
+    "fr": "Artefact supprimé.",
+    "en": "Artifact deleted."
+  },
+  "ui.select_a_participant_in_the_shared_con_67cc7794fc": {
+    "fr": "Sélectionnez un participant dans le contexte partagé pour consulter le travail enregistré.",
+    "en": "Select a participant in the shared context to inspect stored work."
+  },
+  "ui.no_composite_progress_available_for_th_f17fcd8414": {
+    "fr": "Aucune progression composite disponible pour ce participant.",
+    "en": "No composite progress available for this participant."
+  },
+  "ui.evaluation_request_history_4417aea5c2": {
+    "fr": "Historique des demandes d’évaluation (",
+    "en": "Evaluation request history ("
+  },
+  "ui.workspace_files_latest_capture_25534c41d2": {
+    "fr": "Fichiers de l’espace de travail — dernière capture",
+    "en": "Workspace files — latest capture"
+  },
+  "ui.no_workspace_capture_yet_select_this_p_37b65707d5": {
+    "fr": "Aucune capture de l’espace de travail. Sélectionnez ce participant et cliquez sur Collecter l’espace de travail.",
+    "en": "No workspace capture yet. Select this participant and click Collect workspace."
+  },
+  "ui.snapshot_b5b653d40a": {
+    "fr": " Capture n° ",
+    "en": " Snapshot #"
+  },
+  "ui.the_collected_workspace_contains_no_fi_95b61032f5": {
+    "fr": "L’espace de travail collecté ne contient aucun fichier. Vérifiez le terminal du participant et collectez à nouveau.",
+    "en": "The collected workspace contains no files. Verify the participant terminal and collect again."
+  },
+  "ui.file_s_c7bb1f6c6f": {
+    "fr": " fichier(s) · ",
+    "en": " file(s) · "
+  },
+  "ui.folder_s_412813397a": {
+    "fr": " dossier(s) · ",
+    "en": " folder(s) · "
+  },
+  "ui.files_first_a7f5608667": {
+    "fr": "Fichiers (les premiers ",
+    "en": "Files (first "
+  },
+  "ui.files_73c224c7ac": {
+    "fr": "Fichiers (",
+    "en": "Files ("
+  },
+  "ui.download_latest_workspace_zip_16566e6969": {
+    "fr": "Télécharger le dernier ZIP de l’espace de travail",
+    "en": "Download latest workspace ZIP"
+  },
+  "ui.collection_history_6da8cf641d": {
+    "fr": "Historique des collectes (",
+    "en": "Collection history ("
+  },
+  "ui.no_collection_records_yet_7bfd7ffc13": {
+    "fr": "Aucun enregistrement de collecte.",
+    "en": "No collection records yet."
+  },
+  "ui.view_collection_results_67da4517ec": {
+    "fr": "Afficher les résultats de la collecte",
+    "en": "View collection results"
+  },
+  "ui.no_automatic_collection_recorded_f87f31facb": {
+    "fr": "Aucune collecte automatique enregistrée.",
+    "en": "No automatic collection recorded."
+  },
+  "ui.artifact_deleted_20bcff55fc": {
+    "fr": "Artefact supprimé : ",
+    "en": "Artifact deleted: "
+  },
+  "ui.manual_assessment_587fb72dc0": {
+    "fr": "Évaluation manuelle : ",
+    "en": "Manual assessment: "
+  },
+  "ui.show_stored_progress_82a8aaf03c": {
+    "fr": "Afficher la progression enregistrée",
+    "en": "Show stored progress"
+  },
+  "ui.hide_stored_progress_ac99db3e1d": {
+    "fr": "Masquer la progression enregistrée",
+    "en": "Hide stored progress"
+  },
+  "ui.correction_release_history_9edaa9f0bc": {
+    "fr": "Historique des publications de corrigés (",
+    "en": "Correction release history ("
+  },
+  "ui.no_releases_recorded_a9d342d205": {
+    "fr": "Aucune publication enregistrée.",
+    "en": "No releases recorded."
+  },
+  "ui.document_delivery_history_a4fccf9489": {
+    "fr": "Historique des envois de documents (",
+    "en": "Document delivery history ("
+  },
+  "ui.no_document_deliveries_recorded_e3854a857a": {
+    "fr": "Aucun envoi de document enregistré.",
+    "en": "No document deliveries recorded."
+  },
+  "ui.pending_331551b0de": {
+    "fr": "En attente",
+    "en": "Pending"
+  },
+  "ui.in_review_c39059141c": {
+    "fr": "En cours de correction",
+    "en": "In review"
+  },
+  "ui.completed_22a970d2e5": {
+    "fr": "Terminée",
+    "en": "Completed"
+  },
+  "ui.cancelled_d353a99eb4": {
+    "fr": "Annulée",
+    "en": "Cancelled"
+  },
+  "ui.participant_is_no_longer_available_7dd1a12837": {
+    "fr": "Le participant n’est plus disponible.",
+    "en": "Participant is no longer available."
+  },
+  "ui.manual_draft_saved_publish_the_result__2335a2f0f4": {
+    "fr": "Brouillon manuel enregistré. Publiez le résultat, puis clôturez la demande de révision.",
+    "en": "Manual draft saved. Publish the result, then complete the review request."
+  },
+  "ui.evaluation_request_65ae32770d": {
+    "fr": "Demande d’évaluation",
+    "en": "Evaluation request"
+  },
+  "ui.download_submitted_workspace_7aa906cb1c": {
+    "fr": "Télécharger l’espace de travail remis",
+    "en": "Download submitted workspace"
+  },
+  "ui.published_evaluation_fb5fd35143": {
+    "fr": "Évaluation publiée n° ",
+    "en": "Published evaluation #"
+  },
+  "ui.rubric_assignment_or_session_changed_c_a4af6446af": {
+    "fr": "Grille, affectation ou session modifiée. Annulez et demandez une nouvelle demande.",
+    "en": "Rubric, assignment or session changed. Cancel and ask for a new request."
+  },
+  "ui.a_new_published_result_covers_the_requ_436e01e807": {
+    "fr": "Un nouveau résultat publié couvre les critères demandés. Vous pouvez clôturer cette demande.",
+    "en": "A new published result covers the requested criteria. You can complete this request."
+  },
+  "ui.publish_a_new_result_assessing_all_req_732c6111ec": {
+    "fr": "Publiez un nouveau résultat évaluant tous les critères demandés pour clôturer cette demande.",
+    "en": "Publish a new result assessing all requested criteria to complete this request."
+  },
+  "ui.open_evaluation_65f029bc99": {
+    "fr": "Ouvrir l’évaluation",
+    "en": "Open evaluation"
+  },
+  "ui.refresh_the_dashboard_to_reconcile_thi_3ca5d10417": {
+    "fr": " — Actualisez le tableau de bord pour rapprocher cette demande.",
+    "en": " — Refresh the dashboard to reconcile this request."
+  },
+  "ui.complete_request_520396d77c": {
+    "fr": "Clôturer la demande",
+    "en": "Complete request"
+  },
+  "ui.close_this_request_against_published_e_bfcce67a96": {
+    "fr": "Clôturer cette demande avec l’évaluation publiée n° ",
+    "en": "Close this request against published evaluation #"
+  },
+  "ui.evaluation_request_completed_a70f45e7c7": {
+    "fr": "Demande d’évaluation clôturée.",
+    "en": "Evaluation request completed."
+  },
+  "ui.cancel_request_5619668359": {
+    "fr": "Annuler la demande",
+    "en": "Cancel request"
+  },
+  "ui.reason_shown_to_the_participant_d9dfcf8237": {
+    "fr": "Motif affiché au participant :",
+    "en": "Reason shown to the participant:"
+  },
+  "ui.evaluation_request_cancelled_809890ef97": {
+    "fr": "Demande d’évaluation annulée.",
+    "en": "Evaluation request cancelled."
+  },
+  "ui.view_evaluation_d689ba6339": {
+    "fr": "Afficher l’évaluation",
+    "en": "View evaluation"
+  },
+  "ui.no_pending_evaluation_requests_f110f3b800": {
+    "fr": "Aucune demande d’évaluation en attente.",
+    "en": "No pending evaluation requests."
+  },
+  "ui.showing_the_first_92eb9ae1f1": {
+    "fr": "Affichage des premières ",
+    "en": "Showing the first "
+  },
+  "ui.open_requests_ed55aad45e": {
+    "fr": " demandes ouvertes.",
+    "en": " open requests."
+  },
+  "ui.no_closed_requests_in_the_loaded_list_d3484cc325": {
+    "fr": "Aucune demande clôturée dans la liste chargée.",
+    "en": "No closed requests in the loaded list."
+  },
+  "ui.no_assigned_lab_9a7a035a88": {
+    "fr": "Aucun laboratoire affecté",
+    "en": "No assigned lab"
+  },
+  "ui.archived_c089d28bb1": {
+    "fr": " · Archivé",
+    "en": " · Archived"
+  },
+  "ui.no_groups_c3389e539a": {
+    "fr": "Aucun groupe",
+    "en": "No groups"
+  },
+  "ui.download_prepared_65d4734aac": {
+    "fr": "Téléchargement préparé : ",
+    "en": "Download prepared: "
+  },
+  "ui.operation_queued_497adb9ea2": {
+    "fr": "Opération mise en file…",
+    "en": "Operation queued…"
+  },
+  "ui.no_learning_operations_in_this_dashboa_acc12e2c1b": {
+    "fr": "Aucune opération pédagogique dans ce processus du tableau de bord.",
+    "en": "No learning operations in this dashboard process."
+  },
+  "ui.release_corrections_463d5a95c8": {
+    "fr": "Publier les corrigés",
+    "en": "Release corrections"
+  },
+  "ui.operation_running_e5b26aacfe": {
+    "fr": "Opération en cours…",
+    "en": "Operation running…"
+  },
+  "ui.refresh_operations_to_reconcile_the_re_63439e662e": {
+    "fr": " — Actualisez les opérations pour rapprocher le résultat.",
+    "en": " — Refresh operations to reconcile the result."
+  },
+  "ui.collect_the_workspace_and_read_only_re_c788ad69e7": {
+    "fr": "Collecter l’espace de travail et les ressources en lecture seule pour ",
+    "en": "Collect the workspace and read-only resources for "
+  },
+  "ui.a_new_collection_record_will_be_create_2cdcdbbee2": {
+    "fr": " ? Un nouvel enregistrement de collecte sera créé pour chaque session éligible.",
+    "en": "? A new collection record will be created for each eligible session."
+  },
+  "ui.import_trusted_archive_060b45f792": {
+    "fr": "Importer l’archive de confiance ",
+    "en": "Import trusted archive "
+  },
+  "ui.existing_records_will_not_be_overwritt_25785c666c": {
+    "fr": " ? Les enregistrements existants ne seront pas écrasés.",
+    "en": "? Existing records will not be overwritten."
+  },
+  "ui.archive_imported_f98730941d": {
+    "fr": "Archive importée : ",
+    "en": "Archive imported: "
+  },
+  "ui.new_records_across_ab572ef0b4": {
+    "fr": " nouveaux enregistrements sur ",
+    "en": " new records across "
+  },
+  "ui.publish_reference_files_cf82eb509e": {
+    "fr": "Publier les fichiers de référence ",
+    "en": "Publish reference files "
+  },
+  "ui.disclosure_cannot_be_undone_b4f0f55017": {
+    "fr": " ? La divulgation ne peut pas être annulée.",
+    "en": "? Disclosure cannot be undone."
+  },
+  "ui.select_up_to_20_files_50_mib_per_file__2c1c1f403f": {
+    "fr": "Sélectionnez au maximum 20 fichiers, 50 Mio par fichier et 100 Mio au total.",
+    "en": "Select up to 20 files, 50 MiB per file and 100 MiB total."
+  },
+  "ui.files_will_appear_directly_in_workspac_7ad56cea4a": {
+    "fr": " ? Les fichiers apparaîtront directement dans workspace/exchange. Les noms existants ne seront pas écrasés. Les sessions arrêtées seront signalées en échec.",
+    "en": "? Files will appear directly in workspace/exchange. Existing filenames are not overwritten. Non-running sessions will be reported as failed."
+  },
+  "ui.document_metadata_exceeds_64_kib_9a9d4b9f45": {
+    "fr": "Les métadonnées des documents dépassent 64 Kio.",
+    "en": "Document metadata exceeds 64 KiB."
+  },
+  "ui.document_delivery_queued_dc368d5858": {
+    "fr": "Envoi de documents mis en file…",
+    "en": "Document delivery queued…"
+  },
+  "ui.no_matching_session_51b54aed96": {
+    "fr": "Aucune session correspondante.",
+    "en": "No matching session."
+  },
+  "ui.renew_invitation_f5b21af9ba": {
+    "fr": "Renouveler l’invitation",
+    "en": "Renew invitation"
+  },
+  "ui.local_demonstration_only_direct_loopba_0de63381d5": {
+    "fr": "Démonstration locale uniquement : URL directes de bouclage. Ne pas partager en dehors de ce PC.",
+    "en": "Local demonstration only: direct loopback URLs. Do not share outside this PC."
+  },
+  "ui.profile_0_1_application_gateway_one_us_e4df99c19f": {
+    "fr": "Profil ⟦0⟧ · ⟦1⟧ · passerelle applicative · invitations à usage unique. Utilisez la même configuration de déploiement pour les deux serveurs.",
+    "en": "Profile ⟦0⟧ · ⟦1⟧ · application gateway · one-use invitations. Use the same deployment configuration for both servers."
+  },
+  "ui.all_groups_1b492be772": {
+    "fr": "Tous les groupes",
+    "en": "All groups"
+  },
+  "ui.renew_access_and_invalidate_the_old_in_41c18cbcf3": {
+    "fr": "Renouveler l’accès et invalider l’ancienne invitation et session de navigateur ?",
+    "en": "Renew access and invalidate the old invitation and browser session?"
+  },
+  "ui.choose_1720_hours_4265ca9f5a": {
+    "fr": "Choisissez 1 à 720 heures.",
+    "en": "Choose 1–720 hours."
+  },
+  "ui.invitation_created_copy_it_now_1d4859ac23": {
+    "fr": "Invitation créée. Copiez-la maintenant.",
+    "en": "Invitation created. Copy it now."
+  },
+  "ui.revoke_participant_portal_access_this__005084a287": {
+    "fr": "Révoquer l’accès au portail participant ? Cela n’arrête pas Docker.",
+    "en": "Revoke participant portal access? This does not stop Docker."
+  },
+  "ui.access_revoked_b474f6949f": {
+    "fr": "Accès révoqué.",
+    "en": "Access revoked."
+  },
+  "ui.invitation_copied_75e6b9184d": {
+    "fr": "Invitation copiée.",
+    "en": "Invitation copied."
+  },
+  "ui.select_and_copy_the_url_manually_5d863e8292": {
+    "fr": "Sélectionnez et copiez l’URL manuellement.",
+    "en": "Select and copy the URL manually."
+  },
+  "ui.open_evaluation_requests_ded670e6e9": {
+    "fr": " demandes d’évaluation ouvertes",
+    "en": " open evaluation requests"
+  },
+  "ui.all_states_f189411452": {
+    "fr": "Tous les états",
+    "en": "All states"
+  },
+  "ui.no_matching_sessions_ee7bc80b93": {
+    "fr": "Aucune session correspondante.",
+    "en": "No matching sessions."
+  },
+  "ui.group_34ca0e7660": {
+    "fr": "Groupe",
+    "en": "Group"
+  },
+  "ui.lab_efdcf466b5": {
+    "fr": "Laboratoire",
+    "en": "Lab"
+  },
+  "ui.session_id_cb9ac5c561": {
+    "fr": "Identifiant de session",
+    "en": "Session ID"
+  },
+  "ui.persisted_state_274653ce8c": {
+    "fr": "État enregistré",
+    "en": "Persisted state"
+  },
+  "ui.project_9859597853": {
+    "fr": "Projet",
+    "en": "Project"
+  },
+  "ui.not_tracked_4367a6002f": {
+    "fr": "Non suivi",
+    "en": "Not tracked"
+  },
+  "ui.last_error_5488d837f5": {
+    "fr": "Dernière erreur",
+    "en": "Last error"
+  },
+  "ui.provision_41112adcd2": {
+    "fr": "Provisionner",
+    "en": "Provision"
+  },
+  "ui.start_recover_e3ed9a9099": {
+    "fr": "Démarrer / récupérer",
+    "en": "Start / recover"
+  },
+  "ui.start_e4bb9f1ece": {
+    "fr": "Démarrer",
+    "en": "Start"
+  },
+  "ui.stop_cae7d57bc0": {
+    "fr": "Arrêter",
+    "en": "Stop"
+  },
+  "ui.reset_daee7606b3": {
+    "fr": "Réinitialiser",
+    "en": "Reset"
+  },
+  "ui.recreate_environment_09834e0921": {
+    "fr": "Recréer l’environnement",
+    "en": "Recreate environment"
+  },
+  "ui.destroy_ea9bb7ea83": {
+    "fr": "Détruire",
+    "en": "Destroy"
+  },
+  "ui.0_new_session_s_in_entire_selected_gro_f8d481e070": {
+    "fr": "⟦0⟧ nouvelle(s) session(s) dans tout le groupe sélectionné (ignore les filtres de recherche et d’état).",
+    "en": "⟦0⟧ NEW session(s) in entire selected group (ignores search/state filters)."
+  },
+  "ui.0_1_scale_2_b70c377f0e": {
+    "fr": "⟦0⟧ : ⟦1⟧ % (échelle ⟦2⟧ %)",
+    "en": "⟦0⟧: ⟦1⟧% (scale ⟦2⟧%)"
+  },
+  "ui.resource_snapshot_14108358f5": {
+    "fr": "Instantané des ressources",
+    "en": "Resource snapshot"
+  },
+  "ui.health_not_configured_90538192b7": {
+    "fr": "Contrôle de santé non configuré",
+    "en": "health not configured"
+  },
+  "ui.100_one_cpu_core_scale_0_e09c3877a4": {
+    "fr": "100 % = un cœur CPU · échelle ⟦0⟧ %",
+    "en": "100% = one CPU core · scale ⟦0⟧%"
+  },
+  "ui.memory_c3963aedaa": {
+    "fr": "Mémoire",
+    "en": "Memory"
+  },
+  "ui.processes_pids_647f486372": {
+    "fr": "Processus / PID",
+    "en": "Processes / PIDs"
+  },
+  "ui.current_docker_pids_count_4358d7316b": {
+    "fr": "Nombre actuel de PID Docker",
+    "en": "Current Docker PIDs count"
+  },
+  "ui.resource_statistics_unavailable_contai_797c4df200": {
+    "fr": "Statistiques de ressources indisponibles (le conteneur est peut-être arrêté).",
+    "en": "Resource statistics unavailable (container may not be running)."
+  },
+  "ui.exit_code_0_10cdf7ede0": {
+    "fr": "Code de sortie : ⟦0⟧",
+    "en": "Exit code: ⟦0⟧"
+  },
+  "ui.oom_killed_0_08ba456f46": {
+    "fr": "Arrêt OOM : ⟦0⟧",
+    "en": "OOM killed: ⟦0⟧"
+  },
+  "ui.healthchecks_4358cb7689": {
+    "fr": "Contrôles de santé",
+    "en": "Healthchecks"
+  },
+  "ui.0_1_passed_baea7a0462": {
+    "fr": "⟦0⟧/⟦1⟧ réussis",
+    "en": "⟦0⟧/⟦1⟧ passed"
+  },
+  "ui.no_samples_b5e2471498": {
+    "fr": "Aucun échantillon",
+    "en": "No samples"
+  },
+  "ui.unknown_time_bdda387b43": {
+    "fr": "Heure inconnue",
+    "en": "Unknown time"
+  },
+  "ui.exit_0_a265343f8c": {
+    "fr": "Sortie ⟦0⟧",
+    "en": "Exit ⟦0⟧"
+  },
+  "ui.0_exit_1_f19e0519ec": {
+    "fr": "⟦0⟧ · Sortie ⟦1⟧",
+    "en": "⟦0⟧ · Exit ⟦1⟧"
+  },
+  "ui.no_output_f7e31759b2": {
+    "fr": "Aucune sortie",
+    "en": "No output"
+  },
+  "ui.last_recorded_checks_oldest_to_newest__c683175fce": {
+    "fr": "Derniers contrôles enregistrés · du plus ancien au plus récent · sélectionnez un contrôle pour voir sa sortie.",
+    "en": "Last recorded checks · oldest to newest · select a check to see its output."
+  },
+  "ui.no_healthcheck_results_available_79e50da560": {
+    "fr": "Aucun résultat de contrôle de santé disponible.",
+    "en": "No healthcheck results available."
+  },
+  "ui.container_logs_last_100_lines_bounded_f285880cc3": {
+    "fr": "Journaux du conteneur · 100 dernières lignes (limitées)",
+    "en": "Container logs · last 100 lines (bounded)"
+  },
+  "ui.loading_diagnostics_cead149ee1": {
+    "fr": "Chargement des diagnostics…",
+    "en": "Loading diagnostics…"
+  },
+  "ui.show_diagnostics_6329401f6f": {
+    "fr": "▸ Afficher les diagnostics",
+    "en": "▸ Show diagnostics"
+  },
+  "ui.refresh_diagnostics_7bce98ec25": {
+    "fr": "Actualiser les diagnostics",
+    "en": "Refresh diagnostics"
+  },
+  "ui.hide_diagnostics_9d71eee44d": {
+    "fr": "▾ Masquer les diagnostics",
+    "en": "▾ Hide diagnostics"
+  },
+  "ui.live_observation_bbd56aea86": {
+    "fr": "Observation en direct",
+    "en": "Live observation"
+  },
+  "ui.observed_just_now_f5e5725d88": {
+    "fr": "Observation à l’instant.",
+    "en": "Observed just now."
+  },
+  "ui.no_tracked_runtime_resources_2be98860ea": {
+    "fr": "Aucune ressource d’exécution suivie.",
+    "en": "No tracked runtime resources."
+  },
+  "ui.compose_configuration_differs_from_the_b5a6b55437": {
+    "fr": "La configuration Compose diffère de la session déployée. Recréez l’environnement pour appliquer la définition actuelle du laboratoire.",
+    "en": "Compose configuration differs from the deployed session. Recreate the environment to apply the current lab definition."
+  },
+  "ui.networks_0_87da16f4e8": {
+    "fr": "Réseaux : ⟦0⟧",
+    "en": "Networks: ⟦0⟧"
+  },
+  "ui.volumes_0_93a5734276": {
+    "fr": "Volumes : ⟦0⟧",
+    "en": "Volumes: ⟦0⟧"
+  },
+  "ui.local_only_these_links_work_on_the_doc_b2d22a9a4b": {
+    "fr": "LOCAL UNIQUEMENT — ces liens fonctionnent sur l’hôte Docker. Ne les envoyez pas comme invitations aux participants. Les ports peuvent changer.",
+    "en": "LOCAL ONLY — these links work on the Docker host. Do not send as participant invitations. Ports may change."
+  },
+  "ui.export_local_access_json_6c980560a9": {
+    "fr": "Exporter le JSON d’accès local",
+    "en": "Export local access JSON"
+  },
+  "ui.recreate_the_environment_from_the_curr_77a4cb9f45": {
+    "fr": "Recréer l’environnement à partir de la définition actuelle du laboratoire. Toutes les données du laboratoire du participant seront définitivement supprimées.",
+    "en": "Recreate the environment from the current lab definition. All participant lab data will be permanently deleted."
+  },
+  "ui.permanently_delete_environment_data_6fa512e325": {
+    "fr": "Supprimer définitivement les données de l’environnement",
+    "en": "Permanently delete environment data"
+  },
+  "ui.0_1_for_2_type_the_session_id_to_confi_c8364f0a75": {
+    "fr": "⟦0⟧ : ⟦1⟧ pour ⟦2⟧. Saisissez l’identifiant de session pour confirmer :\\n⟦3⟧",
+    "en": "⟦0⟧: ⟦1⟧ for ⟦2⟧. Type the session ID to confirm:\n⟦3⟧"
+  },
+  "ui.provision_0_new_session_s_in_1_sequent_d566a31dc0": {
+    "fr": "Provisionner ⟦0⟧ nouvelle(s) session(s) dans ⟦1⟧ ? Séquentiel ; arrêt à la première erreur. Vérifiez la mémoire disponible avant de continuer.",
+    "en": "Provision ⟦0⟧ NEW session(s) in ⟦1⟧? Sequential; stops on first error. Check available memory before continuing."
+  },
+  "ui.operation_accepted_0_5e9e626c31": {
+    "fr": "Opération acceptée : ⟦0⟧",
+    "en": "Operation accepted: ⟦0⟧"
+  },
+  "ui.no_logs_yet_d46a2259c7": {
+    "fr": "Aucun journal pour le moment.",
+    "en": "No logs yet."
+  },
+  "ui.no_session_operations_in_this_process_0cf52cb752": {
+    "fr": "Aucune opération de session dans ce processus.",
+    "en": "No session operations in this process."
+  },
+  "ui.operation_status_unavailable_52ee537380": {
+    "fr": "État de l’opération indisponible : ",
+    "en": "Operation status unavailable: "
+  },
+  "ui.challenges_owasp_2ce2bc88d7": {
+    "fr": "Défis OWASP",
+    "en": "OWASP challenges"
+  },
+  "ui.aucun_challenge_juice_shop_nest_demand_88c7bcfb0c": {
+    "fr": "Aucun défi Juice Shop n’est demandé dans ce parcours.",
+    "en": "No Juice Shop challenge is required in this pathway."
+  },
+  "ui.challenges_resolus_8cc5224777": {
+    "fr": "défis résolus",
+    "en": "challenges solved"
+  },
+  "ui.afficher_les_challenges_b8ff2ee788": {
+    "fr": "Afficher les défis (",
+    "en": "Show challenges ("
+  },
+  "ui.masquer_les_challenges_60504d95b9": {
+    "fr": "Masquer les défis",
+    "en": "Hide challenges"
+  },
+  "ui.afficher_les_challenges_218ff53d33": {
+    "fr": "Afficher les défis",
+    "en": "Show challenges"
+  },
+  "ui.note_globale_du_lab_a7c2a2219d": {
+    "fr": "Note globale du laboratoire",
+    "en": "Overall lab grade"
+  },
+  "ui.resultat_intermediaire_publie_challeng_088f14ea9c": {
+    "fr": "Résultat intermédiaire publié — défis non résolus comptés à zéro. La note reste provisoire jusqu’à la clôture par le formateur. Aucune note finale ni décision de réussite.",
+    "en": "Published interim result — unsolved challenges count as zero. The grade remains provisional until the trainer closes the evaluation. No final grade or pass decision."
+  },
+  "ui.challenges_resolus_2dbff3240e": {
+    "fr": " défis résolus",
+    "en": " challenges solved"
+  },
+  "ui.capture_du_workspace_jointe_version_co_90057980e6": {
+    "fr": "Capture de l’espace de travail jointe (version conservée).",
+    "en": "Workspace snapshot attached (version preserved)."
+  },
+  "ui.capture_du_workspace_et_envoi_en_cours_7dfee559a9": {
+    "fr": "Capture de l’espace de travail et envoi en cours…",
+    "en": "Capturing workspace and sending…"
+  },
+  "ui.joindre_une_capture_du_workspace_40c1c19340": {
+    "fr": "Joindre une capture de l’espace de travail",
+    "en": "Attach a workspace snapshot"
+  },
+  "ui.enregistrez_vos_fichiers_avant_de_coch_c93ca8b580": {
+    "fr": "Enregistrez vos fichiers avant de cocher cette option. L’espace de travail complet est collecté (ressources standard capturées séparément).",
+    "en": "Save your files before checking this option. The complete workspace is collected (standard resources captured separately)."
+  },
+  "ui.capture_indisponible_demarrez_le_lab_o_80d5358935": {
+    "fr": "Capture indisponible : démarrez le laboratoire ou envoyez la demande sans capture.",
+    "en": "Capture unavailable: start the lab or send the request without a snapshot."
+  },
+  "ui.workspace_restaure_rouvrez_votre_edite_9b4e803566": {
+    "fr": "Espace de travail restauré. Rouvrez votre éditeur et votre terminal.",
+    "en": "Workspace restored. Reopen your editor and terminal."
+  },
+  "ui.configuration_enregistree_3ac55513e8": {
+    "fr": "Configuration enregistrée.",
+    "en": "Configuration saved."
+  },
+  "ui.compose_absent_aucun_deploiement_possi_7cdbf86f14": {
+    "fr": "Compose absent : aucun déploiement possible.",
+    "en": "Compose absent: deployment unavailable."
+  },
+  "ui.0_mio_1_b91b24f1f0": {
+    "fr": "⟦0⟧ Mio · ⟦1⟧",
+    "en": "⟦0⟧ MiB · ⟦1⟧"
+  },
+  "ui.0_1_le_tag_local_peut_etre_mis_a_jour_e87ef01244": {
+    "fr": "⟦0⟧: ⟦1⟧ ? Le tag local peut être mis à jour.",
+    "en": "⟦0⟧: ⟦1⟧? The local tag may be updated."
+  },
+  "ui.aucune_operation_enregistree_3ee046bf0a": {
+    "fr": "Aucune opération enregistrée.",
+    "en": "No operations recorded."
+  },
+  "ui.en_attente_fddcb91e8f": {
+    "fr": "En attente…",
+    "en": "Waiting…"
+  },
+  "ui.construire_toutes_les_images_personnal_8066874d06": {
+    "fr": "Construire toutes les images personnalisées ? Les tags locaux peuvent être mis à jour.",
+    "en": "Build all custom images? Local tags may be updated."
+  },
+  "ui.telecharger_les_images_externes_manqua_78fdaffb8e": {
+    "fr": "Télécharger les images externes manquantes ?",
+    "en": "Pull missing external images?"
+  },
+  "ui.preparer_uniquement_les_images_manquan_ca73c788fb": {
+    "fr": "Préparer uniquement les images manquantes ?",
+    "en": "Prepare missing images only?"
+  },
+  "ui.non_lus_58735b2526": {
+    "fr": " non lus)",
+    "en": " unread)"
+  },
+  "ui.desactivee_6c2298077d": {
+    "fr": " — désactivée",
+    "en": " — disabled"
+  },
+  "ui.aucun_groupe_de_formation_7973fa5877": {
+    "fr": "Aucun groupe de formation.",
+    "en": "No training groups."
+  },
+  "ui.session_incorrecte_aa991ff4cb": {
+    "fr": "Session incorrecte",
+    "en": "Incorrect session"
+  },
+  "ui.les_consignes_ne_sont_pas_disponibles__7ae09e2c79": {
+    "fr": "Les consignes ne sont pas disponibles actuellement.",
+    "en": "Instructions are currently unavailable."
+  },
+  "ui.consignes_et_livrables_revision_c304d32cf9": {
+    "fr": "Consignes et livrables · révision ",
+    "en": "Instructions and deliverables · revision "
+  },
+  "ui.aucune_activite_assignee_c2372f7d8a": {
+    "fr": "Aucune activité assignée.",
+    "en": "No assigned activity."
+  },
+  "ui.objectifs_336d169afe": {
+    "fr": "Objectifs",
+    "en": "Objectives"
+  },
+  "ui.prerequis_bd25ab27d4": {
+    "fr": "Prérequis",
+    "en": "Prerequisites"
+  },
+  "ui.consignes_81f1b9c526": {
+    "fr": "Consignes",
+    "en": "Instructions"
+  },
+  "ui.ressources_dans_lediteur_ec26e5a8fd": {
+    "fr": "Ressources (dans l’éditeur)",
+    "en": "Resources (in the editor)"
+  },
+  "ui.livrables_attendus_4f2d18551e": {
+    "fr": "Livrables attendus",
+    "en": "Expected deliverables"
+  },
+  "ui.evaluations_associees_bc83cd3e59": {
+    "fr": "Évaluations associées",
+    "en": "Associated evaluations"
+  },
+  "ui.aucune_evaluation_associee_attribuee_9904319703": {
+    "fr": "Aucune évaluation associée attribuée.",
+    "en": "No associated evaluation assigned."
+  },
+  "ui.messages_non_lus_1654f8b24b": {
+    "fr": " messages non lus",
+    "en": " unread messages"
+  },
+  "ui.editeur_et_fichiers_cf0752480d": {
+    "fr": "Éditeur et fichiers",
+    "en": "Editor and files"
+  },
+  "ui.espace_de_travail_3f680c5fc8": {
+    "fr": "Espace de travail",
+    "en": "Workspace"
+  },
+  "ui.ligne_de_commande_c591ccab18": {
+    "fr": "Ligne de commande",
+    "en": "Command line"
+  },
+  "ui.lecons_pratiques_b050e20557": {
+    "fr": "Leçons pratiques",
+    "en": "Practical lessons"
+  },
+  "ui.application_complementaire_6d20f1895a": {
+    "fr": "Application complémentaire",
+    "en": "Additional application"
+  },
+  "ui.ouvrir_6e17b8d39f": {
+    "fr": "Ouvrir ↗",
+    "en": "Open ↗"
+  },
+  "ui.nouvel_onglet_f8be44cc6b": {
+    "fr": " (nouvel onglet)",
+    "en": " (new tab)"
+  },
+  "ui.suivez_les_consignes_de_votre_formateu_c08eae5656": {
+    "fr": "Suivez les consignes de votre formateur pour les activités de ce laboratoire.",
+    "en": "Follow your trainer’s instructions for the activities in this lab."
+  },
+  "ui.lecons_pratiques_de_securite_applicati_cb1f4118cc": {
+    "fr": "Leçons pratiques de sécurité applicative. Créez votre propre compte dans WebGoat ; aucun mot de passe à transmettre au formateur.",
+    "en": "Practical application security lessons. Create your own WebGoat account; no password needs to be sent to the trainer."
+  },
+  "ui.aucun_releve_disponible_actualisez_vot_22ba61339c": {
+    "fr": "Aucun relevé disponible. Actualisez votre progression lorsque le laboratoire est démarré.",
+    "en": "No observation available. Refresh your progress when the lab is running."
+  },
+  "ui.la_derniere_collecte_na_pas_encore_de__d8a4807c6e": {
+    "fr": "La dernière collecte n’a pas encore de résultat.",
+    "en": "The latest collection has no result yet."
+  },
+  "ui.vos_objectifs_ont_change_actualisez_de_f63b561f8e": {
+    "fr": "Vos objectifs ont changé. Actualisez de nouveau votre progression.",
+    "en": "Your objectives have changed. Refresh your progress again."
+  },
+  "ui.la_derniere_lecture_na_pas_abouti_rees_a00cac3694": {
+    "fr": "La dernière lecture n’a pas abouti. Réessayez.",
+    "en": "The latest read failed. Try again."
+  },
+  "ui.le_laboratoire_doit_etre_demarre_pour__d9b381a5a4": {
+    "fr": "Le laboratoire doit être démarré pour consulter votre progression en direct.",
+    "en": "The lab must be running to view live progress."
+  },
+  "ui.le_laboratoire_est_occupe_ou_vient_det_0b8b08efa6": {
+    "fr": "Le laboratoire est occupé ou vient d’être actualisé. Réessayez dans quelques secondes.",
+    "en": "The lab is busy or has just been refreshed. Try again in a few seconds."
+  },
+  "ui.la_progression_est_momentanement_indis_f832e428cb": {
+    "fr": "La progression est momentanément indisponible. Réessayez.",
+    "en": "Progress is temporarily unavailable. Try again."
+  },
+  "ui.resolu_c6802b8234": {
+    "fr": "Résolu",
+    "en": "Solved"
+  },
+  "ui.a_realiser_06b732410e": {
+    "fr": "À réaliser",
+    "en": "To do"
+  },
+  "ui.desactive_da60ff35b2": {
+    "fr": "Désactivé",
+    "en": "Disabled"
+  },
+  "ui.introuvable_a178c6e0a3": {
+    "fr": "Introuvable",
+    "en": "Missing"
+  },
+  "ui.non_verifie_940d1c1bb1": {
+    "fr": "Non vérifié",
+    "en": "Unverified"
+  },
+  "ui.la_progression_ne_correspond_pas_a_cet_69363fdfd5": {
+    "fr": "La progression ne correspond pas à cette invitation.",
+    "en": "Progress does not match this invitation."
+  },
+  "ui.indicateurs_de_suivi_distincts_de_la_n_964d9280d4": {
+    "fr": "Indicateurs de suivi · distincts de la note",
+    "en": "Tracking indicators · separate from grades"
+  },
+  "ui.aucun_evaluateur_associe_a_ce_parcours_dac4e3cb5c": {
+    "fr": "Aucun évaluateur associé à ce parcours.",
+    "en": "No evaluator associated with this pathway."
+  },
+  "ui.releve_partiel_certains_objectifs_sont_423627b53e": {
+    "fr": "Relevé partiel : certains objectifs sont indisponibles.",
+    "en": "Partial observation: some objectives are unavailable."
+  },
+  "ui.en_attente_devaluation_f5f4f32eaf": {
+    "fr": "En attente d’évaluation",
+    "en": "Awaiting evaluation"
+  },
+  "ui.aucun_objectif_mesurable_019da2fde3": {
+    "fr": "Aucun objectif mesurable",
+    "en": "No measurable objective"
+  },
+  "ui.progression_globale_en_attente_de_mesu_0d428a5996": {
+    "fr": "Progression globale en attente de mesures.",
+    "en": "Overall progress awaiting measurements."
+  },
+  "ui.suivi_non_disponible_84b85f8b43": {
+    "fr": "Suivi non disponible",
+    "en": "Tracking unavailable"
+  },
+  "ui.ce_suivi_combine_les_indicateurs_dispo_45b399cdba": {
+    "fr": "Ce suivi combine les indicateurs disponibles ; il ne mesure ni la note ni la quantité de travail réalisée.",
+    "en": "This tracking combines available indicators; it measures neither grades nor the amount of work completed."
+  },
+  "ui.criteres_evalues_a70ba9bc11": {
+    "fr": "critères évalués",
+    "en": "criteria assessed"
+  },
+  "ui.mesure_en_attente_26c7eec7e8": {
+    "fr": "Mesure en attente",
+    "en": "Measurement pending"
+  },
+  "ui.poids_a49700f7c4": {
+    "fr": " · Poids ",
+    "en": " · Weight "
+  },
+  "ui.desactives_fcbf06e27a": {
+    "fr": "désactivés",
+    "en": "disabled"
+  },
+  "ui.non_verifies_a946d65af9": {
+    "fr": "non vérifiés",
+    "en": "unverified"
+  },
+  "ui.hors_du_calcul_dcaf6a7a89": {
+    "fr": "Hors du calcul : ",
+    "en": "Excluded from calculation: "
+  },
+  "ui.lecture_en_direct_422cbfe1bf": {
+    "fr": "Lecture en direct : ",
+    "en": "Live observation: "
+  },
+  "ui.dernier_releve_enregistre_5c29002e77": {
+    "fr": "Dernier relevé enregistré : ",
+    "en": "Last stored observation: "
+  },
+  "ui.progression_globale_indicateurs_de_sui_a881e3760b": {
+    "fr": "Progression globale (indicateurs de suivi)",
+    "en": "Overall progress (tracking indicators)"
+  },
+  "ui.difficulte_3e5e270989": {
+    "fr": "Difficulté ",
+    "en": "Difficulty "
+  },
+  "ui.chargement_de_votre_progression_d88526e5b9": {
+    "fr": "Chargement de votre progression…",
+    "en": "Loading your progress…"
+  },
+  "ui.une_invitation_valide_est_necessaire_f25b88e04f": {
+    "fr": "Une invitation valide est nécessaire.",
+    "en": "A valid invitation is required."
+  },
+  "ui.definitive_01c8971ebb": {
+    "fr": "Définitive",
+    "en": "Final"
+  },
+  "ui.provisoire_5f784a79f2": {
+    "fr": "Provisoire",
+    "en": "Provisional"
+  },
+  "ui.en_attente_2f6c8477e9": {
+    "fr": "En attente",
+    "en": "Pending"
+  },
+  "ui.configuration_modifiee_nouvelle_public_348e388531": {
+    "fr": "Configuration modifiée — nouvelle publication attendue",
+    "en": "Configuration changed — new publication expected"
+  },
+  "ui.indisponible_dae75cff3b": {
+    "fr": "Indisponible",
+    "en": "Unavailable"
+  },
+  "ui.non_affecte_a95639476f": {
+    "fr": "Non affecté",
+    "en": "Not assigned"
+  },
+  "ui.evaluations_definitives_requises_2b57b74b48": {
+    "fr": "Évaluations définitives requises",
+    "en": "Required final evaluations"
+  },
+  "ui.note_en_cours_le_bareme_total_inclut_l_888f44fd06": {
+    "fr": "Note en cours — le barème total inclut les évaluations en attente. Aucun résultat définitif tant que toutes les évaluations requises ne sont pas publiées.",
+    "en": "Grade in progress — total scoring includes pending evaluations. No final result until all required evaluations are published."
+  },
+  "ui.poids_952565e3ae": {
+    "fr": "Poids : ",
+    "en": "Weight: "
+  },
+  "ui.hors_note_globale_b9e044dbe7": {
+    "fr": " · Hors note globale",
+    "en": " · Not included in overall grade"
+  },
+  "ui.chargement_de_vos_notes_217f665bb8": {
+    "fr": "Chargement de vos notes…",
+    "en": "Loading your grades…"
+  },
+  "ui.evaluation_de_session_incorrecte_08a9f79df7": {
+    "fr": "Évaluation de session incorrecte.",
+    "en": "Incorrect session evaluation."
+  },
+  "ui.en_attente_dun_resultat_publie_e87151dd38": {
+    "fr": "En attente d’un résultat publié",
+    "en": "Awaiting a published result"
+  },
+  "ui.aucun_resultat_publie_par_le_formateur_47db93f456": {
+    "fr": "Aucun résultat publié par le formateur.",
+    "en": "No result published by the trainer."
+  },
+  "ui.evaluations_publiees_f5871087af": {
+    "fr": " évaluations publiées",
+    "en": " published evaluations"
+  },
+  "ui.resultat_publie_le_48e717ede7": {
+    "fr": "Résultat publié le ",
+    "en": "Result published on "
+  },
+  "ui.evaluation_n_5e218d5b23": {
+    "fr": " · Évaluation n° ",
+    "en": " · Evaluation no. "
+  },
+  "ui.note_provisoire_c4f5e2c677": {
+    "fr": " · Note provisoire",
+    "en": " · Provisional grade"
+  },
+  "ui.note_definitive_de6dca780f": {
+    "fr": " · Note définitive",
+    "en": " · Final grade"
+  },
+  "ui.points_obtenus_bareme_total_e8346d7665": {
+    "fr": "Points obtenus / barème total",
+    "en": "Points obtained / total possible"
+  },
+  "ui.points_obtenus_340445897a": {
+    "fr": "Points obtenus",
+    "en": "Points obtained"
+  },
+  "ui.tous_les_criteres_sont_evalues_mais_la_c3875260fe": {
+    "fr": "Tous les critères sont évalués, mais la note reste provisoire. Vous pouvez améliorer votre travail avant la clôture par le formateur. Aucune note finale ni décision de réussite.",
+    "en": "All criteria are assessed, but the grade remains provisional. You can improve your work before the trainer closes the evaluation. No final grade or pass decision."
+  },
+  "ui.resultat_intermediaire_publie_note_cal_c82e0c6794": {
+    "fr": "Résultat intermédiaire publié — note calculée sur le barème complet. Les critères non évalués restent en attente. Aucune note finale ni décision de réussite.",
+    "en": "Published interim result — grade calculated over the full rubric. Unassessed criteria remain pending. No final grade or pass decision."
+  },
+  "ui.objectif_atteint_8e11f9ae38": {
+    "fr": "Objectif atteint",
+    "en": "Objective achieved"
+  },
+  "ui.objectif_non_atteint_cb6ffe8e39": {
+    "fr": "Objectif non atteint",
+    "en": "Objective not achieved"
+  },
+  "ui.seuil_524a233d3b": {
+    "fr": " · Seuil ",
+    "en": " · Threshold "
+  },
+  "ui.retour_du_formateur_2579d152fe": {
+    "fr": "Retour du formateur",
+    "en": "Trainer feedback"
+  },
+  "ui.criteres_evalues_2971cd0fe8": {
+    "fr": " critères évalués",
+    "en": " criteria assessed"
+  },
+  "ui.detail_des_criteres_35d68a9c58": {
+    "fr": "Détail des critères (",
+    "en": "Criteria details ("
+  },
+  "ui.exclu_du_bareme_desactive_10d45c2cb8": {
+    "fr": "Exclu du barème (désactivé)",
+    "en": "Excluded from scoring (disabled)"
+  },
+  "ui.non_evalue_4a6a6cbcb4": {
+    "fr": "Non évalué · ",
+    "en": "Not assessed · "
+  },
+  "ui.evalue_e5824387cf": {
+    "fr": "Évalué · ",
+    "en": "Assessed · "
+  },
+  "ui.resolu_9103d7434f": {
+    "fr": "Résolu · ",
+    "en": "Solved · "
+  },
+  "ui.non_resolu_63c7a91f07": {
+    "fr": "Non résolu · ",
+    "en": "Unsolved · "
+  },
+  "ui.evaluateur_retire_resultat_historique_29888c78aa": {
+    "fr": "Évaluateur retiré — résultat historique",
+    "en": "Removed evaluator — historical result"
+  },
+  "ui.evaluation_n_70d0e4ebe7": {
+    "fr": "Évaluation n° ",
+    "en": "Evaluation no. "
+  },
+  "ui.historique_evaluateur_retire_d7172dc015": {
+    "fr": " · Historique (évaluateur retiré)",
+    "en": " · History (removed evaluator)"
+  },
+  "ui.historique_des_evaluations_publiees_8c3b77dda1": {
+    "fr": "Historique des évaluations publiées",
+    "en": "Published evaluation history"
+  },
+  "ui.afficher_les_evaluations_precedentes_4785dda66d": {
+    "fr": "Afficher les évaluations précédentes",
+    "en": "Show previous evaluations"
+  },
+  "ui.provisoire_3a4d42fd85": {
+    "fr": " % (provisoire)",
+    "en": " % (provisional)"
+  },
+  "ui.aucun_resultat_anterieur_publie_08aca98d4e": {
+    "fr": "Aucun résultat antérieur publié.",
+    "en": "No previous published result."
+  },
+  "ui.impossible_de_charger_les_resultats_an_0dc4c304cc": {
+    "fr": "Impossible de charger les résultats antérieurs. Réessayez.",
+    "en": "Unable to load previous results. Try again."
+  },
+  "ui.evaluation_momentanement_indisponible_c7f80a6da2": {
+    "fr": "Évaluation momentanément indisponible.",
+    "en": "Evaluation temporarily unavailable."
+  },
+  "ui.la_session_affichee_ne_correspond_pas__a92cbc0fec": {
+    "fr": "La session affichée ne correspond pas à cette invitation.",
+    "en": "The displayed session does not match this invitation."
+  },
+  "ui.bienvenue_0_de74eb7726": {
+    "fr": "Bienvenue, ⟦0⟧",
+    "en": "Welcome, ⟦0⟧"
+  },
+  "ui.participant_74ec0601f2": {
+    "fr": " · Participant : ",
+    "en": " · Participant: "
+  },
+  "ui.environnement_disponible_b85cbe1d0c": {
+    "fr": "Environnement disponible",
+    "en": "Environment available"
+  },
+  "ui.environnement_indisponible_0_834549f6ac": {
+    "fr": "Environnement indisponible · ⟦0⟧",
+    "en": "Environment unavailable · ⟦0⟧"
+  },
+  "ui.acces_valable_jusquau_0336179fba": {
+    "fr": "Accès valable jusqu’au ",
+    "en": "Access valid until "
+  },
+  "ui.invitation_invalide_pour_cette_session_eaf509a364": {
+    "fr": "Invitation invalide pour cette session.",
+    "en": "Invalid invitation for this session."
+  },
+  "ui.vous_etes_deconnecte_demandez_une_nouv_749ea33b0b": {
+    "fr": "Vous êtes déconnecté. Demandez une nouvelle invitation pour vous reconnecter.",
+    "en": "You are logged out. Request a new invitation to sign in again."
+  },
+  "ui.en_cours_de_correction_292d5a7e31": {
+    "fr": "En cours de correction",
+    "en": "Under review"
+  },
+  "ui.traitee_2bd0acf722": {
+    "fr": "Traitée",
+    "en": "Completed"
+  },
+  "ui.annulee_2f7ea8495f": {
+    "fr": "Annulée",
+    "en": "Cancelled"
+  },
+  "ui.la_grille_a_change_demandez_au_formate_8bfb27ad1b": {
+    "fr": "La grille a changé. Demandez au formateur de clôturer cette demande avant d’en envoyer une nouvelle.",
+    "en": "The rubric has changed. Ask the trainer to close this request before sending a new one."
+  },
+  "ui.resultat_associe_5386798944": {
+    "fr": "Résultat associé : ",
+    "en": "Associated result: "
+  },
+  "ui.resultat_publie_5ebfb79f4c": {
+    "fr": "Résultat publié : ",
+    "en": "Published result: "
+  },
+  "ui.evaluation_n_9263b187e9": {
+    "fr": "évaluation n° ",
+    "en": "evaluation no. "
+  },
+  "ui.annuler_la_demande_059c582262": {
+    "fr": "Annuler la demande",
+    "en": "Cancel request"
+  },
+  "ui.annuler_cette_demande_les_fichiers_dej_ccda1f9415": {
+    "fr": "Annuler cette demande ? Les fichiers déjà remis restent archivés.",
+    "en": "Cancel this request? The submitted files remain archived."
+  },
+  "ui.envoi_en_cours_33131e9caf": {
+    "fr": "Envoi en cours…",
+    "en": "Sending…"
+  },
+  "ui.demande_enregistree_499a017910": {
+    "fr": "Demande enregistrée.",
+    "en": "Request recorded."
+  },
+  "ui.la_demande_na_pas_pu_etre_confirmee_cbb0408be9": {
+    "fr": "La demande n’a pas pu être confirmée : ",
+    "en": "The request could not be confirmed: "
+  },
+  "ui.evaluation_finale_publiee_contactez_le_fe0571d01e": {
+    "fr": " : évaluation finale publiée. Contactez le formateur pour une réouverture.",
+    "en": ": final evaluation published. Contact the trainer to reopen."
+  },
+  "ui.limite_de_demandes_atteinte_contactez__121403aee9": {
+    "fr": "Limite de demandes atteinte. Contactez le formateur.",
+    "en": "Request limit reached. Contact the trainer."
+  },
+  "ui.selectionnez_les_criteres_a_evaluer_ou_d7f706a0e1": {
+    "fr": "Sélectionnez les critères à évaluer ou à réévaluer.",
+    "en": "Select the criteria to assess or reassess."
+  },
+  "ui.deja_evalue_7b6b510c77": {
+    "fr": " · Déjà évalué",
+    "en": " · Already assessed"
+  },
+  "ui.a_evaluer_464f86e340": {
+    "fr": " · À évaluer",
+    "en": " · To assess"
+  },
+  "ui.precisez_le_livrable_ou_ce_que_vous_av_b7b0718e20": {
+    "fr": "Précisez le livrable ou ce que vous avez amélioré (facultatif).",
+    "en": "Specify the deliverable or what you improved (optional)."
+  },
+  "ui.commentaire_48d3e81656": {
+    "fr": "Commentaire",
+    "en": "Comment"
+  },
+  "ui.demander_une_evaluation_reevaluation_7fa9b32586": {
+    "fr": "Demander une évaluation / réévaluation",
+    "en": "Request evaluation / re-evaluation"
+  },
+  "ui.historique_des_demandes_70189d3042": {
+    "fr": "Historique des demandes (",
+    "en": "Request history ("
+  },
+  "ui.demandes_indisponibles_df2ded0f9c": {
+    "fr": "Demandes indisponibles. ",
+    "en": "Requests unavailable. "
+  },
+  "ui.demarrez_le_laboratoire_pour_effectuer_8b9159cca9": {
+    "fr": "Démarrez le laboratoire pour effectuer les transferts.",
+    "en": "Start the lab to transfer files."
+  },
+  "ui.le_laboratoire_doit_etre_demarre_bf65fd0e7f": {
+    "fr": "Le laboratoire doit être démarré.",
+    "en": "The lab must be running."
+  },
+  "ui.un_transfert_est_deja_en_cours_667a64992d": {
+    "fr": "Un transfert est déjà en cours.",
+    "en": "A transfer is already in progress."
+  },
+  "ui.transfert_en_cours_612cfcf4e6": {
+    "fr": "Transfert en cours…",
+    "en": "Transfer in progress…"
+  },
+  "ui.transfert_indisponible_4206e05056": {
+    "fr": "Transfert indisponible.",
+    "en": "Transfer unavailable."
+  },
+  "ui.telechargement_pret_7c464db5a8": {
+    "fr": "Téléchargement prêt : ",
+    "en": "Download ready: "
+  },
+  "ui.taille_de_larchive_invalide_9b40e441a8": {
+    "fr": "Taille de l’archive invalide.",
+    "en": "Invalid archive size."
+  },
+  "ui.previsualisation_invalide_0261d68673": {
+    "fr": "Prévisualisation invalide.",
+    "en": "Invalid preview."
+  },
+  "ui.fichiers_6454f24d29": {
+    "fr": " fichiers · ",
+    "en": " files · "
+  },
+  "ui.kio_e8185d1597": {
+    "fr": " Kio · ",
+    "en": " KiB · "
+  },
+  "ui.suppressions_fichiers_et_dossiers_38ec7d6350": {
+    "fr": " suppressions (fichiers et dossiers).",
+    "en": " deletions (files and folders)."
+  },
+  "ui.ajouts_a1ab793b60": {
+    "fr": "Ajouts",
+    "en": "Additions"
+  },
+  "ui.modifications_8b3ba0d317": {
+    "fr": "Modifications",
+    "en": "Changes"
+  },
+  "ui.suppressions_52575cc70e": {
+    "fr": "Suppressions",
+    "en": "Deletions"
+  },
+  "ui.30_exemples_2182981512": {
+    "fr": ", 30 exemples",
+    "en": ", 30 examples"
+  },
+  "ui.verifiez_les_differences_puis_confirme_dc4c3284f2": {
+    "fr": "Vérifiez les différences puis confirmez la restauration.",
+    "en": "Review the differences then confirm restoration."
+  },
+  "ui.restauration_non_confirmee_f53e53d4fe": {
+    "fr": "Restauration non confirmée.",
+    "en": "Restoration not confirmed."
+  },
+  "ui.telecharger_mes_dernieres_donnees_deva_342f614951": {
+    "fr": "Télécharger mes dernières données d’évaluation",
+    "en": "Download my latest evaluation data"
+  },
+  "ui.json_observation_des_objectifs_attribu_204a8d5899": {
+    "fr": " · JSON (observation des objectifs attribués)",
+    "en": " · JSON (observation of assigned objectives)"
+  },
+  "ui.zip_livrables_associes_7d0c50fda2": {
+    "fr": " · ZIP (livrables associés)",
+    "en": " · ZIP (associated deliverables)"
+  },
+  "ui.points_8ad06d5cae": {
+    "fr": "Points / ",
+    "en": "Points / "
+  },
+  "ui.destination_0c109e6233": {
+    "fr": "Destination :",
+    "en": "Destination:"
+  },
+  "ui.import_json_12dd2e2eda": {
+    "fr": "Importer un JSON",
+    "en": "Import JSON"
+  },
+  "ui.0_participants_674fe46e78": {
+    "fr": "0 participant",
+    "en": "0 participants"
+  },
+  "ui.0_participant_3686a04592": {
+    "fr": "0 participant",
+    "en": "0 participants"
+  },
+  "ui.sessions_ghde_labs_469e90e2a4": {
+    "fr": "Sessions · GHDE-Labs",
+    "en": "Sessions · GHDE-Labs"
+  },
+  "ui.messages_ghde_labs_aa02a9707d": {
+    "fr": "Messages · GHDE-Labs",
+    "en": "Messages · GHDE-Labs"
+  },
+  "ui.language_a4fe65264e": {
+    "fr": "Langue",
+    "en": "Language"
+  },
+  "ui.change_language_unsaved_changes_on_thi_442afc01de": {
+    "fr": "Changer de langue ? Les modifications non enregistrées sur cette page peuvent être perdues.",
+    "en": "Change language? Unsaved changes on this page may be lost."
+  },
+  "ui.private_mode_defb207e46": {
+    "fr": "Mode privé",
+    "en": "Private mode"
+  },
+  "status.NEW": {
+    "fr": "NOUVELLE",
+    "en": "NEW"
+  },
+  "status.PROVISIONING": {
+    "fr": "PROVISIONNEMENT",
+    "en": "PROVISIONING"
+  },
+  "status.RUNNING": {
+    "fr": "EN COURS",
+    "en": "RUNNING"
+  },
+  "status.STOPPED": {
+    "fr": "ARRÊTÉE",
+    "en": "STOPPED"
+  },
+  "status.READY": {
+    "fr": "DISPONIBLE",
+    "en": "READY"
+  },
+  "status.ERROR": {
+    "fr": "ERREUR",
+    "en": "ERROR"
+  },
+  "status.DESTROYED": {
+    "fr": "DÉTRUITE",
+    "en": "DESTROYED"
+  },
+  "status.DESTROYING": {
+    "fr": "SUPPRESSION",
+    "en": "DESTROYING"
+  },
+  "status.STOPPING": {
+    "fr": "ARRÊT",
+    "en": "STOPPING"
+  },
+  "status.STARTING": {
+    "fr": "DÉMARRAGE",
+    "en": "STARTING"
+  },
+  "status.RESETTING": {
+    "fr": "RÉINITIALISATION",
+    "en": "RESETTING"
+  },
+  "status.PENDING": {
+    "fr": "EN ATTENTE",
+    "en": "PENDING"
+  },
+  "status.COMPLETED": {
+    "fr": "TERMINÉ",
+    "en": "COMPLETED"
+  },
+  "status.FAILED": {
+    "fr": "ÉCHEC",
+    "en": "FAILED"
+  },
+  "status.CANCELLED": {
+    "fr": "ANNULÉ",
+    "en": "CANCELLED"
+  },
+  "status.SUCCEEDED": {
+    "fr": "RÉUSSI",
+    "en": "SUCCEEDED"
+  },
+  "status.running": {
+    "fr": "en cours",
+    "en": "running"
+  },
+  "status.healthy": {
+    "fr": "sain",
+    "en": "healthy"
+  },
+  "status.unhealthy": {
+    "fr": "défaillant",
+    "en": "unhealthy"
+  },
+  "status.starting": {
+    "fr": "démarrage",
+    "en": "starting"
+  },
+  "status.exited": {
+    "fr": "arrêté",
+    "en": "exited"
+  },
+  "status.created": {
+    "fr": "créé",
+    "en": "created"
+  },
+  "status.paused": {
+    "fr": "en pause",
+    "en": "paused"
+  },
+  "status.restarting": {
+    "fr": "redémarrage",
+    "en": "restarting"
+  },
+  "status.dead": {
+    "fr": "hors service",
+    "en": "dead"
+  },
+  "status.unknown": {
+    "fr": "inconnu",
+    "en": "unknown"
+  },
+  "status.health not configured": {
+    "fr": "contrôle de santé non configuré",
+    "en": "health not configured"
+  },
+  "status.solved": {
+    "fr": "résolu",
+    "en": "solved"
+  },
+  "status.unsolved": {
+    "fr": "non résolu",
+    "en": "unsolved"
+  },
+  "status.disabled": {
+    "fr": "désactivé",
+    "en": "disabled"
+  },
+  "status.missing": {
+    "fr": "manquant",
+    "en": "missing"
+  },
+  "status.draft": {
+    "fr": "brouillon",
+    "en": "draft"
+  },
+  "status.published": {
+    "fr": "publié",
+    "en": "published"
+  },
+  "status.superseded": {
+    "fr": "remplacé",
+    "en": "superseded"
+  },
+  "status.assessed": {
+    "fr": "évalué",
+    "en": "assessed"
+  },
+  "status.not_assessed": {
+    "fr": "non évalué",
+    "en": "not assessed"
+  },
+  "status.pending": {
+    "fr": "en attente",
+    "en": "pending"
+  },
+  "status.completed": {
+    "fr": "terminé",
+    "en": "completed"
+  },
+  "status.cancelled": {
+    "fr": "annulé",
+    "en": "cancelled"
+  },
+  "status.in_progress": {
+    "fr": "en cours",
+    "en": "in progress"
+  },
+  "status.not_started": {
+    "fr": "non commencé",
+    "en": "not started"
+  },
+  "status.passed": {
+    "fr": "réussi",
+    "en": "passed"
+  },
+  "status.failed": {
+    "fr": "échoué",
+    "en": "failed"
+  },
+  "status.withdrawn": {
+    "fr": "retiré",
+    "en": "withdrawn"
+  },
+  "status.assigned": {
+    "fr": "affecté",
+    "en": "assigned"
+  },
+  "status.available": {
+    "fr": "disponible",
+    "en": "available"
+  },
+  "status.unavailable": {
+    "fr": "indisponible",
+    "en": "unavailable"
+  },
+  "status.automatic": {
+    "fr": "automatique",
+    "en": "automatic"
+  },
+  "status.manual": {
+    "fr": "manuel",
+    "en": "manual"
+  },
+  "status.hybrid": {
+    "fr": "hybride",
+    "en": "hybrid"
+  },
+  "status.instructor_led": {
+    "fr": "accompagné",
+    "en": "instructor-led"
+  },
+  "status.autonomous": {
+    "fr": "autonome",
+    "en": "autonomous"
+  },
+  "status.final": {
+    "fr": "définitif",
+    "en": "final"
+  },
+  "status.partial": {
+    "fr": "partiel",
+    "en": "partial"
+  },
+  "status.development": {
+    "fr": "développement",
+    "en": "development"
+  },
+  "status.planned": {
+    "fr": "planifié",
+    "en": "planned"
+  },
+  "ui.add_8d89e4a829": {
+    "fr": "Ajouter ",
+    "en": "Add "
+  },
+  "ui.revision_e330d85ff9": {
+    "fr": "Révision ",
+    "en": "Revision "
+  },
+  "ui.filter_167cef2f2f": {
+    "fr": "Filtrer ",
+    "en": "Filter "
+  },
+  "ui.selected_97a2e8815a": {
+    "fr": " sélectionné(s)",
+    "en": " selected"
+  },
+  "ui.difficulty_275c1b0609": {
+    "fr": "Difficulté ",
+    "en": "Difficulty "
+  },
+  "ui.total_55cdce1000": {
+    "fr": "Total : ",
+    "en": "Total: "
+  },
+  "ui.trainer_controlled_ffbe514bf5": {
+    "fr": "Contrôlé par le formateur",
+    "en": "Trainer-controlled"
+  },
+  "ui.loading_ba3bbbe10d": {
+    "fr": "Chargement…",
+    "en": "Loading…"
+  },
+  "ui.instructor_led_6b70ee68ba": {
+    "fr": "Encadré par le formateur",
+    "en": "Instructor-led"
+  },
+  "ui.withdraw_bc334b6b24": {
+    "fr": "Retirer ",
+    "en": "Withdraw "
+  },
+  "ui.from_ed4c06d4db": {
+    "fr": " de ",
+    "en": " from "
+  },
+  "ui.refreshed_5df70e6bd4": {
+    "fr": "Actualisé.",
+    "en": "Refreshed."
+  },
+  "ui.account_6668c84cc4": {
+    "fr": "Compte : ",
+    "en": "Account: "
+  },
+  "ui.attempts_816fc53114": {
+    "fr": " tentative(s)",
+    "en": " attempts"
+  },
+  "ui.collect_76e5ad094b": {
+    "fr": "Collecter ",
+    "en": "Collect "
+  },
+  "ui.selected_bd3390c871": {
+    "fr": " (sélection)",
+    "en": " (selected)"
+  },
+  "ui.points_bbbc02efdd": {
+    "fr": " points",
+    "en": " points"
+  },
+  "ui.method_3cca555f38": {
+    "fr": "Méthode : ",
+    "en": "Method: "
+  },
+  "ui.feedback_82ad655ccb": {
+    "fr": "Retour : ",
+    "en": "Feedback: "
+  },
+  "ui.points_77deabe238": {
+    "fr": "Points",
+    "en": "Points"
+  },
+  "ui.published_1cffe001b9": {
+    "fr": "Publié : ",
+    "en": "Published: "
+  },
+  "ui.loaded_7e3f38261c": {
+    "fr": " chargé(s)",
+    "en": " loaded"
+  },
+  "ui.artifact_5539ec10f4": {
+    "fr": " artefact",
+    "en": " artifact"
+  },
+  "ui.page_6076934f99": {
+    "fr": "Page ",
+    "en": "Page "
+  },
+  "ui.of_a4282e4b22": {
+    "fr": " sur ",
+    "en": " of "
+  },
+  "ui.for_ccb2f8fb3c": {
+    "fr": " pour ",
+    "en": " for "
+  },
+  "ui.container_1fad83691c": {
+    "fr": "Conteneur ",
+    "en": "Container "
+  },
+  "ui.requested_f5f064787a": {
+    "fr": "Demandé : ",
+    "en": "Requested: "
+  },
+  "ui.operation_4d431aee7a": {
+    "fr": "Opération ",
+    "en": "Operation "
+  },
+  "ui.working_5474eef8d0": {
+    "fr": "Traitement…",
+    "en": "Working…"
+  },
+  "ui.completed_cf3c58257d": {
+    "fr": "Terminé.",
+    "en": "Completed."
+  },
+  "ui.send_e8fbd3f3cf": {
+    "fr": "Envoyer ",
+    "en": "Send "
+  },
+  "ui.received_6977283ffa": {
+    "fr": "Reçu à ",
+    "en": "Received "
+  },
+  "ui.cancelled_4b5ea033fa": {
+    "fr": "Annulé.",
+    "en": "Cancelled."
+  },
+  "ui.into_3a68c5d43f": {
+    "fr": " dans ",
+    "en": " into "
+  },
+  "ui.to_87721689ee": {
+    "fr": " vers ",
+    "en": " to "
+  },
+  "ui.threshold_a5f4be077d": {
+    "fr": " de seuil",
+    "en": " threshold"
+  },
+  "ui.key_0dae7394ab": {
+    "fr": " clé",
+    "en": " key"
+  },
+  "ui.participants_050ddf0107": {
+    "fr": " participants",
+    "en": " participants"
+  },
+  "ui.result_6c501d1a34": {
+    "fr": " résultat",
+    "en": " result"
+  },
+  "ui.description_526e0087cc": {
+    "fr": "Description",
+    "en": "Description"
+  },
+  "ui.source_0e570ca6fa": {
+    "fr": "Source",
+    "en": "Source"
+  },
+  "ui.attendu_cc506a4e4d": {
+    "fr": " (attendu)",
+    "en": " (required)"
+  },
+  "ui.facultatif_74e2af34eb": {
+    "fr": " (facultatif)",
+    "en": " (optional)"
+  },
+  "ui.terminal_linux_67460ceb38": {
+    "fr": "Terminal Linux",
+    "en": "Linux terminal"
+  },
+  "ui.ajouts_09e9802283": {
+    "fr": " ajouts, ",
+    "en": " additions, "
+  },
+  "ui.modifications_878c84927e": {
+    "fr": " modifications, ",
+    "en": " changes, "
+  },
+  "ui.images_docker_9969bde553": {
+    "fr": "Images Docker",
+    "en": "Docker images"
+  },
+  "ui.infrastructure_0b14d52358": {
+    "fr": "INFRASTRUCTURE",
+    "en": "INFRASTRUCTURE"
+  },
+  "ui.sections_9bae918add": {
+    "fr": "Sections",
+    "en": "Sections"
+  },
+  "ui.collection_7b790708ff": {
+    "fr": "Collection",
+    "en": "Collection"
+  },
+  "ui.participant_554f423511": {
+    "fr": "Participant",
+    "en": "Participant"
+  },
+  "status.WITHDRAWN": {
+    "fr": "RETIRÉE",
+    "en": "WITHDRAWN"
+  },
+  "status.AVAILABLE": {
+    "fr": "DISPONIBLE",
+    "en": "AVAILABLE"
+  },
+  "status.MISSING": {
+    "fr": "MANQUANTE",
+    "en": "MISSING"
+  },
+  "status.CONFIGURED": {
+    "fr": "CONFIGURÉ",
+    "en": "CONFIGURED"
+  },
+  "status.PERSISTED": {
+    "fr": "PERSISTÉ",
+    "en": "PERSISTED"
+  },
+  "status.LIVE": {
+    "fr": "EN DIRECT",
+    "en": "LIVE"
+  },
+  "status.collected": {
+    "fr": "collecté",
+    "en": "collected"
+  },
+  "status.delivered": {
+    "fr": "remis",
+    "en": "delivered"
+  },
+  "status.ready": {
+    "fr": "disponible",
+    "en": "ready"
+  },
+  "status.empty": {
+    "fr": "vide",
+    "en": "empty"
+  },
+  "status.definition_changed": {
+    "fr": "configuration modifiée",
+    "en": "definition changed"
+  },
+  "error.Invitation valide requise": {
+    "fr": "Une invitation valide est nécessaire.",
+    "en": "A valid invitation is required."
+  },
+  "error.Invalid or expired invitation": {
+    "fr": "Invitation invalide ou expirée.",
+    "en": "Invalid or expired invitation."
+  },
+  "error.Invitation or valid access required for this session": {
+    "fr": "Une invitation ou un accès valide est nécessaire pour cette session.",
+    "en": "Invitation or valid access required for this session."
+  },
+  "error.Unknown participant session": {
+    "fr": "Session participant inconnue.",
+    "en": "Unknown participant session."
+  },
+  "error.Application unavailable or access denied for this session": {
+    "fr": "Application indisponible ou accès refusé pour cette session.",
+    "en": "Application unavailable or access denied for this session."
+  },
+  "error.Messaging not configured": {
+    "fr": "Messagerie non configurée.",
+    "en": "Messaging not configured."
+  },
+  "error.Open the individual invitation again; renew if already used": {
+    "fr": "Ouvrez de nouveau l’invitation individuelle ; renouvelez-la si elle a déjà été utilisée.",
+    "en": "Open the individual invitation again; renew if already used."
+  },
+  "error.Legacy portal tab: reopen the individual invitation": {
+    "fr": "Ancien onglet du portail : ouvrez de nouveau l’invitation individuelle.",
+    "en": "Legacy portal tab: reopen the individual invitation."
+  },
+  "error.Legacy portal tab: close and reopen the individual invitation": {
+    "fr": "Ancien onglet du portail : fermez et ouvrez de nouveau l’invitation individuelle.",
+    "en": "Legacy portal tab: close and reopen the individual invitation."
+  },
+  "error.Le laboratoire est occupé par une autre opération. Réessayez dans quelques secondes.": {
+    "fr": "Le laboratoire est occupé par une autre opération. Réessayez dans quelques secondes.",
+    "en": "The lab is busy with another operation. Try again in a few seconds."
+  },
+  "error.Le laboratoire a changé d’état pendant la collecte ; réessayez.": {
+    "fr": "Le laboratoire a changé d’état pendant la collecte ; réessayez.",
+    "en": "The lab state changed during collection; try again."
+  },
+  "error.La configuration de l’évaluation a changé ; réessayez.": {
+    "fr": "La configuration de l’évaluation a changé ; réessayez.",
+    "en": "The evaluation configuration has changed; try again."
+  },
+  "error.Données d’évaluation indisponibles.": {
+    "fr": "Données d’évaluation indisponibles.",
+    "en": "Evaluation data unavailable."
+  },
+  "error.Collecte en cours. Réessayez dans quelques secondes.": {
+    "fr": "Collecte en cours. Réessayez dans quelques secondes.",
+    "en": "Collection in progress. Try again in a few seconds."
+  },
+  "error.Démarrez le laboratoire ; aucune observation enregistrée disponible.": {
+    "fr": "Démarrez le laboratoire ; aucune observation enregistrée disponible.",
+    "en": "Start the lab; no saved observation is available."
+  },
+  "error.Aucun objectif attribué à cette évaluation.": {
+    "fr": "Aucun objectif attribué à cette évaluation.",
+    "en": "No objectives assigned to this evaluation."
+  },
+  "error.La configuration a changé ; réessayez.": {
+    "fr": "La configuration a changé ; réessayez.",
+    "en": "The configuration has changed; try again."
+  },
+  "error.Données d’évaluation indisponibles. Réessayez.": {
+    "fr": "Données d’évaluation indisponibles. Réessayez.",
+    "en": "Evaluation data unavailable. Try again."
+  },
+  "error.Évaluation non attribuée ou indisponible.": {
+    "fr": "Évaluation non attribuée ou indisponible.",
+    "en": "Evaluation not assigned or unavailable."
+  },
+  "error.Export de données indisponible pour cette évaluation.": {
+    "fr": "Export de données indisponible pour cette évaluation.",
+    "en": "Data export unavailable for this evaluation."
+  },
+  "error.Démarrez le laboratoire avant le transfert.": {
+    "fr": "Démarrez le laboratoire avant le transfert.",
+    "en": "Start the lab before transferring files."
+  },
+  "error.Aucun livrable associé à cette évaluation.": {
+    "fr": "Aucun livrable associé à cette évaluation.",
+    "en": "No deliverable associated with this evaluation."
+  },
+  "error.Aucun livrable disponible à cet emplacement.": {
+    "fr": "Aucun livrable disponible à cet emplacement.",
+    "en": "No deliverable available at this location."
+  },
+  "error.Les activités associées ont changé ; réessayez.": {
+    "fr": "Les activités associées ont changé ; réessayez.",
+    "en": "Related activities have changed; try again."
+  },
+  "error.Échange atomique impossible (EXDEV). Mettez à jour l’image et recréez la workstation après sauvegarde ; le workspace initial est intact.": {
+    "fr": "Échange atomique impossible (EXDEV). Mettez à jour l’image et recréez la workstation après sauvegarde ; le workspace initial est intact.",
+    "en": "Atomic exchange unavailable (EXDEV). Update the image and recreate the workstation after backing up; the original workspace is intact."
+  },
+  "error.Le système de fichiers ne permet pas la restauration atomique. Le workspace initial est intact.": {
+    "fr": "Le système de fichiers ne permet pas la restauration atomique. Le workspace initial est intact.",
+    "en": "The file system does not support atomic restore. The original workspace is intact."
+  },
+  "error.Fonction indisponible : mettez à jour le conteneur workstation.": {
+    "fr": "Fonction indisponible : mettez à jour le conteneur workstation.",
+    "en": "Feature unavailable: update the workstation container."
+  },
+  "error.Formats ZIP mélangés : utilisez une racine workspace/ seule ou le contenu direct.": {
+    "fr": "Formats ZIP mélangés : utilisez une racine workspace/ seule ou le contenu direct.",
+    "en": "Mixed ZIP formats: use a single workspace/ root or the direct contents."
+  },
+  "error.Le workspace actuel contient un lien symbolique interdit.": {
+    "fr": "Le workspace actuel contient un lien symbolique interdit.",
+    "en": "The current workspace contains a prohibited symbolic link."
+  },
+  "error.Le workspace actuel contient des noms non portables.": {
+    "fr": "Le workspace actuel contient des noms non portables.",
+    "en": "The current workspace contains non-portable names."
+  },
+  "error.Le ZIP ou le workspace actuel contient des liens ou des fichiers spéciaux interdits.": {
+    "fr": "Le ZIP ou le workspace actuel contient des liens ou des fichiers spéciaux interdits.",
+    "en": "The ZIP or current workspace contains prohibited links or special files."
+  },
+  "error.Un nom de fichier du ZIP ou du workspace actuel n’est pas portable.": {
+    "fr": "Un nom de fichier du ZIP ou du workspace actuel n’est pas portable.",
+    "en": "A filename in the ZIP or current workspace is not portable."
+  },
+  "error.Le workspace actuel contient des noms incompatibles avec Windows.": {
+    "fr": "Le workspace actuel contient des noms incompatibles avec Windows.",
+    "en": "The current workspace contains names incompatible with Windows."
+  },
+  "error.Le workspace actuel dépasse la limite de 100 Mio.": {
+    "fr": "Le workspace actuel dépasse la limite de 100 Mio.",
+    "en": "The current workspace exceeds the 100 MiB limit."
+  },
+  "error.Le workspace actuel dépasse la limite de 10 000 éléments.": {
+    "fr": "Le workspace actuel dépasse la limite de 10 000 éléments.",
+    "en": "The current workspace exceeds the 10,000 item limit."
+  },
+  "error.Le ZIP ne doit contenir que la racine workspace/.": {
+    "fr": "Le ZIP ne doit contenir que la racine workspace/.",
+    "en": "The ZIP must contain only the workspace/ root."
+  },
+  "error.Racine workspace/ manquante dans le ZIP.": {
+    "fr": "Racine workspace/ manquante dans le ZIP.",
+    "en": "The workspace/ root is missing from the ZIP."
+  },
+  "error.ZIP invalide ou chemins incompatibles.": {
+    "fr": "ZIP invalide ou chemins incompatibles.",
+    "en": "Invalid ZIP or incompatible paths."
+  },
+  "error.Accès refusé dans le poste de travail.": {
+    "fr": "Accès refusé dans le poste de travail.",
+    "en": "Access denied in the workstation."
+  },
+  "error.Le workspace ou l’archive a changé ; recommencez la prévisualisation.": {
+    "fr": "Le workspace ou l’archive a changé ; recommencez la prévisualisation.",
+    "en": "The workspace or archive has changed; preview again."
+  },
+  "error.Le workspace a changé ; recommencez la prévisualisation.": {
+    "fr": "Le workspace a changé ; recommencez la prévisualisation.",
+    "en": "The workspace has changed; preview again."
+  },
+  "error.Espace de stockage insuffisant.": {
+    "fr": "Espace de stockage insuffisant.",
+    "en": "Insufficient storage space."
+  },
+  "error.Fonction ou dossier indisponible : vérifiez la version et l’état de la workstation.": {
+    "fr": "Fonction ou dossier indisponible : vérifiez la version et l’état de la workstation.",
+    "en": "Feature or folder unavailable: check the workstation version and state."
+  },
+  "error.Le workspace a changé ou contient des éléments incompatibles ; recommencez la prévisualisation.": {
+    "fr": "Le workspace a changé ou contient des éléments incompatibles ; recommencez la prévisualisation.",
+    "en": "The workspace has changed or contains incompatible items; preview again."
+  },
+  "error.Archive ou workspace trop volumineux ou trop de fichiers.": {
+    "fr": "Archive ou workspace trop volumineux ou trop de fichiers.",
+    "en": "Archive or workspace is too large or contains too many files."
+  },
+  "error.Le poste de travail est occupé ; réessayez.": {
+    "fr": "Le poste de travail est occupé ; réessayez.",
+    "en": "The workstation is busy; try again."
+  },
+  "error.La restauration sécurisée est indisponible sur ce poste de travail.": {
+    "fr": "La restauration sécurisée est indisponible sur ce poste de travail.",
+    "en": "Secure restoration is unavailable on this workstation."
+  },
+  "error.Cette session utilise une workstation sans API de transfert v2. Mettez à jour le conteneur de cette session (pas seulement le tag de l’image).": {
+    "fr": "Cette session utilise une workstation sans API de transfert v2. Mettez à jour le conteneur de cette session (pas seulement le tag de l’image).",
+    "en": "This session uses a workstation without transfer API v2. Update this session's container (not just the image tag)."
+  },
+  "error.Contrat de transfert workstation invalide.": {
+    "fr": "Contrat de transfert workstation invalide.",
+    "en": "Invalid workstation transfer contract."
+  },
+  "error.API de transfert workstation incompatible ; mettez à jour le conteneur de cette session.": {
+    "fr": "API de transfert workstation incompatible ; mettez à jour le conteneur de cette session.",
+    "en": "Incompatible workstation transfer API; update this session's container."
+  },
+  "error.ZIP non pris en charge : archive invalide, chiffrée ou trop de fichiers.": {
+    "fr": "ZIP non pris en charge : archive invalide, chiffrée ou trop de fichiers.",
+    "en": "Unsupported ZIP: invalid or encrypted archive, or too many files."
+  },
+  "error.Le poste de travail ne répond pas dans le délai prévu ; réessayez.": {
+    "fr": "Le poste de travail ne répond pas dans le délai prévu ; réessayez.",
+    "en": "The workstation did not respond in time; try again."
+  },
+  "error.Connexion au poste de travail impossible ou interrompue. Vérifiez que son éditeur est accessible.": {
+    "fr": "Connexion au poste de travail impossible ou interrompue. Vérifiez que son éditeur est accessible.",
+    "en": "Connection to the workstation failed or was interrupted. Check that its editor is accessible."
+  },
+  "error.Réponse du poste de travail invalide ; vérifiez la version de son image.": {
+    "fr": "Réponse du poste de travail invalide ; vérifiez la version de son image.",
+    "en": "Invalid workstation response; check its image version."
+  },
+  "error.Lecture ou écriture de l’archive impossible sur le serveur.": {
+    "fr": "Lecture ou écriture de l’archive impossible sur le serveur.",
+    "en": "The archive could not be read or written on the server."
+  },
+  "error.Le poste de travail a changé pendant le transfert. Vérifiez son état avant de réessayer.": {
+    "fr": "Le poste de travail a changé pendant le transfert. Vérifiez son état avant de réessayer.",
+    "en": "The workstation changed during transfer. Check its state before trying again."
+  },
+  "error.Export inconnu": {
+    "fr": "Export inconnu",
+    "en": "Unknown export"
+  },
+  "error.Aucun paramètre attendu": {
+    "fr": "Aucun paramètre attendu",
+    "en": "No parameters expected"
+  },
+  "error.Transfert occupé ; réessayez": {
+    "fr": "Transfert occupé ; réessayez",
+    "en": "Transfer busy; try again"
+  },
+  "error.Learning management not configured": {
+    "fr": "Gestion pédagogique non configurée",
+    "en": "Learning management not configured"
+  },
+  "error.Confirm artifact deletion": {
+    "fr": "Confirmez la suppression de l’artefact",
+    "en": "Confirm artifact deletion"
+  },
+  "error.Another local lifecycle command is active; retry later": {
+    "fr": "Une opération locale de cycle de vie est déjà en cours ; réessayez plus tard",
+    "en": "Another local lifecycle command is active; retry later"
+  },
+  "error.Le poste de travail a refusé la prévisualisation (HTTP ⟦0⟧). Vérifiez le ZIP, le workspace actuel et les droits.": {
+    "fr": "Le poste de travail a refusé la prévisualisation (HTTP ⟦0⟧). Vérifiez le ZIP, le workspace actuel et les droits.",
+    "en": "The workstation rejected the preview (HTTP ⟦0⟧). Check the ZIP, current workspace and permissions."
+  },
+  "error.Le poste de travail a refusé la restauration (HTTP ⟦0⟧). Vérifiez le ZIP, le workspace actuel et les droits.": {
+    "fr": "Le poste de travail a refusé la restauration (HTTP ⟦0⟧). Vérifiez le ZIP, le workspace actuel et les droits.",
+    "en": "The workstation rejected the restoration (HTTP ⟦0⟧). Check the ZIP, current workspace and permissions."
+  },
+  "ui.messagerie_desactivee_fcb452eae8": {
+    "fr": "Messagerie désactivée",
+    "en": "Messaging disabled"
+  },
+  "ui.aucun_canal_disponible_pour_ce_groupe_12c1166b81": {
+    "fr": "Aucun canal disponible pour ce groupe.",
+    "en": "No channel available for this group."
+  },
+  "ui.discussion_de_groupe_fc9df2eb55": {
+    "fr": "Discussion de groupe",
+    "en": "Group discussion"
+  },
+  "ui.conversation_privee_5a93d743e0": {
+    "fr": "Conversation privée",
+    "en": "Private conversation"
+  },
+  "ui.aucun_message_7f2493ba01": {
+    "fr": "Aucun message",
+    "en": "No messages"
+  },
+  "ui.aucun_message_pour_le_moment_3b9416b1c5": {
+    "fr": "Aucun message pour le moment.",
+    "en": "No messages yet."
+  },
+  "ui.vous_e4ed7cf73f": {
+    "fr": "Vous",
+    "en": "You"
+  },
+  "ui.messagerie_momentanement_indisponible_0e30ef052b": {
+    "fr": "Messagerie momentanément indisponible.",
+    "en": "Messaging temporarily unavailable."
+  },
+  "ui.ouvrir_80b64c70c8": {
+    "fr": "Ouvrir ",
+    "en": "Open "
+  },
+  "ui.introuvables_ac7c0e1b8a": {
+    "fr": "introuvables",
+    "en": "missing"
+  },
+  "ui.show_dd0fcd29c8": {
+    "fr": "Afficher ",
+    "en": "Show "
+  },
+  "ui.hide_aa760a5c38": {
+    "fr": "Masquer ",
+    "en": "Hide "
+  },
+  "status.EXPIRED": {
+    "fr": "EXPIRÉE",
+    "en": "EXPIRED"
+  },
+  "status.NOT_PROVISIONED": {
+    "fr": "NON PROVISIONNÉE",
+    "en": "NOT_PROVISIONED"
+  },
+  "ui.session_6959b41595": {
+    "fr": "Session",
+    "en": "Session"
+  },
+  "ui.runtime_1093115897": {
+    "fr": "Exécution",
+    "en": "Runtime"
+  },
+  "ui.access_ec5ba0abb7": {
+    "fr": "Accès",
+    "en": "Access"
+  },
+  "ui.access_expires_52cd1394b0": {
+    "fr": "Expiration de l’accès",
+    "en": "Access expires"
+  },
+  "ui.invitation_expires_4da002c823": {
+    "fr": "Expiration de l’invitation",
+    "en": "Invitation expires"
+  },
+  "ui.version_dd167905de": {
+    "fr": "Version",
+    "en": "Version"
+  },
+  "ui.compose_98652afe6e": {
+    "fr": "Compose",
+    "en": "Compose"
+  },
+  "ui.path_62fa5a5b0d": {
+    "fr": "Chemin",
+    "en": "Path"
+  },
+  "status.NOT_GENERATED": {
+    "fr": "NON GÉNÉRÉ",
+    "en": "NOT GENERATED"
+  },
+  "status.REVOKED": {
+    "fr": "RÉVOQUÉ",
+    "en": "REVOKED"
+  },
+  "status.INVITED": {
+    "fr": "INVITÉ",
+    "en": "INVITED"
+  },
+  "status.INVITATION_EXPIRED": {
+    "fr": "INVITATION EXPIRÉE",
+    "en": "INVITATION EXPIRED"
+  },
+  "status.ACTIVE": {
+    "fr": "ACTIF",
+    "en": "ACTIVE"
+  },
+  "status.SIGNED_OUT": {
+    "fr": "DÉCONNECTÉ",
+    "en": "SIGNED OUT"
+  },
+  "status.UNAVAILABLE": {
+    "fr": "INDISPONIBLE",
+    "en": "UNAVAILABLE"
+  },
+  "status.DEVELOPMENT": {
+    "fr": "DÉVELOPPEMENT",
+    "en": "DEVELOPMENT"
+  },
+  "status.PLANNED": {
+    "fr": "PLANIFIÉ",
+    "en": "PLANNED"
+  },
+  "ui.formateur_94b6097aa0": {
+    "fr": "Formateur",
+    "en": "Trainer"
+  }
+}

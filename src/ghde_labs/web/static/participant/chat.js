@@ -1,6 +1,8 @@
 /* Shared message panel. All message content is rendered as text, never HTML. */
 (() => {
   'use strict';
+  const ghdeError=message=>(typeof window !== 'undefined' ? window.GHDEI18n?.error(message) : undefined) ?? message;
+  const ghdeT=(key, fallback, values=[])=>(typeof window !== 'undefined' ? window.GHDEI18n?.t(key, fallback, values) : undefined) ?? fallback.replace(/⟦(\d+)⟧/g, (_,i)=>String(values[Number(i)]));
   function el(tag,text,cls) {
     const n=document.createElement(tag);
     if(text!==undefined)n.textContent=String(text);
@@ -14,7 +16,7 @@
     if(action)Object.assign(options,{method:'POST',headers:{'Content-Type':'application/json','X-GHDE-Action':action},body:JSON.stringify(data)});
     try{
       const response=await fetch(url,options), result=await response.json();
-      if(!response.ok){const error=new Error(typeof result.detail==='string'?result.detail:'HTTP '+response.status);error.status=response.status;throw error;}
+      if(!response.ok){const error=new Error(typeof result.detail==='string'?ghdeError(result.detail):'HTTP '+response.status);error.status=response.status;throw error;}
       return result;
     }finally{clearTimeout(timeout);}
   }
@@ -23,7 +25,7 @@
   function badge(node,n){
     node.textContent=count(n);
     node.hidden=!(n>0);
-    node.setAttribute('aria-label',n+' messages non lus');
+    node.setAttribute('aria-label',n+ghdeT("ui.messages_non_lus_1654f8b24b"," messages non lus"));
   }
   function parameters(c,before) {
     const q=new URLSearchParams({channel:c.channel});
@@ -31,6 +33,7 @@
     if(before!==undefined)q.set('before',before);
     return '?'+q.toString();
   }
+  const conversationLabel=c=>c.channel==='group'?ghdeT("ui.discussion_de_groupe_fc9df2eb55","Discussion de groupe"):(typeof location!=='undefined' && location.pathname?.startsWith('/participant/') && c.channel==='private'?ghdeT("ui.formateur_94b6097aa0","Formateur"):c.label);
   class ChatPanel {
     constructor(root, transport, onSummary=()=>{}, onError=()=>{}) {
       this.root=root;this.transport=transport;this.onSummary=onSummary;this.onError=onError;
@@ -44,7 +47,7 @@
     }
     resetConversation(){
       this.items=[];this.hasOlder=false;this.loaded=false;this.messages.replaceChildren();this.older.hidden=true;
-      this.title.textContent='Sélectionner une conversation';this.subtitle.textContent='';
+      this.title.textContent=ghdeT("ui.selectionner_une_conversation_7476660885","Sélectionner une conversation");this.subtitle.textContent='';
       this.form.hidden=true;this.input.value='';this.send.disabled=true;this.feedback.textContent='';
       this.signature=null;
     }
@@ -84,12 +87,12 @@
         this.onSummary(data);
         if(!this.isCurrent(g))return;
         if(!this.selected){
-          this.title.textContent='Messagerie désactivée';
-          this.subtitle.textContent='Aucun canal disponible pour ce groupe.';
+          this.title.textContent=ghdeT("ui.messagerie_desactivee_fcb452eae8","Messagerie désactivée");
+          this.subtitle.textContent=ghdeT("ui.aucun_canal_disponible_pour_ce_groupe_12c1166b81","Aucun canal disponible pour ce groupe.");
           return;
         }
-        this.title.textContent=this.selected.label;
-        this.subtitle.textContent=this.selected.channel==='group'?'Discussion de groupe':'Conversation privée';
+        this.title.textContent=conversationLabel(this.selected);
+        this.subtitle.textContent=this.selected.channel==='group'?ghdeT("ui.discussion_de_groupe_fc9df2eb55","Discussion de groupe"):ghdeT("ui.conversation_privee_5a93d743e0","Conversation privée");
         if(!this.active||document.visibilityState==='hidden')return;
         this.form.hidden=false;
         if(!this.loaded||this.selected.last_id!==(this.items.at(-1)?.id??null)){
@@ -125,19 +128,19 @@
         const button=el('button',undefined,'chat-list-row');button.type='button';
         button.setAttribute('aria-current',key(c)===key(this.selected)?'true':'false');
         const head=el('span',undefined,'chat-list-label'), pill=el('span',undefined,'chat-badge');
-        badge(pill,c.unread);head.append(el('strong',c.label),pill);
-        button.append(head,el('span',c.preview||'Aucun message','chat-preview'));
+        badge(pill,c.unread);head.append(el('strong',conversationLabel(c)),pill);
+        button.append(head,el('span',c.preview||ghdeT("ui.aucun_message_7f2493ba01","Aucun message"),'chat-preview'));
         button.onclick=()=>this.select(c);this.list.append(button);
       }
     }
     renderHistory(toBottom, prepend=false){
       const previousTop=this.messages.scrollTop, offset=this.messages.scrollHeight-previousTop;
       this.messages.replaceChildren();
-      if(!this.items.length)this.messages.append(el('p','Aucun message pour le moment.','chat-muted'));
+      if(!this.items.length)this.messages.append(el('p',ghdeT("ui.aucun_message_pour_le_moment_3b9416b1c5","Aucun message pour le moment."),'chat-muted'));
       for(const m of this.items){
         const bubble=el('article',undefined,'chat-message'+(m.mine?' mine':''));
         const meta=el('div',undefined,'chat-message-meta');
-        meta.append(el('strong',m.mine?'Vous':m.sender_name),el('time',new Date(m.created_at).toLocaleString()));
+        meta.append(el('strong',m.mine?ghdeT("ui.vous_e4ed7cf73f","Vous"):m.sender_name),el('time',new Date(m.created_at).toLocaleString(window.GHDEI18n?.intlLocale)));
         bubble.append(meta,el('p',m.text,'chat-message-text'));this.messages.append(bubble);
       }
       this.older.hidden=!this.hasOlder;
@@ -174,7 +177,7 @@
     }
     fail(error){
       if(error.status===401||error.status===403||error.status===404){this.rows=[];this.selected=null;this.resetConversation();this.list.replaceChildren();}
-      this.feedback.textContent=error.message||'Messagerie momentanément indisponible.';
+      this.feedback.textContent=error.message||ghdeT("ui.messagerie_momentanement_indisponible_0e30ef052b","Messagerie momentanément indisponible.");
       this.onError(error);
     }
   }

@@ -1,13 +1,13 @@
 {% extends "base.html" %}
-{% block title %}Lab catalog · GHDE-Labs{% endblock %}
+{% block title %}{{ tr("ui.lab_catalog_ghde_labs_92761b718e") }}{% endblock %}
 {% block content %}
   <div class="page-heading">
     <div>
-      <div class="eyebrow">WORKSPACE / CATALOG</div>
-      <h1>Lab catalog</h1>
-      <p class="page-subtitle">Définitions de labs découvertes dans le dépôt GHDE-Labs.</p>
+      <div class="eyebrow">{{ tr("ui.workspace_catalog_cb32336ebd") }}</div>
+      <h1>{{ tr("ui.lab_catalog_a62610e8b0") }}</h1>
+      <p class="page-subtitle">{{ tr("ui.definitions_de_labs_decouvertes_dans_l_06a882fba8") }}</p>
     </div>
-    <div class="page-meta">{{ labs|length }} lab(s)</div>
+    <div class="page-meta">{{ labs|length }} {{ tr("ui.lab_s_a6e19bd67b") }}</div>
   </div>
 
   <section class="lab-grid">
@@ -15,15 +15,15 @@
       <article class="panel lab-card">
         <div class="lab-card-top">
           <span class="lab-symbol">{% if 'OT' in lab.id %}⌁{% else %}⌘{% endif %}</span>
-          {% if lab.status == 'ready' %}<span class="status-badge status-ready"><span></span> Ready</span>{% elif lab.status == 'development' %}<span class="status-badge status-progress"><span></span> Development</span>{% else %}<span class="status-badge status-muted"><span></span> Planned</span>{% endif %}
+          {% if lab.status == 'ready' %}<span class="status-badge status-ready"><span></span> {{ tr("ui.ready_5fa7aac537") }}</span>{% elif lab.status == 'development' %}<span class="status-badge status-progress"><span></span> {{ tr("ui.development_21b6a79832") }}</span>{% else %}<span class="status-badge status-muted"><span></span> {{ tr("ui.planned_fb6f7c93e6") }}</span>{% endif %}
         </div>
         <div class="lab-id">{{ lab.id }}</div>
         <h2>{{ lab.title }}</h2>
         <div class="lab-version">Version {{ lab.version }} · {{ lab.runtime }}</div>
         <div class="lab-divider"></div>
-        <div class="lab-detail-row"><span>Source</span><strong>CONFIGURED</strong></div>
-        <div class="lab-detail-row"><span>Compose</span>{% if lab.compose_present %}<strong class="state-good">AVAILABLE</strong>{% else %}<strong class="muted-cell">MISSING</strong>{% endif %}</div>
-        <div class="lab-detail-row"><span>Points d'accès déclarés</span><strong>{{ lab.access|length }}</strong></div>
+        <div class="lab-detail-row"><span>{{ tr("ui.source_0e570ca6fa") }}</span><strong>{{ tr("ui.configured_f84bc92041") }}</strong></div>
+        <div class="lab-detail-row"><span>Compose</span>{% if lab.compose_present %}<strong class="state-good">{{ tr("ui.available_adfe61c2ce") }}</strong>{% else %}<strong class="muted-cell">{{ tr("ui.missing_8af1d328d7") }}</strong>{% endif %}</div>
+        <div class="lab-detail-row"><span>{{ tr("ui.points_d_acces_declares_2b368881d9") }}</span><strong>{{ lab.access|length }}</strong></div>
         {% if lab.access %}
           <div class="access-list">
             {% for endpoint in lab.access %}
@@ -32,10 +32,10 @@
           </div>
         {% endif %}
         <div class="lab-path">{{ lab.compose_relative }}</div>
-        <a class="action-link" href="{{ url_for('lab_page', lab_id=lab.id) }}">View details →</a>
+        <a class="action-link" href="{{ url_for('lab_page', lab_id=lab.id) }}">{{ tr("ui.view_details_774a3a5960") }}</a>
       </article>
     {% else %}
-      <div class="empty-state"><strong>Aucun lab détecté</strong><span>Vérifie le dossier labs/ et les manifestes lab.yaml.</span></div>
+      <div class="empty-state"><strong>{{ tr("ui.aucun_lab_detecte_96fc21c2c5") }}</strong><span>{{ tr("ui.verifie_le_dossier_labs_et_les_manifes_0728452bd8") }}</span></div>
     {% endfor %}
   </section>
 {% endblock %}

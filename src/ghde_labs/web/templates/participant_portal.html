@@ -1,33 +1,41 @@
 <!doctype html>
-<html lang="fr">
+<html lang="{{ locale }}" data-locale-cookie="{{ locale_cookie }}" data-locale-path="{{ locale_path }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GHDE-Labs · Espace participant</title>
-  <link rel="stylesheet" href="/participant/static/portal.css?v=05.4.2.3">
-  <link rel="stylesheet" href="/participant/static/chat.css?v=05.3.4.8">
-  <script src="/participant/static/chat.js?v=05.3.4.7" defer></script>
-  <script src="/participant/static/participant_chat.js?v=05.3.4.7" defer></script>
-  <script src="/participant/static/review_requests.js?v=05.3.6.3" defer></script>
-  <script src="/participant/static/activities.js?v=05.4.1" defer></script>
-  <script src="/participant/static/navigation.js?v=05.4.2.2" defer></script>
-  <script src="/participant/static/transfers.js?v=05.4.2.3.1" defer></script>
-  <script src="/participant/static/portal.js?v=05.4.2.3.1" defer></script>
+  <title>{{ tr("ui.ghde_labs_espace_participant_1752189766") }}</title>
+  <link rel="stylesheet" href="/participant/static/portal.css?v=05425">
+  <link rel="stylesheet" href="/participant/static/chat.css?v=05425">
+  <script src="/participant/i18n/messages.js?v=05425" defer></script>
+  <script src="/participant/i18n-static/locale.js?v=05425" defer></script>
+  <script src="/participant/static/chat.js?v=05425" defer></script>
+  <script src="/participant/static/participant_chat.js?v=05425" defer></script>
+  <script src="/participant/static/review_requests.js?v=05425" defer></script>
+  <script src="/participant/static/activities.js?v=05425" defer></script>
+  <script src="/participant/static/navigation.js?v=05425" defer></script>
+  <script src="/participant/static/transfers.js?v=05425" defer></script>
+  <script src="/participant/static/portal.js?v=05425" defer></script>
 </head>
 <body>
   <header>
-    <div class="brand"><span class="mark">GH</span><div><strong>GHDE-LABS</strong><small>ESPACE PARTICIPANT</small></div></div>
+    <div class="brand"><span class="mark">GH</span><div><strong>GHDE-LABS</strong><small>{{ tr("ui.espace_participant_9140daa6e7") }}</small></div></div>
     <div class="header-actions">
+        <label class="ghde-language-control"><span>{{ tr("ui.language_a4fe65264e") }}</span>
+          <select data-ghde-language aria-label="{{ tr("ui.language_a4fe65264e") }}">
+            <option value="fr"{% if locale == 'fr' %} selected{% endif %}>Français</option>
+            <option value="en"{% if locale == 'en' %} selected{% endif %}>English</option>
+          </select>
+        </label>
       <span id="session-state" class="session-state" role="status" hidden></span>
-      <button id="logout" type="button" hidden>Se déconnecter</button>
+      <button id="logout" type="button" hidden>{{ tr("ui.se_deconnecter_b18aeed1a8") }}</button>
     </div>
   </header>
   <main class="portal-shell">
-    <aside id="participant-navigation" class="participant-sidebar" hidden aria-label="Navigation de l’espace participant">
-      <nav class="participant-nav" aria-label="Sections">
+    <aside id="participant-navigation" class="participant-sidebar" hidden aria-label="{{ tr("ui.navigation_de_lespace_participant_6f83070b2e") }}">
+      <nav class="participant-nav" aria-label="{{ tr("ui.sections_9bae918add") }}">
         <button type="button" data-participant-view="pathway" aria-controls="view-pathway">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 7v14M3 3h4a5 5 0 0 1 5 5 5 5 0 0 1 5-5h4v16h-4a5 5 0 0 0-5 2 5 5 0 0 0-5-2H3z"/></svg>
-          <span>Parcours</span>
+          <span>{{ tr("ui.parcours_c88828d35c") }}</span>
         </button>
         <button type="button" data-participant-view="applications" aria-controls="view-applications">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
@@ -35,103 +43,103 @@
         </button>
         <button type="button" data-participant-view="progress" aria-controls="view-progress">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3v18h18M8 16v-3m5 3V9m5 7V5"/></svg>
-          <span>Progression</span>
+          <span>{{ tr("ui.progression_f193d07c37") }}</span>
         </button>
         <button type="button" data-participant-view="grades" aria-controls="view-grades">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1" fill="var(--surface)"/><path d="m9 13 2 2 4-4"/></svg>
-          <span>Évaluation</span>
+          <span>{{ tr("ui.evaluation_f20768c739") }}</span>
         </button>
         <button type="button" data-participant-view="files" aria-controls="view-files">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 7V5a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7zM8 14h8m-4-4v8"/></svg>
-          <span>Mes fichiers</span>
+          <span>{{ tr("ui.mes_fichiers_944b6c93fc") }}</span>
         </button>
       </nav>
     </aside>
     <div id="portal-content" class="portal-content">
       <p class="eyebrow">GHDE FORMATION / LABS</p>
-      <h1 id="title">Votre espace de formation</h1>
-      <p class="muted" id="subtitle">Accès individuel</p>
-      <p class="notice">{% if gateway_enabled %}Accès individuel aux applications du laboratoire. Utilisez uniquement le réseau de formation indiqué par votre formateur.{% else %}Démonstration locale uniquement — ne pas partager ces liens avec des stagiaires distants. Les accès Docker directs ne sont pas protégés par ce portail.{% endif %}</p>
+      <h1 id="title">{{ tr("ui.votre_espace_de_formation_1232f00854") }}</h1>
+      <p class="muted" id="subtitle">{{ tr("ui.acces_individuel_2872763e0d") }}</p>
+      <p class="notice">{% if gateway_enabled %}{{ tr("ui.acces_individuel_aux_applications_du_l_4689b12209") }}{% else %}{{ tr("ui.demonstration_locale_uniquement_ne_pas_54cdc94254") }}{% endif %}</p>
       <p id="feedback" role="status" aria-live="polite"></p>
       <section id="activation" class="panel">
-        <h2>Activer votre invitation</h2>
-        <p>Ouvrez le lien individuel transmis par le formateur. Chaque session possède son propre accès. Si votre invitation a été utilisée, a expiré ou provient de l’ancien portail, demandez son renouvellement.</p>
+        <h2>{{ tr("ui.activer_votre_invitation_c12c3a217e") }}</h2>
+        <p>{{ tr("ui.ouvrez_le_lien_individuel_transmis_par_51ea453269") }}</p>
       </section>
       <section id="session" hidden>
         <section class="summary panel" aria-labelledby="environment-heading">
           <div class="environment-content">
-            <h2 class="eyebrow" id="environment-heading">ENVIRONNEMENT</h2>
+            <h2 class="eyebrow" id="environment-heading">{{ tr("ui.environnement_a188fc59c1") }}</h2>
             <div class="environment-title">
               <h3 id="lab"></h3>
             </div>
             <p id="status" class="muted" role="status"></p>
           </div>
-          <button id="refresh" type="button">Actualiser</button>
+          <button id="refresh" type="button">{{ tr("ui.actualiser_d7d646faae") }}</button>
         </section>
         <section id="view-pathway" class="participant-view" aria-labelledby="pathway-heading" hidden>
-          <h2 id="pathway-heading">Votre parcours pratique</h2>
+          <h2 id="pathway-heading">{{ tr("ui.votre_parcours_pratique_830c1a6a5e") }}</h2>
           <section id="assigned-appsec" class="panel pathway-panel" aria-labelledby="pathway-content-heading">
-            <h3 id="pathway-content-heading">Activités et objectifs attribués</h3>
+            <h3 id="pathway-content-heading">{{ tr("ui.activites_et_objectifs_attribues_eb8d0db1ad") }}</h3>
             <div id="participant-activities" hidden><p id="participant-activity-status" role="status" class="muted"></p><div id="participant-activity-list"></div></div>
             <div id="assigned-objectives"></div>
           </section>
         </section>
         <section id="view-applications" class="participant-view" aria-labelledby="applications-heading" hidden>
-          <h2 id="applications-heading">Mes applications</h2>
+          <h2 id="applications-heading">{{ tr("ui.mes_applications_c095a09c79") }}</h2>
           <div id="apps" class="apps"></div>
-          <p id="apps-empty" class="panel muted" hidden>Aucune application disponible pour le moment.</p>
+          <p id="apps-empty" class="panel muted" hidden>{{ tr("ui.aucune_application_disponible_pour_le__ad37b44157") }}</p>
         </section>
         <section id="view-progress" class="participant-view" aria-labelledby="progress-heading" hidden>
-          <h2 id="progress-heading">Ma progression</h2>
+          <h2 id="progress-heading">{{ tr("ui.ma_progression_6b701d4444") }}</h2>
           <section id="participant-progress" class="panel progress-panel" aria-labelledby="progress-heading" hidden>
             <div class="progress-heading">
               <p class="muted" id="progress-provider"></p>
-              <button id="progress-refresh" type="button">Actualiser la progression</button>
+              <button id="progress-refresh" type="button">{{ tr("ui.actualiser_la_progression_36247f741d") }}</button>
             </div>
             <p id="progress-status" role="status" aria-live="polite"></p>
             <div id="progress-results" hidden></div>
           </section>
         </section>
         <section id="view-grades" class="participant-view" aria-labelledby="evaluation-heading" hidden>
-          <h2 id="evaluation-heading">Mon évaluation</h2>
+          <h2 id="evaluation-heading">{{ tr("ui.mon_evaluation_a1b0014955") }}</h2>
           <section id="participant-evaluation" class="panel progress-panel" hidden aria-labelledby="published-evaluation-heading">
-            <div class="progress-heading"><h3 id="published-evaluation-heading">Résultats publiés</h3><button id="evaluation-refresh" type="button">Actualiser</button></div>
+            <div class="progress-heading"><h3 id="published-evaluation-heading">{{ tr("ui.resultats_publies_3e2fb6e1d5") }}</h3><button id="evaluation-refresh" type="button">{{ tr("ui.actualiser_d7d646faae") }}</button></div>
             <p id="evaluation-status" class="muted" role="status"></p>
             <div id="evaluation-results"></div>
           </section>
           <section id="participant-review-requests" class="panel progress-panel" hidden aria-labelledby="review-requests-heading">
-            <div class="progress-heading"><h2 id="review-requests-heading">Demandes d’évaluation</h2><button id="review-requests-refresh" type="button">Actualiser</button></div>
+            <div class="progress-heading"><h2 id="review-requests-heading">{{ tr("ui.demandes_devaluation_4106aeb96c") }}</h2><button id="review-requests-refresh" type="button">{{ tr("ui.actualiser_d7d646faae") }}</button></div>
             <p id="review-requests-status" class="muted" role="status" aria-live="polite"></p>
             <div id="review-requests-content"></div>
           </section>
         </section>
         <section id="view-files" class="participant-view" aria-labelledby="files-heading" hidden>
-          <h2 id="files-heading">Mes fichiers</h2>
+          <h2 id="files-heading">{{ tr("ui.mes_fichiers_944b6c93fc") }}</h2>
           <p id="transfer-status" role="status" aria-live="polite"></p>
           <section class="panel file-transfer-panel" aria-labelledby="workspace-export-heading">
-            <h3 id="workspace-export-heading">Exporter mon workspace</h3>
-            <p class="muted">Télécharger les fichiers et dossiers de votre espace de travail : exercices, projets, échanges et livrables.</p>
-            <button id="workspace-export" type="button">Télécharger le workspace (.zip)</button>
+            <h3 id="workspace-export-heading">{{ tr("ui.exporter_mon_workspace_337e910a8f") }}</h3>
+            <p class="muted">{{ tr("ui.telecharger_les_fichiers_et_dossiers_d_b200715a11") }}</p>
+            <button id="workspace-export" type="button">{{ tr("ui.telecharger_le_workspace_zip_c37d3439d9") }}</button>
           </section>
           <section class="panel file-transfer-panel" aria-labelledby="workspace-import-heading">
-            <h3 id="workspace-import-heading">Restaurer mon workspace</h3>
-            <p class="muted">Sélectionnez un ZIP contenant directement les fichiers et dossiers du workspace (ancien format workspace/ également accepté). Fermez l’éditeur et les terminaux avant la restauration. Exportez votre workspace actuel pour conserver une sauvegarde.</p>
-            <label for="workspace-import-file">Archive ZIP (116 Mio maximum ; 100 Mio décompressés)</label>
+            <h3 id="workspace-import-heading">{{ tr("ui.restaurer_mon_workspace_9ef904ddae") }}</h3>
+            <p class="muted">{{ tr("ui.selectionnez_un_zip_contenant_directem_9606cac7e6") }}</p>
+            <label for="workspace-import-file">{{ tr("ui.archive_zip_116_mio_maximum_100_mio_de_d2f89f462c") }}</label>
             <input type="file" id="workspace-import-file" accept=".zip,application/zip">
-            <button id="workspace-preview" type="button" disabled>Prévisualiser la restauration</button>
+            <button id="workspace-preview" type="button" disabled>{{ tr("ui.previsualiser_la_restauration_c2bed4aa2e") }}</button>
             <p id="workspace-import-status" role="status" aria-live="polite"></p>
             <div id="workspace-import-preview" class="progress-details" hidden>
-              <h4>Aperçu de la restauration</h4>
+              <h4>{{ tr("ui.apercu_de_la_restauration_1763ba92a7") }}</h4>
               <p id="workspace-import-summary"></p>
               <div id="workspace-import-differences"></div>
-              <label class="restore-confirmation"><input type="checkbox" id="workspace-confirm"> Je confirme le remplacement complet de mon workspace, y compris la suppression des fichiers absents du ZIP.</label>
-              <button id="workspace-restore" type="button" disabled>Restaurer le workspace</button>
+              <label class="restore-confirmation"><input type="checkbox" id="workspace-confirm"> {{ tr("ui.je_confirme_le_remplacement_complet_de_21ebd68b48") }}</label>
+              <button id="workspace-restore" type="button" disabled>{{ tr("ui.restaurer_le_workspace_6712c370e5") }}</button>
             </div>
           </section>
           <section class="panel file-transfer-panel" aria-labelledby="resources-export-heading">
-            <h3 id="resources-export-heading">Ressources pédagogiques</h3>
-            <p class="muted">Télécharger les ressources accessibles dans votre laboratoire. Les corrigés réservés au formateur ne sont pas inclus.</p>
-            <button id="resources-export" type="button">Télécharger les ressources (.zip)</button>
+            <h3 id="resources-export-heading">{{ tr("ui.ressources_pedagogiques_6376c37301") }}</h3>
+            <p class="muted">{{ tr("ui.telecharger_les_ressources_accessibles_1f929217c1") }}</p>
+            <button id="resources-export" type="button">{{ tr("ui.telecharger_les_ressources_zip_d9833ecc66") }}</button>
           </section>
         </section>
         <p class="muted" id="expiry"></p>
@@ -140,11 +148,11 @@
   </main>
   <div id="participant-chat" class="participant-chat" hidden>
     <section id="participant-chat-window" class="chat-window" aria-labelledby="participant-chat-heading" hidden>
-      <div class="chat-window-heading"><h2 id="participant-chat-heading">Messagerie</h2><button id="participant-chat-close" type="button" class="chat-button" aria-label="Fermer la messagerie">Fermer</button></div>
+      <div class="chat-window-heading"><h2 id="participant-chat-heading">{{ tr("ui.messagerie_2c174b7d33") }}</h2><button id="participant-chat-close" type="button" class="chat-button" aria-label="{{ tr("ui.fermer_la_messagerie_075cbf2de2") }}">{{ tr("ui.fermer_711e5f2e19") }}</button></div>
       {% include 'chat_panel.html' %}
     </section>
-    <button id="participant-chat-toggle" class="chat-button chat-primary chat-toggle" type="button" aria-expanded="false" aria-controls="participant-chat-window">Chat <span id="participant-chat-unread" class="chat-badge" hidden></span></button>
+    <button id="participant-chat-toggle" class="chat-button chat-primary chat-toggle" type="button" aria-expanded="false" aria-controls="participant-chat-window">{{ tr("ui.chat_460b3a7da0") }} <span id="participant-chat-unread" class="chat-badge" hidden></span></button>
   </div>
-  <footer>GHDE Formation · Espace de formation</footer>
+  <footer>{{ tr("ui.ghde_formation_espace_de_formation_f2b7aacf7a") }}</footer>
 </body>
 </html>

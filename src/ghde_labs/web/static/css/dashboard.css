@@ -529,3 +529,9 @@ td { color: #b7c3d5; border-top: 1px solid #202c40; padding: 13px 16px; font-siz
 #activity-editor .group-search-label input[type=checkbox] { width:auto; }
 #activity-editor .learning-actions { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
 #activity-editor .learning-operation { margin:8px 0; padding:8px 0; border-bottom:1px solid var(--line); }
+
+/* Language selection: shared visual pattern, scoped to this control. */
+.ghde-language-control { display: inline-flex; align-items: center; gap: .45rem; font-size: .85rem; white-space: nowrap; }
+.ghde-language-control select { font: inherit; color: inherit; background: var(--surface, #172235); border: 1px solid #40536c; border-radius: 6px; padding: .35rem .5rem; width: auto; }
+.ghde-language-control select:focus-visible { outline: 2px solid #85b7f4; outline-offset: 2px; }
+.topbar-right { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }

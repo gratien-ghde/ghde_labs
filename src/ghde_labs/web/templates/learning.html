@@ -1,150 +1,150 @@
 {% extends 'base.html' %}
-{% block title %}Learning · GHDE-Labs{% endblock %}
+{% block title %}{{ tr("ui.learning_ghde_labs_1662d9f7eb") }}{% endblock %}
 {% block content %}
 <div id="learning-page">
   <div class="page-heading learning-page-heading">
-    <div><p class="learning-breadcrumb">Learning</p><h1 id="learning-page-title">Evaluation requests</h1><p id="learning-page-subtitle" class="page-subtitle">Requests for manual evaluation or re-evaluation across all groups.</p></div>
-    <button id="learning-refresh" class="action-button">Refresh</button>
+    <div><p class="learning-breadcrumb">{{ tr("ui.learning_8b45bb20e0") }}</p><h1 id="learning-page-title">{{ tr("ui.evaluation_requests_2c16734677") }}</h1><p id="learning-page-subtitle" class="page-subtitle">{{ tr("ui.requests_for_manual_evaluation_or_re_e_1b84778a42") }}</p></div>
+    <button id="learning-refresh" class="action-button">{{ tr("ui.refresh_0e91610117") }}</button>
   </div>
   <div id="learning-feedback" class="learning-feedback" role="status" aria-live="polite"></div>
   <div id="learning-scope" class="learning-context" hidden>
-    <section class="panel learning-filters" aria-label="Training scope">
-      <label class="group-search-label">Training group<select id="learning-group" disabled></select></label>
-      <label class="group-search-label">Lab<select id="learning-lab" disabled></select></label>
-      <label class="group-search-label"><span id="learning-participant-label">Participant detail</span><select id="learning-participant" disabled><option value="">All participants</option></select></label>
-      <label id="learning-exercise-control" class="group-search-label" hidden>Collection profile<select id="learning-exercise" disabled></select></label>
+    <section class="panel learning-filters" aria-label="{{ tr("ui.training_scope_c6daec3be6") }}">
+      <label class="group-search-label">{{ tr("ui.training_group_6715f0e37e") }}<select id="learning-group" disabled></select></label>
+      <label class="group-search-label">{{ tr("ui.lab_efdcf466b5") }}<select id="learning-lab" disabled></select></label>
+      <label class="group-search-label"><span id="learning-participant-label">{{ tr("ui.participant_detail_0b12fc9dfd") }}</span><select id="learning-participant" disabled><option value="">{{ tr("ui.all_participants_e674ea1486") }}</option></select></label>
+      <label id="learning-exercise-control" class="group-search-label" hidden>{{ tr("ui.collection_profile_77c09f0de9") }}<select id="learning-exercise" disabled></select></label>
     </section>
     <details class="panel learning-targets" id="learning-targets">
-      <summary><strong>Action targets</strong><span id="learning-selection-count" class="count-pill">0 selected</span></summary>
-      <p class="panel-subtitle">Checked participants are used for group actions, collections and exports. The participant detail selector does not change this selection.</p>
+      <summary><strong>{{ tr("ui.action_targets_1ab69a8408") }}</strong><span id="learning-selection-count" class="count-pill">{{ tr("ui.0_selected_08ff49a1bd") }}</span></summary>
+      <p class="panel-subtitle">{{ tr("ui.checked_participants_are_used_for_grou_31739656d7") }}</p>
       <div class="learning-actions">
-        <button id="learning-all" class="action-button" disabled>Select all</button>
-        <button id="learning-none" class="action-button" disabled>Clear</button>
-        <button id="learning-target-current" class="action-button" disabled>Select current participant</button>
+        <button id="learning-all" class="action-button" disabled>{{ tr("ui.select_all_1fc9a38765") }}</button>
+        <button id="learning-none" class="action-button" disabled>{{ tr("ui.clear_83b12c2216") }}</button>
+        <button id="learning-target-current" class="action-button" disabled>{{ tr("ui.select_current_participant_21f84134b4") }}</button>
       </div>
       <div class="learning-table-wrap"><table class="learning-table">
-        <thead><tr><th scope="col">Select</th><th scope="col">Participant</th><th scope="col">State</th><th scope="col">Artifacts</th></tr></thead>
-        <tbody id="learning-sessions"><tr><td colspan="4">Select a group and lab.</td></tr></tbody>
+        <thead><tr><th scope="col">{{ tr("ui.select_2a78025de6") }}</th><th scope="col">{{ tr("ui.participant_554f423511") }}</th><th scope="col">{{ tr("ui.state_a3b50c4767") }}</th><th scope="col">{{ tr("ui.artifacts_314ae71b8c") }}</th></tr></thead>
+        <tbody id="learning-sessions"><tr><td colspan="4">{{ tr("ui.select_a_group_and_lab_a0635bf450") }}</td></tr></tbody>
       </table></div>
       <p id="learning-definition-error" class="diag-error" role="status"></p>
     </details>
   </div>
 <div class="learning-view" data-learning-view="requests">
   <section class="panel learning-detail-panel" id="learning-review-requests">
-    <div class="panel-heading"><h2>Evaluation requests <span id="learning-review-count" class="chat-badge" hidden></span></h2><button id="learning-review-refresh" class="action-button">Refresh requests</button></div>
-    <p class="panel-subtitle">All groups · participant requests for manual evaluation or re-evaluation. Close a request after publishing a new result for its criteria.</p>
+    <div class="panel-heading"><h2>{{ tr("ui.evaluation_requests_2c16734677") }} <span id="learning-review-count" class="chat-badge" hidden></span></h2><button id="learning-review-refresh" class="action-button">{{ tr("ui.refresh_requests_2ce6d3e734") }}</button></div>
+    <p class="panel-subtitle">{{ tr("ui.all_groups_participant_requests_for_ma_054a3aea45") }}</p>
     <p id="learning-review-error" class="diag-error" role="status"></p>
-    <nav class="learning-subtabs" aria-label="Request status">
-      <button type="button" class="action-button" data-learning-request-filter="open" aria-pressed="true">Open</button>
-      <button type="button" class="action-button" data-learning-request-filter="closed" aria-pressed="false">Closed</button>
-      <button type="button" class="action-button" data-learning-request-filter="all" aria-pressed="false">All</button>
+    <nav class="learning-subtabs" aria-label="{{ tr("ui.request_status_a4a0d96f3d") }}">
+      <button type="button" class="action-button" data-learning-request-filter="open" aria-pressed="true">{{ tr("ui.open_ed077f3d81") }}</button>
+      <button type="button" class="action-button" data-learning-request-filter="closed" aria-pressed="false">{{ tr("ui.closed_c21ead0614") }}</button>
+      <button type="button" class="action-button" data-learning-request-filter="all" aria-pressed="false">{{ tr("ui.all_a52ace420f") }}</button>
     </nav>
     <div id="learning-review-list"></div>
-    <section id="learning-review-closed" hidden><h3 class="learning-subhead">Closed requests (latest)</h3><div id="learning-review-history"></div></section>
+    <section id="learning-review-closed" hidden><h3 class="learning-subhead">{{ tr("ui.closed_requests_latest_444b00e0ea") }}</h3><div id="learning-review-history"></div></section>
   </section>
 
 </div>
 <div class="learning-view" data-learning-view="activities" hidden>
   <section class="panel learning-detail-panel">
-    <div class="panel-heading"><h2>Practical activities</h2><button id="activity-refresh" class="action-button" type="button">Refresh activities</button></div>
-    <p class="panel-subtitle">Choose a participant in the shared context. Edit descriptions and expected deliverables. Linked, enabled activities define the collection scope for file-based evaluations; collecting and scoring remain separate actions.</p>
+    <div class="panel-heading"><h2>{{ tr("ui.practical_activities_4ffac5bbcb") }}</h2><button id="activity-refresh" class="action-button" type="button">{{ tr("ui.refresh_activities_dfdb2ca82b") }}</button></div>
+    <p class="panel-subtitle">{{ tr("ui.choose_a_participant_in_the_shared_con_1af5ccf871") }}</p>
     <p id="activity-feedback" role="status" aria-live="polite" class="panel-subtitle"></p>
     <div id="activity-editor"></div>
-    <details class="learning-artifacts-collapse" id="activity-history" hidden><summary>Activity revision history</summary><div id="activity-history-content"></div></details>
+    <details class="learning-artifacts-collapse" id="activity-history" hidden><summary>{{ tr("ui.activity_revision_history_b876f9d603") }}</summary><div id="activity-history-content"></div></details>
   </section>
 </div>
 <div class="learning-view" data-learning-view="progress" hidden>
   <section id="learning-composite-panel" class="panel learning-detail-panel" hidden>
-    <div class="panel-heading"><h2>Composite tracked progress</h2></div>
-    <p class="panel-subtitle">Weighted tracking indicators, not a grade or a measure of work done. Juice Shop counts resolved available challenges; manual evaluation counts criteria assessed by the trainer, even with zero points.</p>
-    <div class="learning-table-wrap"><table class="learning-table"><thead><tr><th>Participant</th><th>Tracking by evaluation</th><th>Composite tracked progress</th><th>Weights</th></tr></thead><tbody id="learning-composite-rows"></tbody></table></div>
+    <div class="panel-heading"><h2>{{ tr("ui.composite_tracked_progress_a0adbbf173") }}</h2></div>
+    <p class="panel-subtitle">{{ tr("ui.weighted_tracking_indicators_not_a_gra_c5dabe49fd") }}</p>
+    <div class="learning-table-wrap"><table class="learning-table"><thead><tr><th>{{ tr("ui.participant_554f423511") }}</th><th>{{ tr("ui.tracking_by_evaluation_f986e293e1") }}</th><th>{{ tr("ui.composite_tracked_progress_a0adbbf173") }}</th><th>{{ tr("ui.weights_147ec15498") }}</th></tr></thead><tbody id="learning-composite-rows"></tbody></table></div>
   </section>
   <details id="learning-pedagogical-panel" class="panel learning-detail-panel learning-artifacts-collapse" hidden>
-    <summary class="learning-subhead">Provider observations — Juice Shop</summary>
-    <p class="panel-subtitle">Juice Shop requires a running session. Archived sessions are excluded from group totals.</p>
-    <div class="learning-actions"><button type="button" class="action-button" data-learning-jump="evaluation">Open evaluation and collection</button></div>
+    <summary class="learning-subhead">{{ tr("ui.provider_observations_juice_shop_4a6fa8fa0e") }}</summary>
+    <p class="panel-subtitle">{{ tr("ui.juice_shop_requires_a_running_session__94bfedee5b") }}</p>
+    <div class="learning-actions"><button type="button" class="action-button" data-learning-jump="evaluation">{{ tr("ui.open_evaluation_and_collection_a0f6f0ef6e") }}</button></div>
     <div id="learning-pedagogical-summary" class="learning-provider-grid"></div>
     <p id="learning-pedagogical-error" class="diag-error" role="status"></p>
     <div class="learning-table-wrap"><table class="learning-table">
-      <thead><tr><th>Participant</th><th>Juice Shop challenges</th></tr></thead>
+      <thead><tr><th>{{ tr("ui.participant_554f423511") }}</th><th>{{ tr("ui.juice_shop_challenges_def3474a15") }}</th></tr></thead>
       <tbody id="learning-pedagogical-rows"></tbody>
     </table></div>
   </details>
   <details id="learning-progress-panel" class="panel learning-detail-panel learning-artifacts-collapse" hidden>
-    <summary class="learning-subhead" id="learning-progress-heading">Challenge progress</summary>
-    <div class="learning-actions"><button id="learning-progress-export" class="action-button" disabled>Download progress JSON</button><button type="button" class="action-button" data-learning-jump="collected">Open artifact collection</button></div>
+    <summary class="learning-subhead" id="learning-progress-heading">{{ tr("ui.challenge_progress_34261fbe71") }}</summary>
+    <div class="learning-actions"><button id="learning-progress-export" class="action-button" disabled>{{ tr("ui.download_progress_json_306b0fa24b") }}</button><button type="button" class="action-button" data-learning-jump="collected">{{ tr("ui.open_artifact_collection_23180c6f57") }}</button></div>
     <p id="learning-progress-info" class="panel-subtitle"></p>
-    <p class="panel-subtitle">Stored runtime observations, not live results or grades. Check action targets and use the collection profile to refresh. Missing, unknown or disabled objectives are not counted as failures.</p>
+    <p class="panel-subtitle">{{ tr("ui.stored_runtime_observations_not_live_r_a9a56a6ff8") }}</p>
     <div class="learning-table-wrap"><table class="learning-table">
-      <thead><tr><th>Participant</th><th>Collection</th><th>Solved / available</th><th>Exceptions</th><th>Observed at</th><th>Details</th></tr></thead>
+      <thead><tr><th>{{ tr("ui.participant_554f423511") }}</th><th>{{ tr("ui.collection_7b790708ff") }}</th><th>{{ tr("ui.solved_available_6d54dd5d53") }}</th><th>Exceptions</th><th>{{ tr("ui.observed_at_2f4add0f44") }}</th><th>{{ tr("ui.details_45989de49f") }}</th></tr></thead>
       <tbody id="learning-progress-rows"></tbody>
     </table></div>
     <div id="learning-progress-detail"></div>
   </details>
-  <p id="learning-progress-empty" class="panel learning-detail-panel" hidden>No progression information is available for this lab assignment.</p>
+  <p id="learning-progress-empty" class="panel learning-detail-panel" hidden>{{ tr("ui.no_progression_information_is_availabl_c491e3f4dc") }}</p>
 
 </div>
 <div class="learning-view" data-learning-view="evaluation" hidden>
 <div id="learning-evaluation-group">
   <section id="learning-grade-panel" class="panel learning-detail-panel" hidden>
-    <div class="panel-heading"><h2>Composite grade — lab grade</h2></div>
-    <p class="panel-subtitle">Weighted published results, separate from completion. Provisional until all required evaluators publish final scores.</p>
-    <div class="learning-table-wrap"><table class="learning-table"><thead><tr><th>Participant</th><th>Lab grade</th><th>Grade weights</th></tr></thead><tbody id="learning-grade-rows"></tbody></table></div>
+    <div class="panel-heading"><h2>{{ tr("ui.composite_grade_lab_grade_3bdd0aad4a") }}</h2></div>
+    <p class="panel-subtitle">{{ tr("ui.weighted_published_results_separate_fr_3279bc141a") }}</p>
+    <div class="learning-table-wrap"><table class="learning-table"><thead><tr><th>{{ tr("ui.participant_554f423511") }}</th><th>{{ tr("ui.lab_grade_172ee96c9c") }}</th><th>{{ tr("ui.grade_weights_032d9276a4") }}</th></tr></thead><tbody id="learning-grade-rows"></tbody></table></div>
   </section>
   <section id="learning-evaluation-panel" class="panel learning-detail-panel" hidden>
-    <div class="panel-heading"><div><h2>Evaluation</h2><p id="learning-evaluation-title" class="panel-subtitle"></p></div><button id="learning-evaluate" class="action-button primary" disabled>Evaluate selected</button></div>
-    <label class="group-search-label">Evaluator<select id="learning-evaluator-choice"></select></label>
-    <p id="learning-evaluation-hint" class="panel-subtitle">Evaluate collects fresh evidence and creates a draft percentage. Validate, then publish each result to the participant. Live progress is not a grade.</p>
+    <div class="panel-heading"><div><h2>{{ tr("ui.evaluation_163e44b102") }}</h2><p id="learning-evaluation-title" class="panel-subtitle"></p></div><button id="learning-evaluate" class="action-button primary" disabled>{{ tr("ui.evaluate_selected_b3e51e6f06") }}</button></div>
+    <label class="group-search-label">{{ tr("ui.evaluator_f2a57bad3d") }}<select id="learning-evaluator-choice"></select></label>
+    <p id="learning-evaluation-hint" class="panel-subtitle">{{ tr("ui.evaluate_collects_fresh_evidence_and_c_be2dd6bf53") }}</p>
     <p id="learning-evaluation-error" class="diag-error" role="status"></p>
     <div class="learning-table-wrap"><table class="learning-table">
-      <thead><tr><th>Participant</th><th>Latest evaluation</th><th>Published result</th><th>Actions</th></tr></thead>
+      <thead><tr><th>{{ tr("ui.participant_554f423511") }}</th><th>{{ tr("ui.latest_evaluation_8dec8b35db") }}</th><th>{{ tr("ui.published_result_e3affee589") }}</th><th>Actions</th></tr></thead>
       <tbody id="learning-evaluation-rows"></tbody>
     </table></div>
   </section>
   <section id="learning-group-collection" class="panel learning-detail-panel" hidden>
-    <div class="panel-heading"><h2>Collect assigned objectives</h2></div>
+    <div class="panel-heading"><h2>{{ tr("ui.collect_assigned_objectives_e2f8c327b9") }}</h2></div>
     <div class="detail-actions" id="learning-pedagogical-actions"></div>
   </section>
-  <p id="learning-evaluation-empty" class="panel learning-detail-panel" hidden>No evaluation is available for this lab assignment.</p>
+  <p id="learning-evaluation-empty" class="panel learning-detail-panel" hidden>{{ tr("ui.no_evaluation_is_available_for_this_la_8b4cc5812f") }}</p>
 </div>
 
 </div>
 <div class="learning-view" data-learning-view="artifacts" hidden>
-  <nav class="learning-subtabs" aria-label="Artifact sections">
-    <button type="button" class="action-button" data-learning-artifact-tab="workspace" aria-pressed="true">Workspace</button>
-    <button type="button" class="action-button" data-learning-artifact-tab="collected" aria-pressed="false">Collected artifacts</button>
-    <button type="button" class="action-button" data-learning-artifact-tab="exchange" aria-pressed="false">Documents &amp; corrections</button>
-    <button type="button" class="action-button" data-learning-artifact-tab="operations" aria-pressed="false">Operations</button>
+  <nav class="learning-subtabs" aria-label="{{ tr("ui.artifact_sections_5a41764ff9") }}">
+    <button type="button" class="action-button" data-learning-artifact-tab="workspace" aria-pressed="true">{{ tr("ui.workspace_87bb59ba2f") }}</button>
+    <button type="button" class="action-button" data-learning-artifact-tab="collected" aria-pressed="false">{{ tr("ui.collected_artifacts_9dc443ee79") }}</button>
+    <button type="button" class="action-button" data-learning-artifact-tab="exchange" aria-pressed="false">{{ tr("ui.documents_corrections_86a9dc5418") }}</button>
+    <button type="button" class="action-button" data-learning-artifact-tab="operations" aria-pressed="false">{{ tr("ui.operations_358cc201f8") }}</button>
   </nav>
 <div class="learning-artifact-view" data-learning-artifact-view="workspace">
   <div id="learning-metrics" class="learning-metrics" aria-live="polite"></div>
   <section class="panel learning-detail-panel">
-    <div class="panel-heading"><h2>Workspace captures</h2></div>
-    <p class="panel-subtitle">Collect the standard workspace and lab resources for checked participants. Select a participant above to inspect the latest stored capture.</p>
+    <div class="panel-heading"><h2>{{ tr("ui.workspace_captures_5eec55d0fb") }}</h2></div>
+    <p class="panel-subtitle">{{ tr("ui.collect_the_standard_workspace_and_lab_7a6c80889a") }}</p>
     <div class="learning-actions">
-      <button id="learning-workspace-collect" class="action-button primary" disabled>Collect workspace</button>
-      <button id="learning-workspace-export" class="action-button" disabled>Download workspace ZIP</button>
+      <button id="learning-workspace-collect" class="action-button primary" disabled>{{ tr("ui.collect_workspace_9c951400aa") }}</button>
+      <button id="learning-workspace-export" class="action-button" disabled>{{ tr("ui.download_workspace_zip_fd060500f1") }}</button>
     </div>
   </section>
 
 </div>
 <div class="learning-artifact-view" data-learning-artifact-view="collected" hidden>
   <section class="panel learning-detail-panel">
-    <div class="panel-heading"><h2>Collection profile artifacts</h2></div>
-    <p class="panel-subtitle">Run the selected collection profile for checked participants. Historical artifacts and collection records remain separate from the latest workspace ZIP.</p>
+    <div class="panel-heading"><h2>{{ tr("ui.collection_profile_artifacts_2da52dcac4") }}</h2></div>
+    <p class="panel-subtitle">{{ tr("ui.run_the_selected_collection_profile_fo_ffbfe7bf83") }}</p>
     <div class="learning-actions">
-      <button id="learning-collect" class="action-button primary" disabled>Run collection</button>
-      <button id="learning-export" class="action-button" disabled>Download artifacts of checked participants</button>
+      <button id="learning-collect" class="action-button primary" disabled>{{ tr("ui.run_collection_054d161101") }}</button>
+      <button id="learning-export" class="action-button" disabled>{{ tr("ui.download_artifacts_of_checked_particip_48666d4ef9") }}</button>
     </div>
   </section>
   <section id="learning-artifact-browser" class="panel learning-detail-panel" aria-labelledby="learning-artifact-list-title">
-    <div class="panel-heading"><h2 id="learning-artifact-list-title">Collected artifacts</h2><div class="detail-actions"><span id="learning-artifact-list-count" class="count-pill">—</span><button type="button" id="learning-artifact-show-all" class="action-button" hidden>Show all participants</button><button type="button" id="learning-artifact-refresh" class="action-button">Refresh list</button></div></div>
-    <p id="learning-artifact-list-status" class="panel-subtitle" role="status" aria-live="polite">Select a group and lab.</p>
-    <div id="learning-artifact-list" class="learning-artifact-list" aria-label="Stored artifacts"></div>
+    <div class="panel-heading"><h2 id="learning-artifact-list-title">{{ tr("ui.collected_artifacts_9dc443ee79") }}</h2><div class="detail-actions"><span id="learning-artifact-list-count" class="count-pill">—</span><button type="button" id="learning-artifact-show-all" class="action-button" hidden>{{ tr("ui.show_all_participants_b389169571") }}</button><button type="button" id="learning-artifact-refresh" class="action-button">{{ tr("ui.refresh_list_3cf8d66227") }}</button></div></div>
+    <p id="learning-artifact-list-status" class="panel-subtitle" role="status" aria-live="polite">{{ tr("ui.select_a_group_and_lab_a0635bf450") }}</p>
+    <div id="learning-artifact-list" class="learning-artifact-list" aria-label="{{ tr("ui.stored_artifacts_ec67995fce") }}"></div>
     <div id="learning-artifact-pagination" class="learning-actions learning-artifact-pagination" hidden>
-      <button type="button" id="learning-artifact-prev" class="action-button" disabled>Previous</button>
+      <button type="button" id="learning-artifact-prev" class="action-button" disabled>{{ tr("ui.previous_a57b08a480") }}</button>
       <span id="learning-artifact-page" class="panel-subtitle"></span>
-      <button type="button" id="learning-artifact-next" class="action-button" disabled>Next</button>
+      <button type="button" id="learning-artifact-next" class="action-button" disabled>{{ tr("ui.next_1ff57a29d7") }}</button>
     </div>
   </section>
 
@@ -152,29 +152,29 @@
 <div class="learning-artifact-view" data-learning-artifact-view="exchange" hidden>
 <div class="learning-side">
     <section class="panel" aria-labelledby="learning-correction-title">
-      <div class="panel-heading"><h2 id="learning-correction-title">Reference corrections</h2></div>
-      <p class="panel-subtitle">Reference files remain private until you publish selected files to the selected participants.</p>
+      <div class="panel-heading"><h2 id="learning-correction-title">{{ tr("ui.reference_corrections_27bbffdc24") }}</h2></div>
+      <p class="panel-subtitle">{{ tr("ui.reference_files_remain_private_until_y_f01be28c46") }}</p>
       <div id="learning-correction-files" class="learning-file-list"></div>
-      <button id="learning-release" class="action-button primary" disabled>Release selected corrections</button>
+      <button id="learning-release" class="action-button primary" disabled>{{ tr("ui.release_selected_corrections_a7d9851352") }}</button>
     </section>
     <section class="panel" aria-labelledby="learning-documents-title">
-      <div class="panel-heading"><h2 id="learning-documents-title">Send documents</h2></div>
-      <p class="panel-subtitle">Send feedback or files to the checked participants. Sessions must be running.</p>
-      <label class="group-search-label" for="learning-documents">Select documents</label>
+      <div class="panel-heading"><h2 id="learning-documents-title">{{ tr("ui.send_documents_2406649111") }}</h2></div>
+      <p class="panel-subtitle">{{ tr("ui.send_feedback_or_files_to_the_checked__34bf29d289") }}</p>
+      <label class="group-search-label" for="learning-documents">{{ tr("ui.select_documents_326c872d6a") }}</label>
       <div id="learning-document-drop" class="learning-document-drop">
-        <p class="panel-subtitle">Drop files here or choose files.</p>
+        <p class="panel-subtitle">{{ tr("ui.drop_files_here_or_choose_files_01b9f8c8d5") }}</p>
         <input id="learning-documents" type="file" multiple disabled>
       </div>
       <div id="learning-document-list" class="learning-file-list" aria-live="polite"></div>
-      <p class="panel-subtitle">Destination: <code>~/workspace/exchange/</code><br>Files are placed directly in exchange. Existing names are not overwritten; rename a file before resending.<br>20 files · 50 MiB per file · 100 MiB per send</p>
-      <button id="learning-send-documents" class="action-button primary" disabled>Send selected documents</button>
+      <p class="panel-subtitle">{{ tr("ui.destination_0c109e6233") }} <code>~/workspace/exchange/</code><br>{{ tr("ui.files_are_placed_directly_in_exchange__5b87171ebe") }}<br>{{ tr("ui.20_files_50_mib_per_file_100_mib_per_s_57f2e369e1") }}</p>
+      <button id="learning-send-documents" class="action-button primary" disabled>{{ tr("ui.send_selected_documents_fa33c9aa6d") }}</button>
     </section>
     </div>
 </div>
 <div class="learning-artifact-view" data-learning-artifact-view="operations" hidden>
   <details id="learning-operations-collapse" class="panel learning-detail-panel learning-artifacts-collapse" open>
-    <summary class="learning-subhead">Recent operations</summary>
-    <div class="detail-actions"><button id="learning-ops-refresh" class="action-button">Refresh operations</button></div>
+    <summary class="learning-subhead">{{ tr("ui.recent_operations_da6d32a00f") }}</summary>
+    <div class="detail-actions"><button id="learning-ops-refresh" class="action-button">{{ tr("ui.refresh_operations_6c761980b0") }}</button></div>
     <div id="learning-operations" class="learning-operations"></div>
   </details>
 </div>
@@ -182,33 +182,33 @@
 </div>
 <div class="learning-view" data-learning-view="archives" hidden>
   <section class="panel learning-detail-panel" aria-labelledby="learning-archive-title">
-    <div class="panel-heading"><h2 id="learning-archive-title">Learning archive</h2><span class="count-pill" id="learning-archive-count">0 selected</span></div>
-    <p class="panel-subtitle">Create a private offline training dossier for the participants checked in Action targets.</p>
+    <div class="panel-heading"><h2 id="learning-archive-title">{{ tr("ui.learning_archive_a8d93932ce") }}</h2><span class="count-pill" id="learning-archive-count">{{ tr("ui.0_selected_08ff49a1bd") }}</span></div>
+    <p class="panel-subtitle">{{ tr("ui.create_a_private_offline_training_doss_b8c581fda0") }}</p>
     <div class="learning-archive-scope">
-      <div><small>Training group</small><strong id="learning-archive-group">—</strong></div>
-      <div><small>Lab</small><strong id="learning-archive-lab">—</strong></div>
+      <div><small>{{ tr("ui.training_group_6715f0e37e") }}</small><strong id="learning-archive-group">—</strong></div>
+      <div><small>{{ tr("ui.lab_efdcf466b5") }}</small><strong id="learning-archive-lab">—</strong></div>
     </div>
     <fieldset class="learning-archive-options">
-      <legend>Archive content</legend>
-      <label class="learning-archive-option"><input id="learning-archive-content-workspace" type="checkbox" checked><span><strong>Participant workspace</strong><small>Latest stored workspace capture; collect first if needed.</small></span></label>
-      <label class="learning-archive-option"><input id="learning-archive-content-resources" type="checkbox" checked><span><strong>Lab resources</strong><small>Resources captured with the workspace, shared when identical.</small></span></label>
-      <label class="learning-archive-option"><input id="learning-archive-content-corrections" type="checkbox" checked><span><strong>Reference corrections</strong><small>Current private lab reference documents; no publication to participants.</small></span></label>
-      <label class="learning-archive-option"><input id="learning-archive-content-evaluations" type="checkbox" checked><span><strong>Complete evaluation history</strong><small>All evaluators, versions, scores, criteria and feedback. Offline HTML, CSV and JSON.</small></span></label>
-      <label class="learning-archive-option"><input id="learning-archive-content-activities" type="checkbox" checked><span><strong>Practical activities</strong><small>Effective instructions, expected deliverables and description revisions (HTML / JSON).</small></span></label>
-      <label class="learning-archive-option"><input id="learning-archive-content-artifacts" type="checkbox" checked><span><strong>Collected artifacts</strong><small>Historical collection files (including previous workspace/resource captures) and evaluation evidence.</small></span></label>
+      <legend>{{ tr("ui.archive_content_823eddb97f") }}</legend>
+      <label class="learning-archive-option"><input id="learning-archive-content-workspace" type="checkbox" checked><span><strong>{{ tr("ui.participant_workspace_445c33c6ab") }}</strong><small>{{ tr("ui.latest_stored_workspace_capture_collec_043770aacf") }}</small></span></label>
+      <label class="learning-archive-option"><input id="learning-archive-content-resources" type="checkbox" checked><span><strong>{{ tr("ui.lab_resources_04bdaa8205") }}</strong><small>{{ tr("ui.resources_captured_with_the_workspace__7683c4ded9") }}</small></span></label>
+      <label class="learning-archive-option"><input id="learning-archive-content-corrections" type="checkbox" checked><span><strong>{{ tr("ui.reference_corrections_27bbffdc24") }}</strong><small>{{ tr("ui.current_private_lab_reference_document_9bde5e0b71") }}</small></span></label>
+      <label class="learning-archive-option"><input id="learning-archive-content-evaluations" type="checkbox" checked><span><strong>{{ tr("ui.complete_evaluation_history_537e9bd126") }}</strong><small>{{ tr("ui.all_evaluators_versions_scores_criteri_22ff39d3f4") }}</small></span></label>
+      <label class="learning-archive-option"><input id="learning-archive-content-activities" type="checkbox" checked><span><strong>{{ tr("ui.practical_activities_4ffac5bbcb") }}</strong><small>{{ tr("ui.effective_instructions_expected_delive_217c928c18") }}</small></span></label>
+      <label class="learning-archive-option"><input id="learning-archive-content-artifacts" type="checkbox" checked><span><strong>{{ tr("ui.collected_artifacts_9dc443ee79") }}</strong><small>{{ tr("ui.historical_collection_files_including__96446f9aaf") }}</small></span></label>
     </fieldset>
     <div class="learning-archive-export-row">
-      <div><strong>Pedagogical archive (.zip)</strong><p id="learning-archive-summary" class="panel-subtitle">5 content categories selected</p><p class="panel-subtitle">Extract the archive and open index.html. No server required.</p></div>
-      <button id="learning-pedagogical-archive-export" class="action-button primary" disabled>Export selected participants</button>
+      <div><strong>{{ tr("ui.pedagogical_archive_zip_6e90ed517a") }}</strong><p id="learning-archive-summary" class="panel-subtitle">{{ tr("ui.5_content_categories_selected_c48b6d2b39") }}</p><p class="panel-subtitle">{{ tr("ui.extract_the_archive_and_open_index_htm_8c5329d712") }}</p></div>
+      <button id="learning-pedagogical-archive-export" class="action-button primary" disabled>{{ tr("ui.export_selected_participants_9e98b95cec") }}</button>
     </div>
-    <div class="learning-actions"><button id="learning-evaluation-history-export" class="action-button" disabled>Export evaluation history (JSON)</button></div>
+    <div class="learning-actions"><button id="learning-evaluation-history-export" class="action-button" disabled>{{ tr("ui.export_evaluation_history_json_fe76d450e8") }}</button></div>
     <details class="learning-artifacts-collapse">
-      <summary class="learning-subhead">Technical backup / restore</summary>
-      <p class="panel-subtitle">The readable dossier is not a restorable backup. Export a separate complete learning record backup (ZIP V1/V2/V3) to restore records into the same existing session identities. Import trusted backups only. Review request history is included in the readable evaluation dossier, not in this V3 restoration ZIP; use the full stopped-server runtime backup to preserve open and closed requests.</p>
+      <summary class="learning-subhead">{{ tr("ui.technical_backup_restore_035e6d3686") }}</summary>
+      <p class="panel-subtitle">{{ tr("ui.the_readable_dossier_is_not_a_restorab_14b010ed20") }}</p>
       <div class="learning-actions">
-        <button id="learning-archive-export" class="action-button" disabled>Export restoration ZIP</button>
-        <label class="group-search-label">Backup ZIP <input type="file" id="learning-archive-file" accept=".zip,application/zip" disabled></label>
-        <button id="learning-archive-import" class="action-button" disabled>Import backup</button>
+        <button id="learning-archive-export" class="action-button" disabled>{{ tr("ui.export_restoration_zip_763c8f51a7") }}</button>
+        <label class="group-search-label">{{ tr("ui.backup_zip_1aba134f87") }} <input type="file" id="learning-archive-file" accept=".zip,application/zip" disabled></label>
+        <button id="learning-archive-import" class="action-button" disabled>{{ tr("ui.import_backup_a4c8f47c4d") }}</button>
       </div>
     </details>
     <p id="learning-archive-status" role="status" aria-live="polite"></p>
@@ -216,16 +216,16 @@
 
 </div>
   <section id="learning-detail-panel" class="panel learning-detail-panel" hidden>
-    <div class="panel-heading"><h2 id="learning-detail-title">Participant history</h2><div class="detail-actions"><span id="learning-detail-state" class="count-pill"></span><button id="learning-detail-back" type="button" class="action-button">All participants</button></div></div>
-    <div id="learning-detail"><p class="panel-subtitle">Select a participant to see artifacts, collection history, document deliveries and released corrections.</p></div>
+    <div class="panel-heading"><h2 id="learning-detail-title">{{ tr("ui.participant_history_3869097976") }}</h2><div class="detail-actions"><span id="learning-detail-state" class="count-pill"></span><button id="learning-detail-back" type="button" class="action-button">{{ tr("ui.all_participants_e674ea1486") }}</button></div></div>
+    <div id="learning-detail"><p class="panel-subtitle">{{ tr("ui.select_a_participant_to_see_artifacts__6446488e57") }}</p></div>
   </section>
 
 </div>
 {% include 'assignment_dialog.html' %}
-<script src="{{ url_for('static', path='/js/appsec_objectives.js') }}?v=05342" defer></script>
-<script src="{{ url_for('static', path='/js/assignment_dialog.js') }}?v=05421r2" defer></script>
-<script src="{{ url_for('static', path='/js/evaluation.js') }}?v=05421r2" defer></script>
-<script src="{{ url_for('static', path='/js/activities.js') }}?v=05421r2" defer></script>
-<script src="{{ url_for('static', path='/js/evaluation_policy.js') }}?v=0542" defer></script>
-<script src="{{ url_for('static', path='/js/learning.js') }}?v=05421r3" defer></script>
+<script src="{{ url_for('static', path='/js/appsec_objectives.js') }}?v=05425" defer></script>
+<script src="{{ url_for('static', path='/js/assignment_dialog.js') }}?v=05425" defer></script>
+<script src="{{ url_for('static', path='/js/evaluation.js') }}?v=05425" defer></script>
+<script src="{{ url_for('static', path='/js/activities.js') }}?v=05425" defer></script>
+<script src="{{ url_for('static', path='/js/evaluation_policy.js') }}?v=05425" defer></script>
+<script src="{{ url_for('static', path='/js/learning.js') }}?v=05425" defer></script>
 {% endblock %}

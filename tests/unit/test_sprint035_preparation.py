@@ -195,8 +195,8 @@ class PreparationTests(unittest.TestCase):
 
     def test_html_shell_has_controls(self):
         page = self.client.get('/labs/'+LAB).text
-        self.assertIn('Prepare lab',page)
-        self.assertIn('Pull missing images',page)
+        self.assertIn('Préparer le laboratoire',page)
+        self.assertIn('Télécharger les images manquantes',page)
         js = self.client.get('/static/js/lab_detail.js').text
         self.assertIn('Pull / Update',js)
         self.assertNotIn('innerHTML',js)

@@ -1,12 +1,12 @@
 <dialog id="appsec-dialog" aria-labelledby="appsec-title" class="panel appsec-dialog">
-  <h2 id="appsec-title">Configure APPSEC</h2>
-  <p class="panel-subtitle">Choose Juice Shop objectives. WebGoat and WebWolf remain available for practice without automatic progress collection. No grade or Moodle configuration is created.</p>
+  <h2 id="appsec-title">{{ tr("ui.configure_appsec_597f4f3f4d") }}</h2>
+  <p class="panel-subtitle">{{ tr("ui.choose_juice_shop_objectives_webgoat_a_26bcc92fe5") }}</p>
   <div id="assignment-metadata" class="group-form">
-    <label>Execution mode<select id="assignment-mode"></select></label>
+    <label>{{ tr("ui.execution_mode_c21e7c7c38") }}<select id="assignment-mode"></select></label>
     <p id="assignment-policy-note" class="panel-subtitle"></p>
-    <button id="assignment-defaults" type="button" class="action-button">Use lab defaults</button>
+    <button id="assignment-defaults" type="button" class="action-button">{{ tr("ui.use_lab_defaults_07318a25ee") }}</button>
   </div>
   <fieldset id="appsec-providers" class="objective-editor"></fieldset>
-  <div class="detail-actions"><button id="appsec-cancel" class="action-button">Cancel</button><button id="appsec-save" class="action-button primary">Save selection</button></div>
+  <div class="detail-actions"><button id="appsec-cancel" class="action-button">{{ tr("ui.cancel_19766ed6cc") }}</button><button id="appsec-save" class="action-button primary">{{ tr("ui.save_selection_dd183ea631") }}</button></div>
   <p id="appsec-error" class="diag-error" role="status"></p>
 </dialog>

@@ -13,6 +13,7 @@ from fastapi.templating import Jinja2Templates
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from ..application.dashboard_queries import DashboardQueries
+from .i18n import dashboard_context, catalog_script
 from .routes.dashboard import router as dashboard_router
 from .routes.labs import router as labs_router
 from .routes.catalog_management import router as management_router
@@ -67,8 +68,9 @@ def create_app(queries: DashboardQueries, management=None, operations=None, grou
     app.state.participant_access = participant_access
     app.state.learning_management = learning
     app.state.messaging = messaging if messaging is not None else getattr(participant_access, "messaging", None)
-    app.state.templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
+    app.state.templates = Jinja2Templates(directory=str(TEMPLATES_DIR), context_processors=[dashboard_context])
 
+    app.add_api_route("/i18n/messages.js", catalog_script, methods=["GET"], include_in_schema=False)
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
     app.include_router(dashboard_router)
     app.include_router(labs_router)

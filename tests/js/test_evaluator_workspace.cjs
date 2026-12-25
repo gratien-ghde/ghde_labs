@@ -19,6 +19,7 @@ const sandbox={
   saveDownload:async(url,action,data,name)=>calls.push(['download',url,action,JSON.parse(JSON.stringify(data)),name]),
 };
 vm.createContext(sandbox);
+vm.runInContext(source.split('\n').filter(line=>line.includes('const ghdeT=')||line.includes('const ghdeStatus=')||line.includes('const ghdeError=')).join('\n'),sandbox);
 vm.runInContext(source.slice(source.indexOf('  function gradeButton('),source.indexOf('  function showEvaluation(')),sandbox);
 (async()=>{
   const items=['juice','report'].map(eid=>({evaluation_id:eid,display_name:'P1',actions:{

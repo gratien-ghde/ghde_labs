@@ -135,7 +135,7 @@ class SessionsTests(unittest.TestCase):
         row = self.client.get(f'{BASE}/{self.a}').json()
         self.assertIn('reprovision', row['allowed_actions'])
         page = self.client.get('/sessions').text
-        self.assertIn('sessions.js?v=0357-reprovision', page)
+        self.assertIn('sessions.js?v=05425', page)
         js = self.client.get('/static/js/sessions.js').text
         self.assertIn('Recreate environment', js)
         result = self.wait(self.action(self.a, 'reprovision', {'confirm_session_id':self.a}))

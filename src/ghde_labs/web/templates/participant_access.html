@@ -1,17 +1,17 @@
 {% extends 'base.html' %}
-{% block title %}Participant access · GHDE-Labs{% endblock %}
+{% block title %}{{ tr("ui.participant_access_ghde_labs_a5819a52f5") }}{% endblock %}
 {% block content %}
-<div class="page-heading"><div><div class="eyebrow">WORKSPACE / ACCESS</div><h1>Participant access</h1><p class="page-subtitle">Issue individual, one-use invitations to the separate participant portal.</p></div><button id="access-refresh" class="action-button">Refresh</button></div>
-<section class="panel"><h2>Deployment profile</h2><p class="panel-subtitle" id="access-profile">Loading deployment profile…</p></section>
+<div class="page-heading"><div><div class="eyebrow">{{ tr("ui.workspace_access_cadf3e0a75") }}</div><h1>{{ tr("ui.participant_access_6ab7c606d3") }}</h1><p class="page-subtitle">{{ tr("ui.issue_individual_one_use_invitations_t_4e137e0a4b") }}</p></div><button id="access-refresh" class="action-button">{{ tr("ui.refresh_0e91610117") }}</button></div>
+<section class="panel"><h2>{{ tr("ui.deployment_profile_9636181d22") }}</h2><p class="panel-subtitle" id="access-profile">{{ tr("ui.loading_deployment_profile_2537935edb") }}</p></section>
 <p id="access-feedback" role="status" aria-live="polite"></p>
 <div class="group-workspace session-workspace">
-<section class="panel"><div class="panel-heading"><h2>Session browser</h2><span id="access-count" class="count-pill"></span></div>
-<label class="group-search-label">Training group<select id="access-group"></select></label>
-<label class="group-search-label">Search<input id="access-search" type="search" placeholder="Participant, lab or session"></label>
+<section class="panel"><div class="panel-heading"><h2>{{ tr("ui.session_browser_47d7460bab") }}</h2><span id="access-count" class="count-pill"></span></div>
+<label class="group-search-label">{{ tr("ui.training_group_6715f0e37e") }}<select id="access-group"></select></label>
+<label class="group-search-label">{{ tr("ui.search_49c266baaa") }}<input id="access-search" type="search" placeholder="{{ tr("ui.participant_lab_or_session_e0bf446849") }}"></label>
 <div id="access-list" class="group-scroll session-list-scroll" role="region" aria-label="Sessions" tabindex="0"></div></section>
-<section class="panel"><h2>Individual invitation</h2><div id="access-detail"><p class="panel-subtitle">Select a session.</p></div>
-<div id="access-controls" hidden><label class="group-search-label">Access duration (hours, 1–720)<input id="access-hours" type="number" min="1" max="720" value="168"></label><p class="panel-subtitle">The one-use invitation expires after at most 24 hours. Renewing revokes the previous browser session.</p><div class="detail-actions"><button id="access-issue" class="action-button primary">Generate invitation</button><button id="access-revoke" class="action-button">Revoke</button></div></div>
-<div id="access-secret" hidden><p>Copy this invitation now; its secret cannot be retrieved again.</p><label class="group-search-label">Invitation URL<input id="access-url" readonly autocomplete="off" spellcheck="false"></label><button id="access-copy" class="action-button">Copy invitation</button><button id="access-clear" class="action-button">Hide invitation</button></div></section>
+<section class="panel"><h2>{{ tr("ui.individual_invitation_be70bb5e39") }}</h2><div id="access-detail"><p class="panel-subtitle">{{ tr("ui.select_a_session_5d9351d13a") }}</p></div>
+<div id="access-controls" hidden><label class="group-search-label">{{ tr("ui.access_duration_hours_1720_be9b2c07eb") }}<input id="access-hours" type="number" min="1" max="720" value="168"></label><p class="panel-subtitle">{{ tr("ui.the_one_use_invitation_expires_after_a_5741340fa6") }}</p><div class="detail-actions"><button id="access-issue" class="action-button primary">{{ tr("ui.generate_invitation_d66ac0e85d") }}</button><button id="access-revoke" class="action-button">{{ tr("ui.revoke_87e6d00bbf") }}</button></div></div>
+<div id="access-secret" hidden><p>{{ tr("ui.copy_this_invitation_now_its_secret_ca_9ab4c8e37d") }}</p><label class="group-search-label">{{ tr("ui.invitation_url_8be2455323") }}<input id="access-url" readonly autocomplete="off" spellcheck="false"></label><button id="access-copy" class="action-button">{{ tr("ui.copy_invitation_74554e40cd") }}</button><button id="access-clear" class="action-button">{{ tr("ui.hide_invitation_148f70afa5") }}</button></div></section>
 </div>
-<script src="{{ url_for('static', path='/js/participant_access.js') }}?v=04.2" defer></script>
+<script src="{{ url_for('static', path='/js/participant_access.js') }}?v=05425" defer></script>
 {% endblock %}

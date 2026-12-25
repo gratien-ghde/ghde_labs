@@ -189,3 +189,8 @@ footer { text-align: center; color: #8395b0; font-size: 12px; margin: 40px 0; }
 .evaluation-deliverable-transfer p:empty { display:none; }
 #transfer-status { margin:0; overflow-wrap:anywhere; }
 #transfer-status:empty { display:none; }
+
+/* Language selection: shared visual pattern, scoped to this control. */
+.ghde-language-control { display: inline-flex; align-items: center; gap: .45rem; font-size: .85rem; white-space: nowrap; }
+.ghde-language-control select { font: inherit; color: inherit; background: var(--surface, #172235); border: 1px solid #40536c; border-radius: 6px; padding: .35rem .5rem; width: auto; }
+.ghde-language-control select:focus-visible { outline: 2px solid #85b7f4; outline-offset: 2px; }

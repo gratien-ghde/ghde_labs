@@ -1,25 +1,25 @@
 {% extends 'base.html' %}
-{% block title %}Sessions · GHDE-Labs{% endblock %}
+{% block title %}{{ tr("ui.sessions_ghde_labs_469e90e2a4") }}{% endblock %}
 {% block content %}
 <div id="sessions-page">
-  <div class="page-heading"><div><div class="eyebrow">WORKSPACE / RUNTIME</div><h1>Sessions</h1><p class="page-subtitle">Manage participant environments. Stored state and live observations are separate.</p></div><button id="session-refresh" class="action-button">Refresh</button></div>
+  <div class="page-heading"><div><div class="eyebrow">{{ tr("ui.workspace_runtime_2cd191da1d") }}</div><h1>Sessions</h1><p class="page-subtitle">{{ tr("ui.manage_participant_environments_stored_5cd17d4cd6") }}</p></div><button id="session-refresh" class="action-button">{{ tr("ui.refresh_0e91610117") }}</button></div>
   <p id="session-feedback" role="status" aria-live="polite"></p>
   <div class="group-workspace session-workspace">
-    <section class="panel"><div class="panel-heading"><h2>Session browser</h2><span id="session-count" class="count-pill"></span></div>
-      <label class="group-search-label">Training group<select id="session-group"></select></label>
-      <button id="session-group-provision" class="action-button primary" disabled>Provision NEW sessions</button>
-      <p class="panel-subtitle" id="session-group-note">Select a group to provision its new assignments.</p>
-      <label class="group-search-label">State<select id="session-state"></select></label>
-      <label class="group-search-label">Search sessions<input id="session-search" type="search" placeholder="Participant, lab or session ID"></label>
+    <section class="panel"><div class="panel-heading"><h2>{{ tr("ui.session_browser_47d7460bab") }}</h2><span id="session-count" class="count-pill"></span></div>
+      <label class="group-search-label">{{ tr("ui.training_group_6715f0e37e") }}<select id="session-group"></select></label>
+      <button id="session-group-provision" class="action-button primary" disabled>{{ tr("ui.provision_new_sessions_3277ce0f28") }}</button>
+      <p class="panel-subtitle" id="session-group-note">{{ tr("ui.select_a_group_to_provision_its_new_as_e4192d38d2") }}</p>
+      <label class="group-search-label">{{ tr("ui.state_a3b50c4767") }}<select id="session-state"></select></label>
+      <label class="group-search-label">{{ tr("ui.search_sessions_8cb650539e") }}<input id="session-search" type="search" placeholder="{{ tr("ui.participant_lab_or_session_id_7bf043866f") }}"></label>
       <div id="session-list" class="group-scroll session-list-scroll" role="region" aria-label="Sessions" tabindex="0"></div>
     </section>
-    <section class="panel" aria-labelledby="session-detail-title"><div class="panel-heading"><h2 id="session-detail-title">Session details</h2><button id="session-inspect" class="action-button" disabled>Inspect live</button></div>
-      <div id="session-detail"><p class="panel-subtitle">Select a session.</p></div>
+    <section class="panel" aria-labelledby="session-detail-title"><div class="panel-heading"><h2 id="session-detail-title">{{ tr("ui.session_details_caa57975e4") }}</h2><button id="session-inspect" class="action-button" disabled>{{ tr("ui.inspect_live_efc1551072") }}</button></div>
+      <div id="session-detail"><p class="panel-subtitle">{{ tr("ui.select_a_session_5d9351d13a") }}</p></div>
       <div id="session-actions" class="detail-actions"></div>
       <div id="session-live"></div>
     </section>
   </div>
-  <section class="panel session-operations"><div class="panel-heading"><h2>Operations</h2><button id="session-operations-refresh" class="action-button">Refresh operations</button></div><p class="panel-subtitle">Local history, shared with image operations. Logs are available as lifecycle steps finish.</p><div id="session-operations" class="group-scroll session-operation-scroll"></div><pre id="session-logs" class="detail-pre" hidden></pre></section>
+  <section class="panel session-operations"><div class="panel-heading"><h2>{{ tr("ui.operations_358cc201f8") }}</h2><button id="session-operations-refresh" class="action-button">{{ tr("ui.refresh_operations_6c761980b0") }}</button></div><p class="panel-subtitle">{{ tr("ui.local_history_shared_with_image_operat_5eef5f8ef0") }}</p><div id="session-operations" class="group-scroll session-operation-scroll"></div><pre id="session-logs" class="detail-pre" hidden></pre></section>
 </div>
-<script src="{{ url_for('static', path='/js/sessions.js') }}?v=0357-reprovision" defer></script>
+<script src="{{ url_for('static', path='/js/sessions.js') }}?v=05425" defer></script>
 {% endblock %}

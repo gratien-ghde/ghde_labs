@@ -5,15 +5,15 @@
   </div>
   <div class="chat-conversation">
     <div class="chat-conversation-heading">
-      <strong data-chat-title>Sélectionner une conversation</strong>
+      <strong data-chat-title>{{ tr("ui.selectionner_une_conversation_7476660885") }}</strong>
       <span data-chat-subtitle class="chat-muted"></span>
     </div>
-    <button data-chat-older class="chat-button chat-older" type="button" hidden>Messages précédents</button>
+    <button data-chat-older class="chat-button chat-older" type="button" hidden>{{ tr("ui.messages_precedents_05bfe9e2b1") }}</button>
     <div data-chat-messages class="chat-messages" role="log" aria-live="polite" aria-label="Messages" tabindex="0"></div>
     <p data-chat-feedback class="chat-feedback" role="status" aria-live="polite"></p>
     <form data-chat-form class="chat-compose" hidden>
-      <label class="chat-label">Message<textarea data-chat-input maxlength="2000" rows="2" placeholder="Écrire un message…" required></textarea></label>
-      <button class="chat-button chat-primary" data-chat-send type="submit">Envoyer</button>
+      <label class="chat-label">Message<textarea data-chat-input maxlength="2000" rows="2" placeholder="{{ tr("ui.ecrire_un_message_e1529d35da") }}" required></textarea></label>
+      <button class="chat-button chat-primary" data-chat-send type="submit">{{ tr("ui.envoyer_79075209f2") }}</button>
     </form>
   </div>
 </div>

@@ -45,7 +45,7 @@ class GroupsTests(unittest.TestCase):
         return {'schema_version':1,'group':{'id':'g1','name':'Training'},'participants':[{'id':'student01','display_name':'Student','labs':[LAB,OT]}]}
 
     def test_page_and_static(self):
-        self.assertIn('Preview import', self.client.get('/groups').text)
+        self.assertIn('Prévisualiser l’import', self.client.get('/groups').text)
         self.assertIn('groups.js', self.client.get('/groups').text)
         self.assertEqual(self.client.get('/static/js/groups.js').status_code, 200)
         self.assertEqual(self.client.get(BASE).json()['groups'], [])

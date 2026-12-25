@@ -83,6 +83,7 @@ const providerStart=source.indexOf('  function renderProviderControls('),provide
 const toggleStart=source.indexOf('  function closeChallengeDetail('),toggleEnd=source.indexOf('  function renderChallengeDetail(',toggleStart);
 const collectStart=source.indexOf('  function collectButton('),collectEnd=source.indexOf('  function progressBar(',collectStart);
 const progressStart=source.indexOf('  function progression('),progressEnd=source.indexOf('  function renderPedagogy(',progressStart);
+vm.runInContext(source.split('\n').filter(line=>line.includes('const ghdeT=')||line.includes('const ghdeStatus=')||line.includes('const ghdeError=')).join('\n'),sandbox);
 vm.runInContext(source.slice(buttonStart,buttonEnd)+source.slice(gradeStart,gradeEnd)+source.slice(start,end)+source.slice(providerStart,providerEnd)+source.slice(toggleStart,toggleEnd)+source.slice(collectStart,collectEnd)+source.slice(progressStart,progressEnd),sandbox);
 function render(){
   root.replaceChildren();

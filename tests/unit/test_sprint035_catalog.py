@@ -133,7 +133,7 @@ class CatalogTests(unittest.TestCase):
         result = self.client.get('/labs/GHDE-OT-001')
         self.assertEqual(result.status_code, 200)
         self.assertIn('lab_detail.js', result.text)
-        self.assertIn('Build images', result.text)
+        self.assertIn('Construire les images', result.text)
         js = self.client.get('/static/js/lab_detail.js')
         self.assertEqual(js.status_code, 200)
         self.assertIn('/api/v1/labs/', js.text)

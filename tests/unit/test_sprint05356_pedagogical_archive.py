@@ -145,4 +145,4 @@ class PedagogicalArchiveTests(unittest.TestCase):
         page=self.client.get('/learning').text
         self.assertIn('learning-pedagogical-archive-export',page)
         for option in CONTENTS:self.assertIn('learning-archive-content-'+option,page)
-        self.assertIn('Technical backup / restore',page)
+        self.assertIn('Sauvegarde / restauration technique',page)

@@ -1,38 +1,38 @@
 {% extends "base.html" %}
-{% block title %}Overview · GHDE-Labs{% endblock %}
+{% block title %}{{ tr("ui.overview_ghde_labs_fac6043a03") }}{% endblock %}
 {% block content %}
   <div class="page-heading">
     <div>
-      <div class="eyebrow">CONTROL CENTER</div>
-      <h1>Overview</h1>
-      <p class="page-subtitle">Vue générale de ton environnement de travaux pratiques.</p>
+      <div class="eyebrow">{{ tr("ui.control_center_f0459ab09a") }}</div>
+      <h1>{{ tr("ui.overview_d4b1ea5708") }}</h1>
+      <p class="page-subtitle">{{ tr("ui.vue_generale_de_ton_environnement_de_t_ab524a4fa9") }}</p>
     </div>
-    <div class="page-meta"><span class="meta-dot"></span> Administration locale · <span class="source-label">CONFIGURED</span> <span class="source-label">PERSISTED</span> <span class="source-label">LIVE</span></div>
+    <div class="page-meta"><span class="meta-dot"></span> {{ tr("ui.administration_locale_d3f9b0bdfc") }} <span class="source-label">{{ tr("ui.configured_f84bc92041") }}</span> <span class="source-label">{{ tr("ui.persisted_76304a766b") }}</span> <span class="source-label">{{ tr("ui.live_35e0d0360a") }}</span></div>
   </div>
 
-  <section class="stats-grid" aria-label="Statistiques générales">
+  <section class="stats-grid" aria-label="{{ tr("ui.statistiques_generales_b82cf046b2") }}">
     <article class="stat-card">
-      <div class="stat-top"><span class="stat-label">Labs catalogués</span><span class="stat-icon">▦</span></div>
+      <div class="stat-top"><span class="stat-label">{{ tr("ui.labs_catalogues_f0c98d0ad0") }}</span><span class="stat-icon">▦</span></div>
       <div class="stat-value">{{ stats.labs }}</div>
-      <div class="stat-foot">Définitions présentes dans le catalogue</div>
+      <div class="stat-foot">{{ tr("ui.definitions_presentes_dans_le_catalogu_160c6857cf") }}</div>
     </article>
     <article class="stat-card">
-      <div class="stat-top"><span class="stat-label">Groupes</span><span class="stat-icon">▤</span></div>
+      <div class="stat-top"><span class="stat-label">{{ tr("ui.groupes_0144dbff81") }}</span><span class="stat-icon">▤</span></div>
       <div class="stat-value">{{ stats.groups }}</div>
-      <div class="stat-foot">Groupes enregistrés dans SQLite</div>
+      <div class="stat-foot">{{ tr("ui.groupes_enregistres_dans_sqlite_dc176340a2") }}</div>
     </article>
     <article class="stat-card">
       <div class="stat-top"><span class="stat-label">Participants</span><span class="stat-icon">♙</span></div>
       <div class="stat-value">{{ stats.participants }}</div>
-      <div class="stat-foot">Identités enregistrées</div>
+      <div class="stat-foot">{{ tr("ui.identites_enregistrees_a9e6acadd3") }}</div>
     </article>
     <article class="stat-card">
       <div class="stat-top"><span class="stat-label">Sessions</span><span class="stat-icon">▣</span></div>
       <div class="stat-value">{{ stats.sessions }}</div>
       <div class="stat-foot">
-        {% if stats.running is not none %}<span class="state-good">{{ stats.running }} observed running</span>{% else %}<span class="state-bad">Runtime observation unavailable</span>{% endif %}
-        <span> · SQLite: {{ stats.persisted_running }} RUNNING</span>
-        {% if stats.errors %}<span class="state-bad"> · {{ stats.errors }} ERROR</span>{% endif %}
+        {% if stats.running is not none %}<span class="state-good">{{ stats.running }} {{ tr("ui.observed_running_878f47308a") }}</span>{% else %}<span class="state-bad">{{ tr("ui.runtime_observation_unavailable_f68b175125") }}</span>{% endif %}
+        <span> · SQLite: {{ stats.persisted_running }} {{ tr("ui.running_d80ffc8dc0") }}</span>
+        {% if stats.errors %}<span class="state-bad"> · {{ stats.errors }} {{ tr("ui.error_d98ee0e5f9") }}</span>{% endif %}
       </div>
     </article>
   </section>
@@ -40,50 +40,50 @@
   <section class="content-grid">
     <article class="panel engine-panel">
       <div class="panel-heading">
-        <div><div class="eyebrow">INFRASTRUCTURE</div><h2>Docker Engine</h2></div>
-        {% if docker.available %}<span class="status-badge status-ready"><span></span> Connected</span>{% else %}<span class="status-badge status-muted"><span></span> Unavailable</span>{% endif %}
+        <div><div class="eyebrow">{{ tr("ui.infrastructure_0b14d52358") }}</div><h2>Docker Engine</h2></div>
+        {% if docker.available %}<span class="status-badge status-ready"><span></span> {{ tr("ui.connected_22965568d2") }}</span>{% else %}<span class="status-badge status-muted"><span></span> {{ tr("ui.unavailable_ca18449697") }}</span>{% endif %}
       </div>
       <div class="engine-content">
         <div class="engine-symbol">▣</div>
         <div>
           {% if docker.available %}
-            <div class="engine-title">Docker Engine opérationnel</div>
-            <div class="engine-description">Version serveur {{ docker.version }}</div>
+            <div class="engine-title">{{ tr("ui.docker_engine_operationnel_dd1280a481") }}</div>
+            <div class="engine-description">{{ tr("ui.version_serveur_d646484ac0") }} {{ docker.version }}</div>
           {% else %}
-            <div class="engine-title">Docker Engine non détecté</div>
-            <div class="engine-description">Vérifie que Docker Desktop est démarré et que le contexte Docker est accessible.</div>
+            <div class="engine-title">{{ tr("ui.docker_engine_non_detecte_271ae4465d") }}</div>
+            <div class="engine-description">{{ tr("ui.verifie_que_docker_desktop_est_demarre_68d993dee2") }}</div>
           {% endif %}
         </div>
       </div>
       <div class="panel-note">
-        Observation ponctuelle · {{ docker.observed_at }}
-        {% if docker.containers_available %}· Conteneurs interrogés en direct{% else %}· Observation des conteneurs indisponible{% endif %}
+        {{ tr("ui.observation_ponctuelle_f8f0b405ad") }} {{ docker.observed_at }}
+        {% if docker.containers_available %}{{ tr("ui.conteneurs_interroges_en_direct_a49f7794b9") }}{% else %}{{ tr("ui.observation_des_conteneurs_indisponibl_cda41d3f8a") }}{% endif %}
       </div>
     </article>
 
     <article class="panel states-panel">
-      <div class="panel-heading"><div><div class="eyebrow">SESSION MONITOR</div><h2>État enregistré (SQLite)</h2></div></div>
+      <div class="panel-heading"><div><div class="eyebrow">{{ tr("ui.session_monitor_16ffcecfe8") }}</div><h2>{{ tr("ui.etat_enregistre_sqlite_1dffc0dced") }}</h2></div></div>
       {% if state_counts %}
         <div class="state-list">
           {% for state, count in state_counts|dictsort %}
-            <div class="state-row"><span class="state-name"><i class="state-dot state-{{ state|lower }}"></i>{{ state }}</span><strong>{{ count }}</strong></div>
+            <div class="state-row"><span class="state-name"><i class="state-dot state-{{ state|lower }}"></i>{{ display_status(state) }}</span><strong>{{ count }}</strong></div>
           {% endfor %}
         </div>
       {% else %}
-        <div class="empty-small">Aucune session enregistrée.</div>
+        <div class="empty-small">{{ tr("ui.aucune_session_enregistree_c0be187cbf") }}</div>
       {% endif %}
     </article>
   </section>
 
   <section class="panel table-panel">
     <div class="panel-heading table-heading">
-      <div><div class="eyebrow">ACTIVITY · PERSISTED + LIVE</div><h2>Sessions récentes</h2><p class="panel-subtitle">État métier issu de SQLite, comparé à l'observation Docker ponctuelle.</p></div>
-      <span class="count-pill">{{ recent_sessions|length }} affichées</span>
+      <div><div class="eyebrow">{{ tr("ui.activity_persisted_live_84d8a8a2ec") }}</div><h2>{{ tr("ui.sessions_recentes_c14263092e") }}</h2><p class="panel-subtitle">{{ tr("ui.etat_metier_issu_de_sqlite_compare_a_l_c3a04dd967") }}</p></div>
+      <span class="count-pill">{{ recent_sessions|length }} {{ tr("ui.affichees_9d9135ac29") }}</span>
     </div>
     {% if recent_sessions %}
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Participant</th><th>Groupe</th><th>Lab</th><th>Version</th><th>SQLite</th><th>Docker live</th><th>Création</th></tr></thead>
+          <thead><tr><th>{{ tr("ui.participant_554f423511") }}</th><th>{{ tr("ui.groupe_c524a4f48d") }}</th><th>{{ tr("ui.lab_efdcf466b5") }}</th><th>Version</th><th>SQLite</th><th>{{ tr("ui.docker_live_686c1df708") }}</th><th>{{ tr("ui.creation_f1d7d97108") }}</th></tr></thead>
           <tbody>
             {% for session in recent_sessions %}
               <tr>
@@ -91,10 +91,10 @@
                 <td>{{ session.group_id }}</td>
                 <td>{{ session.lab_id }}</td>
                 <td class="muted-cell">{{ session.lab_version }}</td>
-                <td><span class="state-badge state-badge-{{ session.persisted_state|lower }}">{{ session.persisted_state }}</span></td>
+                <td><span class="state-badge state-badge-{{ session.persisted_state|lower }}">{{ display_status(session.persisted_state) }}</span></td>
                 <td>
-                  <span class="state-badge runtime-badge runtime-{{ session.runtime_state|lower }}">{{ session.runtime_state }}</span>
-                  {% if session.state_mismatch %}<span class="state-badge state-badge-error">MISMATCH</span>{% endif %}
+                  <span class="state-badge runtime-badge runtime-{{ session.runtime_state|lower }}">{{ display_status(session.runtime_state) }}</span>
+                  {% if session.state_mismatch %}<span class="state-badge state-badge-error">{{ tr("ui.mismatch_9b7b602d13") }}</span>{% endif %}
                 </td>
                 <td class="muted-cell">{{ session.created_at[:19].replace('T', ' ') }}</td>
               </tr>
@@ -103,7 +103,7 @@
         </table>
       </div>
     {% else %}
-      <div class="empty-state"><div class="empty-icon">▣</div><strong>Aucune session pour le moment</strong><span>Les sessions créées depuis la CLI apparaîtront ici.</span></div>
+      <div class="empty-state"><div class="empty-icon">▣</div><strong>{{ tr("ui.aucune_session_pour_le_moment_54a4baa59b") }}</strong><span>{{ tr("ui.les_sessions_creees_depuis_la_cli_appa_9e345193a6") }}</span></div>
     {% endif %}
   </section>
 {% endblock %}

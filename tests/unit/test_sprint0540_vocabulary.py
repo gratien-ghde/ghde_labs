@@ -1,6 +1,8 @@
 """Presentation terminology must not change existing UI/manifest contracts."""
 from pathlib import Path
 import unittest
+import re
+from ghde_labs.web.i18n import messages
 
 ROOT = Path(__file__).resolve().parents[2]
 WEB = ROOT / 'src/ghde_labs/web'
@@ -8,7 +10,7 @@ WEB = ROOT / 'src/ghde_labs/web'
 
 class VocabularyTests(unittest.TestCase):
     def test_collection_profile_keeps_legacy_identifiers(self):
-        page = (WEB / 'templates/learning.html').read_text(encoding='utf-8')
+        page = re.sub(r'\{\{ tr\("([^"]+)"\) \}\}', lambda m: messages()[m[1]]['en'], (WEB / 'templates/learning.html').read_text(encoding='utf-8'))
         js = (WEB / 'static/js/learning.js').read_text(encoding='utf-8')
         self.assertIn('Collection profile<select id="learning-exercise"', page)
         self.assertIn('id="learning-collect"', page)
@@ -18,7 +20,7 @@ class VocabularyTests(unittest.TestCase):
         self.assertIn('a.attempt_number', js)
 
     def test_tracking_grade_and_manual_coverage_distinct(self):
-        page = (WEB / 'templates/learning.html').read_text(encoding='utf-8')
+        page = re.sub(r'\{\{ tr\("([^"]+)"\) \}\}', lambda m: messages()[m[1]]['en'], (WEB / 'templates/learning.html').read_text(encoding='utf-8'))
         js = (WEB / 'static/js/learning.js').read_text(encoding='utf-8')
         portal = (WEB / 'static/participant/portal.js').read_text(encoding='utf-8')
         manual = (WEB / 'static/js/evaluation.js').read_text(encoding='utf-8')

@@ -29,6 +29,7 @@ let activityScope=null;
 const window={location:{hash:'#progress'},scrollTo(){},GHDEActivities:{scope(id){activityScope=id;}}};
 let listSyncs=0;
 const context=vm.createContext({document,window,$,scope,syncCollectedArtifacts:()=>{listSyncs++;},detailId:'s1',selected:chosen});
+vm.runInContext(src.split('\n').filter(line=>line.includes('const ghdeT=')||line.includes('const ghdeStatus=')||line.includes('const ghdeError=')).join('\n'),context);
 vm.runInContext(src.slice(start,end)+'\nfunction switchArtifact(name){artifactView=name;applyLearningView();}\nfunction switchReq(name){requestFilter=name;applyLearningView();}\napplyLearningView();',context);
 function visible(list){return list.filter(n=>!n.hidden);}
 assert.equal(visible(views).length,1);assert.equal(visible(views)[0].dataset.learningView,'progress');

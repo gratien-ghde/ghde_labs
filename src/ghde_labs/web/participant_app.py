@@ -6,6 +6,7 @@ from fastapi.templating import Jinja2Templates
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.concurrency import run_in_threadpool
 from .app import STATIC_DIR, TEMPLATES_DIR
+from .i18n import participant_context, catalog_script
 from .routes.groups import body
 from .routes.messaging import call as chat_call
 from ..application.participant_access import AccessDenied, session_scope
@@ -27,7 +28,9 @@ def create_participant_app(access):
     deployment = access.deployment
     app = FastAPI(title='GHDE-Labs Participant Portal', docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=[deployment.hostname])
-    templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
+    templates = Jinja2Templates(directory=str(TEMPLATES_DIR), context_processors=[participant_context])
+    app.add_api_route(PREFIX + '/i18n/messages.js', catalog_script, methods=['GET'], include_in_schema=False)
+    app.mount(PREFIX + '/i18n-static', StaticFiles(directory=str(STATIC_DIR / 'i18n')), name='participant_i18n')
     app.mount(PREFIX + '/static', StaticFiles(directory=str(STATIC_DIR / 'participant')), name='participant_static')
 
     @app.middleware('http')

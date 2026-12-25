@@ -1,16 +1,16 @@
 {% extends "base.html" %}
-{% block title %}Messages · GHDE-Labs{% endblock %}
+{% block title %}{{ tr("ui.messages_ghde_labs_aa02a9707d") }}{% endblock %}
 {% block content %}
 <div id="messages-page">
-  <div class="page-heading"><div><h1>Messages</h1><p class="page-subtitle">Conversations privées et discussions de groupe.</p></div><button id="messages-refresh" class="action-button" type="button">Actualiser</button></div>
+  <div class="page-heading"><div><h1>Messages</h1><p class="page-subtitle">{{ tr("ui.conversations_privees_et_discussions_d_d2501f6d9a") }}</p></div><button id="messages-refresh" class="action-button" type="button">{{ tr("ui.actualiser_d7d646faae") }}</button></div>
   <div class="panel chat-group-picker">
-    <label class="chat-label">Groupe<select id="messages-group" aria-label="Groupe de formation"></select></label>
-    <a class="action-button" href="/groups">Configuration des groupes</a>
+    <label class="chat-label">{{ tr("ui.groupe_c524a4f48d") }}<select id="messages-group" aria-label="{{ tr("ui.groupe_de_formation_78dd3ffd94") }}"></select></label>
+    <a class="action-button" href="/groups">{{ tr("ui.configuration_des_groupes_539f485576") }}</a>
   </div>
   <p id="messages-feedback" class="chat-feedback" role="status"></p>
-  <section id="trainer-chat" class="panel" aria-label="Messagerie formateur">
+  <section id="trainer-chat" class="panel" aria-label="{{ tr("ui.messagerie_formateur_acbd79f796") }}">
     {% include 'chat_panel.html' %}
   </section>
 </div>
-<script src="{{ url_for('static', path='/js/messages.js') }}?v=05347" defer></script>
+<script src="{{ url_for('static', path='/js/messages.js') }}?v=05425" defer></script>
 {% endblock %}
