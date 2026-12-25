@@ -295,13 +295,13 @@ td { color: #b7c3d5; border-top: 1px solid #202c40; padding: 13px 16px; font-siz
 
 /* Sprint 05.2.3 — trainer document delivery */
 .learning-side{display:grid;gap:16px;min-width:0}
-#learning-documents{display:block;width:100%;max-width:100%;font:inherit;color:#c5d5eb;margin:12px 0}
-#learning-documents::file-selector-button{border:1px solid #34445e;border-radius:6px;padding:8px 10px;background:#1d2b40;color:#edf3ff;margin-right:8px;cursor:pointer}
-#learning-document-list:empty{display:none}
+.learning-delivery-input{display:block;width:100%;max-width:100%;font:inherit;color:#c5d5eb;margin:12px 0}
+.learning-delivery-input::file-selector-button{border:1px solid #34445e;border-radius:6px;padding:8px 10px;background:#1d2b40;color:#edf3ff;margin-right:8px;cursor:pointer}
+.learning-delivery-list:empty{display:none}
 
 .learning-document-drop{border:1px dashed #536782;border-radius:8px;padding:12px;margin:9px 0}
 .learning-document-drop.learning-dragover{background:#203149;border-color:#76b6ff}
-.learning-document-drop #learning-documents{margin-bottom:0}
+.learning-document-drop .learning-delivery-input{margin-bottom:0}
 
 /* APPSEC scope configuration: one dialog, bounded searchable lists. */
 .appsec-dialog{color:inherit;background:#141e30;border:1px solid #33425a;border-radius:12px;width:min(760px,94vw);max-height:88vh;overflow:auto;padding:20px}

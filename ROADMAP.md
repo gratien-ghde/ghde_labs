@@ -2,7 +2,7 @@
 
 **Version du Core :** `0.3.0.dev0`  
 **État :** prototype local  
-**Mise à jour :** 24 décembre 2026
+**Mise à jour :** 25 décembre 2026
 
 Les sprints sont réalisés progressivement, sans date de livraison imposée. Les critères de sécurité de `docs/security/SECURITY.md` restent obligatoires avant toute exposition à des utilisateurs non fiables ou toute commercialisation.
 
@@ -44,6 +44,7 @@ Les sprints sont réalisés progressivement, sans date de livraison imposée. Le
 - [x] 05.4.2.5.2 — Internationalisation du Dashboard.
 - [x] 05.4.2.5.3 — Internationalisation du portail participant.
 - [x] 05.4.2.5.4 — Sélecteur, mémorisation et tests automatisés ; recette navigateur et Windows à confirmer.
+- [x] 05.4.2.6 — Publication manuelle de corrigés depuis le poste du formateur, sans dépôt préalable.
 - [ ] 05.4.3 — Parcours autonome, selon les politiques validées.
 - [ ] 05.4.4 — Revue finale des responsabilités, contrats et manuels avant Moodle.
 - [ ] Après validation pédagogique : contrat de restitution de la note pratique finale indépendant du LMS.

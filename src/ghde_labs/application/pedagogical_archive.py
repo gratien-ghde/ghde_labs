@@ -76,7 +76,7 @@ def _corrections(z,budget,engine,lab_id):
     # Re-use the exact same fixed lab correction directory and allowlist as
     # explicit trainer publication, but do not publish anything to a session.
     listing=engine.list_corrections(lab_id)
-    root=engine._correction_root(lab_id)
+    root=engine._correction_root(lab_id) if listing['files'] else None
     _consume(budget,0);z.writestr('correction/',b'')
     for f in listing['files']:
         name=_portable_name(f['name'])

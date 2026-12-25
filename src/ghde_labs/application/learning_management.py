@@ -250,10 +250,12 @@ class LearningManagement:
             log(f"{target['participant_id']}: {target['status']}")
         return result
 
-    def prepare_documents(self, wire, stage):
+    def prepare_documents(self, wire, stage, correction=False):
         from ..learning.exchange import prepare_upload
-        if self.delivery_factory is None:
+        if not correction and self.delivery_factory is None:
             raise ValidationError('Document delivery is not configured')
+        if correction and self.correction_factory is None:
+            raise ValidationError('Correction publishing is not configured')
         data, files = prepare_upload(wire, stage)
         self._targets(data, active_only=True)
         return data, files
@@ -261,6 +263,13 @@ class LearningManagement:
     def send_documents(self, data, files, log):
         self._targets(data, active_only=True)
         return self.delivery_factory().send(data, files, log)
+
+    def publish_uploaded_corrections(self, data, files, stage, log):
+        self._targets(data, active_only=True)
+        result = self.correction_factory().release_uploaded(data, files, stage)
+        for target in result['targets']:
+            log(f"{target['participant_id']}: {target['status']}")
+        return result
 
     def individual_export(self, session_id, artifact_id):
         artifact = next((a for a in self.repository.session_artifacts(session_id) if a['id'] == artifact_id), None)

@@ -1,5 +1,12 @@
 # Changelog
 
+## Sprint 05.4.2.6 — Publication des corrigés à la demande
+
+- Sélection locale et glisser-déposer des corrigés dans le Dashboard, sans dépôt préalable dans le laboratoire.
+- Formulaire et protocole de transfert communs avec l'envoi de documents ; publication explicite vers /opt/correction, historique et contrôle des destinataires conservés.
+- Dossier serveur de référence facultatif ; API et CLI historiques conservées. Les archives de référence ne conservent pas les octets des corrigés envoyés à la demande.
+- Aucun changement des images, du runtime participant ou du schéma de données ; catalogue FR/EN actualisé.
+
 ## Sprint 05.4.2.5 — Internationalisation des interfaces (05.4.2.5.1 à 05.4.2.5.4)
 
 - Catalogue bilingue partagé par Jinja et JavaScript ; français par défaut et anglais sélectionnable depuis chaque interface.

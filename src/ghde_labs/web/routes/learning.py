@@ -209,7 +209,16 @@ async def release(request: Request):
 
 @router.post(BASE + '/documents/send', status_code=202)
 async def send_documents(request: Request):
-    require_write(request, 'learning-send-documents')
+    return await _uploaded_delivery(request, correction=False)
+
+
+@router.post(BASE + '/corrections/upload', status_code=202)
+async def upload_corrections(request: Request):
+    return await _uploaded_delivery(request, correction=True)
+
+
+async def _uploaded_delivery(request: Request, *, correction: bool):
+    require_write(request, 'learning-upload-corrections' if correction else 'learning-send-documents')
     if request.headers.get('content-type','').split(';')[0].strip().lower() != MEDIA_TYPE:
         raise HTTPException(415, 'GHDE document upload required')
     svc = service(request)
@@ -225,16 +234,18 @@ async def send_documents(request: Request):
                 if size > MAX_WIRE_BYTES:
                     raise HTTPException(413, 'Document upload exceeds 100 MiB plus metadata')
                 await run_in_threadpool(out.write, chunk)
-        data, files = await run_in_threadpool(call, svc.prepare_documents, wire, stage)
+        data, files = await run_in_threadpool(call, svc.prepare_documents, wire, stage, correction)
         wire.unlink()
 
         def run(log):
             try:
-                return svc.send_documents(data, files, log)
+                return (svc.publish_uploaded_corrections(data, files, stage, log) if correction
+                        else svc.send_documents(data, files, log))
             finally:
                 temp.cleanup()
 
-        op = call(operations(request).submit, 'LEARNING_SEND_DOCUMENTS', data['group_id'], run)
+        op = call(operations(request).submit, 'LEARNING_RELEASE' if correction else 'LEARNING_SEND_DOCUMENTS',
+                  data['group_id'], run)
         owned_by_job = True
         return op
     finally:

@@ -1,7 +1,7 @@
 """Trainer-controlled publication of reference corrections into participant labs.
 
-Reference files stay on the control-plane host in labs/<LAB_ID>/correction.
-They are copied into a participant container only after an explicit release.
+Reference files may be supplied from the legacy lab directory or a private
+server-managed upload. Both sources use the same audited release operation.
 """
 from __future__ import annotations
 
@@ -58,7 +58,7 @@ class CorrectionReleaseEngine:
         self.sessions, self.catalog = sessions, catalog
         self.repository, self.runtime = repository, runtime
 
-    def _correction_root(self, lab_id: str) -> Path:
+    def _correction_root(self, lab_id: str, *, allow_missing=False) -> Path | None:
         lab = self.catalog.get(lab_id)
         if lab is None:
             raise ValidationError(f'Unknown lab: {lab_id}')
@@ -70,6 +70,10 @@ class CorrectionReleaseEngine:
                     or getattr(root_info, 'st_file_attributes', 0) & getattr(stat, 'FILE_ATTRIBUTE_REPARSE_POINT', 0)):
                 raise ValidationError('Correction directory cannot be a symbolic link or reparse point')
             resolved = source.resolve(strict=True)
+        except FileNotFoundError as exc:
+            if allow_missing:
+                return None
+            raise ValidationError(f'Correction directory missing for {lab_id}: create labs/{lab_id}/correction') from exc
         except OSError as exc:
             raise ValidationError(f'Correction directory missing for {lab_id}: create labs/{lab_id}/correction') from exc
         if not resolved.is_relative_to(lab_root) or not resolved.is_dir():
@@ -77,7 +81,10 @@ class CorrectionReleaseEngine:
         return resolved
 
     def list_corrections(self, lab_id: str) -> dict:
-        root = self._correction_root(lab_id)
+        root = self._correction_root(lab_id, allow_missing=True)
+        if root is None:
+            return {'lab_id': lab_id, 'source': f'labs/{lab_id}/correction', 'target': TARGET_PATH,
+                    'files': [], 'file_count': 0, 'total_bytes': 0}
         files, total = [], 0
         seen = set()
         try:
@@ -108,7 +115,7 @@ class CorrectionReleaseEngine:
                 'files': files, 'file_count': len(files), 'total_bytes': total}
 
     def release(self, *, session_id=None, group_id=None, lab_id=None, files=None, released_by='trainer_local',
-                target_session_ids=None, expected_hashes=None):
+                target_session_ids=None, expected_hashes=None, _upload=None):
         if (session_id is None) == (group_id is None):
             raise ValidationError('Select exactly one target: --session-id or --group-id')
         if group_id is not None and not lab_id:
@@ -133,33 +140,57 @@ class CorrectionReleaseEngine:
             if not targets:
                 raise ValidationError(f'No sessions found for group {group_id} and lab {lab_id}')
 
-        available = self.list_corrections(lab_id)['files']
-        by_name = {item['name']: item for item in available}
-        if files is None:
-            selected_names = [item['name'] for item in available]
+        upload_root = None
+        if _upload is not None:
+            # The HTTP upload reader stages only regular files with server-generated
+            # names. Never accept source paths supplied by the browser.
+            upload_root, selected = _upload
+            upload_root = Path(upload_root).resolve(strict=True)
+            if not 1 <= len(selected) <= 20:
+                raise ValidationError('Select between 1 and 20 documents')
+            total = 0
+            seen = set()
+            for index, item in enumerate(selected):
+                name = _portable_name(item['name'])
+                folded = unicodedata.normalize('NFC', name).casefold()
+                path = Path(item['path'])
+                if folded in seen or path.parent.resolve(strict=True) != upload_root or path.name != f'payload-{index:02d}':
+                    raise ValidationError('Invalid staged correction source')
+                seen.add(folded)
+                digest, size = _hash_regular_file(path)
+                if digest != item['sha256'] or size != item['size_bytes']:
+                    raise ValidationError('Correction upload changed before publication')
+                total += size
+            if total > MAX_TOTAL_BYTES:
+                raise ValidationError('Correction files exceed the 100 MiB total limit')
         else:
-            if not isinstance(files, (list, tuple)) or not files:
-                raise ValidationError('Select at least one correction file')
-            if any(not isinstance(name, str) for name in files):
-                raise ValidationError('Correction filenames must be strings')
-            if len(set(files)) != len(files):
-                raise ValidationError('Duplicate correction filename selected')
-            selected_names = list(files)
-            unknown = [name for name in selected_names if name not in by_name]
-            if unknown:
-                raise ValidationError(f'Unknown correction file(s): {", ".join(map(str, unknown))}')
-        if expected_hashes is not None:
-            if (not isinstance(expected_hashes, dict)
-                    or expected_hashes != {name: by_name[name]['sha256'] for name in selected_names}):
-                raise ValidationError('Correction files changed; refresh and confirm again')
-        if not selected_names:
-            raise ValidationError(f'No correction files are available for {lab_id}')
-        selected = []
-        source_root = self._correction_root(lab_id)
-        for name in selected_names:
-            _portable_name(name)
-            item = by_name[name]
-            selected.append({**item, 'path': str(source_root / name)})
+            available = self.list_corrections(lab_id)['files']
+            by_name = {item['name']: item for item in available}
+            if files is None:
+                selected_names = [item['name'] for item in available]
+            else:
+                if not isinstance(files, (list, tuple)) or not files:
+                    raise ValidationError('Select at least one correction file')
+                if any(not isinstance(name, str) for name in files):
+                    raise ValidationError('Correction filenames must be strings')
+                if len(set(files)) != len(files):
+                    raise ValidationError('Duplicate correction filename selected')
+                selected_names = list(files)
+                unknown = [name for name in selected_names if name not in by_name]
+                if unknown:
+                    raise ValidationError(f'Unknown correction file(s): {", ".join(map(str, unknown))}')
+            if expected_hashes is not None:
+                if (not isinstance(expected_hashes, dict)
+                        or expected_hashes != {name: by_name[name]['sha256'] for name in selected_names}):
+                    raise ValidationError('Correction files changed; refresh and confirm again')
+            if not selected_names:
+                raise ValidationError(f'No correction files are available for {lab_id}')
+            selected = []
+            source_root = self._correction_root(lab_id)
+            for name in selected_names:
+                _portable_name(name)
+                item = by_name[name]
+                selected.append({**item, 'path': str(source_root / name)})
 
         batch_id = str(uuid4())
         target_results = []
@@ -195,7 +226,11 @@ class CorrectionReleaseEngine:
                     error = 'Correction release requires a RUNNING or STOPPED provisioned session'
                 else:
                     try:
-                        result = self.runtime.publish_corrections(session, selected, target_path=TARGET_PATH)
+                        if upload_root is not None:
+                            result = self.runtime.publish_corrections(session, selected, target_path=TARGET_PATH,
+                                                                      upload_root=upload_root)
+                        else:
+                            result = self.runtime.publish_corrections(session, selected, target_path=TARGET_PATH)
                         status = result['status']
                         published = result['files']
                         error = result.get('error')
@@ -218,6 +253,13 @@ class CorrectionReleaseEngine:
             overall = 'failed'
         return {'batch_id': batch_id, 'status': overall, 'released_by': released_by,
                 'target_path': TARGET_PATH, 'targets': target_results}
+
+    def release_uploaded(self, data, files, stage):
+        if data.get('confirmed') is not True:
+            raise ValidationError('Explicit correction disclosure confirmation required')
+        return self.release(group_id=data['group_id'], lab_id=data['lab_id'],
+                            target_session_ids=data['session_ids'], released_by='trainer_dashboard',
+                            _upload=(stage, files))
 
     def history(self, *, session_id=None, group_id=None, lab_id=None, limit=500):
         return self.repository.list_correction_releases(

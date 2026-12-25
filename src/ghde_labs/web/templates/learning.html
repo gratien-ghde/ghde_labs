@@ -1,6 +1,20 @@
 {% extends 'base.html' %}
 {% block title %}{{ tr("ui.learning_ghde_labs_1662d9f7eb") }}{% endblock %}
 {% block content %}
+{% macro delivery_panel(heading, input, drop, listing, submit, title, description, select_label, destination, destination_description, action) %}
+<section class="panel" aria-labelledby="{{ heading }}">
+  <div class="panel-heading"><h2 id="{{ heading }}">{{ tr(title) }}</h2></div>
+  <p class="panel-subtitle">{{ tr(description) }}</p>
+  <label class="group-search-label" for="{{ input }}">{{ tr(select_label) }}</label>
+  <div id="{{ drop }}" class="learning-document-drop">
+    <p class="panel-subtitle">{{ tr("ui.drop_files_here_or_choose_files_01b9f8c8d5") }}</p>
+    <input id="{{ input }}" class="learning-delivery-input" type="file" multiple disabled>
+  </div>
+  <div id="{{ listing }}" class="learning-file-list learning-delivery-list" aria-live="polite"></div>
+  <p class="panel-subtitle">{{ tr("ui.destination_0c109e6233") }} <code>{{ destination }}</code><br>{{ tr(destination_description) }}<br>{{ tr("ui.20_files_50_mib_per_file_100_mib_per_s_57f2e369e1") }}</p>
+  <button id="{{ submit }}" class="action-button primary" disabled>{{ tr(action) }}</button>
+</section>
+{% endmacro %}
 <div id="learning-page">
   <div class="page-heading learning-page-heading">
     <div><p class="learning-breadcrumb">{{ tr("ui.learning_8b45bb20e0") }}</p><h1 id="learning-page-title">{{ tr("ui.evaluation_requests_2c16734677") }}</h1><p id="learning-page-subtitle" class="page-subtitle">{{ tr("ui.requests_for_manual_evaluation_or_re_e_1b84778a42") }}</p></div>
@@ -151,24 +165,12 @@
 </div>
 <div class="learning-artifact-view" data-learning-artifact-view="exchange" hidden>
 <div class="learning-side">
-    <section class="panel" aria-labelledby="learning-correction-title">
-      <div class="panel-heading"><h2 id="learning-correction-title">{{ tr("ui.reference_corrections_27bbffdc24") }}</h2></div>
-      <p class="panel-subtitle">{{ tr("ui.reference_files_remain_private_until_y_f01be28c46") }}</p>
-      <div id="learning-correction-files" class="learning-file-list"></div>
-      <button id="learning-release" class="action-button primary" disabled>{{ tr("ui.release_selected_corrections_a7d9851352") }}</button>
-    </section>
-    <section class="panel" aria-labelledby="learning-documents-title">
-      <div class="panel-heading"><h2 id="learning-documents-title">{{ tr("ui.send_documents_2406649111") }}</h2></div>
-      <p class="panel-subtitle">{{ tr("ui.send_feedback_or_files_to_the_checked__34bf29d289") }}</p>
-      <label class="group-search-label" for="learning-documents">{{ tr("ui.select_documents_326c872d6a") }}</label>
-      <div id="learning-document-drop" class="learning-document-drop">
-        <p class="panel-subtitle">{{ tr("ui.drop_files_here_or_choose_files_01b9f8c8d5") }}</p>
-        <input id="learning-documents" type="file" multiple disabled>
-      </div>
-      <div id="learning-document-list" class="learning-file-list" aria-live="polite"></div>
-      <p class="panel-subtitle">{{ tr("ui.destination_0c109e6233") }} <code>~/workspace/exchange/</code><br>{{ tr("ui.files_are_placed_directly_in_exchange__5b87171ebe") }}<br>{{ tr("ui.20_files_50_mib_per_file_100_mib_per_s_57f2e369e1") }}</p>
-      <button id="learning-send-documents" class="action-button primary" disabled>{{ tr("ui.send_selected_documents_fa33c9aa6d") }}</button>
-    </section>
+    {{ delivery_panel("learning-correction-title", "learning-correction-upload", "learning-correction-drop", "learning-correction-files", "learning-release",
+      "ui.corrections.upload_title", "ui.corrections.upload_description", "ui.corrections.select_files", "/opt/correction/",
+      "ui.corrections.destination_description", "ui.corrections.publish_selected") }}
+    {{ delivery_panel("learning-documents-title", "learning-documents", "learning-document-drop", "learning-document-list", "learning-send-documents",
+      "ui.send_documents_2406649111", "ui.send_feedback_or_files_to_the_checked__34bf29d289", "ui.select_documents_326c872d6a", "~/workspace/exchange/",
+      "ui.files_are_placed_directly_in_exchange__5b87171ebe", "ui.send_selected_documents_fa33c9aa6d") }}
     </div>
 </div>
 <div class="learning-artifact-view" data-learning-artifact-view="operations" hidden>
@@ -227,5 +229,5 @@
 <script src="{{ url_for('static', path='/js/evaluation.js') }}?v=05425" defer></script>
 <script src="{{ url_for('static', path='/js/activities.js') }}?v=05425" defer></script>
 <script src="{{ url_for('static', path='/js/evaluation_policy.js') }}?v=05425" defer></script>
-<script src="{{ url_for('static', path='/js/learning.js') }}?v=05425" defer></script>
+<script src="{{ url_for('static', path='/js/learning.js') }}?v=054251" defer></script>
 {% endblock %}

@@ -5242,5 +5242,33 @@
   "ui.formateur_94b6097aa0": {
     "fr": "Formateur",
     "en": "Trainer"
+  },
+  "ui.corrections.upload_title": {
+    "fr": "Publier des corrigés",
+    "en": "Publish corrections"
+  },
+  "ui.corrections.upload_description": {
+    "fr": "Choisissez les corrigés sur votre ordinateur et publiez-les aux participants cochés, au moment de votre choix. Les sessions doivent être provisionnées (démarrées ou arrêtées).",
+    "en": "Choose corrections from your computer and publish them to the checked participants when you are ready. Sessions must be provisioned (running or stopped)."
+  },
+  "ui.corrections.select_files": {
+    "fr": "Sélectionner des corrigés",
+    "en": "Select corrections"
+  },
+  "ui.corrections.destination_description": {
+    "fr": "Les fichiers sont publiés directement dans correction. Les fichiers de même nom peuvent être remplacés. La publication est tracée et ne peut pas être annulée.",
+    "en": "Files are published directly to correction. Files with the same name may be replaced. Publication is recorded and cannot be undone."
+  },
+  "ui.corrections.publish_selected": {
+    "fr": "Publier les corrigés sélectionnés",
+    "en": "Publish selected corrections"
+  },
+  "ui.corrections.confirm_upload": {
+    "fr": "Publier ⟦0⟧ pour ⟦1⟧ ? Les corrigés seront copiés dans /opt/correction/. Les fichiers de même nom peuvent être remplacés. La divulgation ne peut pas être annulée.",
+    "en": "Publish ⟦0⟧ to ⟦1⟧? Corrections are copied to /opt/correction/. Existing files with the same name may be replaced. Disclosure cannot be undone."
+  },
+  "ui.corrections.upload_queued": {
+    "fr": "Publication des corrigés mise en file d’attente…",
+    "en": "Correction publication queued…"
   }
 }

@@ -7,7 +7,7 @@
   const base = '/api/v1/learning';
   const enc = encodeURIComponent;
   const el = (tag, text, cls) => {const node=document.createElement(tag);if(text!==undefined)node.textContent=String(text);if(cls)node.className=cls;return node;};
-  let groups=[], group=null, labs=[], scope=null, corrections=[], selected=new Set(), files=new Set();
+  let groups=[], group=null, labs=[], scope=null, selected=new Set();
   let progress=null,pedagogy=null,evaluation=null,evaluationHistory=null,composite=null,grades=null;
   const ev=window.GHDEEvaluation;
   const workspaceExpanded=new Map(),attemptExpanded=new Map(),correctionExpanded=new Map(),deliveryExpanded=new Map();
@@ -92,6 +92,12 @@
     loading=true;controls();
     try{await fn();}catch(e){feedback(e.message);}finally{loading=false;controls();}
   }
+  const deliveryPanels=[
+    {input:'learning-documents',drop:'learning-document-drop',list:'learning-document-list',button:'learning-send-documents',
+      endpoint:'/documents/send',action:'learning-send-documents',correction:false},
+    {input:'learning-correction-upload',drop:'learning-correction-drop',list:'learning-correction-files',button:'learning-release',
+      endpoint:'/corrections/upload',action:'learning-upload-corrections',correction:true}
+  ];
   const archiveCategories=['workspace','resources','corrections','evaluations','artifacts','activities'];
   const archiveContents=()=>archiveCategories.filter(c=>$('learning-archive-content-'+c).checked);
   function controls(){
@@ -119,12 +125,13 @@
     $('learning-archive-file').disabled=locked||!scope;
     $('learning-archive-import').disabled=locked||!scope||!$('learning-archive-file').files.length;
     $('learning-export').disabled=locked||!selected.size||selected.size>100||!scope?.sessions.some(r=>selected.has(r.id)&&r.artifact_count>0);
-    $('learning-release').disabled=locked||archived||!selected.size||selected.size>100||!files.size;
     $('learning-ops-refresh').disabled=locked;
     $('learning-progress-export').disabled=locked||!progress||!selected.size||selected.size>100;
     document.querySelectorAll('#learning-progress-panel button:not(#learning-progress-export),#learning-progress-panel input').forEach(n=>{n.disabled=locked;});
-    $('learning-documents').disabled=locked||!scope;
-    $('learning-send-documents').disabled=locked||archived||!selected.size||selected.size>100||!$('learning-documents').files.length;
+    for(const panel of deliveryPanels){
+      $(panel.input).disabled=locked||!scope||archived;
+      $(panel.button).disabled=locked||!scope||archived||!selected.size||selected.size>100||!$(panel.input).files.length;
+    }
     document.querySelectorAll('#learning-page input[type=checkbox],#learning-detail button,.learning-name,#learning-pedagogical-panel button').forEach(n=>{
       n.disabled=locked||n.dataset.unavailable==='true';
     });
@@ -902,18 +909,11 @@
     if(!cfg.editable||row.withdrawn)block.append(el('p',row.withdrawn?ghdeT("ui.historical_assignment_is_read_only_7589dd524d","Historical assignment is read-only."):cfg.locked?ghdeT("ui.autonomous_configuration_is_locked_aft_7fd3b7f764","Autonomous configuration is locked after provisioning."):ghdeT("ui.configuration_not_editable_in_this_sta_6688a6e276","Configuration not editable in this state."),'panel-subtitle'));
     metrics.append(block);card.append(actions,details);
   }
-  function renderCorrections(message){
-    const root=$('learning-correction-files');root.replaceChildren();
-    if(message||!corrections.length){root.append(el('p',message||ghdeT("ui.no_reference_files_in_this_lab_correct_1e4c7d5678","No reference files in this lab correction folder."),'panel-subtitle'));controls();return;}
-    for(const f of corrections){
-      const label=el('label',undefined,'learning-file-row'),check=el('input');check.type='checkbox';check.checked=files.has(f.name);
-      check.addEventListener('change',()=>{if(check.checked)files.add(f.name);else files.delete(f.name);controls();});
-      const desc=el('span',f.name);desc.append(el('small',bytes(f.size_bytes)));label.append(check,desc);root.append(label);
-    }controls();
-  }
-  function renderDocuments(){
-    const root=$('learning-document-list');root.replaceChildren();
-    for(const f of $('learning-documents').files){
+  function renderCorrections(){renderDelivery(deliveryPanels[1]);}
+  function renderDocuments(){renderDelivery(deliveryPanels[0]);}
+  function renderDelivery(panel){
+    const root=$(panel.list);root.replaceChildren();
+    for(const f of $(panel.input).files){
       const line=el('div',undefined,'learning-result-line');
       line.append(el('strong',f.name),document.createTextNode(' · '+bytes(f.size)));
       root.append(line);
@@ -1181,19 +1181,15 @@
   }
   async function loadScope(preserve=false){
     const gid=$('learning-group').value,lid=$('learning-lab').value;
-    if(!preserve){$('learning-archive-file').value='';selected.clear();files.clear();evaluationExpanded.clear();evaluationHistoryOpen.clear();evaluatorSelection.clear();detailId=null;detail=null;$('learning-documents').value='';renderDocuments();}
+    if(!preserve){$('learning-archive-file').value='';selected.clear();evaluationExpanded.clear();evaluationHistoryOpen.clear();evaluatorSelection.clear();detailId=null;detail=null;for(const panel of deliveryPanels){$(panel.input).value='';renderDelivery(panel);}}
     const old=$('learning-exercise').value;
-    scope=null;corrections=[];pedagogy=null;evaluation=null;evaluationHistory=null;composite=null;grades=null;renderComposite();renderGrades();showEvaluation();renderPedagogy();clearProgress();metrics();renderSessions();renderExercises(old);renderCorrections();renderDetail();
+    scope=null;pedagogy=null;evaluation=null;evaluationHistory=null;composite=null;grades=null;renderComposite();renderGrades();showEvaluation();renderPedagogy();clearProgress();metrics();renderSessions();renderExercises(old);renderCorrections();renderDetail();
     await loadReviewRequests();
     if(!gid||!lid)return;
     scope=await api(base+'/groups/'+enc(gid)+'/labs/'+enc(lid));
     selected=new Set([...selected].filter(id=>scope.sessions.some(s=>s.id===id)));
     if(!scope.sessions.some(s=>s.id===detailId)){detailId=null;detail=null;}
     metrics();renderSessions();renderExercises(old);
-    try{
-      const data=await api(scopedPath()+'/corrections');corrections=data.files;
-      files=new Set([...files].filter(n=>corrections.some(f=>f.name===n)));renderCorrections();
-    }catch(e){files.clear();renderCorrections(e.message);}
     await loadPedagogy();
     await loadEvaluation();
     await loadComposite();
@@ -1364,33 +1360,37 @@
       feedback(ghdeT("ui.archive_imported_f98730941d","Archive imported: ")+count+ghdeT("ui.new_records_across_ab572ef0b4"," new records across ")+result.sessions+' session(s).');
     });
   }));
-  $('learning-release').addEventListener('click',()=>run(async()=>{
-    if(!confirm(ghdeT("ui.publish_reference_files_cf82eb509e","Publish reference files ")+[...files].join(', ')+ghdeT("ui.to_87721689ee"," to ")+targetNames()+ghdeT("ui.disclosure_cannot_be_undone_b4f0f55017","? Disclosure cannot be undone.")))return;
-    const hashes=Object.fromEntries(corrections.filter(f=>files.has(f.name)).map(f=>[f.name,f.sha256]));
-    await submit('learning-release',base+'/corrections/release',{...payload(),files:[...files],hashes,confirmed:true});
-  }));
-  $('learning-documents').addEventListener('change',renderDocuments);
-  const drop=$('learning-document-drop');
-  drop.addEventListener('dragover',e=>{e.preventDefault();if(!$('learning-documents').disabled){e.dataTransfer.dropEffect='copy';drop.classList.add('learning-dragover');}});
-  drop.addEventListener('dragleave',()=>drop.classList.remove('learning-dragover'));
-  drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('learning-dragover');if($('learning-documents').disabled)return;if(e.dataTransfer.files.length){$('learning-documents').files=e.dataTransfer.files;renderDocuments();}});
-
-  $('learning-send-documents').addEventListener('click',()=>run(async()=>{
-    const docs=[...$('learning-documents').files];
+  function bindDelivery(panel){
+    const input=$(panel.input),drop=$(panel.drop);
+    input.addEventListener('change',()=>renderDelivery(panel));
+    drop.addEventListener('dragover',e=>{e.preventDefault();if(!input.disabled){e.dataTransfer.dropEffect='copy';drop.classList.add('learning-dragover');}});
+    drop.addEventListener('dragleave',()=>drop.classList.remove('learning-dragover'));
+    drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('learning-dragover');if(input.disabled)return;if(e.dataTransfer.files.length){input.files=e.dataTransfer.files;renderDelivery(panel);}});
+    $(panel.button).addEventListener('click',()=>run(()=>sendDelivery(panel)));
+  }
+  async function sendDelivery(panel){
+    const docs=[...$(panel.input).files];
     if(!docs.length||docs.length>20||docs.some(f=>f.size>50*1024*1024)||docs.reduce((n,f)=>n+f.size,0)>100*1024*1024)
       throw Error(ghdeT("ui.select_up_to_20_files_50_mib_per_file__2c1c1f403f","Select up to 20 files, 50 MiB per file and 100 MiB total."));
-    if(!confirm(ghdeT("ui.send_e8fbd3f3cf","Send ")+docs.map(f=>f.name).join(', ')+ghdeT("ui.to_87721689ee"," to ")+targetNames()+ghdeT("ui.files_will_appear_directly_in_workspac_7ad56cea4a","? Files will appear directly in workspace/exchange. Existing filenames are not overwritten. Non-running sessions will be reported as failed.")))return;
+    const names=docs.map(f=>f.name).join(', '), recipients=targetNames();
+    const prompt=panel.correction
+      ?ghdeT("ui.corrections.confirm_upload","Publish ⟦0⟧ to ⟦1⟧? Corrections are copied to /opt/correction/. Existing files with the same name may be replaced. Disclosure cannot be undone.",[names,recipients])
+      :ghdeT("ui.send_e8fbd3f3cf","Send ")+names+ghdeT("ui.to_87721689ee"," to ")+recipients+ghdeT("ui.files_will_appear_directly_in_workspac_7ad56cea4a","? Files will appear directly in workspace/exchange. Existing filenames are not overwritten. Non-running sessions will be reported as failed.");
+    if(!confirm(prompt))return;
     const metadata=new TextEncoder().encode(JSON.stringify({...payload(),confirmed:true,files:docs.map(f=>({name:f.name,size_bytes:f.size}))}));
     if(metadata.length>65536)throw Error(ghdeT("ui.document_metadata_exceeds_64_kib_9a9d4b9f45","Document metadata exceeds 64 KiB."));
     const length=new Uint8Array(4);new DataView(length.buffer).setUint32(0,metadata.length,false);
-    const r=await fetch(base+'/documents/send',{method:'POST',credentials:'same-origin',cache:'no-store',
-      headers:{'X-GHDE-Action':'learning-send-documents','Content-Type':'application/vnd.ghde.documents'},
+    const r=await fetch(base+panel.endpoint,{method:'POST',credentials:'same-origin',cache:'no-store',
+      headers:{'X-GHDE-Action':panel.action,'Content-Type':'application/vnd.ghde.documents'},
       body:new Blob([length,metadata,...docs])});
     if(!r.ok){let msg='HTTP '+r.status;try{const j=await r.json();if(typeof j.detail==='string')msg=ghdeError(j.detail);}catch(_){}throw Error(msg);}
     const op=await r.json();
-    $('learning-documents').value='';renderDocuments();
-    activeOperation=op.id;busy=true;feedback(ghdeT("ui.document_delivery_queued_dc368d5858","Document delivery queued…"));controls();await refreshOperations();schedulePoll();
-  }));
+    $(panel.input).value='';renderDelivery(panel);
+    activeOperation=op.id;busy=true;feedback(panel.correction
+      ?ghdeT("ui.corrections.upload_queued","Correction publication queued…")
+      :ghdeT("ui.document_delivery_queued_dc368d5858","Document delivery queued…"));controls();await refreshOperations();schedulePoll();
+  }
+  for(const panel of deliveryPanels)bindDelivery(panel);
   run(async()=>{await loadGroups();await refreshOperations();});
   window.setInterval?.(()=>{if(!loading&&!busy&&document.visibilityState!=='hidden'&&!$('learning-review-requests').contains(document.activeElement)&&!document.querySelector('dialog[open]'))void loadReviewRequests();},10000);
 })();

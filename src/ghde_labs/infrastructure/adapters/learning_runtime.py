@@ -389,7 +389,7 @@ class DockerCollectorRuntime:
         raise ValidationError('Unsupported runtime collector type')
 
 
-    def publish_corrections(self, session, files, *, target_path='/opt/correction'):
+    def publish_corrections(self, session, files, *, target_path='/opt/correction', upload_root=None):
         """Copy trusted, flat correction files into one owned participant container.
 
         Corrections are deliberately not bind-mounted. The copy occurs only after
@@ -438,14 +438,19 @@ class DockerCollectorRuntime:
                 raise ValidationError('Correction destination is covered by a container mount')
 
         correction_root = (lab.compose_file.parent / 'correction').resolve()
+        if upload_root is not None:
+            upload_root = Path(upload_root).resolve(strict=True)
         results = []
         with tempfile.TemporaryDirectory(prefix='ghde-correction-release-') as temp:
             stage = Path(temp)
-            for item in files:
+            for index, item in enumerate(files):
                 name = _portable_name(item.get('name', ''))
                 source = Path(item.get('path', '')).absolute()
-                if source.name != name or source.parent.resolve() != correction_root:
-                    raise ValidationError('Correction source must be a direct child of the lab correction directory')
+                if upload_root is None:
+                    if source.name != name or source.parent.resolve() != correction_root:
+                        raise ValidationError('Correction source must be a direct child of the lab correction directory')
+                elif source.parent.resolve(strict=True) != upload_root or source.name != f'payload-{index:02d}':
+                    raise ValidationError('Invalid staged correction source')
                 try:
                     before = source.lstat()
                     if (stat.S_ISLNK(before.st_mode)
