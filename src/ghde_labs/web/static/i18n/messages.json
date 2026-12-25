@@ -5270,5 +5270,49 @@
   "ui.corrections.upload_queued": {
     "fr": "Publication des corrigés mise en file d’attente…",
     "en": "Correction publication queued…"
+  },
+  "ui.importer_mon_workspace": {
+    "fr": "Importer mon espace de travail",
+    "en": "Import my workspace"
+  },
+  "ui.exporter_les_corriges": {
+    "fr": "Exporter les corrigés",
+    "en": "Export corrections"
+  },
+  "ui.corrections_participant_export_description": {
+    "fr": "Télécharger uniquement les corrigés publiés par votre formateur pour votre session. Les corrigés privés ne sont jamais inclus.",
+    "en": "Download only corrections released by your trainer for your session. Private corrections are never included."
+  },
+  "ui.telecharger_les_corriges_zip": {
+    "fr": "Télécharger les corrigés (.zip)",
+    "en": "Download corrections (.zip)"
+  },
+  "ui.exporter_tout": {
+    "fr": "Exporter tout",
+    "en": "Export everything"
+  },
+  "ui.export_complet_description": {
+    "fr": "Créer une archive contenant votre espace de travail, les ressources autorisées et les corrigés publiés.",
+    "en": "Create an archive containing your workspace, permitted resources and released corrections."
+  },
+  "ui.telecharger_export_complet": {
+    "fr": "Télécharger l’export complet (.zip)",
+    "en": "Download complete export (.zip)"
+  },
+  "error.Accès refusé ou fichier non autorisé dans un espace exporté.": {
+    "fr": "Accès refusé ou fichier non autorisé dans un espace exporté.",
+    "en": "Access denied or unauthorized file in an exported space."
+  },
+  "error.Un fichier a changé ou son nom est incompatible ; réessayez.": {
+    "fr": "Un fichier a changé ou son nom est incompatible ; réessayez.",
+    "en": "A file changed or its name is incompatible; try again."
+  },
+  "error.Un répertoire ou fichier à exporter est indisponible.": {
+    "fr": "Un répertoire ou fichier à exporter est indisponible.",
+    "en": "A directory or file to export is unavailable."
+  },
+  "error.Archive indisponible : vérifiez les droits, les fichiers et les limites de taille.": {
+    "fr": "Archive indisponible : vérifiez les droits, les fichiers et les limites de taille.",
+    "en": "Archive unavailable: check permissions, files and size limits."
   }
 }

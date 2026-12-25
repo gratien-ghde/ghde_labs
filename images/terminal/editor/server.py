@@ -10,6 +10,7 @@ import json
 import os
 import re
 import stat
+import sys
 import struct
 import shutil
 import tempfile
@@ -31,6 +32,7 @@ MAX_TRANSFER = 100 * 1024 * 1024
 MAX_TREE = 10000
 MAX_ARCHIVE = MAX_TRANSFER + 16 * 1024 * 1024
 RESOURCE_ROOT = Path("/opt/ressources")
+CORRECTION_ROOT = Path("/opt/correction")
 CHUNK = 64 * 1024
 STANDARD_DIRS = {'exercises', 'projects', 'exchange', 'livrable'}
 ARCHIVE_API_VERSION = 2
@@ -513,6 +515,35 @@ class Workspace:
         return {'url':'/api/download?ticket='+token, 'filename':filename,
                 'media':'application/zip' if archive else 'application/octet-stream'}
 
+    def append_archive(self, archive, budget, components=()):
+        """Write a bounded snapshot using the same safe traversal for every root.
+
+        Explicit ZIP member names use a portable timestamp (1980), independent
+        of the source mtime: corrections copied via TAR can have mtime zero.
+        """
+        def directory(rel, info):
+            archive.writestr('/'.join(rel)+'/', b'')
+
+        def file(rel, info, fd):
+            with archive.open('/'.join(rel), 'w') as out:
+                self.copy_bytes(fd, out, info.st_size)
+
+        with self.lock:
+            if components:
+                with self.directory(components[:-1]) as fd:
+                    self.tree(fd, components[-1], (components[-1],), budget, directory, file)
+            else:
+                archive.writestr(self.archive_root+'/', b'')
+                with self.directory([]) as fd, os.scandir(fd) as entries:
+                    seen = set()
+                    for e in entries:
+                        name_ok(e.name)
+                        key = self.key(e.name)
+                        if key in seen:
+                            raise EditorError(409, 'Noms incompatibles avec Windows.')
+                        seen.add(key)
+                        self.tree(fd, e.name, (self.archive_root, e.name), budget, directory, file)
+
     @contextmanager
     def download(self, ticket):
         with self.lock:
@@ -526,28 +557,8 @@ class Workspace:
             tmp = tempfile.TemporaryFile(dir=self.staging_dir)
             try:
                 if archive:
-                    def directory(rel, info):
-                        z.writestr('/'.join(rel)+'/', b'')
-                    def file(rel, info, fd):
-                        with z.open('/'.join(rel), 'w') as out:
-                            self.copy_bytes(fd, out, info.st_size)
-                    budget = [0,0]
                     with zipfile.ZipFile(tmp, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=1) as z:
-                        if p:
-                            with self.directory(p[:-1]) as fd:
-                                self.tree(fd,p[-1],(p[-1],),budget,directory,file)
-                        else:
-                            # Include workspace/ as a single portable archive root.
-                            z.writestr(self.archive_root+'/', b'')
-                            with self.directory([]) as fd, os.scandir(fd) as entries:
-                                seen = set()
-                                for e in entries:
-                                    name_ok(e.name)
-                                    key = self.key(e.name)
-                                    if key in seen:
-                                        raise EditorError(409, 'Noms incompatibles avec Windows.')
-                                    seen.add(key)
-                                    self.tree(fd,e.name,(self.archive_root,e.name),budget,directory,file)
+                        self.append_archive(z, [0, 0], p)
                 else:
                     with self.directory(p[:-1]) as fd:
                         info = self.checked(fd,p[-1])
@@ -850,7 +861,7 @@ class Handler(BaseHTTPRequestHandler):
                 if u.query:raise EditorError(400,'Paramètres invalides.')
                 return self.reply(200,{'archive_api_version':ARCHIVE_API_VERSION,
                     'import_formats':['direct','workspace-root'],
-                    'operations':['preview','restore','resources']})
+                    'operations':['preview','restore','resources','corrections','all']})
             if u.path == '/api/download':
                 # A short-lived unguessable ticket is issued only via guarded
                 # same-origin POST. Native browser drag-out cannot set headers.
@@ -871,7 +882,7 @@ class Handler(BaseHTTPRequestHandler):
                     raise EditorError(400,'Chemin manquant ou invalide.')
                 method = self.server.workspace.entries if u.path == '/api/list' else self.server.workspace.read
                 return self.reply(200,method(q['path'][0]))
-        if self.command == 'POST' and u.path in ('/api/archive/resources','/api/archive/preview','/api/archive/restore'):
+        if self.command == 'POST' and u.path in ('/api/archive/resources','/api/archive/corrections','/api/archive/all','/api/archive/preview','/api/archive/restore'):
             self.api_guard()
             if u.query:raise EditorError(400,'Paramètres invalides.')
             if u.path == '/api/archive/resources':
@@ -881,6 +892,46 @@ class Handler(BaseHTTPRequestHandler):
                 with resources.download(ticket) as (stream,size,filename,media):
                     self.response_start(200,size,media,filename)
                     shutil.copyfileobj(stream,self.wfile,CHUNK)
+                return
+            if u.path in ('/api/archive/corrections','/api/archive/all'):
+                if self.body_size(0)!=0:raise EditorError(400,'Paramètres invalides.')
+                workspace = self.server.workspace
+                corrections = Workspace(CORRECTION_ROOT, archive_root='corrections',
+                                        staging_dir=workspace.staging_dir)
+                combined = u.path.endswith('/all')
+                sources = [corrections]
+                if combined:
+                    sources = [workspace, Workspace(RESOURCE_ROOT, archive_root='ressources',
+                                                     staging_dir=workspace.staging_dir), corrections]
+                # One ZIP, one shared budget, no decompression/recompression
+                # intermediate and no memory allocation of entire source files.
+                with tempfile.TemporaryFile(dir=workspace.staging_dir) as stream:
+                    budget = [len(sources), 0]
+                    with zipfile.ZipFile(stream, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=1) as out:
+                        for source in sources:
+                            try:
+                                source.append_archive(out, budget)
+                            except (EditorError, OSError, ValueError, TypeError, UnicodeError, RecursionError) as exc:
+                                status = (exc.status if isinstance(exc, EditorError) else
+                                          403 if isinstance(exc, PermissionError) else
+                                          422 if isinstance(exc, FileNotFoundError) else
+                                          507 if isinstance(exc, OSError) and exc.errno == errno.ENOSPC else 500)
+                                # Fixed root labels and exception types only; never log names or paths.
+                                print(f'GHDE archive export: source={source.archive_root} status={status} error={type(exc).__name__}',
+                                      file=sys.stderr, flush=True)
+                                reason = (str(exc) if isinstance(exc, EditorError) else
+                                          'Répertoire ou fichier indisponible.' if status == 422 else
+                                          'Accès refusé.' if status == 403 else
+                                          'Espace de stockage insuffisant.' if status == 507 else
+                                          'Impossible de générer l’archive.')
+                                raise EditorError(status, f'{source.archive_root}: {reason}') from exc
+                    size = stream.tell()
+                    if size > MAX_ARCHIVE:
+                        raise EditorError(413, 'Archive exportée trop volumineuse.')
+                    stream.seek(0)
+                    self.response_start(200, size, 'application/zip',
+                                        'ghde-export-complet.zip' if combined else 'corrections.zip')
+                    shutil.copyfileobj(stream, self.wfile, CHUNK)
                 return
             if self.headers.get('Content-Type','').split(';',1)[0].strip().lower()!='application/zip':
                 raise EditorError(415,'Archive ZIP requise.')

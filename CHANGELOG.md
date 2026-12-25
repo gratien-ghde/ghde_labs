@@ -1,3 +1,15 @@
+## Sprint 05.4.2.7.1 — Correctif exports des corrigés et export complet
+
+- Corrige le refus des dates de fichier antérieures à 1980 (corrigés publiés via TAR avec mtime 1970).
+- Mutualise le parcours et l’écriture ZIP bornés des trois espaces ; conserve les dossiers vides et une limite commune.
+- Diagnostics par espace, sans noms ni chemins de fichier dans les journaux ; messages de refus FR/EN.
+- Aucun changement de schéma, des destinations de publication, de Dockerfile ou des règles d'accès.
+
+## Sprint 05.4.2.7 — Exports participant étendus
+- Réorganisation de l'onglet « Mes fichiers » : import/export du workspace côte à côte.
+- Ajout des exports ZIP des ressources autorisées, des corrigés publiés et de l'export complet.
+- Image workstation enrichie avec `tar`, `zip` et `unzip` pour les manipulations d'archives depuis le terminal participant.
+
 # Changelog
 
 ## Sprint 05.4.2.6 — Publication des corrigés à la demande
@@ -406,3 +418,9 @@
 - Collect files/directories through bounded TAR staging, explicit non-root command/test outputs and GET responses from declared local endpoints. Preserve provenance and per-collector batch status; partial successes remain accessible.
 - Add `learning collect <attempt_id> [--collector <id>]` and `APPSEC-COLLECT-DEMO`; no changes to Compose/images or learning database schema. No automatic scoring, application-specific progress or Moodle integration.
 - See INSTALL-SPRINT-05.2.md for real Docker acceptance tests and current limits.
+
+## Sprint 05.4.2.7 — 2026-12-25
+- Réorganisation de l’onglet participant « Mes fichiers » avec export/import du workspace côte à côte.
+- Ajout des exports des corrigés publiés et de l’archive complète workspace + ressources autorisées + corrigés publiés.
+- Extension de l’API d’archive workstation avec contrôles de chemins, types de fichiers, nombre d’entrées et taille.
+- L’import reste volontairement limité au workspace.

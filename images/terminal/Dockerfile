@@ -2,7 +2,7 @@ FROM ubuntu:24.04
 
 RUN apt-get update \
  && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-      bash curl wget jq ca-certificates \
+      bash curl wget jq ca-certificates tar zip unzip \
       dnsutils iputils-ping netcat-openbsd nmap \
       python3 python3-pip git openssl ttyd vim nano tree \
  && rm -rf /var/lib/apt/lists/*

@@ -59,7 +59,7 @@ def install_transfer_routes(app, access, scoped, cookie, checked_scope):
     @app.post(scoped+'/api/files/export/{kind}')
     async def export_files(request:Request,session_id:str,kind:str):
         authorize(request,session_id)
-        if kind not in ('workspace','resources'):raise HTTPException(404,'Export inconnu')
+        if kind not in ('workspace','resources','corrections','all'):raise HTTPException(404,'Export inconnu')
         if await body(request,'participant-files-export'):raise HTTPException(422,'Aucun paramètre attendu')
         if not slots.acquire(blocking=False):raise HTTPException(429,'Transfert occupé ; réessayez')
         try:return attach(await run_in_threadpool(execute,request,session_id,kind))

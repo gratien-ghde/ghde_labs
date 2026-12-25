@@ -93,7 +93,7 @@ class WorkspaceTransfer:
         return path,'evaluation-'+eid+'.json'
 
     def execute(self, sid, operation, authorize, *, source=None, confirmation=None, evaluation_id=None):
-        if operation not in ('workspace','resources','preview','restore','deliverables','evaluation-data'):
+        if operation not in ('workspace','resources','corrections','all','preview','restore','deliverables','evaluation-data'):
             raise ValidationError('Invalid transfer operation')
         if operation in ('preview','restore'):
             if source is None or not 0<source.stat().st_size<=MAX_ARCHIVE:
@@ -162,7 +162,7 @@ class WorkspaceTransfer:
                     filename='livrables-'+eid+'.zip'
                 else:
                     result=runtime.workspace_transfer(session,operation,stage,source,confirmation,authorize)
-                    filename={'workspace':'workspace.zip','resources':'ressources.zip'}.get(operation)
+                    filename={'workspace':'workspace.zip','resources':'ressources.zip','corrections':'corrections.zip','all':'ghde-export-complet.zip'}.get(operation)
                 authorize()
             if operation in ('preview','restore'):
                 temp.cleanup()

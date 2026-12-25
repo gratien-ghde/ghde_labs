@@ -129,7 +129,7 @@ def transfer(factory, port, operation, staging, source=None, confirmation=None):
     deadline=time.monotonic()+180
     try:
         with factory(trust_env=False,follow_redirects=False,timeout=90) as client:
-            if operation in ('workspace','resources'):
+            if operation in ('workspace','resources','corrections','all'):
                 archive=staging/'export.zip'
                 if operation=='workspace':
                     with client.stream('POST',base+'/api/download-ticket',json={'path':'','archive':True},headers=HEADERS) as r:
@@ -140,16 +140,30 @@ def transfer(factory, port, operation, staging, source=None, confirmation=None):
                     if not isinstance(ticket,str) or not re.fullmatch(r'/api/download\?ticket=[a-f0-9]{64}',ticket):
                         raise ValidationError('Invalid editor download ticket')
                     request=client.stream('GET',base+ticket,headers=HEADERS)
-                else:
+                elif operation=='resources':
                     request=client.stream('POST',base+'/api/archive/resources',content=b'',headers=HEADERS)
+                else:
+                    request=client.stream('POST',base+'/api/archive/'+operation,content=b'',headers=HEADERS)
                 with request as r:
-                    if r.status_code==404 and operation=='resources':raise TransferRejected('Export des ressources indisponible : vérifiez la version de l’image workstation.')
-                    if r.status_code!=200:raise TransferRejected('Archive indisponible : vérifiez les droits, les fichiers et les limites de taille.')
+                    if r.status_code==404 and operation in ('resources','corrections','all'):raise TransferRejected('Export indisponible : mettez à jour l’image workstation.')
+                    if r.status_code!=200:
+                        if operation in ('corrections','all'):
+                            messages={
+                                403:'Accès refusé ou fichier non autorisé dans un espace exporté.',
+                                409:'Un fichier a changé ou son nom est incompatible ; réessayez.',
+                                413:'Archive ou workspace trop volumineux ou trop de fichiers.',
+                                422:'Un répertoire ou fichier à exporter est indisponible.',
+                                507:'Espace de stockage insuffisant.',
+                            }
+                            if r.status_code in messages:raise TransferRejected(messages[r.status_code])
+                        raise TransferRejected('Archive indisponible : vérifiez les droits, les fichiers et les limites de taille.')
                     with archive.open('xb') as dst:
                         _bounded_stream(r,MAX_ARCHIVE,deadline,dst.write)
                 # The workstation is untrusted. Validate its archive again before delivery.
                 bounded_zip_layout(archive,10001)
                 validation=staging/'validation';validation.mkdir()
+                if operation in ('corrections','all'):
+                    return archive
                 root=unpack_editor_snapshot(archive,validation,'workspace' if operation=='workspace' else 'ressources',{'bytes':0,'entries':-1})
                 return _direct_workspace_archive(root,staging,archive) if operation=='workspace' else archive
             if operation not in ('preview','restore') or source is None:

@@ -5,13 +5,13 @@
   const ghdeT=(key, fallback, values=[])=>(typeof window !== 'undefined' ? window.GHDEI18n?.t(key, fallback, values) : undefined) ?? fallback.replace(/⟦(\d+)⟧/g, (_,i)=>String(values[Number(i)]));
   const $=id=>document.getElementById(id);
   const file=$('workspace-import-file'), preview=$('workspace-import-preview'), confirm=$('workspace-confirm');
-  const status=$('transfer-status'), importStatus=$('workspace-import-status'), exportWorkspace=$('workspace-export'), exportResources=$('resources-export');
+  const status=$('transfer-status'), importStatus=$('workspace-import-status'), exportWorkspace=$('workspace-export'), exportResources=$('resources-export'), exportCorrections=$('corrections-export'), exportAll=$('all-export');
   const analyse=$('workspace-preview'), restore=$('workspace-restore');
   let sid=null,ready=false,busy=false,revision=null,generation=0,controller=null,expired=null;
   const MAX_ARCHIVE=116*1024*1024;
   const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
   function controls(){
-    file.disabled=!ready||busy;exportWorkspace.disabled=!ready||busy;exportResources.disabled=!ready||busy;
+    file.disabled=!ready||busy;exportWorkspace.disabled=!ready||busy;exportResources.disabled=!ready||busy;if(exportCorrections)exportCorrections.disabled=!ready||busy;if(exportAll)exportAll.disabled=!ready||busy;
     analyse.disabled=!ready||busy||!file.files.length;restore.disabled=!ready||busy||!revision||!confirm.checked;
     confirm.disabled=busy;
   }
@@ -60,6 +60,8 @@
   }
   exportWorkspace.onclick=()=>download('workspace','workspace.zip');
   exportResources.onclick=()=>download('resources','ressources.zip');
+  if(exportCorrections)exportCorrections.onclick=()=>download('corrections','corrections.zip');
+  if(exportAll)exportAll.onclick=()=>download('all','ghde-export-complet.zip');
   file.onchange=()=>{importStatus.textContent='';resetPreview();};
   confirm.onchange=controls;
   analyse.onclick=()=>{

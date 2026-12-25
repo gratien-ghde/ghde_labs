@@ -6,7 +6,7 @@
   <title>{{ tr("ui.ghde_labs_espace_participant_1752189766") }}</title>
   <link rel="stylesheet" href="/participant/static/portal.css?v=05425">
   <link rel="stylesheet" href="/participant/static/chat.css?v=05425">
-  <script src="/participant/i18n/messages.js?v=05425" defer></script>
+  <script src="/participant/i18n/messages.js?v=054271" defer></script>
   <script src="/participant/i18n-static/locale.js?v=05425" defer></script>
   <script src="/participant/static/chat.js?v=05425" defer></script>
   <script src="/participant/static/participant_chat.js?v=05425" defer></script>
@@ -116,31 +116,45 @@
         <section id="view-files" class="participant-view" aria-labelledby="files-heading" hidden>
           <h2 id="files-heading">{{ tr("ui.mes_fichiers_944b6c93fc") }}</h2>
           <p id="transfer-status" role="status" aria-live="polite"></p>
-          <section class="panel file-transfer-panel" aria-labelledby="workspace-export-heading">
-            <h3 id="workspace-export-heading">{{ tr("ui.exporter_mon_workspace_337e910a8f") }}</h3>
-            <p class="muted">{{ tr("ui.telecharger_les_fichiers_et_dossiers_d_b200715a11") }}</p>
-            <button id="workspace-export" type="button">{{ tr("ui.telecharger_le_workspace_zip_c37d3439d9") }}</button>
-          </section>
-          <section class="panel file-transfer-panel" aria-labelledby="workspace-import-heading">
-            <h3 id="workspace-import-heading">{{ tr("ui.restaurer_mon_workspace_9ef904ddae") }}</h3>
-            <p class="muted">{{ tr("ui.selectionnez_un_zip_contenant_directem_9606cac7e6") }}</p>
-            <label for="workspace-import-file">{{ tr("ui.archive_zip_116_mio_maximum_100_mio_de_d2f89f462c") }}</label>
-            <input type="file" id="workspace-import-file" accept=".zip,application/zip">
-            <button id="workspace-preview" type="button" disabled>{{ tr("ui.previsualiser_la_restauration_c2bed4aa2e") }}</button>
-            <p id="workspace-import-status" role="status" aria-live="polite"></p>
-            <div id="workspace-import-preview" class="progress-details" hidden>
-              <h4>{{ tr("ui.apercu_de_la_restauration_1763ba92a7") }}</h4>
-              <p id="workspace-import-summary"></p>
-              <div id="workspace-import-differences"></div>
-              <label class="restore-confirmation"><input type="checkbox" id="workspace-confirm"> {{ tr("ui.je_confirme_le_remplacement_complet_de_21ebd68b48") }}</label>
-              <button id="workspace-restore" type="button" disabled>{{ tr("ui.restaurer_le_workspace_6712c370e5") }}</button>
-            </div>
-          </section>
-          <section class="panel file-transfer-panel" aria-labelledby="resources-export-heading">
-            <h3 id="resources-export-heading">{{ tr("ui.ressources_pedagogiques_6376c37301") }}</h3>
-            <p class="muted">{{ tr("ui.telecharger_les_ressources_accessibles_1f929217c1") }}</p>
-            <button id="resources-export" type="button">{{ tr("ui.telecharger_les_ressources_zip_d9833ecc66") }}</button>
-          </section>
+          <div class="file-transfer-grid">
+            <section class="panel file-transfer-panel" aria-labelledby="workspace-export-heading">
+              <h3 id="workspace-export-heading">{{ tr("ui.exporter_mon_workspace_337e910a8f") }}</h3>
+              <p class="muted">{{ tr("ui.telecharger_les_fichiers_et_dossiers_d_b200715a11") }}</p>
+              <button id="workspace-export" type="button">{{ tr("ui.telecharger_le_workspace_zip_c37d3439d9") }}</button>
+            </section>
+            <section class="panel file-transfer-panel" aria-labelledby="workspace-import-heading">
+              <h3 id="workspace-import-heading">{{ tr("ui.importer_mon_workspace") }}</h3>
+              <p class="muted">{{ tr("ui.selectionnez_un_zip_contenant_directem_9606cac7e6") }}</p>
+              <label for="workspace-import-file">{{ tr("ui.archive_zip_116_mio_maximum_100_mio_de_d2f89f462c") }}</label>
+              <input type="file" id="workspace-import-file" accept=".zip,application/zip">
+              <button id="workspace-preview" type="button" disabled>{{ tr("ui.previsualiser_la_restauration_c2bed4aa2e") }}</button>
+              <p id="workspace-import-status" role="status" aria-live="polite"></p>
+              <div id="workspace-import-preview" class="progress-details" hidden>
+                <h4>{{ tr("ui.apercu_de_la_restauration_1763ba92a7") }}</h4>
+                <p id="workspace-import-summary"></p>
+                <div id="workspace-import-differences"></div>
+                <label class="restore-confirmation"><input type="checkbox" id="workspace-confirm"> {{ tr("ui.je_confirme_le_remplacement_complet_de_21ebd68b48") }}</label>
+                <button id="workspace-restore" type="button" disabled>{{ tr("ui.restaurer_le_workspace_6712c370e5") }}</button>
+              </div>
+            </section>
+          </div>
+          <div class="file-transfer-grid file-export-grid">
+            <section class="panel file-transfer-panel" aria-labelledby="resources-export-heading">
+              <h3 id="resources-export-heading">{{ tr("ui.ressources_pedagogiques_6376c37301") }}</h3>
+              <p class="muted">{{ tr("ui.telecharger_les_ressources_accessibles_1f929217c1") }}</p>
+              <button id="resources-export" type="button">{{ tr("ui.telecharger_les_ressources_zip_d9833ecc66") }}</button>
+            </section>
+            <section class="panel file-transfer-panel" aria-labelledby="corrections-export-heading">
+              <h3 id="corrections-export-heading">{{ tr("ui.exporter_les_corriges") }}</h3>
+              <p class="muted">{{ tr("ui.corrections_participant_export_description") }}</p>
+              <button id="corrections-export" type="button">{{ tr("ui.telecharger_les_corriges_zip") }}</button>
+            </section>
+            <section class="panel file-transfer-panel" aria-labelledby="all-export-heading">
+              <h3 id="all-export-heading">{{ tr("ui.exporter_tout") }}</h3>
+              <p class="muted">{{ tr("ui.export_complet_description") }}</p>
+              <button id="all-export" type="button">{{ tr("ui.telecharger_export_complet") }}</button>
+            </section>
+          </div>
         </section>
         <p class="muted" id="expiry"></p>
       </section>

@@ -188,3 +188,10 @@ Le passage d'un sprint au suivant ne vaut pas validation de sécurité pour la p
 - 06.6 — Transmission des seules notes pratiques finales publiées.
 - 06.7 — Consultation des résultats pédagogiques Moodle.
 - 06.8 — Politiques d’automatisation commerciale.
+
+### Sprint 05.4.2.7 — Exports participant étendus
+- [x] Réorganiser « Mes fichiers » : export/import workspace côte à côte.
+- [x] Ajouter l’export des corrigés publiés au participant.
+- [x] Ajouter l’export complet workspace + ressources autorisées + corrigés publiés.
+- [x] Conserver les contrôles d’accès par invitation/session et les limites d’archives.
+- [ ] Recette Windows/Docker Desktop et vérification sur plusieurs sessions.
