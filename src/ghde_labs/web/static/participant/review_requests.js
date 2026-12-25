@@ -91,8 +91,11 @@
     for(const [eid,target] of cards){
       const evaluator=choices.get(eid),requests=groups.get(eid)||[];
       if(!target.assigned&&!requests.length)continue;
-      const section=el('section',undefined,'evaluation-review-section');
-      section.append(el('h4',ghdeT("ui.demandes_devaluation_4106aeb96c","Demandes d’évaluation")));
+      // Keep the request workflow inside its evaluation card, but collapsed by default
+      // so long rubrics do not dominate the participant's results view.
+      const section=el('details',undefined,'evaluation-review-section progress-details');
+      const summary=el('summary',ghdeT("ui.demandes_devaluation_4106aeb96c","Demandes d’évaluation")+(requests.length?' ('+requests.length+')':''));
+      section.append(summary);
       target.element.append(section);generated.push(section);
       const say=text=>{const status=el('p',text,'muted');status.setAttribute('role','status');section.append(status);};
       if(notice?.eid===eid)say(notice.text);

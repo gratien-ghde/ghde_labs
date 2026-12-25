@@ -205,6 +205,7 @@ footer { text-align: center; color: #8395b0; font-size: 12px; margin: 40px 0; }
 .evaluation-card { padding: 16px; }
 .evaluation-card > h3 { margin: 0 0 8px; }
 .evaluation-review-section { border-top: 1px solid var(--border); margin-top: 18px; padding-top: 14px; }
-.evaluation-review-section > h4 { margin: 0 0 10px; }
+.evaluation-review-section > summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+.evaluation-review-section[open] > summary { margin-bottom: 10px; }
 .evaluation-review-section .review-request-card { padding: 12px; }
 .evaluation-review-section > p { font-size: 13px; overflow-wrap: anywhere; }

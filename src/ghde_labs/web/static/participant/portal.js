@@ -60,7 +60,6 @@
     busy:ghdeT("ui.le_laboratoire_est_occupe_ou_vient_det_0b8b08efa6","Le laboratoire est occupé ou vient d’être actualisé. Réessayez dans quelques secondes."),
     unavailable:ghdeT("ui.la_progression_est_momentanement_indis_f832e428cb","La progression est momentanément indisponible. Réessayez.")
   };
-  const challengeStates={solved:ghdeT("ui.resolu_c6802b8234","Résolu"),unsolved:ghdeT("ui.a_realiser_06b732410e","À réaliser"),disabled:ghdeT("ui.desactive_da60ff35b2","Désactivé"),missing:ghdeT("ui.introuvable_a178c6e0a3","Introuvable"),unknown:ghdeT("ui.non_verifie_940d1c1bb1","Non vérifié")};
   function renderProgress(data){
     if(data.session_id!==sessionId)throw Error(ghdeT("ui.la_progression_ne_correspond_pas_a_cet_69363fdfd5","La progression ne correspond pas à cette invitation."));
     const root=$('progress-results');root.replaceChildren();root.hidden=true;
@@ -86,21 +85,8 @@
     card(data.global,ghdeT("ui.progression_globale_indicateurs_de_sui_a881e3760b","Progression globale (indicateurs de suivi)"));
     for(const c of data.components)card(c,c.title);
     root.hidden=false;
-    if(data.observation?.status==='collected'&&Array.isArray(data.observation.challenges))renderChallengeDetails(root,data.observation);
-  }
-  function renderChallengeDetails(root,data){
-    const details=node('details',undefined,'progress-details');
-    const summary=node('summary',ghdeT("ui.afficher_les_challenges_b8ff2ee788","Afficher les challenges (")+data.challenges.length+')');
-    details.addEventListener('toggle',()=>{summary.textContent=(details.open?ghdeT("ui.masquer_les_challenges_60504d95b9","Masquer les challenges"):ghdeT("ui.afficher_les_challenges_218ff53d33","Afficher les challenges"))+' ('+data.challenges.length+')';});
-    details.append(summary);
-    const list=node('ul',undefined,'challenge-list');
-    for(const c of data.challenges){
-      const item=node('li',undefined,'challenge-row');const identity=node('div');
-      identity.append(node('strong',c.name||c.key));
-      if(c.category||c.difficulty)identity.append(node('small',[c.category,c.difficulty?ghdeT("ui.difficulte_3e5e270989","Difficulté ")+c.difficulty+'/6':null].filter(Boolean).join(' · '),'muted'));
-      item.append(identity,node('span',challengeStates[c.state]||ghdeT("ui.non_verifie_940d1c1bb1","Non vérifié"),'challenge-state state-'+(Object.hasOwn(challengeStates,c.state)?c.state:'unknown')));list.append(item);
-    }
-    details.append(list);root.append(details);
+    // Detailed Juice Shop challenges belong to the learning path/application, not Progression.
+    // Keep only the aggregate evaluator metrics in this view.
   }
   async function loadProgress(){
     const panel=$('participant-progress'),refresh=$('progress-refresh');

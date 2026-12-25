@@ -1,3 +1,9 @@
+## Sprint 05.4.2.10.1 — Ajustements ergonomiques du portail participant
+- Demandes d’évaluation : panneau natif repliable par évaluation, fermé par défaut ; le compteur de demandes reste visible dans son intitulé.
+- Progression participant : suppression du détail challenge par challenge Juice Shop ; conservation des indicateurs agrégés par évaluateur.
+- Aucun changement d’API, de collecte, de moteur de notation, de données, de Docker ou du Dashboard.
+- Tests de non-régression du panneau repliable et de l’absence de liste de challenges dans Progression.
+
 ## Sprint 05.4.2.10 — Demandes d’évaluation dans les cartes du participant
 - Déplacement du formulaire, des demandes ouvertes et des historiques dans chaque carte d'évaluation, y compris avant la première publication.
 - Rattachement par identifiant d'évaluation, conservation des demandes historiques d'évaluations retirées, même sans résultat.

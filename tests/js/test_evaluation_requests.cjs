@@ -40,6 +40,8 @@ const all=n=>n.querySelectorAll(),find=(n,tag)=>all(n).find(x=>x.tag===tag),has=
 (async()=>{
   ui.connect('sid',api);ui.mount(cards,root);await ui.refresh();
   assert(find(a,'form'));assert(find(b,'form'));assert(!find(juice,'form'));
+  const requestPanel=find(a,'details');assert(requestPanel&&!requestPanel.open,'request panel should be collapsed by default');
+  assert(find(requestPanel,'summary').textContent.startsWith('Demandes d’évaluation'),'request panel should expose a clear summary');
   assert(has(juice,'Les demandes ne sont pas disponibles pour cette évaluation.'));
   assert(root.children.length===4);assert(has(root.children[3],'Historical response'));
   const form=find(a,'form'),checks=all(form).filter(n=>n.tag==='input');

@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 class Element {
-  constructor(){this.children=[];this.hidden=false;this.disabled=false;this.textContent='';this.classList={toggle(){}};}
+  constructor(tag='div'){this.tag=tag;this.children=[];this.hidden=false;this.disabled=false;this.textContent='';this.classList={toggle(){}};}
   append(...children){this.children.push(...children);}
   replaceChildren(...children){this.children=children;}
   setAttribute(){}
@@ -11,7 +11,7 @@ class Element {
 const nodes=new Map();
 const get=id=>{if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id);};
 const events={};
-const document={getElementById:get,createElement:()=>new Element(),
+const document={getElementById:get,createElement:tag=>new Element(tag),
   addEventListener:(name,fn)=>{events[name]=fn;}};
 const sid='12345678-1234-1234-1234-123456789abc';
 const base='/participant/s/'+sid+'/';
@@ -47,7 +47,7 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
 const count=()=>calls.filter(c=>c.url.endsWith('/composite-progress/refresh')).length;
 const ratio=()=>get('progress-results').children[1].children[2].textContent.split(' challenges')[0];
 (async()=>{
-  await tick();assert.deepEqual(navEvents,[['connect',sid]]);assert.equal(count(),1);assert.equal(ratio(),'0 / 1');assert.equal(get('progress-results').children[0].children[0].children[1].textContent,'25 %');
+  await tick();assert.deepEqual(navEvents,[['connect',sid]]);assert.equal(count(),1);assert.equal(ratio(),'0 / 1');assert.equal(get('progress-results').children[0].children[0].children[1].textContent,'25 %');assert(!get('progress-results').children.some(c=>c.tag==='details'),'Progression must not render the Juice Shop challenge list');
   assert.equal(get('session-state').textContent,'RUNNING');assert(!get('session-state').hidden);
   assert.equal(get('assigned-objectives').children.length,1);
   assert.equal(get('assigned-objectives').children[0].children[0].textContent,'WebGoat');

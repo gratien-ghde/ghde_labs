@@ -45,6 +45,7 @@ Les sprints sont réalisés progressivement, sans date de livraison imposée. Le
 - [x] 05.4.2.5.3 — Internationalisation du portail participant.
 - [x] 05.4.2.5.4 — Sélecteur, mémorisation et tests automatisés ; recette navigateur et Windows à confirmer.
 - [x] 05.4.2.6 — Publication manuelle de corrigés depuis le poste du formateur, sans dépôt préalable.
+- [x] 05.4.2.10.1 — Ajustements ergonomiques du portail participant : demandes repliables par évaluation et progression sans détail challenge Juice Shop.
 - [ ] 05.4.3 — Parcours autonome, selon les politiques validées.
 - [ ] 05.4.4 — Revue finale des responsabilités, contrats et manuels avant Moodle.
 - [ ] Après validation pédagogique : contrat de restitution de la note pratique finale indépendant du LMS.
