@@ -94,6 +94,15 @@ def main(argv=None):
             command.add_argument('--attempt', help='Historical observation attempt ID (default: latest)')
         if action == 'coding-export':
             command.add_argument('--output', type=Path, required=True)
+    for action in ('coding-rule','coding-configure','coding-enable','coding-disable',
+                   'coding-evaluation-collect','coding-evaluation-show'):
+        command=learning_sub.add_parser(action, help='Trainer-only Coding Challenges preview (no real grading)')
+        command.add_argument('session_id')
+        command.add_argument('--evaluation-id', default='appsec-coding')
+        if action=='coding-configure':
+            command.add_argument('--file', type=Path, required=True, help='JSON with expected_token and settings')
+        if action in ('coding-enable','coding-disable'):
+            command.add_argument('--expected-token', required=True, help='Selection token from coding-rule')
     correction_list = learning_sub.add_parser('correction-list', help='List trainer-only reference corrections for a lab')
     correction_list.add_argument('lab_id')
     correction_release = learning_sub.add_parser('correction-release', help='Explicitly publish reference corrections to a participant or group')
@@ -211,6 +220,33 @@ def main(argv=None):
                     return 0 if output['status'] == 'collected' else 1
                 else:
                     output = service.export(args.session_id, args.output, args.attempt)
+            elif args.action in ('coding-rule','coding-configure','coding-enable','coding-disable',
+                                  'coding-evaluation-collect','coding-evaluation-show'):
+                from .learning.evaluation.engine import EvaluationEngine
+                from .wiring import build_collection_engine
+                evaluation=EvaluationEngine(engine, lambda: build_collection_engine(root, engine))
+                sid,eid=args.session_id,args.evaluation_id
+                rule=evaluation.session_rule(sid,eid)
+                if not rule.get('supported') or rule['configuration']['evaluator']!='juice_shop_coding':
+                    raise ValidationError('Select a Coding Challenges evaluator')
+                if args.action=='coding-rule':
+                    output={'rule':rule,'selection':evaluation.session_selection(sid),
+                            'workspace':evaluation.participant_workspace(sid,eid)}
+                elif args.action=='coding-configure':
+                    if args.file.stat().st_size>1024*1024:
+                        raise ValidationError('Coding configuration exceeds 1 MiB')
+                    output=evaluation.configure_session(sid,read_json(args.file),eid)
+                elif args.action in ('coding-enable','coding-disable'):
+                    selection=evaluation.session_selection(sid)
+                    ids=[c['id'] for c in selection['evaluators'] if c['enabled'] and c['id']!=eid]
+                    if args.action=='coding-enable':ids.append(eid)
+                    output=evaluation.configure_selection(sid,{'expected_token':args.expected_token,'evaluation_ids':ids})
+                elif args.action=='coding-evaluation-collect':
+                    workspace=evaluation.participant_workspace(sid,eid)
+                    format,payload=evaluation.collect_data(sid,eid,{'collection_token':workspace['actions']['collection_token']})
+                    output=payload
+                else:
+                    output=evaluation.last_observation(sid,eid)
             elif args.action == 'definition':
                 output = engine.definition(args.lab_id)
             elif args.action == 'attempt-start':

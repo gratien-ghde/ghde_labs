@@ -158,8 +158,14 @@ class SQLiteEvaluationStore:
 
     @staticmethod
     def latest_evidence(db,sid,config):
-        row=db.execute('''SELECT id FROM learning_attempts WHERE session_id=? AND exercise_id=?
-                          ORDER BY number DESC LIMIT 1''',(sid,config['exercise_id'])).fetchone()
+        from ..coding_observation import EVALUATION_EXERCISE_ID, EVALUATION_VERSION
+        if config['exercise_id']==EVALUATION_EXERCISE_ID:
+            row=db.execute('''SELECT id FROM learning_attempts WHERE session_id=? AND exercise_id=?
+                AND learning_version=? AND json_extract(exercise_definition,'$.evaluation_id')=?
+                ORDER BY number DESC LIMIT 1''',(sid,config['exercise_id'],EVALUATION_VERSION,config['id'])).fetchone()
+        else:
+            row=db.execute('''SELECT id FROM learning_attempts WHERE session_id=? AND exercise_id=?
+                              ORDER BY number DESC LIMIT 1''',(sid,config['exercise_id'])).fetchone()
         if row is None:return None
         event=db.execute('''SELECT payload,created_at FROM learning_events WHERE attempt_id=? AND
             event_type='collection.result' AND source=? ORDER BY created_at DESC,id DESC LIMIT 1''',

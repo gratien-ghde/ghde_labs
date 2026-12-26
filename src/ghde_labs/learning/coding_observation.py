@@ -5,13 +5,15 @@ from pathlib import Path
 from ..models import SessionState
 from ..validation import ValidationError
 from .appsec import LAB
-from .evaluation.models import digest
+from .evaluation.models import digest, identifier
 from .juice_shop_coding import PROVIDER, CONTAINER_ID, IMAGE_ID, normalize_catalogue
 from .manifest import canonical_json
 from .progress import KEY, MAX_BYTES, MAX_CHALLENGES, normalize_juice_shop
 
 EXERCISE_ID = 'GHDE-SYSTEM-CODING-OBSERVATION'
 VERSION = 'coding-observation-v1'
+EVALUATION_EXERCISE_ID = 'GHDE-SYSTEM-CODING-EVALUATION'
+EVALUATION_VERSION = 'coding-evaluation-observation-v1'
 COLLECTOR_ID = 'juice-shop-coding-observation'
 FILENAME = 'juice-shop-coding-observation.json'
 TYPE = 'coding-observation'
@@ -39,24 +41,43 @@ def selection(keys):
     return sorted(keys)
 
 
-def definition(session, keys=None):
+def definition(session, keys=None, *, evaluation_id=None, configuration_sha256=None):
     spec = {'id': COLLECTOR_ID, 'type': TYPE, 'keys': selection(keys)}
-    body = {'lab_id': session.lab_id, 'lab_version': session.lab_version,
-            'learning_version': VERSION, 'exercises': [{
-                'id': EXERCISE_ID, 'title': 'Coding Challenges — observation',
+    exercise = {'id': EXERCISE_ID, 'title': 'Coding Challenges — observation',
                 'description': 'Ungraded runtime evidence; not an assignment',
-                'collectors': [spec]}]}
+                'collectors': [spec]}
+    version = VERSION
+    if evaluation_id is not None:
+        identifier(evaluation_id)
+        if (not isinstance(configuration_sha256, str) or len(configuration_sha256) != 64
+                or any(c not in '0123456789abcdef' for c in configuration_sha256)
+                or keys is None):
+            raise ValidationError('Coding evaluation observation requires pinned criteria')
+        version = EVALUATION_VERSION
+        exercise.update(id=EVALUATION_EXERCISE_ID, evaluation_id=evaluation_id,
+                        configuration_sha256=configuration_sha256)
+        spec['service'] = 'juice-shop'
+    elif configuration_sha256 is not None:
+        raise ValidationError('Invalid diagnostic observation definition')
+    body = {'lab_id': session.lab_id, 'lab_version': session.lab_version,
+            'learning_version': version, 'exercises': [exercise]}
     return {**body, 'manifest_sha256': digest(body)}
 
 
 def validate_attempt(session, attempt):
-    if (attempt['exercise_id'], attempt['learning_version']) != (EXERCISE_ID, VERSION):
+    kind = (attempt['exercise_id'], attempt['learning_version'])
+    if kind not in ((EXERCISE_ID, VERSION), (EVALUATION_EXERCISE_ID, EVALUATION_VERSION)):
         raise ValidationError('Coding observation requires a generated observation attempt')
-    specs = attempt['exercise_definition'].get('collectors', [])
+    exercise = attempt['exercise_definition']
+    specs = exercise.get('collectors', [])
     if len(specs) != 1 or not isinstance(specs[0], dict):
         raise ValidationError('Invalid coding observation definition')
-    expected = definition(session, specs[0].get('keys'))
-    if (attempt['exercise_definition'] != expected['exercises'][0]
+    options = {}
+    if kind == (EVALUATION_EXERCISE_ID, EVALUATION_VERSION):
+        options = {'evaluation_id': identifier(exercise.get('evaluation_id')),
+                   'configuration_sha256': exercise.get('configuration_sha256')}
+    expected = definition(session, specs[0].get('keys'), **options)
+    if (exercise != expected['exercises'][0]
             or attempt['manifest_sha256'] != expected['manifest_sha256']):
         raise ValidationError('Invalid coding observation definition')
     return specs[0]

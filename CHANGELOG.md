@@ -1,3 +1,10 @@
+## Sprint 05.4.2.13 — Affectation et barème Coding Challenges (prévisualisation)
+- Évaluateur optionnel indépendant, configuration versionnée par participant (difficultés 1–6 distinctes et pondération d'étapes 40/60 modifiable).
+- Collecte des seuls objectifs affectés, séparée de la découverte et liée au snapshot de configuration.
+- Calcul de référence sur données synthétiques, exclusion des désactivés et maintien des bloqués au dénominateur ; états manquants/inconnus sans note.
+- Blocage des notes réelles, de la publication et du mode autonome avant confirmation des états ; exclusion de la prévisualisation des composites et préservation des poids historiques.
+- CLI formateur et tests ; pas de nouvelle interface spécialisée, de migration ni d'image Docker.
+
 ## Sprint 05.4.2.12 — Collecte et observations Coding Challenges
 - Collecte locale distincte, individuelle ou collective ; normalisation des deux étapes selon une correspondance de référence limitée à 20.2.0, validation visuelle encore requise.
 - Tentatives non notées séparées, historique et export JSON vérifié, isolation des sessions et erreurs explicites.
@@ -477,3 +484,6 @@
 - Ajout des exports des corrigés publiés et de l’archive complète workspace + ressources autorisées + corrigés publiés.
 - Extension de l’API d’archive workstation avec contrôles de chemins, types de fichiers, nombre d’entrées et taille.
 - L’import reste volontairement limité au workspace.
+
+## 05.4.2.13.1
+- Difficultés par défaut Find It 3 / Fix It 4, exceptions facultatives par étape et par challenge. Compatibilité des anciennes configurations explicites. Notation réelle toujours verrouillée.

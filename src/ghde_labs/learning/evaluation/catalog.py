@@ -51,6 +51,10 @@ class EvaluationCatalog:
             if isinstance(config,dict) and config.get('evaluator')=='manual_rubric':
                 exact(config,('id','title','evaluator','criteria','passing_threshold','publication'))
                 keys=('id','evaluator')
+            elif isinstance(config,dict) and config.get('evaluator')=='juice_shop_coding':
+                fields=('id','title','evaluator','exercise_id','collector_id','objectives','challenges','scoring','passing_threshold','publication')
+                exact(config, fields + (('default_difficulties',) if 'default_difficulties' in config else ()))
+                keys=('id','exercise_id','collector_id','evaluator','objectives')
             else:
                 exact(config,('id','title','evaluator','exercise_id','collector_id','objectives','scoring','passing_threshold','publication'))
                 keys=('id','exercise_id','collector_id','evaluator','objectives')
@@ -68,6 +72,9 @@ class EvaluationCatalog:
             manifests.append({**manifest,'manifest_sha256':digest(manifest)})
         if defaults is None:defaults=[manifests[0]['evaluation']['id']]
         if not set(defaults)<=seen:raise ValidationError('Unknown default evaluation ID')
+        if any(m['evaluation']['id'] in defaults and getattr(adapter(m['evaluation']['evaluator']),'preview_only',False)
+               for m in manifests):
+            raise ValidationError('Preview evaluators cannot be default enabled')
         return [{**m,'default_enabled':m['evaluation']['id'] in defaults,
                  'legacy_primary':i==0} for i,m in enumerate(manifests)],defaults
 

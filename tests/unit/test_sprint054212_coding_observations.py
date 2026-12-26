@@ -53,7 +53,7 @@ class ObservationsTests(unittest.TestCase):
         self.assertEqual(result['classic_prerequisite_configuration'], 'unverified')
         self.assertFalse(result['assessment_available'])
         self.assertNotIn('do not export', json.dumps(result))
-        self.assertNotIn('juice_shop_coding', EVALUATORS)
+        self.assertTrue(EVALUATORS['juice_shop_coding'].assessment_block_reason)
         for stage in ('find_it', 'fix_it'):
             self.assertEqual(sum(result['summary'][stage].values()), 9)
         self.assertTrue(all(s['difficulty'] is None for r in result['items'] for s in r['stages']))

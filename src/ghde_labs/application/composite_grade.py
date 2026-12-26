@@ -6,7 +6,7 @@ Weights and their revisions are separate from completion weights.
 import json
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
-from ..learning.evaluation.engine import EvaluationEngine, provisional
+from ..learning.evaluation.engine import EvaluationEngine, provisional, measurement_selection
 from ..learning.evaluation.models import digest, exact, identifier
 from ..learning.manifest import canonical_json
 from ..learning.repository import now
@@ -80,7 +80,7 @@ class CompositeGradeEngine:
 
     def _configuration(self, db, row, manifests):
         db.execute(SCHEMA)
-        selection=self.evaluation._selection_view(db,row,manifests)
+        selection=measurement_selection(self.evaluation._selection_view(db,row,manifests))
         active=[c for c in selection['evaluators'] if c['enabled']]
         ids={c['id'] for c in active}
         saved=db.execute('SELECT * FROM grade_weight_revisions_v1 WHERE session_id=? ORDER BY revision DESC LIMIT 1',(row['id'],)).fetchone()

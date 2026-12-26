@@ -16,7 +16,8 @@ from ..learning.artifacts import _portable_name, _open_file, CHUNK
 from ..learning.evaluation.repository import SCHEMA as EVALUATION_SCHEMA
 from ..learning.evaluation.evaluators.manual import ManualRubricEvaluator, inputs_from_result, referenced_ids, provisional_score
 from ..learning.evaluation.models import exact, EvaluationResult
-from ..learning.evaluation.engine import supports_complete_interim, provisional, publication_kind
+from ..learning.evaluation.engine import supports_complete_interim, provisional, publication_kind, assessment_block
+from ..learning.evaluation.registry import EVALUATORS
 from ..learning.manifest import canonical_json
 from .composite_grade import CompositeGradeEngine, SCHEMA as GRADE_SCHEMA, validate_weights
 from ..learning.repository import now
@@ -294,6 +295,8 @@ def _validate_rows(db,m):
             raise ValidationError('Evaluation context mismatch')
         if not isinstance(result['criteria'],list) or not all(k in result for k in ('status','score_percent','earned_points','max_points','passed','message')):
             raise ValidationError('Invalid archived evaluation result')
+        if cfg.get('evaluator') in EVALUATORS and assessment_block(cfg):
+            raise ValidationError('Archived result for evaluator whose assessment is disabled')
         if cfg.get('evaluator')=='manual_rubric':
             evaluator=ManualRubricEvaluator()
             validated=evaluator.validate(cfg)

@@ -51,7 +51,7 @@ class NormalizationTests(unittest.TestCase):
         self.assertEqual(result['coding_enabled'], 'unknown')
         self.assertNotIn('do not export', json.dumps(result))
         self.assertNotIn('solved', result['items'][0])
-        self.assertNotIn('juice_shop_coding', EVALUATORS)
+        self.assertTrue(EVALUATORS['juice_shop_coding'].assessment_block_reason)
 
     def test_empty_is_not_failure_or_enabled(self):
         result = normalize_catalogue(VERSION, {'status': 'success', 'data': [challenge('a', hasCodingChallenge=False)]})

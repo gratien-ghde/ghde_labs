@@ -81,7 +81,10 @@ class MultiEvaluationTests(unittest.TestCase):
         self.assertNotIn('artifact_ids',json.dumps(p))
         self.assertEqual(self.portal.get(self.path('p2','evaluation')).json()['published_evaluations'],[])
         views=self.engine.scope('group1',LAB)['evaluations']
-        self.assertEqual({v['evaluation_id']:v['participants'][0]['published']['score_percent'] for v in views},{JUICE:33.33,REPORT:80})
+        self.assertEqual({v['evaluation_id']:v['participants'][0]['published']['score_percent'] for v in views if v['evaluation_id'] in (JUICE,REPORT)},{JUICE:33.33,REPORT:80})
+        preview=next(v for v in views if v['evaluation_id']=='appsec-coding')
+        self.assertFalse(preview['participants'][0]['enabled'])
+        self.assertIsNone(preview['participants'][0]['published'])
 
     def test_disable_and_reenable_block_stale_drafts(self):
         sid=self.s['p1']

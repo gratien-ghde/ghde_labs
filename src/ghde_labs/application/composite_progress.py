@@ -4,7 +4,7 @@ Trusted stored observations or an existing authorised participant refresh only.
 No grading, publication, new runtime operations or client-supplied observations.
 """
 from decimal import Decimal, ROUND_HALF_UP
-from ..learning.evaluation.engine import EvaluationEngine
+from ..learning.evaluation.engine import EvaluationEngine, measurement_selection
 from ..learning.evaluation.models import digest, exact
 from ..learning.manifest import canonical_json
 from ..learning.repository import now
@@ -146,7 +146,7 @@ class CompositeProgressEngine:
 
     def _configuration(self,db,row,manifests):
         db.execute(SCHEMA)
-        selection=self.evaluation._selection_view(db,row,manifests)
+        selection=measurement_selection(self.evaluation._selection_view(db,row,manifests))
         active=[c for c in selection['evaluators'] if c['enabled']]
         ids={c['id'] for c in active}
         saved=db.execute('SELECT * FROM progression_weight_revisions_v1 WHERE session_id=? ORDER BY revision DESC LIMIT 1',(row['id'],)).fetchone()

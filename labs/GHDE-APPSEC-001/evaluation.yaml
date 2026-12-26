@@ -47,3 +47,23 @@ evaluations:
       title: Qualité du rapport
       max_points: 15
       description: Structure, clarté et complétude du livrable.
+
+# Optional trainer-side preview. No scoring or participant self-service in 05.4.2.13.
+- id: appsec-coding
+  title: GHDE Juice Shop Coding Challenges
+  evaluator: juice_shop_coding
+  exercise_id: GHDE-SYSTEM-CODING-EVALUATION
+  collector_id: juice-shop-coding-observation
+  objectives: assigned_coding_challenges
+  challenges: []
+  default_difficulties:
+    find_it: 3
+    fix_it: 4
+  scoring:
+    method: weighted_stages
+    weights:
+      find_it: 40
+      fix_it: 60
+  passing_threshold: 70
+  publication:
+    mode: manual

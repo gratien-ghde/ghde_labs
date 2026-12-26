@@ -46,16 +46,21 @@ class CodingObservations:
                 'status': 'collected' if successes == len(results) else 'partial' if successes else 'failed',
                 'group_id': sessions[0].group_id, 'sessions': results}
 
-    def _attempt(self, session_id, attempt_id=None):
+    def _attempt(self, session_id, attempt_id=None, *, evaluation_id=None):
         session = self.learning.sessions.get_session(session_id)
+        exercise_id, version = ((model.EXERCISE_ID, model.VERSION) if evaluation_id is None else
+                                (model.EVALUATION_EXERCISE_ID, model.EVALUATION_VERSION))
         if attempt_id is None:
             attempt = self.learning.repository.latest_collection_attempt(
-                session_id, model.EXERCISE_ID, learning_version=model.VERSION)
+                session_id, exercise_id, evaluation_id=evaluation_id, learning_version=version)
         else:
             attempt = self.learning.detail(attempt_id)
         if attempt:
             if attempt['session_id'] != session_id:
                 raise ValidationError('Observation does not belong to this session')
+            if ((attempt['exercise_id'], attempt['learning_version']) != (exercise_id, version)
+                    or attempt['exercise_definition'].get('evaluation_id') != evaluation_id):
+                raise ValidationError('Observation does not belong to this evaluation scope')
             model.validate_attempt(session, attempt)
         return attempt
 
@@ -101,9 +106,20 @@ class CodingObservations:
         return artifact
 
     def show(self, session_id, attempt_id=None):
-        attempt = self._attempt(session_id, attempt_id)
+        return self._show(session_id, attempt_id)
+
+    def show_evaluation(self, session_id, evaluation_id, attempt_id=None):
+        from ..learning.evaluation.models import identifier
+        return self._show(session_id, attempt_id, evaluation_id=identifier(evaluation_id))
+
+    def _show(self, session_id, attempt_id=None, *, evaluation_id=None):
+        attempt = self._attempt(session_id, attempt_id, evaluation_id=evaluation_id)
         out, payload = self._envelope(attempt)
         out.update(session_id=session_id, provider=model.PROVIDER, assessment_available=False)
+        if evaluation_id is not None:
+            out['evaluation_id'] = evaluation_id
+            out['configuration_sha256'] = (attempt['exercise_definition']['configuration_sha256']
+                                           if attempt else None)
         if payload is None:
             return out
         try:

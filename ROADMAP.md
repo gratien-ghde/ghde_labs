@@ -228,8 +228,8 @@ Le passage d'un sprint au suivant ne vaut pas validation de sécurité pour la p
 | Sprint | Périmètre |
 |---|---|
 | 05.4.2.11 | Socle technique et découverte : identité du runtime, métadonnées et catalogue en lecture seule. Correctif 05.4.2.11.1 : schéma réel 20.2.0 validé sur le relevé fourni ; recette de découverte confirmée sur p1 et p2. |
-| 05.4.2.12 | Collecte distincte, observations historisées et isolation implémentées ; états de référence 20.2.0 à confirmer sur le Score Board avant notation. |
-| 05.4.2.13 | Affectation individuelle, difficulté GHDE 1–6 par étape, barème (40 % / 60 % par défaut), règles de notation et prérequis. |
+| 05.4.2.12 | Collecte et export confirmés sur p1/p2 ; états de référence 20.2.0 à confirmer sur le Score Board avant notation. |
+| 05.4.2.13 | Affectation individuelle versionnée, difficulté GHDE 1–6 par étape, barème 40/60, calcul pur et verrou de notation réelle implémentés ; recette CLI à réaliser. |
 | 05.4.2.14 | Dashboard et portail participant : contrat commun, progression, résultats, historique et FR/EN. |
 | 05.4.2.15 | Recette d'intégration multi-participant, non-régression, documentation et patch cumulatif. |
 

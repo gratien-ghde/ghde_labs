@@ -12,7 +12,32 @@ from pathlib import Path
 
 
 def settings_of(config):
-    return {k:config[k] for k in (('criteria','passing_threshold') if config['evaluator']=='manual_rubric' else ('scoring','passing_threshold'))}
+    fields=getattr(adapter(config['evaluator']), 'settings_fields',
+                   ('criteria','passing_threshold') if config['evaluator']=='manual_rubric' else ('scoring','passing_threshold'))
+    return {k:config[k] for k in fields}
+
+
+def assessment_block(config):
+    try:return getattr(adapter(config['evaluator']), 'assessment_block_reason', None)
+    except ValidationError:return None  # Retain read-only history for archived adapters.
+
+
+
+def preview_evaluator(kind):
+    return getattr(adapter(kind), 'preview_only', False)
+
+
+def measurement_selection(selection):
+    """Exclude explicitly experimental evaluators from existing composite grades/progress.
+
+    Preserve the original selection token for all non-preview evaluators, including
+    historical custom weights saved before a preview evaluator was installed.
+    """
+    choices=[c for c in selection['evaluators'] if not preview_evaluator(c['evaluator'])]
+    stat={k:selection[k] for k in ('lab_id','lab_version','mode')}
+    token=digest({**stat,'evaluators':[{k:v for k,v in c.items() if k!='title'} for c in choices]})
+    return {**selection,'evaluators':choices,'token':token}
+
 
 
 def supports_complete_interim(config):
@@ -128,7 +153,12 @@ class EvaluationEngine:
                   (mode!='autonomous' or row['state']=='NEW') and
                   all(m['lab_version']==row['lab_version'] for m in manifests))
         stat={'lab_id':row['lab_id'],'lab_version':row['lab_version'],'evaluators':choices,'mode':mode}
-        return {**stat,'token':digest({**stat,'evaluators':[{k:v for k,v in c.items() if k!='title'} for c in choices]}),'editable':editable}
+        # An unused optional preview does not invalidate existing selection
+        # tokens, activity configuration or policies. Once selected, its revision
+        # is included in ordinary selection concurrency checks.
+        token_choices=[c for c in choices if not (preview_evaluator(c['evaluator']) and
+                                                   not c['enabled'] and c['revision']==0)]
+        return {**stat,'token':digest({**stat,'evaluators':[{k:v for k,v in c.items() if k!='title'} for c in token_choices]}),'editable':editable}
 
     def lab_instances(self,lid):
         manifests,_=self.catalog.definitions(lid)
@@ -156,6 +186,8 @@ class EvaluationEngine:
             if not old['editable']:raise ValidationError('Evaluation selection is locked or withdrawn')
             if data['expected_token']!=old['token']:raise ValidationError('Evaluation selection changed; refresh')
             if not set(ids)<={c['id'] for c in old['evaluators']}:raise ValidationError('Unknown evaluation ID for this lab')
+            if old['mode']=='autonomous' and any(c['id'] in ids and preview_evaluator(c['evaluator']) for c in old['evaluators']):
+                raise ValidationError('Preview evaluator is not available in autonomous mode')
             saved=self.store.selections(db,sid)
             for c in old['evaluators']:
                 eid=c['id'];enabled=eid in ids
@@ -189,6 +221,8 @@ class EvaluationEngine:
         activation=self._selection(db,row,manifest)
         if locked and not manifest['legacy_primary'] and cfg['id'] not in self.store.selections(db,row['id']):
             error='Autonomous evaluation requires explicit evaluator selection before provisioning.'
+        if preview_evaluator(cfg['evaluator']) and mode!='instructor_led':
+            editable=False;error='Preview evaluator is not available in autonomous mode.'
         if not activation['enabled']:error='This evaluator is not assigned to the participant.'
         if withdrawn:error='Withdrawn assignments are read-only.'
         context={'rule':rule,'plan':plan}
@@ -221,9 +255,11 @@ class EvaluationEngine:
                 'can_consult':context is not None,
                 'can_observe':True,  # Historical reads remain available even when locked.
                 'can_collect':bool(valid and available),
-                'can_configure':bool(context is not None and active and editable and
+                'can_configure':bool(context is not None and active and editable and not preview_evaluator(manifest['evaluation']['evaluator']) and
                     row['state'] not in ('PROVISIONING','RESETTING','DESTROYING','EXPIRED')),
-                'can_evaluate':bool(valid)}
+                'can_evaluate':bool(valid and not assessment_block(manifest['evaluation'])),
+                **({'evaluation_error':assessment_block(manifest['evaluation'])}
+                   if assessment_block(manifest['evaluation']) else {})}
 
     def participant_workspace(self,sid,eid):
         """Describe the assigned content without collecting or calculating anything."""
@@ -320,6 +356,10 @@ class EvaluationEngine:
         """Reuse the existing registered, pinned collection; caller holds lifecycle lock."""
         config=context['rule']['configuration'];plan=context['plan']
         if self.collection_factory is None:raise ValidationError('Collection not configured')
+        evaluator=adapter(config['evaluator'])
+        capture_hook=getattr(evaluator, 'capture', None)
+        if capture_hook is not None:
+            return capture_hook(self,row,context)
         attempt=self.learning.start_attempt(row['id'],config['exercise_id'],expected_manifest_sha256=plan['manifest_sha256'])
         if attempt['exercise_definition']!=plan['exercise_definition']:
             raise ValidationError('Assignment changed before evaluation collection')
@@ -447,6 +487,8 @@ class EvaluationEngine:
         reason=None
         if record['state']=='published':
             reason='This result has already been published.'
+        elif assessment_block(record['context']['rule']['configuration']):
+            reason=assessment_block(record['context']['rule']['configuration'])
         elif db.execute('SELECT 1 FROM evaluation_archive_origin_v1 WHERE result_id=?',(rid,)).fetchone():
             reason='Imported historical evaluation; evaluate again before validation or publication.'
         elif self.store.withdrawn(db,sid):
@@ -550,6 +592,8 @@ class EvaluationEngine:
         manifest=self._manifest(lid,data.get('evaluation_id'));seen=set()
         if manifest['evaluation']['evaluator']=='manual_rubric':
             raise ValidationError('Manual rubric requires individual grading')
+        if assessment_block(manifest['evaluation']):
+            raise ValidationError(assessment_block(manifest['evaluation']))
         definition=self.learning.definition(lid)
         with self.store.transaction() as db:
             for target in items:
@@ -590,6 +634,7 @@ class EvaluationEngine:
                 if error or context['token']!=token:raise ValidationError(error or 'Evaluation configuration changed')
             config=context['rule']['configuration'];plan=context['plan'];evaluator=adapter(config['evaluator'])
             if config['evaluator']=='manual_rubric':raise ValidationError('Manual rubric requires individual grading')
+            if assessment_block(config):raise ValidationError(assessment_block(config))
             evidence=None
             if plan.get('selection',{}).get('mode')=='none':
                 result=EvaluationResult.unavailable('not_assigned','No assigned objectives')
@@ -693,6 +738,7 @@ class EvaluationEngine:
                     ctx,_,_=self._context(db,row,manifest)
                 except (ValueError,OSError):continue
                 evaluator=adapter(manifest['evaluation']['evaluator'])
+                if getattr(evaluator,'preview_only',False):continue
                 capability=evaluator.workspace
                 result[manifest['evaluation']['id']]={
                     'kind':capability.collection_kind,'format':capability.collection_format,
@@ -716,7 +762,7 @@ class EvaluationEngine:
                 manifests,_=self.catalog.definitions(session['lab_id'])
                 active={m['evaluation']['id']:self._selection(db,session,m)['enabled'] for m in manifests}
                 assigned=[{'evaluation_id':m['evaluation']['id'],'title':self._rule(db,m,session)['configuration']['title']}
-                          for m in manifests if active[m['evaluation']['id']]]
+                          for m in manifests if active[m['evaluation']['id']] and not preview_evaluator(m['evaluation']['evaluator'])]
                 from ...application.composite_grade import CompositeGradeEngine
                 composite_grade=CompositeGradeEngine(self.learning,self).view_in_transaction(db,session,manifests,participant=True)
             except (ValueError,OSError):pass
