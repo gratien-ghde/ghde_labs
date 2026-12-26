@@ -47,6 +47,11 @@ def participant_workspace(request:Request,session_id:str,evaluation_id:str):
     return call(engine(request).participant_workspace,session_id,evaluation_id)
 
 
+@router.get(BASE+'/sessions/{session_id}/workspace/{evaluation_id}/catalogue')
+def configuration_catalogue(request:Request,session_id:str,evaluation_id:str):
+    return call(engine(request).configuration_catalogue,session_id,evaluation_id)
+
+
 @router.get(BASE+'/sessions/{session_id}/workspace/{evaluation_id}/observation')
 def last_observation(request:Request,session_id:str,evaluation_id:str):
     return call(engine(request).last_observation,session_id,evaluation_id)

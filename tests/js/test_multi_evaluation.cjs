@@ -26,6 +26,13 @@ async function fetch(url,opts){
   if(url.endsWith('/selection')){
     if(opts.method==='POST')result={};
     else result=selection;
+  }else if(url.endsWith('/workspace/coding/catalogue')){
+    result={items:[{id:'a',title:'Alpha',availability:'listed'},{id:'b',title:'Beta',availability:'listed'},{id:'c',title:'Disabled',availability:'disabled'}]};
+  }else if(url.endsWith('/configuration?evaluation_id=coding')){
+    result=opts.method==='POST'?{}:{supported:true,editable:true,token:'CODING',source:'participant',
+      capabilities:{configuration_editor:'coding_stages'},configuration:{id:'coding',title:'Coding',evaluator:'juice_shop_coding',
+      default_difficulties:{find_it:3,fix_it:4},scoring:{method:'weighted_stages',weights:{find_it:40,fix_it:60}},
+      passing_threshold:70,challenges:[{id:'a'}]}};
   }else if(url.includes('/workspace/')){
     const report=url.endsWith('/report');
     result={schema_version:1,title:report?'Report':'Automatic',assigned:true,source:'yaml',passing_threshold:70,
@@ -46,6 +53,18 @@ async function fetch(url,opts){
 vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../../src/ghde_labs/web/static/js/evaluation.js'),'utf8'),
   {window,document,fetch,encodeURIComponent,JSON,Number,Date,Map,Set,console,confirm:()=>true});
 (async()=>{
+  await window.GHDEEvaluation.configure('/api/v1/evaluation/sessions/sid/configuration?evaluation_id=coding','Coding');
+  const coding=body.children[0],codingChecks=coding.find(x=>x.type==='checkbox'),codingInputs=coding.find(x=>x.type==='number');
+  assert.equal(codingChecks.length,3);assert(codingChecks[0].checked);assert(codingChecks[2].disabled);
+  assert.equal(Number(codingInputs[0].value),3);assert.equal(Number(codingInputs[1].value),4);
+  codingChecks[1].checked=true;codingChecks[1].onchange();
+  codingInputs[8].value='6'; // Beta Fix It override
+  const codingForm=coding.find(x=>x.tagName==='form')[0];
+  await codingForm.onsubmit({preventDefault(){}});
+  const codingSave=JSON.parse(calls.at(-1).opts.body);
+  assert.equal(codingSave.expected_token,'CODING');
+  assert.deepEqual(codingSave.settings.challenges,[{id:'a'},{id:'b',fix_it_difficulty:6}]);
+  assert.deepEqual(codingSave.settings.scoring.weights,{find_it:40,fix_it:60});
   let saved=0;
   await window.GHDEEvaluation.configureSelection('sid','Participant',()=>{saved++;});
   const d=body.children[0],form=d.find(x=>x.tagName==='form')[0],checks=d.find(x=>x.type==='checkbox');

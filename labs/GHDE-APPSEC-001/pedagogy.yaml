@@ -1,7 +1,7 @@
 schema_version: 1
 lab_id: GHDE-APPSEC-001
 lab_version: 0.1.0-draft
-pedagogy_version: 1.0.0
+pedagogy_version: 1.1.0
 activities:
   - id: APPSEC-TP01
     enabled: true
@@ -40,3 +40,25 @@ activities:
         path: livrable/rapport.pdf
         required: true
     evaluations: [appsec-report]
+
+  - id: APPSEC-TP03
+    enabled: true
+    requires_assigned_evaluation: true
+    title: Juice Shop — Coding Challenges
+    description: Identifier une vulnérabilité dans le code et sélectionner une correction adaptée dans l'environnement pédagogique.
+    duration_minutes: 60
+    objectives:
+      - Identifier les causes d'une vulnérabilité dans le code source (Find It).
+      - Choisir une correction appropriée et comprendre son effet (Fix It).
+      - Mettre en pratique les principes de développement sécurisé.
+    prerequisites:
+      - Disposer d'un accès à Juice Shop et d'objectifs Coding Challenges attribués.
+    instructions:
+      - Consulter les Coding Challenges attribués dans l'onglet Évaluation du portail.
+      - Ouvrir Juice Shop depuis l'onglet Applications et accéder au Score Board.
+      - Pour chaque objectif attribué, réaliser Find It puis Fix It lorsque disponible.
+      - Consulter la progression des étapes et les résultats publiés dans les onglets correspondants du portail.
+    applications: [juice-shop]
+    resources: []
+    deliverables: []
+    evaluations: [appsec-coding]

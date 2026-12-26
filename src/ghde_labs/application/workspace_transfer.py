@@ -71,7 +71,8 @@ class WorkspaceTransfer:
 
     def _observation(self,sid,eid,contract,authorize,stage):
         row=authorize()
-        result=self.observation_readers[contract['reader']](row)
+        reader=self.observation_readers[contract['reader']]
+        result=reader(row,eid) if contract.get('reader_scoped') else reader(row)
         current=authorize()
         if result.get('data',{}).get('source')=='live' and current['state']!='RUNNING':
             raise TransferRejected('Le laboratoire a changé d’état pendant la collecte ; réessayez.')

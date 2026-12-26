@@ -11,6 +11,7 @@ from ..learning.evaluation.models import digest, exact, identifier
 from ..learning.manifest import canonical_json
 from ..learning.repository import now
 from ..validation import ValidationError
+from .composite_weights import resolve_weights
 
 SCHEMA = """CREATE TABLE IF NOT EXISTS grade_weight_revisions_v1 (
     session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE RESTRICT,
@@ -80,16 +81,14 @@ class CompositeGradeEngine:
 
     def _configuration(self, db, row, manifests):
         db.execute(SCHEMA)
-        selection=measurement_selection(self.evaluation._selection_view(db,row,manifests))
+        full_selection=self.evaluation._selection_view(db,row,manifests)
+        selection=measurement_selection(full_selection,purpose='grade')
         active=[c for c in selection['evaluators'] if c['enabled']]
-        ids={c['id'] for c in active}
         saved=db.execute('SELECT * FROM grade_weight_revisions_v1 WHERE session_id=? ORDER BY revision DESC LIMIT 1',(row['id'],)).fetchone()
         revision=saved['revision'] if saved else 0
         custom=json.loads(saved['weights_json']) if saved and saved['weights_json'] is not None else None
         validate_weights(custom)
-        valid=custom is not None and saved['selection_token']==selection['token'] and set(custom)==ids
-        weights=custom if valid else {eid:1 for eid in ids}
-        source='custom' if valid else 'selection_changed' if custom is not None else 'equal'
+        weights,source=resolve_weights(full_selection,selection,custom,saved['selection_token'] if saved else None)
         total=sum(weights.values())
         choices=[{**{k:c[k] for k in ('id','title','evaluator')},'weight':weights[c['id']],
                   'weight_percent':rounded(Decimal(weights[c['id']])*100/Decimal(total))} for c in active]

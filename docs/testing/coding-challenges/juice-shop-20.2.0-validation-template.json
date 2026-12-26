@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "application_version": "20.2.0",
+  "container_id": null,
+  "image_id": null,
+  "validated_at": null,
+  "validated_by": null,
+  "evidence": [
+    {
+      "case": "not_started",
+      "challenge_id": null,
+      "coding_challenge_status": null,
+      "availability": null,
+      "ui_find_it": null,
+      "ui_fix_it": null,
+      "classic_state": null,
+      "evidence_reference": null,
+      "notes": null
+    },
+    {
+      "case": "find_it_completed",
+      "challenge_id": null,
+      "coding_challenge_status": null,
+      "availability": null,
+      "ui_find_it": null,
+      "ui_fix_it": null,
+      "classic_state": null,
+      "evidence_reference": null,
+      "notes": null
+    },
+    {
+      "case": "both_stages_completed",
+      "challenge_id": null,
+      "coding_challenge_status": null,
+      "availability": null,
+      "ui_find_it": null,
+      "ui_fix_it": null,
+      "classic_state": null,
+      "evidence_reference": null,
+      "notes": null
+    },
+    {
+      "case": "disabled",
+      "challenge_id": null,
+      "coding_challenge_status": null,
+      "availability": null,
+      "ui_find_it": null,
+      "ui_fix_it": null,
+      "classic_state": null,
+      "evidence_reference": null,
+      "notes": null
+    },
+    {
+      "case": "classic_prerequisite_not_met",
+      "challenge_id": null,
+      "coding_challenge_status": null,
+      "availability": null,
+      "ui_find_it": null,
+      "ui_fix_it": null,
+      "classic_state": null,
+      "evidence_reference": null,
+      "notes": null
+    },
+    {
+      "case": "missing_or_not_applicable",
+      "challenge_id": null,
+      "coding_challenge_status": null,
+      "availability": null,
+      "ui_find_it": null,
+      "ui_fix_it": null,
+      "classic_state": null,
+      "evidence_reference": null,
+      "notes": null
+    }
+  ],
+  "mapping_approved": false,
+  "assessment_unlocked": false
+}

@@ -355,7 +355,8 @@
     const line=el('div',undefined,'learning-operation learning-progress-cell');
     line.append(el('strong',c.title||ghdeT("ui.composite_tracked_progress_a0adbbf173","Composite tracked progress")),el('span',' · '+progressPercent(c.percent)),chip(c.status));
     if(c.percent!=null){const bar=el('progress',undefined,'learning-progress-meter');bar.max=100;bar.value=c.percent;bar.setAttribute('aria-label',c.title||ghdeT("ui.composite_tracked_progress_a0adbbf173","Composite tracked progress"));line.append(bar);}
-    if(c.title)line.append(el('small',(c.completed==null?ghdeT("ui.no_measurement_0a570fe64c","No measurement"):c.completed+' / '+c.total+' '+(c.unit==='criteria'?ghdeT("ui.criteria_assessed_e4e12ea6c2","criteria assessed"):c.unit==='challenges'?ghdeT("ui.challenges_solved_a77c2f09d7","challenges solved"):c.unit))+ghdeT("ui.weight_6e8b0f51d2"," · weight ")+progressPercent(c.weight_percent),'panel-subtitle'));
+    if(c.mapping_reviewed===false)line.append(el('small',ghdeT('coding.unreviewed','Mapping not yet reviewed'),'panel-subtitle'));
+    if(c.title)line.append(el('small',(c.completed==null?ghdeT("ui.no_measurement_0a570fe64c","No measurement"):c.completed+' / '+c.total+' '+(c.unit==='stages'?ghdeT('coding.stages','Completed stages'):c.unit==='criteria'?ghdeT("ui.criteria_assessed_e4e12ea6c2","criteria assessed"):c.unit==='challenges'?ghdeT("ui.challenges_solved_a77c2f09d7","challenges solved"):c.unit))+(c.independent?' · '+ghdeT('coding.independent','Independent progress'):ghdeT("ui.weight_6e8b0f51d2"," · weight ")+progressPercent(c.weight_percent)),'panel-subtitle'));
     root.append(line);
   }
   async function editProgressWeights(row,kind='progress'){
@@ -367,6 +368,7 @@
     d.append(el('h2',label+ghdeT("ui.weights_45008c0731"," weights — ")+row.display_name));
     form.append(el('p',grading?ghdeT("ui.relative_weights_for_the_lab_grade_onl_0857a3252e","Relative weights for the lab grade only (0 excludes an evaluator from the grade). Changing weights immediately recalculates the participant’s global grade; individual notes and completion remain unchanged."):ghdeT("ui.relative_weights_for_tracking_indicato_e397898979","Relative weights for tracking indicators only (0 excludes an evaluator from the overall calculation). Evaluation scores are unchanged."),'panel-subtitle'));
     if(data.source==='selection_changed')form.append(el('p',ghdeT("ui.evaluator_selection_changed_equal_weig_0d33bfc3e6","Evaluator selection changed. Equal weights are active."),'panel-subtitle'));
+    if(data.source==='preserved_weights')form.append(el('p',grading?ghdeT("grade.preserved_weights","Existing grade weights are preserved. Newly integrated evaluators have weight 0 until you configure them."):ghdeT('progress.preserved_weights','Existing progress weights are preserved. Newly integrated evaluators have weight 0 until you configure them.'),'panel-subtitle'));
     for(const c of data.evaluators){
       const field=el('label',c.title+' ','group-search-label'), input=el('input');
       input.type='number';input.min='0';input.max='1000';input.step='1';input.required=true;input.value=c.weight;field.append(input);form.append(field);fields.set(c.id,input);
@@ -391,12 +393,19 @@
     const views=composite?.evaluators||[];
     panel.hidden=!views.length;
     if(panel.hidden)return;
-    const unitLabel=unit=>unit==='criteria'?ghdeT("ui.criteria_assessed_e4e12ea6c2","criteria assessed"):
+    const unitLabel=unit=>unit==='stages'?ghdeT('coding.stages','Completed stages'):unit==='criteria'?ghdeT("ui.criteria_assessed_e4e12ea6c2","criteria assessed"):
       unit==='challenges'?ghdeT("ui.challenges_solved_a77c2f09d7","challenges solved"):
       unit||ghdeT("ui.progress_items_05429","items");
     const countLabel=(c,unit)=>c.percent==null?ghdeT("ui.no_measurement_0a570fe64c","No measurement"):
       c.completed+' / '+c.total+' '+unitLabel(unit);
     const counter=(n,label)=>el('small',n+' '+label,'panel-subtitle');
+    const stageSummary=(target,c)=>{
+      if(!c.stage_counts)return;
+      for(const [id,title] of [['find_it','Find It'],['fix_it','Fix It']]){
+        const n=c.stage_counts[id];if(n)target.append(el('small',title+' : '+n.solved+' / '+(n.solved+n.unsolved+n.blocked),'panel-subtitle'));
+      }
+      if(c.mapping_reviewed===false)target.append(el('small',ghdeT('coding.unreviewed','Mapping not yet reviewed'),'panel-subtitle'));
+    };
     const exceptions=c=>Object.entries(c.excluded||{}).filter(([,n])=>n>0).map(([key,n])=>n+' '+ghdeStatus(key)).join(' · ');
     for(const view of views){
       const a=view.aggregate,card=el('section',undefined,'learning-provider-card learning-evaluator-progress-card');
@@ -413,6 +422,7 @@
         global.append(el('p',ghdeT("ui.progress_incomplete_coverage_05429","Partial coverage: unknown measurements are not counted as zero."),'panel-subtitle'));
       const statuses=Object.entries(a.status_counts||{}).filter(([status])=>status!=='ready').map(([status,n])=>n+' '+ghdeStatus(status));
       if(statuses.length)global.append(el('small',statuses.join(' · '),'panel-subtitle'));
+      stageSummary(global,a);
       if(exceptions(a))global.append(el('small',exceptions(a),'panel-subtitle'));
       card.append(global,el('h4',ghdeT("ui.progress_participant_detail_05429","Participant detail"),'learning-subhead'));
       const wrap=el('div',undefined,'learning-table-wrap'),table=el('table',undefined,'learning-table');
@@ -431,6 +441,7 @@
         if(row.assigned){
           value.append(el('div',countLabel(row,row.unit||view.unit),'panel-subtitle'));
           if(row.percent!=null)value.append(el('strong',progressPercent(row.percent)),progressBar(row.completed,row.total));
+          stageSummary(value,row);
           if(exceptions(row))value.append(el('small',exceptions(row),'panel-subtitle'));
         }
         tr.append(name,value,stamp);tbody.append(tr);
@@ -450,6 +461,7 @@
       if(!row.components.length)individual.append(el('p',ghdeT("ui.no_assigned_evaluators_1c09ed034a","No assigned evaluators"),'panel-subtitle'));
       completion(overall,row.global);
       if(row.weights_source==='selection_changed')overall.append(el('small',ghdeT("ui.selection_changed_equal_weights_c79e42243b","Selection changed — equal weights"),'panel-subtitle'));
+      if(row.weights_source==='preserved_weights')overall.append(el('small',ghdeT('progress.preserved_weights','Existing progress weights are preserved. Newly integrated evaluators have weight 0 until you configure them.'),'panel-subtitle'));
       actions.append(evaluationButton(ghdeT("ui.configure_weights_54ad5f013b","Configure weights"),()=>editProgressWeights(row),row.withdrawn||!row.supported||!row.editable));
       tr.append(name,individual,overall,actions);root.append(tr);
     }
@@ -479,6 +491,7 @@
       el('small',g.final_count+' / '+g.required_count+ghdeT("ui.required_final_results_cd9e5ef719"," required final results"),'panel-subtitle'));
     target.append(summary);
     if(current.weights_source==='selection_changed')target.append(el('p',ghdeT("ui.evaluator_selection_changed_equal_grad_142fc1d571","Evaluator selection changed — equal grade weights are active."),'panel-subtitle'));
+    if(current.weights_source==='preserved_weights')target.append(el('p',ghdeT("grade.preserved_weights","Existing grade weights are preserved. Newly integrated evaluators have weight 0 until you configure them."),'panel-subtitle'));
     if(!full)return;
     target.append(el('p',ghdeT("ui.published_results_only_provisional_gra_87959ecc08","Published results only. Provisional grades use the full assigned weight; missing evaluations remain pending. Progress weights are separate."),'panel-subtitle'));
     const wrap=el('div',undefined,'learning-table-wrap'),table=el('table',undefined,'learning-table'),head=el('thead'),hr=el('tr'),body=el('tbody');
@@ -638,7 +651,22 @@
     }
     root.append(wrap);
   }
+  function renderCodingObservation(root,data){
+    const t=(key,fallback)=>ghdeT('coding.'+key,fallback);
+    for(const [key,title] of [['find_it','Find It'],['fix_it','Fix It']]){
+      const counts=data.summary?.[key]||{};
+      root.append(el('p',title+' : '+(counts.solved??0)+' / '+((data.summary?.requested_count??0)-(counts.disabled??0))+' · '+t('blocked','Blocked')+' : '+(counts.blocked??0),'panel-subtitle'));
+    }
+    const table=el('table',undefined,'learning-table'),head=el('thead'),hr=el('tr'),body=el('tbody'),wrap=el('div',undefined,'learning-table-wrap');
+    for(const title of [t('challenge','Challenge'),'Find It','Fix It'])hr.append(el('th',title));
+    head.append(hr);table.append(head,body);wrap.append(table);
+    for(const c of data.items||[]){const tr=el('tr');tr.append(el('td',c.title||c.id));
+      for(const stage of c.stages||[])tr.append(el('td',t(stage.state,stage.state)+(stage.difficulty==null?'':' · '+stage.difficulty+'/6')));
+      body.append(tr);}
+    root.append(wrap);
+  }
   const observationRenderers={
+    'coding-observation':renderCodingObservation,
     challenges:(root,data,name)=>renderChallengeDetail(root,data,name),
     deliverables:renderDeliverableObservation
   };
@@ -801,6 +829,7 @@
       scores.append(el('p',status.enabled===false?ghdeT("ui.not_assigned_13075c2336","Not assigned"):status.latest?'Latest: '+scoreLabel(status.latest)+' · '+ghdeStatus(status.latest.state)+(status.latest.current===false?ghdeT("ui.historical_ae04b8f252"," · historical"):''):ghdeT("ui.assigned_no_evaluation_133ee3bf62","Assigned — no evaluation"),'panel-subtitle'));
       if(status.published)scores.append(el('p',ghdeT("ui.published_1cffe001b9","Published: ")+scoreLabel(status.published)+' · '+(status.published.publication_kind==='partial'?ghdeT("ui.partial_result_9b1aedb929","Partial result"):ghdeT("ui.final_result_aead3fa0b5","Final result"))+' · '+date(status.published.published_at)+(status.published.current===false?ghdeT("ui.historical_ae04b8f252"," · historical"):''),'panel-subtitle'));
       if(status.enabled!==false&&status.error)scores.append(el('p',status.error,'diag-error'));
+      if(status.enabled!==false&&status.actions?.evaluation_error)scores.append(el('p',ghdeError(status.actions.evaluation_error),'diag-error'));
       if(status.enabled!==false&&status.actions?.collection_error)scores.append(el('p',status.actions.collection_error,'panel-subtitle'));
       const summary=el('div',undefined,'learning-evaluator-summary');
       summary.append(scores);metrics.append(summary);

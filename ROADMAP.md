@@ -230,8 +230,9 @@ Le passage d'un sprint au suivant ne vaut pas validation de sécurité pour la p
 | 05.4.2.11 | Socle technique et découverte : identité du runtime, métadonnées et catalogue en lecture seule. Correctif 05.4.2.11.1 : schéma réel 20.2.0 validé sur le relevé fourni ; recette de découverte confirmée sur p1 et p2. |
 | 05.4.2.12 | Collecte et export confirmés sur p1/p2 ; états de référence 20.2.0 à confirmer sur le Score Board avant notation. |
 | 05.4.2.13 | Affectation individuelle versionnée, difficulté GHDE 1–6 par étape, barème 40/60, calcul pur et verrou de notation réelle implémentés ; recette CLI à réaliser. |
-| 05.4.2.14 | Dashboard et portail participant : contrat commun, progression, résultats, historique et FR/EN. |
-| 05.4.2.15 | Recette d'intégration multi-participant, non-régression, documentation et patch cumulatif. |
+| 05.4.2.13.1–.13.2 | Barème par défaut 3/6–4/6, exceptions individuelles ; sélection automatique des objectifs disponibles à la première activation, avec conservation des révisions et verrou de notation. |
+| 05.4.2.14 | Dashboard et portail : contrat commun, configuration, progression indépendante, export JSON, résultats/historique et FR/EN ; notation conditionnée à la revue locale. |
+| 05.4.2.15 | Regroupé avec 05.4.2.14 : tests automatisés multi-participants et documentation. Recette visuelle réelle encore requise. |
 
 L'évaluateur est activé seulement lorsque sa collecte et son calcul sont validés.
 L'évaluation autonome par le participant (05.4.3.1) reste séparée.

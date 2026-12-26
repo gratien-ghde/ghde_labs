@@ -30,3 +30,6 @@ __pycache__/
 /config/deployment.yaml
 
 /config/deployment.lan.yaml
+
+# Local Juice Shop Coding review (deployment-specific)
+/config/coding-mapping-review.local.json

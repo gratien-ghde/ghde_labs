@@ -40,7 +40,7 @@ class ActivityTests(unittest.TestCase):
     def test_catalogue_and_evaluation_independence(self):
         before=self.view('p1')
         self.assertTrue(before['supported'])
-        self.assertEqual(len(before['activities']),2)
+        self.assertEqual(len(before['activities']),3)
         engine=EvaluationEngine(self.learning)
         old=engine.session_selection(self.s['p1'])
         learning_hash=self.learning.definition(LAB)['manifest_sha256']
@@ -118,6 +118,66 @@ class ActivityTests(unittest.TestCase):
         changed=self.view('p1')
         self.assertEqual(changed['status'],'reset_required')
         self.assertEqual(self.save('p1',changed,None).status_code,200)
+
+    def test_coding_activity_additive_catalogue_and_assignment(self):
+        sid=self.s['p1']
+        path=self.root/'labs'/LAB/'pedagogy.yaml'
+        new_manifest=path.read_text(encoding='utf-8')
+        old=yaml.safe_load(new_manifest)
+        old['activities']=[a for a in old['activities'] if a['id']!='APPSEC-TP03']
+        old['pedagogy_version']='1.0.0'
+        path.write_text(yaml.safe_dump(old,allow_unicode=True),encoding='utf-8')
+        before=self.view('p1')
+        custom=copy.deepcopy(before['activities'])
+        custom[0]['instructions']=['Keep this existing custom instruction']
+        custom[1]['enabled']=False
+        self.assertEqual(self.save('p1',before,custom).status_code,200)
+        engine=EvaluationEngine(self.learning)
+        rule=engine.session_rule(sid,'appsec-evaluation')['context_token']
+        path.write_text(new_manifest,encoding='utf-8')
+        upgraded=self.view('p1')
+        self.assertEqual(upgraded['status'],'catalogue_changed')
+        self.assertEqual(upgraded['revision'],1)
+        self.assertEqual(upgraded['activities'][:2],custom)
+        self.assertEqual(upgraded['activities'][2]['id'],'APPSEC-TP03')
+        service=PedagogyService(self.learning)
+        self.assertEqual([a['id'] for a in service.view(sid,participant=True)['activities']],['APPSEC-TP01'])
+        # Explicitly configured Coding content avoids runtime discovery in fixture.
+        from ghde_labs.learning.evaluation.evaluators.juice_shop_coding import EVALUATION_ID
+        coding=engine.session_rule(sid,EVALUATION_ID)
+        cfg=coding['configuration']
+        settings={k:cfg[k] for k in ('challenges','default_difficulties','scoring','passing_threshold')}
+        settings['challenges']=[{'id':'test-objective'}]
+        engine.configure_session(sid,{'expected_token':coding['token'],'settings':settings},EVALUATION_ID)
+        select=engine.session_selection(sid)
+        engine.configure_selection(sid,{'expected_token':select['token'],'evaluation_ids':['appsec-evaluation',EVALUATION_ID]})
+        participant=service.view(sid,participant=True)
+        self.assertEqual([a['id'] for a in participant['activities']],['APPSEC-TP01','APPSEC-TP03'])
+        self.assertEqual(participant['activities'][1]['evaluations'][0]['id'],EVALUATION_ID)
+        self.assertEqual(participant['activities'][1]['deliverables'],[])
+        self.setup_portal();self.activate('p1')
+        response=self.portal.get(self.path('p1','activities'))
+        self.assertEqual(response.status_code,200)
+        self.assertEqual([a['id'] for a in response.json()['activities']],['APPSEC-TP01','APPSEC-TP03'])
+        self.assertNotIn('APPSEC-TP03',[a['id'] for a in service.view(self.s['p2'],participant=True)['activities']])
+        self.assertEqual(engine.session_rule(sid,'appsec-evaluation')['context_token'],rule)
+        # Dashboard edits apply independently of evaluator activation.
+        updated=self.view('p1');activities=copy.deepcopy(updated['activities'])
+        activities[2]['enabled']=False
+        self.assertEqual(self.save('p1',updated,activities).status_code,200)
+        self.assertNotIn('APPSEC-TP03',[a['id'] for a in service.view(sid,participant=True)['activities']])
+        self.assertTrue(next(c for c in engine.session_selection(sid)['evaluators'] if c['id']==EVALUATION_ID)['enabled'])
+        updated=self.view('p1');activities=copy.deepcopy(updated['activities'])
+        activities[2]['enabled']=True
+        self.assertEqual(self.save('p1',updated,activities).status_code,200)
+        from ghde_labs.learning import assignments
+        from ghde_labs.models import SessionState
+        self.learning.sessions.update_session(sid,SessionState.NEW,{})
+        with engine.store.transaction() as db:
+            row=engine.store.session(db,sid);old=assignments.current(db,row)
+            config=old['configuration'];config['juice-shop']={'mode':'selected','keys':['test-objective']}
+            assignments.change(db,row,{'mode':'autonomous','configuration':config,'account':old['account']})
+        self.assertNotIn('APPSEC-TP03',[a['id'] for a in service.view(sid,participant=True)['activities']])
 
     def test_archive_independent_content_and_safe_html(self):
         v=self.view('p1');a=copy.deepcopy(v['activities'])

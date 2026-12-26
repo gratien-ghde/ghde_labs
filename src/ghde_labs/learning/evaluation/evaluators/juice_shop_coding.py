@@ -1,7 +1,5 @@
-"""Independent, preview-only evaluator. Pure marking is separate from live evidence.
-
-No live score, draft, publication or automatic commercial policy is enabled
-until the deployed state mapping is confirmed in a subsequent release.
+"""Independent trainer-led evaluator; scoring requires local runtime review.
+Commercial policy and composite weighting remain deliberately unchanged.
 """
 from decimal import Decimal
 from types import SimpleNamespace
@@ -162,10 +160,16 @@ class JuiceShopCodingEvaluator:
     version = '2-preview'
     settings_fields = SETTINGS_FIELDS
     assessment_block_reason = BLOCK_REASON
-    # This preview can be configured/collected only by a trainer in instructor-led mode.
+    # Trainer-led integration; automatic commercial policy remains locked.
     preview_only = True
+    grade_composite_enabled = True
+    progress_composite_enabled = True
+    configuration_editor_ready = True
+    participant_visible = True
+    participant_data_reader = "juice-shop-coding"
+    participant_reader_scoped = True
     supports_automatic_policy = False
-    allows_interim_publication = False
+    allows_interim_publication = True
     workspace = WorkspaceCapabilities('automatic', 'automatic_draft', 'coding_stages', None, 'observation', 'json')
 
     def validate(self, config):
@@ -176,15 +180,45 @@ class JuiceShopCodingEvaluator:
 
     settings = staticmethod(validate_settings)
 
+    @staticmethod
+    def initial_assignment_required(rule):
+        # An explicitly saved empty selection is intentional, including a
+        # reset to inherited defaults. Never silently overwrite a revision.
+        return (rule['source']=='yaml' and rule['lab_revision']==0
+                and rule['session_revision']==0
+                and not rule['configuration']['challenges'])
+
+    def initial_assignment_settings(self, engine, session_id, rule):
+        from ....application.coding_discovery import CodingDiscovery
+        if engine.collection_factory is None:
+            raise ValidationError('Coding catalogue discovery is unavailable')
+        catalogue=CodingDiscovery(engine.learning.sessions,engine.collection_factory().runtime).discover(session_id)
+        # Availability is catalogue metadata, not an inferred success state.
+        # Unknown availability fails closed; disabled objectives are excluded.
+        rows=catalogue['items']
+        if any(row['availability'] not in ('listed','disabled') for row in rows):
+            raise ValidationError('Coding catalogue contains unknown availability; configure objectives explicitly or retry discovery')
+        selected=[{'id':row['id']} for row in rows if row['availability']=='listed']
+        if not selected:
+            raise ValidationError('No available Coding Challenges in the catalogue')
+        settings={k:rule['configuration'][k] for k in self.settings_fields}
+        return {**settings,'challenges':selected}
+
     def plan(self, learning, db, row, config, definition=None):
         if row['lab_id'] != LAB:
             raise ValidationError('Coding evaluator requires the APPSEC lab')
         keys = [r['id'] for r in config['challenges']]
         plan = {'mode': current(db, row)['mode'], 'selection': {'mode': 'selected' if keys else 'none', 'keys': keys},
                 'configuration_sha256': digest(config)}
+        from ...coding_validation import load_review
+        review = load_review(learning.catalog.root)
+        if review and plan['mode'] == 'instructor_led':
+            plan['mapping_review'] = review
         if keys:
             manifest = observation.definition(SimpleNamespace(lab_id=row['lab_id'], lab_version=row['lab_version']),
-                keys, evaluation_id=config['id'], configuration_sha256=plan['configuration_sha256'])
+                keys, evaluation_id=config['id'], configuration_sha256=plan['configuration_sha256'],
+                stage_difficulties={r['id']: {stage: difficulty_for(r, stage, config['default_difficulties'])
+                                               for stage in STAGES} for r in config['challenges']})
             plan.update(manifest_sha256=manifest['manifest_sha256'], learning_version=manifest['learning_version'],
                         exercise_definition=manifest['exercises'][0])
         return plan
@@ -211,7 +245,9 @@ class JuiceShopCodingEvaluator:
         if not self.collection_available(row, plan):
             raise ValidationError('Coding evaluation collection requires assigned objectives in a RUNNING instructor-led session')
         attempt = engine.learning.start_coding_observation(row['id'], plan['selection']['keys'],
-                    evaluation_id=config['id'], configuration_sha256=plan['configuration_sha256'])
+                    evaluation_id=config['id'], configuration_sha256=plan['configuration_sha256'],
+                    stage_difficulties={r['id']: {stage: difficulty_for(r, stage, config['default_difficulties'])
+                                               for stage in STAGES} for r in config['challenges']})
         if (attempt['exercise_definition'] != plan['exercise_definition']
                 or attempt['manifest_sha256'] != plan['manifest_sha256']):
             raise ValidationError('Coding configuration changed before collection')
@@ -247,7 +283,64 @@ class JuiceShopCodingEvaluator:
                               and out.get('selection') == plan['selection']['keys'])
         return out
 
+    def participant_observation(self, engine, row, config, plan):
+        stored=self.last_observation(engine,row,config,None,plan)
+        if stored['status']!='collected' or not stored['current']:
+            return None
+        doc=stored['data']
+        # Only the participant's selected stage records, never artifact/host ids.
+        return {'source':'stored','observed_at':doc['observed_at'],'summary':doc['summary'],
+                'application_version':doc['application_version'], 'mapping_reviewed':bool(plan.get('mapping_review') and all(doc.get(k)==plan['mapping_review'][k] for k in ('application_version','image_id'))),
+                'items':[{k:item[k] for k in ('id','title','availability','stages')} for item in doc['items']]}
+
+    def participant_assignment(self, engine, row, config, plan):
+        """Current assigned objectives, independent of any published score."""
+        try:
+            data=self.participant_observation(engine,row,config,plan)
+        except (ValueError,OSError,KeyError,TypeError):
+            data=None
+        observed={item['id']:item for item in data['items']} if data else {}
+        items=[]
+        for challenge in config['challenges']:
+            key=challenge['id']
+            item=observed.get(key,{})
+            states={stage['id']:stage['state'] for stage in item.get('stages',[])}
+            items.append({'id':key,'title':item.get('title') or key,
+                'stages':[{'id':stage,'state':states.get(stage,'unknown'),
+                           'difficulty':difficulty_for(challenge,stage,config['default_difficulties'])}
+                          for stage in STAGES]})
+        return {'kind':'staged_challenges','items':items,
+                'observed_at':data['observed_at'] if data else None,
+                'mapping_reviewed':data['mapping_reviewed'] if data else False}
+
+    def supplemental_progress(self, engine, row, config, plan):
+        data=self.participant_observation(engine,row,config,plan)
+        base={'completed':None,'total':None,'percent':None,'status':'not_started','unit':'stages',
+              'observed_at':None,'excluded':{},'source':'stored'}
+        if not data:return base
+        counts=data['summary']
+        stages=[counts[s] for s in STAGES]
+        completed=sum(s['solved'] for s in stages)
+        excluded={k:sum(s[k] for s in stages) for k in ('disabled','missing','unknown')}
+        total=2*counts['requested_count']-sum(excluded.values())
+        return {**base,'completed':completed,'total':total,'percent':round(100*completed/total,2) if total else None,
+                'status':('partial' if excluded['missing'] or excluded['unknown'] or not data['mapping_reviewed'] else 'ready') if total else 'not_applicable',
+                'excluded':excluded,'observed_at':data['observed_at'],'stage_counts':{s:counts[s] for s in STAGES},'mapping_reviewed':data['mapping_reviewed']}
+
+    def assessment_block_for_plan(self, plan):
+        from ...coding_validation import validated_review
+        return None if plan and plan.get('mode')=='instructor_led' and validated_review(plan.get('mapping_review')) else BLOCK_REASON
+
+    def configuration_catalogue(self, engine, session_id):
+        from ....application.coding_discovery import CodingDiscovery
+        if engine.collection_factory is None:
+            raise ValidationError('Coding catalogue discovery is unavailable')
+        return CodingDiscovery(engine.learning.sessions, engine.collection_factory().runtime).discover(session_id)
+
     def evaluate(self, config, plan, evidence):
-        # There is deliberately no configurable override, even for otherwise
-        # well-formed evidence. The next release must validate source semantics.
-        return EvaluationResult.unavailable('unavailable', BLOCK_REASON)
+        review = plan.get('mapping_review')
+        if self.assessment_block_for_plan(plan):
+            return EvaluationResult.unavailable('unavailable', BLOCK_REASON)
+        from ...coding_validation import verify_observation
+        verify_observation(review, evidence, config)
+        return calculate_observation_mark({k:config[k] for k in SETTINGS_FIELDS}, evidence)

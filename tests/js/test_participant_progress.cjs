@@ -23,7 +23,7 @@ async function fetch(url,options){
   if(url===base+'api/session'){if(sessionPending)await sessionPending;result={session_id:sid,display_name:'P1',group_name:'G',
     participant_id:'p1',lab_id:'GHDE-APPSEC-001',lab_version:'0.1.0-draft',state:'RUNNING',
     availability:'READY',expires_at:2000000000,access:[],appsec:{profile:{'juice-shop':{mode:'selected',keys:['not-in-pathway']}},labels:{'juice-shop':{'not-in-pathway':'Do not duplicate'}}}};}
-  else if(url===base+'api/evaluation')result={session_id:sid,published,history,has_more:hasMore,composite_grade:compositeGrade,...(multiple?{published_evaluations:multiple,assigned_evaluators:[{evaluation_id:'pending',title:'Pending rubric'}]}:{})};
+  else if(url===base+'api/evaluation')result={session_id:sid,published,history,has_more:hasMore,composite_grade:compositeGrade,...(multiple?{published_evaluations:multiple,assigned_evaluators:[{evaluation_id:'pending',title:'Pending rubric'},{evaluation_id:'coding',title:'Coding Challenges',content:{kind:'staged_challenges',observed_at:'2026-12-20T08:00:00Z',mapping_reviewed:false,items:[{id:'a',title:'Assigned only',stages:[{id:'find_it',difficulty:3,state:'solved'},{id:'fix_it',difficulty:4,state:'unsolved'}]}]}}]}:{})};
   else if(url===base+'api/evaluation?offset=2')result={session_id:sid,published,history:[{...published,version:1,feedback:'Ancien retour'}],has_more:false};
   else if(url===base+'api/composite-progress/refresh'){
     assert.equal(options.method,'POST');
@@ -54,6 +54,12 @@ const ratio=()=>get('progress-results').children[1].children[2].textContent.spli
   assert.match(get('evaluation-status').textContent,/Aucun résultat publié/);
   assert.equal(mounted.get('pending').element.children[0].textContent,'Pending rubric');
   assert.equal(mounted.get('pending').assigned,true);
+  const coding=mounted.get('coding').element;
+  const assigned=coding.children.find(c=>c.tag==='details');
+  assert.equal(assigned.children[0].textContent,'Challenges attribués (1)');
+  assert.equal(assigned.children.at(-1).children[0].children[0].children[0].textContent,'Assigned only');
+  assert.equal(assigned.children.at(-1).children[0].children[0].children[1].textContent,'Find It · 3/6 · Réussi');
+
   multiple=null;
   published={evaluation_id:'auto',title:'Application Security',version:1,published_at:'2026-12-21T08:00:00Z',
     score_percent:50,earned_points:1,max_points:2,passing_threshold:70,passed:false,feedback:'Continuez',
@@ -104,6 +110,19 @@ const ratio=()=>get('progress-results').children[1].children[2].textContent.spli
   assert(interim.some(c=>c.textContent.includes('Aucune note finale')));
   const challengeDetails=interim.find(c=>c.children[0]?.textContent==='Détail des critères (2)');
   assert.equal(challengeDetails.children[1].children[1].children[1].textContent,'Non résolu · 0 / 2 points');
+  published={...published,title:'Coding Challenges',evaluator_kind:'juice_shop_coding',publication_kind:'partial',
+    provisional:{score_percent:20,earned_points:20,max_points:100},score_percent:null,passed:null,
+    criteria:[{title:'A — Find It',state:'solved',earned_points:20,max_points:20,excluded:false},
+      {title:'A — Fix It',state:'unsolved',earned_points:0,max_points:30,excluded:false},
+      {title:'B — Find It',state:'unsolved',earned_points:0,max_points:20,excluded:false},
+      {title:'B — Fix It',state:'blocked',earned_points:0,max_points:30,excluded:false}]};history=[published];
+  await get('evaluation-refresh').onclick();
+  const stagedInterim=get('evaluation-results').children[0].children;
+  assert.equal(stagedInterim[2].children[0].children[1].textContent,'20 %');
+  assert(stagedInterim.some(c=>c.textContent==='1 / 4 étapes réussies'));
+  const stages=stagedInterim.find(c=>c.children[0]?.textContent==='Détail des critères (4)');
+  assert.equal(stages.children[1].children[3].children[1].textContent,'Bloqué · 0 / 30 points');
+  assert(!stagedInterim.some(c=>c.textContent.includes('Objectif atteint')));
   published={...published,evaluator_kind:'manual_rubric',publication_kind:'partial',provisional:{score_percent:60,earned_points:60,max_points:100},score_percent:null,earned_points:null,max_points:null,passed:null,
     criteria:[{title:'First',state:'assessed',earned_points:30,max_points:40,excluded:false},{title:'Second',state:'assessed',earned_points:30,max_points:60,excluded:false}]};history=[published];
   await get('evaluation-refresh').onclick();
@@ -126,6 +145,20 @@ const ratio=()=>get('progress-results').children[1].children[2].textContent.spli
   global=get('evaluation-results').children[0];
   assert.equal(global.children[1].children[0].children[0].textContent,'Définitive');
   assert.equal(global.children[1].children[0].children[1].textContent,'76 %');
+  compositeGrade.global={status:'partial',score_percent:null,provisional_score_percent:60,final_count:2,required_count:3};
+  compositeGrade.components[0].weight_percent=40;compositeGrade.components[1].weight_percent=40;
+  compositeGrade.components.push({title:'GHDE Juice Shop Coding Challenges',weight:20,weight_percent:20,status:'pending',score_percent:null});
+  await get('evaluation-refresh').onclick();
+  global=get('evaluation-results').children[0];
+  let codingGrade=global.children[3].children[2];
+  assert.equal(codingGrade.children[0].children[0].textContent,'GHDE Juice Shop Coding Challenges');
+  assert.equal(codingGrade.children[0].children[1].textContent,'Poids : 20 %');
+  assert.equal(codingGrade.children[1].textContent,'— · En attente');
+  compositeGrade.components[2].status='final';compositeGrade.components[2].score_percent=50;
+  compositeGrade.global={status:'final',score_percent:70,provisional_score_percent:null,final_count:3,required_count:3};
+  await get('evaluation-refresh').onclick();
+  global=get('evaluation-results').children[0];
+  assert.equal(global.children.at(-1).children[2].children[1].textContent,'50 % · Définitive');
   solved=1;await get('progress-refresh').onclick();assert.equal(count(),2);assert.equal(ratio(),'1 / 1');
   solved=0;await get('refresh').onclick();await tick();assert.equal(count(),3);assert.equal(ratio(),'0 / 1');
   status='busy';await get('progress-refresh').onclick();

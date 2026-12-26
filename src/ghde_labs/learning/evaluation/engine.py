@@ -17,8 +17,11 @@ def settings_of(config):
     return {k:config[k] for k in fields}
 
 
-def assessment_block(config):
-    try:return getattr(adapter(config['evaluator']), 'assessment_block_reason', None)
+def assessment_block(config, plan=None):
+    try:
+        evaluator=adapter(config['evaluator'])
+        hook=getattr(evaluator,'assessment_block_for_plan',None)
+        return hook(plan) if hook else getattr(evaluator,'assessment_block_reason',None)
     except ValidationError:return None  # Retain read-only history for archived adapters.
 
 
@@ -27,13 +30,15 @@ def preview_evaluator(kind):
     return getattr(adapter(kind), 'preview_only', False)
 
 
-def measurement_selection(selection):
-    """Exclude explicitly experimental evaluators from existing composite grades/progress.
+def measurement_selection(selection, *, purpose="progress"):
+    """Include ordinary evaluators and preview opt-ins for the requested composite.
 
     Preserve the original selection token for all non-preview evaluators, including
     historical custom weights saved before a preview evaluator was installed.
     """
-    choices=[c for c in selection['evaluators'] if not preview_evaluator(c['evaluator'])]
+    choices=[c for c in selection['evaluators'] if not preview_evaluator(c['evaluator']) or (
+        purpose in ('grade','progress') and selection['mode']=='instructor_led' and c['enabled'] and
+        getattr(adapter(c['evaluator']), purpose+'_composite_enabled', False))]
     stat={k:selection[k] for k in ('lab_id','lab_version','mode')}
     token=digest({**stat,'evaluators':[{k:v for k,v in c.items() if k!='title'} for c in choices]})
     return {**selection,'evaluators':choices,'token':token}
@@ -173,6 +178,42 @@ class EvaluationEngine:
             manifests,_=self.catalog.definitions(row['lab_id'])
             return self._selection_view(db,row,manifests)
 
+    def _selection_change(self,db,sid,ids,expected_token):
+        row=self.store.session(db,sid)
+        manifests,_=self.catalog.definitions(row['lab_id'])
+        old=self._selection_view(db,row,manifests)
+        if not old['editable']:raise ValidationError('Evaluation selection is locked or withdrawn')
+        if expected_token!=old['token']:raise ValidationError('Evaluation selection changed; refresh')
+        if not set(ids)<={c['id'] for c in old['evaluators']}:raise ValidationError('Unknown evaluation ID for this lab')
+        if old['mode']=='autonomous' and any(c['id'] in ids and preview_evaluator(c['evaluator']) for c in old['evaluators']):
+            raise ValidationError('Preview evaluator is not available in autonomous mode')
+        pending={}
+        choices={c['id']:c for c in old['evaluators']}
+        for manifest in manifests:
+            cfg=manifest['evaluation'];eid=cfg['id']
+            if eid not in ids or choices[eid]['enabled']:
+                continue
+            evaluator=adapter(cfg['evaluator'])
+            required=getattr(evaluator,'initial_assignment_required',None)
+            if required is not None:
+                rule=self._rule(db,manifest,row)
+                if required(rule):
+                    pending[eid]=rule
+        return row,manifests,old,pending
+
+    def _commit_selection(self,db,sid,ids,row,manifests,old,initial):
+        for manifest in manifests:
+            eid=manifest['evaluation']['id']
+            if eid in initial:
+                self.store.append_rule(db,'session',sid,manifest,initial[eid])
+        saved=self.store.selections(db,sid)
+        for c in old['evaluators']:
+            eid=c['id'];enabled=eid in ids
+            # Preserve the context of untouched evaluators, including V1 drafts.
+            if eid not in saved or enabled!=c['enabled']:
+                self.store.append_selection(db,sid,eid,c['revision']+int(enabled!=c['enabled']),enabled)
+        return self._selection_view(db,row,manifests)
+
     def configure_selection(self,sid,data):
         exact(data,('expected_token','evaluation_ids'))
         ids=data['evaluation_ids']
@@ -180,21 +221,22 @@ class EvaluationEngine:
         ids=[identifier(eid) for eid in ids]
         if len(set(ids))!=len(ids):raise ValidationError('Duplicate evaluation ID')
         with self.store.transaction() as db:
-            row=self.store.session(db,sid)
-            manifests,_=self.catalog.definitions(row['lab_id'])
-            old=self._selection_view(db,row,manifests)
-            if not old['editable']:raise ValidationError('Evaluation selection is locked or withdrawn')
-            if data['expected_token']!=old['token']:raise ValidationError('Evaluation selection changed; refresh')
-            if not set(ids)<={c['id'] for c in old['evaluators']}:raise ValidationError('Unknown evaluation ID for this lab')
-            if old['mode']=='autonomous' and any(c['id'] in ids and preview_evaluator(c['evaluator']) for c in old['evaluators']):
-                raise ValidationError('Preview evaluator is not available in autonomous mode')
-            saved=self.store.selections(db,sid)
-            for c in old['evaluators']:
-                eid=c['id'];enabled=eid in ids
-                # Preserve the context of untouched evaluators, including V1 drafts.
-                if eid not in saved or enabled!=c['enabled']:
-                    self.store.append_selection(db,sid,eid,c['revision']+int(enabled!=c['enabled']),enabled)
-            return self._selection_view(db,row,manifests)
+            row,manifests,old,pending=self._selection_change(db,sid,ids,data['expected_token'])
+            if not pending:
+                return self._commit_selection(db,sid,ids,row,manifests,old,{})
+        # Runtime discovery must not run inside SQLite's write transaction.
+        # Adapter hooks supply only initial settings, never persist selections.
+        initial={}
+        for eid,rule in pending.items():
+            evaluator=adapter(rule['configuration']['evaluator'])
+            initial[eid]=evaluator.settings(evaluator.initial_assignment_settings(self,sid,rule))
+        with self.store.transaction() as db:
+            row,manifests,old,current=self._selection_change(db,sid,ids,data['expected_token'])
+            if ({eid:r['token'] for eid,r in current.items()} !=
+                    {eid:r['token'] for eid,r in pending.items()}):
+                raise ValidationError('Evaluation rules changed; refresh')
+            # Rule and activation are committed together, or neither is.
+            return self._commit_selection(db,sid,ids,row,manifests,old,initial)
 
     def _context(self,db,row,manifest,definition=None):
         if row['lab_version']!=manifest['lab_version']:
@@ -250,16 +292,29 @@ class EvaluationEngine:
                 collection_error='No deliverables linked to this evaluator in enabled Activities.'
             elif row['state']!='RUNNING':
                 collection_error='A RUNNING workstation is required to collect deliverables.'
+        block=assessment_block(manifest['evaluation'],context['plan'] if context else None)
         return {**capabilities,'collection_token':collection_token,'collection_error':collection_error,
                 'collection_targets':plan.get('targets',[]) if plan else [],
                 'can_consult':context is not None,
                 'can_observe':True,  # Historical reads remain available even when locked.
                 'can_collect':bool(valid and available),
-                'can_configure':bool(context is not None and active and editable and not preview_evaluator(manifest['evaluation']['evaluator']) and
+                'can_configure':bool(context is not None and active and editable and (not preview_evaluator(manifest['evaluation']['evaluator']) or getattr(evaluator,'configuration_editor_ready',False)) and
                     row['state'] not in ('PROVISIONING','RESETTING','DESTROYING','EXPIRED')),
-                'can_evaluate':bool(valid and not assessment_block(manifest['evaluation'])),
-                **({'evaluation_error':assessment_block(manifest['evaluation'])}
-                   if assessment_block(manifest['evaluation']) else {})}
+                'can_evaluate':bool(valid and not block),
+                **({'evaluation_error':block}
+                   if block else {})}
+
+    def configuration_catalogue(self,sid,eid):
+        with self.store.transaction() as db:
+            row=self.store.session(db,sid)
+            manifest=self._manifest(row['lab_id'],eid)
+            context,editable,error=self._context(db,row,manifest)
+            if not editable or error:
+                raise ValidationError(error or 'Evaluation configuration is read-only')
+            hook=getattr(adapter(manifest['evaluation']['evaluator']),'configuration_catalogue',None)
+            if not hook:
+                raise ValidationError('No configuration catalogue for this evaluator')
+        return hook(self,sid)
 
     def participant_workspace(self,sid,eid):
         """Describe the assigned content without collecting or calculating anything."""
@@ -413,7 +468,7 @@ class EvaluationEngine:
                     except (ValueError,OSError) as exc:error=str(exc)
                     latest=self.store.latest(db,row['id'],eid)
                     latest_summary=summary(latest,ctx if active else None)
-                    if latest and supports_complete_interim(cfg):
+                    if latest:
                         latest_summary.update(self._publication_readiness(db,row['id'],latest,ctx if active else None,error,latest))
                     result.append({'session_id':row['id'],'participant_id':row['participant_id'],
                         'display_name':item['display_name'],'session_state':row['state'],'withdrawn':bool(item.get('withdrawn')),
@@ -487,8 +542,8 @@ class EvaluationEngine:
         reason=None
         if record['state']=='published':
             reason='This result has already been published.'
-        elif assessment_block(record['context']['rule']['configuration']):
-            reason=assessment_block(record['context']['rule']['configuration'])
+        elif assessment_block(record['context']['rule']['configuration'],context['plan'] if context else None):
+            reason=assessment_block(record['context']['rule']['configuration'],context['plan'] if context else None)
         elif db.execute('SELECT 1 FROM evaluation_archive_origin_v1 WHERE result_id=?',(rid,)).fetchone():
             reason='Imported historical evaluation; evaluate again before validation or publication.'
         elif self.store.withdrawn(db,sid):
@@ -592,8 +647,6 @@ class EvaluationEngine:
         manifest=self._manifest(lid,data.get('evaluation_id'));seen=set()
         if manifest['evaluation']['evaluator']=='manual_rubric':
             raise ValidationError('Manual rubric requires individual grading')
-        if assessment_block(manifest['evaluation']):
-            raise ValidationError(assessment_block(manifest['evaluation']))
         definition=self.learning.definition(lid)
         with self.store.transaction() as db:
             for target in items:
@@ -605,6 +658,8 @@ class EvaluationEngine:
                 if (row['group_id'],row['lab_id'])!=(gid,lid):raise ValidationError('Evaluation target outside selected group and lab')
                 context,_,error=self._context(db,row,manifest,definition)
                 if error:raise ValidationError(error)
+                if assessment_block(manifest['evaluation'],context['plan']):
+                    raise ValidationError(assessment_block(manifest['evaluation'],context['plan']))
                 if target['context_token']!=context['token']:raise ValidationError('Evaluation configuration changed; refresh')
         return items
 
@@ -634,7 +689,7 @@ class EvaluationEngine:
                 if error or context['token']!=token:raise ValidationError(error or 'Evaluation configuration changed')
             config=context['rule']['configuration'];plan=context['plan'];evaluator=adapter(config['evaluator'])
             if config['evaluator']=='manual_rubric':raise ValidationError('Manual rubric requires individual grading')
-            if assessment_block(config):raise ValidationError(assessment_block(config))
+            if assessment_block(config,plan):raise ValidationError(assessment_block(config,plan))
             evidence=None
             if plan.get('selection',{}).get('mode')=='none':
                 result=EvaluationResult.unavailable('not_assigned','No assigned objectives')
@@ -738,16 +793,58 @@ class EvaluationEngine:
                     ctx,_,_=self._context(db,row,manifest)
                 except (ValueError,OSError):continue
                 evaluator=adapter(manifest['evaluation']['evaluator'])
-                if getattr(evaluator,'preview_only',False):continue
+                if getattr(evaluator,'preview_only',False) and not (getattr(evaluator,'participant_visible',False) and ctx['plan']['mode']=='instructor_led'):continue
                 capability=evaluator.workspace
                 result[manifest['evaluation']['id']]={
                     'kind':capability.collection_kind,'format':capability.collection_format,
                     'reader':getattr(evaluator,'participant_data_reader',None),
-                    'token':ctx['token']}
+                    'token':ctx['token'],**({'reader_scoped':True} if getattr(evaluator,'participant_reader_scoped',False) else {})}
             return result
 
+    def _participant_observation_contexts(self,sid):
+        with self.store.transaction() as db:
+            row=self.store.session(db,sid)
+            if self.store.withdrawn(db,sid) or self._mode(db,row)!='instructor_led':
+                return row,[]
+            manifests,_=self.catalog.definitions(row['lab_id'])
+            contexts=[]
+            for m in manifests:
+                cfg=m['evaluation'];evaluator=adapter(cfg['evaluator'])
+                if not getattr(evaluator,'participant_observation',None) or not self._selection(db,row,m)['enabled']:continue
+                try:ctx,_,error=self._context(db,row,m)
+                except (ValueError,OSError,KeyError,TypeError):continue
+                if not error:contexts.append(ctx)
+            return row,contexts
+
+    def supplemental_progress(self,sid,*,include_context=False):
+        row,contexts=self._participant_observation_contexts(sid)
+        out=[]
+        for ctx in contexts:
+            cfg=ctx['rule']['configuration'];evaluator=adapter(cfg['evaluator'])
+            hook=getattr(evaluator,'supplemental_progress',None)
+            if hook:
+                try:
+                    data=hook(self,row,cfg,ctx['plan'])
+                except (ValueError,OSError,KeyError,TypeError):
+                    data={'status':'unavailable','percent':None,'completed':None,'total':None,'unit':'stages','observed_at':None}
+                out.append({'id':cfg['id'],'title':cfg['title'],'evaluator':cfg['evaluator'],
+                            'weight':0,'weight_percent':0,'independent':True,**data,
+                            **({'context_token':ctx['token']} if include_context else {})})
+        return out
+
+    def participant_observation_export(self,access_row,eid):
+        sid=access_row['session_id'];row,contexts=self._participant_observation_contexts(sid)
+        for ctx in contexts:
+            cfg=ctx['rule']['configuration']
+            if cfg['id']==eid:
+                evaluator=adapter(cfg['evaluator'])
+                data=evaluator.participant_observation(self,row,cfg,ctx['plan'])
+                return {'session_id':sid,'provider':evaluator.participant_data_reader,
+                        'status':'collected' if data else 'not_collected','data':data or {}}
+        return {'session_id':sid,'status':'not_assigned','data':{}}
+
     def participant(self,row,offset=0):
-        # Published results only; never include host IDs, evidence, rules or drafts.
+        # Published scores only; separately expose current participant-safe assigned content.
         if type(offset) is not int or not 0<=offset<=1000000:
             raise ValidationError('Invalid history offset')
         sid=row['session_id']
@@ -762,13 +859,28 @@ class EvaluationEngine:
                 manifests,_=self.catalog.definitions(session['lab_id'])
                 active={m['evaluation']['id']:self._selection(db,session,m)['enabled'] for m in manifests}
                 assigned=[{'evaluation_id':m['evaluation']['id'],'title':self._rule(db,m,session)['configuration']['title']}
-                          for m in manifests if active[m['evaluation']['id']] and not preview_evaluator(m['evaluation']['evaluator'])]
+                          for m in manifests if active[m['evaluation']['id']] and (not preview_evaluator(m['evaluation']['evaluator']) or (getattr(adapter(m['evaluation']['evaluator']),'participant_visible',False) and self._selection_view(db,session,manifests)['mode']=='instructor_led'))]
                 from ...application.composite_grade import CompositeGradeEngine
                 composite_grade=CompositeGradeEngine(self.learning,self).view_in_transaction(db,session,manifests,participant=True)
             except (ValueError,OSError):pass
-            return {'session_id':sid,'composite_grade':composite_grade,
+            result={'session_id':sid,'composite_grade':composite_grade,
                     'published':self._participant_result(latest) if latest else None,
                     'assigned_evaluators':assigned,
                     'published_evaluations':[{**self._participant_result(r),'assigned':active.get(r['evaluation_id'],False)} for r in published_all],
                     'history':[self._participant_result(r) for r in records[:50]],
                     'has_more':len(records)>50}
+        # Read observation artifacts outside the SQLite transaction. The hook
+        # owns its participant-safe projection, never returns raw evidence.
+        if offset==0 and assigned:
+            try:
+                session,contexts=self._participant_observation_contexts(sid)
+                current={a['evaluation_id']:a for a in assigned}
+                for ctx in contexts:
+                    cfg=ctx['rule']['configuration']
+                    project=getattr(adapter(cfg['evaluator']),'participant_assignment',None)
+                    if project and cfg['id'] in current:
+                        current[cfg['id']]['content']=project(self,session,cfg,ctx['plan'])
+            except (ValueError,OSError,KeyError,TypeError):
+                pass
+        return result
+

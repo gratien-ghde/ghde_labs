@@ -295,7 +295,7 @@ def _validate_rows(db,m):
             raise ValidationError('Evaluation context mismatch')
         if not isinstance(result['criteria'],list) or not all(k in result for k in ('status','score_percent','earned_points','max_points','passed','message')):
             raise ValidationError('Invalid archived evaluation result')
-        if cfg.get('evaluator') in EVALUATORS and assessment_block(cfg):
+        if cfg.get('evaluator') in EVALUATORS and assessment_block(cfg,context.get('plan')):
             raise ValidationError('Archived result for evaluator whose assessment is disabled')
         if cfg.get('evaluator')=='manual_rubric':
             evaluator=ManualRubricEvaluator()

@@ -96,7 +96,7 @@ def main(argv=None):
             command.add_argument('--output', type=Path, required=True)
     for action in ('coding-rule','coding-configure','coding-enable','coding-disable',
                    'coding-evaluation-collect','coding-evaluation-show'):
-        command=learning_sub.add_parser(action, help='Trainer-only Coding Challenges preview (no real grading)')
+        command=learning_sub.add_parser(action, help='Trainer-only Coding Challenges configuration and collection')
         command.add_argument('session_id')
         command.add_argument('--evaluation-id', default='appsec-coding')
         if action=='coding-configure':

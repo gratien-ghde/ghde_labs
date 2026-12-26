@@ -59,7 +59,7 @@ def build_participant_access(root: Path, deployment=None):
     pedagogy=PedagogyService(learning)
     progress_refresher=ParticipantProgressRefresh(learning, lambda: build_collection_engine(root, learning).runtime)
     transfer=WorkspaceTransfer(learning.sessions,lambda: build_collection_engine(root,learning).runtime,pedagogy.view,
-        evaluation_contracts=evaluation.participant_data_contracts, observation_readers={'juice-shop':progress_refresher.export_data})
+        evaluation_contracts=evaluation.participant_data_contracts, observation_readers={'juice-shop':progress_refresher.export_data,'juice-shop-coding':evaluation.participant_observation_export})
     return ParticipantAccess(SQLiteParticipantAccessAdapter(root / 'runtime/ghde-labs.sqlite3'),
         build_session_management(root), deployment=deployment,
         progress_reader=lambda row: participant_progress(learning, row),

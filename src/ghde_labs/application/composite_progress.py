@@ -10,6 +10,8 @@ from ..learning.manifest import canonical_json
 from ..learning.repository import now
 from ..validation import ValidationError
 from .participant_progress import participant_progress
+from .composite_weights import resolve_weights
+from ..learning.evaluation.registry import adapter
 import json
 
 SCHEMA = """CREATE TABLE IF NOT EXISTS progression_weight_revisions_v1 (
@@ -106,7 +108,7 @@ def evaluator_group_progress(participants, titles=None):
             identity={k:row[k] for k in ('session_id','participant_id','display_name')}
             rows.append({**identity,'assigned':c is not None,
                          **({k:c.get(k) for k in ('title','completed','total','percent','status','unit',
-                               'observed_at','excluded','rule_revision','assignment_revision')}
+                               'observed_at','excluded','rule_revision','assignment_revision')} | ({'stage_counts':c['stage_counts'],'mapping_reviewed':c['mapping_reviewed']} if 'stage_counts' in c else {})
                             if c is not None else {'status':'not_assigned','completed':None,'total':None,
                                                    'percent':None,'unit':None,'observed_at':None})})
         assigned=list(by_session.values())
@@ -123,6 +125,12 @@ def evaluator_group_progress(participants, titles=None):
             status=c['status'];statuses[status]=statuses.get(status,0)+1
             for k,n in (c.get('excluded') or {}).items():
                 if type(n) is int and n>=0:excluded[k]=excluded.get(k,0)+n
+        stage_counts={}
+        for c in measured_rows:
+            for stage,counts in c.get('stage_counts',{}).items():
+                bucket=stage_counts.setdefault(stage,{})
+                for state,n in counts.items():
+                    bucket[state]=bucket.get(state,0)+n
         result.append({**value,'unit':next(iter(units)) if len(units)==1 else None,
                        'aggregate':{'completed':completed,'total':total,
                            'percent':percent(completed,total) if comparable else None,
@@ -131,7 +139,7 @@ def evaluator_group_progress(participants, titles=None):
                            'observed_participants':sum(bool(c.get('observed_at')) for c in assigned),
                            'complete_participants':sum(c['status']=='ready' and c.get('total') is not None
                                and c['total']>0 and c['completed']==c['total'] for c in assigned),
-                           'status_counts':statuses,'excluded':excluded},
+                           'status_counts':statuses,'excluded':excluded,**({'stage_counts':stage_counts,'mapping_reviewed':all(c.get('mapping_reviewed') for c in measured_rows)} if stage_counts else {})},
                        'participants':rows})
     # Respect declared order where available, then stable identifier order.
     order={eid:i for i,eid in enumerate(titles)}
@@ -146,15 +154,13 @@ class CompositeProgressEngine:
 
     def _configuration(self,db,row,manifests):
         db.execute(SCHEMA)
-        selection=measurement_selection(self.evaluation._selection_view(db,row,manifests))
+        full_selection=self.evaluation._selection_view(db,row,manifests)
+        selection=measurement_selection(full_selection,purpose='progress')
         active=[c for c in selection['evaluators'] if c['enabled']]
-        ids={c['id'] for c in active}
         saved=db.execute('SELECT * FROM progression_weight_revisions_v1 WHERE session_id=? ORDER BY revision DESC LIMIT 1',(row['id'],)).fetchone()
         revision=saved['revision'] if saved else 0
         custom=json.loads(saved['weights_json']) if saved and saved['weights_json'] else None
-        valid=custom is not None and saved['selection_token']==selection['token'] and set(custom)==ids
-        weights=custom if valid else {eid:1 for eid in ids}
-        source='custom' if valid else 'selection_changed' if custom is not None else 'equal'
+        weights,source=resolve_weights(full_selection,selection,custom,saved['selection_token'] if saved else None)
         total=sum(weights.values())
         choices=[{**{k:c[k] for k in ('id','title','evaluator')},'weight':weights[c['id']],
                   'weight_percent':percent(weights[c['id']],total)} for c in active]
@@ -202,7 +208,7 @@ class CompositeProgressEngine:
                          'assignment_revision':ctx['plan'].get('assignment_revision')}
                     if kind=='manual_rubric':
                         progress=STRATEGIES[kind](ctx,self.store.latest(db,sid,eid))
-                    else:progress=None if kind=='juice_shop' else unknown('not_supported')
+                    else:progress=None if kind=='juice_shop' or getattr(adapter(kind),'supplemental_progress',None) else unknown('not_supported')
                     states.append((c,ctx['token'],progress))
                 except (ValueError,OSError,KeyError,TypeError):
                     states.append((c,None,unknown('unavailable')))
@@ -217,13 +223,24 @@ class CompositeProgressEngine:
         if automatic:
             observer=observer or (lambda r:participant_progress(self.learning,r))
             observation=observer({**row,'session_id':sid,'display_name':row['participant_id']})
-            # Re-read manual progress/weights after the observation; discard any
-            # automatic result whose evaluator context changed while reading.
+        # Stored adapter observations are read outside the SQLite transaction.
+        # Pin their evaluator context; reject data if assignment/rules change.
+        needs_stored=any(token and p is None and c['evaluator']!='juice_shop' for c,token,p in states)
+        supplemental=self.evaluation.supplemental_progress(sid,include_context=True) if needs_stored else []
+        by_id={p['id']:p for p in supplemental}
+        if automatic or needs_stored:
             row,config,states=self._snapshot(sid)
         components=[]
         for c,token,p in states:
             if p is None:
-                p=STRATEGIES['juice_shop'](observation) if automatic.get(c['id'])==token and token else unknown('definition_changed',unit='challenges')
+                if c['evaluator']=='juice_shop':
+                    p=STRATEGIES['juice_shop'](observation) if automatic.get(c['id'])==token and token else unknown('definition_changed',unit='challenges')
+                else:
+                    candidate=by_id.get(c['id'])
+                    p=({k:v for k,v in candidate.items() if k not in
+                        ('id','title','evaluator','weight','weight_percent','independent','context_token')}
+                       if candidate and token and candidate['context_token']==token
+                       else unknown('definition_changed' if candidate else 'unavailable',unit='stages'))
             components.append({**c,**p})
         result={'session_id':sid,'supported':bool(components),'weights_source':config['source'],
                 'components':components,'editable':config['editable'],'global':aggregate(components),'calculated_at':now()}

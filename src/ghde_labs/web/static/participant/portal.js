@@ -74,8 +74,12 @@
       head.append(node('span',title,'muted'),node('strong',fmt(c.percent)));div.append(head);
       if(c.percent!=null){const bar=node('progress');bar.max=100;bar.value=c.percent;bar.setAttribute('aria-label',title);div.append(bar);}
       if(c.title){
-        const unit=c.unit==='criteria'?ghdeT("ui.criteres_evalues_a70ba9bc11","critères évalués"):ghdeT("ui.challenges_resolus_8cc5224777","challenges résolus");
-        div.append(node('p',(c.completed==null?ghdeT("ui.mesure_en_attente_26c7eec7e8","Mesure en attente"):c.completed+' / '+c.total+' '+unit)+ghdeT("ui.poids_a49700f7c4"," · Poids ")+fmt(c.weight_percent),'progress-count'));
+        const unit=c.unit==='stages'?ghdeT('coding.stages','étapes réussies'):c.unit==='criteria'?ghdeT("ui.criteres_evalues_a70ba9bc11","critères évalués"):ghdeT("ui.challenges_resolus_8cc5224777","challenges résolus");
+        div.append(node('p',(c.completed==null?ghdeT("ui.mesure_en_attente_26c7eec7e8","Mesure en attente"):c.completed+' / '+c.total+' '+unit)+(c.independent?' · '+ghdeT('coding.independent','Suivi indépendant'):ghdeT("ui.poids_a49700f7c4"," · Poids ")+fmt(c.weight_percent)),'progress-count'));
+      }
+      if(c.mapping_reviewed===false)div.append(node('p',ghdeT('coding.unreviewed','Correspondance des états non encore validée'),'muted'));
+      if(c.stage_counts)for(const [id,title] of [['find_it','Find It'],['fix_it','Fix It']]){
+        const n=c.stage_counts[id];div.append(node('p',title+' : '+n.solved+' / '+(n.solved+n.unsolved+n.blocked),'muted'));
       }
       const msg=labels[c.status]||progressMessages[c.status];if(msg)div.append(node('p',msg,'muted'));
       if(c.excluded){const excluded=[[ghdeT("ui.desactives_fcbf06e27a","désactivés"),c.excluded.disabled],[ghdeT("ui.introuvables_ac7c0e1b8a","introuvables"),c.excluded.missing],[ghdeT("ui.non_verifies_a946d65af9","non vérifiés"),c.excluded.unknown]].filter(([,n])=>n>0);if(excluded.length)div.append(node('p',ghdeT("ui.hors_du_calcul_dcaf6a7a89","Hors du calcul : ")+excluded.map(([label,n])=>n+' '+label).join(' · '),'muted'));}
@@ -144,6 +148,31 @@
       function evaluationData(target,id){
         if(exports.has(id))window.GHDEParticipantTransfers?.attachEvaluationData(target,id,exports.get(id));
       }
+      const assignedContent=new Map((data.assigned_evaluators||[]).filter(a=>a.content).map(a=>[a.evaluation_id,a.content]));
+      function renderAssignedContent(target,id){
+        const content=assignedContent.get(id);
+        if(!content||content.kind!=='staged_challenges')return;
+        const details=node('details',undefined,'progress-details');
+        details.open=false;
+        details.append(node('summary',ghdeT('coding.assigned_challenges','Challenges attribués')+' ('+content.items.length+')'));
+        if(content.observed_at){
+          details.append(node('p',ghdeT('coding.last_observed','Dernière collecte : ')+new Date(content.observed_at).toLocaleString(window.GHDEI18n?.intlLocale),'muted'));
+          if(!content.mapping_reviewed)details.append(node('p',ghdeT('coding.unreviewed','Correspondance des états non encore validée'),'muted'));
+        }else details.append(node('p',ghdeT('coding.awaiting_collection','En attente d’une collecte : liste attribuée, états inconnus.'),'muted'));
+        const labels={solved:ghdeT('coding.status.solved','Réussi'),unsolved:ghdeT('coding.status.unsolved','Non réussi'),blocked:ghdeT('coding.status.blocked','Bloqué'),disabled:ghdeT('coding.status.disabled','Désactivé'),missing:ghdeT('coding.status.missing','Introuvable'),unknown:ghdeT('coding.status.unknown','Non vérifié')};
+        const list=node('ul',undefined,'challenge-list');
+        for(const item of content.items){
+          const li=node('li',undefined,'challenge-row'),identity=node('div');
+          identity.append(node('strong',item.title));
+          for(const stage of item.stages){
+            const label=stage.id==='find_it'?'Find It':'Fix It';
+            identity.append(node('small',label+' · '+stage.difficulty+'/6 · '+(labels[stage.state]||labels.unknown),'muted'));
+          }
+          li.append(identity);list.append(li);
+        }
+        if(!content.items.length)details.append(node('p',ghdeT('coding.no_assignment','Aucun challenge attribué.'),'muted'));
+        details.append(list);target.append(details);
+      }
       const reviewTargets=new Map();
       function mountRequests(){
         window.GHDEReviewRequests?.mount(reviewTargets,root);
@@ -151,7 +180,7 @@
       }
       const pending=(data.assigned_evaluators||[]).filter(a=>!(data.published_evaluations||[]).some(r=>r.evaluation_id===a.evaluation_id));
       function showPending(){for(const a of pending){
-        const card=node('section',undefined,'progress-details evaluation-card');card.append(node('h3',a.title),node('p',ghdeT("ui.en_attente_dun_resultat_publie_e87151dd38","En attente d’un résultat publié"),'muted'));evaluationData(card,a.evaluation_id);root.append(card);reviewTargets.set(a.evaluation_id,{element:card,assigned:true});
+        const card=node('section',undefined,'progress-details evaluation-card');card.append(node('h3',a.title),node('p',ghdeT("ui.en_attente_dun_resultat_publie_e87151dd38","En attente d’un résultat publié"),'muted'));renderAssignedContent(card,a.evaluation_id);evaluationData(card,a.evaluation_id);root.append(card);reviewTargets.set(a.evaluation_id,{element:card,assigned:true});
       }}
       if(!p){$('evaluation-status').textContent=ghdeT("ui.aucun_resultat_publie_par_le_formateur_47db93f456","Aucun résultat publié par le formateur.");showPending();mountRequests();return;}
       const latest=data.published_evaluations||[p],currentKeys=new Set(latest.map(x=>JSON.stringify([x.evaluation_id,x.version,x.published_at])));
@@ -173,15 +202,16 @@
         target.append(node('p',assessed+' / '+p.criteria.length+ghdeT("ui.criteres_evalues_2971cd0fe8"," critères évalués"),'muted'));
         details.open=true;
       }else if(partial){
-        const eligible=p.criteria.filter(c=>['solved','unsolved'].includes(c.state)&&!c.excluded);
-        target.append(node('p',eligible.filter(c=>c.state==='solved').length+' / '+eligible.length+ghdeT("ui.challenges_resolus_2dbff3240e"," challenges résolus"),'muted'));
+        const staged=p.evaluator_kind==='juice_shop_coding';
+        const eligible=p.criteria.filter(c=>(staged?['solved','unsolved','blocked']:['solved','unsolved']).includes(c.state)&&!c.excluded);
+        target.append(node('p',eligible.filter(c=>c.state==='solved').length+' / '+eligible.length+(staged?' '+ghdeT('coding.stages','étapes réussies'):ghdeT("ui.challenges_resolus_2dbff3240e"," challenges résolus")),'muted'));
         details.open=true;
       }
       details.append(node('summary',ghdeT("ui.detail_des_criteres_35d68a9c58","Détail des critères (")+p.criteria.length+')'));
       for(const c of p.criteria){
         const li=node('li',undefined,'challenge-row');
         const pointsText=(c.earned_points??'—')+' / '+(c.max_points??'—')+ghdeT("ui.points_bbbc02efdd"," points");
-        const text=c.excluded?ghdeT("ui.exclu_du_bareme_desactive_10d45c2cb8","Exclu du barème (désactivé)"):c.state==='not_assessed'?ghdeT("ui.non_evalue_4a6a6cbcb4","Non évalué · ")+pointsText:c.state==='assessed'?ghdeT("ui.evalue_e5824387cf","Évalué · ")+pointsText:c.state==='solved'?ghdeT("ui.resolu_9103d7434f","Résolu · ")+pointsText:c.state==='unsolved'?ghdeT("ui.non_resolu_63c7a91f07","Non résolu · ")+pointsText:pointsText;
+        const text=c.excluded?ghdeT("ui.exclu_du_bareme_desactive_10d45c2cb8","Exclu du barème (désactivé)"):c.state==='not_assessed'?ghdeT("ui.non_evalue_4a6a6cbcb4","Non évalué · ")+pointsText:c.state==='assessed'?ghdeT("ui.evalue_e5824387cf","Évalué · ")+pointsText:c.state==='solved'?ghdeT("ui.resolu_9103d7434f","Résolu · ")+pointsText:c.state==='unsolved'?ghdeT("ui.non_resolu_63c7a91f07","Non résolu · ")+pointsText:c.state==='blocked'?ghdeT('coding.status.blocked','Bloqué')+' · '+pointsText:pointsText;
         li.append(node('strong',c.title),node('span',text,c.state==='not_assessed'?'challenge-state state-unknown':c.state==='assessed'?'challenge-state':'muted'));
         if(c.comment)li.append(node('p',c.comment,'muted'));list.append(li);
       }
@@ -190,7 +220,7 @@
       for(const entry of latest){
         const card=node('section',undefined,'progress-details evaluation-card');
         card.append(node('h3',entry.title),node('p',ghdeT("ui.evaluation_n_70d0e4ebe7","Évaluation n° ")+entry.version+' · '+new Date(entry.published_at).toLocaleString(window.GHDEI18n?.intlLocale)+(entry.assigned===false?ghdeT("ui.historique_evaluateur_retire_d7172dc015"," · Historique (évaluateur retiré)"):''),'muted'));
-        renderResult(entry,card);if(entry.assigned!==false)evaluationData(card,entry.evaluation_id);root.append(card);
+        renderResult(entry,card);if(entry.assigned!==false){renderAssignedContent(card,entry.evaluation_id);evaluationData(card,entry.evaluation_id);}root.append(card);
         reviewTargets.set(entry.evaluation_id,{element:card,assigned:entry.assigned!==false});
       }
       showPending();

@@ -20,6 +20,7 @@
     const r=await api(url);
     if(!r.supported)throw Error(ghdeT("ui.no_evaluation_declared_for_this_lab_d643ad4ab8","No evaluation declared for this lab."));
     const editor=r.capabilities?.configuration_editor||(r.configuration.evaluator==='manual_rubric'?'rubric':'difficulty_weights');
+    if(editor==='coding_stages')return configureCoding(r,url,title,onSaved);
     if(editor==='rubric')return configureRubric(r,url,title,onSaved);
     if(editor!=='difficulty_weights')throw Error(ghdeT("ui.no_registered_configuration_editor_for_d80f23aa65","No registered configuration editor for this evaluator."));
     const d=el('dialog',undefined,'panel appsec-dialog');
@@ -76,6 +77,53 @@
     const d=el('dialog',undefined,'panel appsec-dialog manual-rubric-dialog');
     d.setAttribute('aria-label',title);d.append(el('h2',title),form);
     document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();return d;
+  }
+  async function configureCoding(r,url,title,onSaved){
+    const cfg=r.configuration,form=el('form',undefined,'group-form'),rows=[];
+    const t=(key,fallback)=>ghdeT('coding.'+key,fallback);
+    const defaults=cfg.default_difficulties||{find_it:3,fix_it:4};
+    const df=input('number',defaults.find_it,1,6,1),dx=input('number',defaults.fix_it,1,6,1);
+    const wf=input('number',cfg.scoring.weights.find_it,1,99,1),wx=input('number',cfg.scoring.weights.fix_it,1,99,1);
+    const threshold=input('number',cfg.passing_threshold??'',0,100,.01);
+    for(const field of [df,dx,wf,wx]){field.required=true;field.disabled=!r.editable;}
+    threshold.disabled=!r.editable;
+    const fields=el('div',undefined,'rubric-list'),message=el('p','','diag-error'),count=el('p','','panel-subtitle');
+    const catalog=new Map(cfg.challenges.map(c=>[c.id,{...c,availability:'unverified'}]));
+    const sid=url.match(/\/sessions\/([^/]+)\/configuration/);
+    try{
+      if(sid){const data=await api(workspaceUrl(decodeURIComponent(sid[1]),cfg.id)+'/catalogue');
+        for(const c of data.items)catalog.set(c.id,{...catalog.get(c.id),...c});}
+    }catch(e){message.textContent=t('catalogue_unavailable','Catalogue unavailable; existing assignments can still be edited.')+' '+e.message;}
+    const assigned=new Set(cfg.challenges.map(c=>c.id));
+    const update=()=>{count.textContent=rows.filter(x=>x.check.checked).length+' / '+rows.length+' '+t('selected','selected');};
+    for(const c of [...catalog.values()].sort((a,b)=>(a.title||a.id).localeCompare(b.title||b.id))){
+      const card=el('section',undefined,'rubric-card'),check=input('checkbox');check.checked=assigned.has(c.id);
+      check.disabled=!r.editable||(!check.checked&&c.availability!=='listed');
+      const line=el('label',undefined,'evaluator-selection-row');line.append(check,el('strong',c.title||c.id));
+      const a=input('number',c.find_it_difficulty??'',1,6,1),b=input('number',c.fix_it_difficulty??'',1,6,1);
+      const sync=()=>{a.disabled=b.disabled=!r.editable||!check.checked;a.placeholder=df.value;b.placeholder=dx.value;};
+      check.onchange=()=>{sync();update();};sync();
+      card.append(line,el('small',c.id+' · '+c.availability,'panel-subtitle'),label('Find It /6',a),label('Fix It /6',b));
+      rows.push({id:c.id,check,a,b,sync});fields.append(card);
+    }
+    df.oninput=dx.oninput=()=>rows.forEach(x=>x.sync());
+    const all=action(t('select_all','Select available challenges'),()=>{rows.forEach(x=>{if(!x.check.disabled)x.check.checked=true;x.sync();});update();});
+    const none=action(t('clear','Clear selection'),()=>{rows.forEach(x=>{if(!x.check.disabled)x.check.checked=false;x.sync();});update();});
+    all.disabled=none.disabled=!r.editable;
+    const save=el('button',ghdeT("ui.save_evaluation_rules_e941a17a7b","Save evaluation rules"),'action-button primary');save.type='submit';save.disabled=!r.editable;
+    let d,busy=false;
+    const close=action(ghdeT("ui.close_7d9eb7acb1","Close"),()=>{if(!busy)d.close();});
+    form.onsubmit=async e=>{e.preventDefault();if(busy||!r.editable||!form.reportValidity())return;
+      if(Number(wf.value)+Number(wx.value)!==100){message.textContent=t('weights_total','Weights must total 100%.');return;}
+      const challenges=rows.filter(x=>x.check.checked).map(x=>({id:x.id,...(x.a.value!==''?{find_it_difficulty:Number(x.a.value)}:{}),...(x.b.value!==''?{fix_it_difficulty:Number(x.b.value)}:{})}));
+      busy=true;save.disabled=true;
+      try{await api(url,'evaluation-configure',{expected_token:r.token,settings:{challenges,default_difficulties:{find_it:Number(df.value),fix_it:Number(dx.value)},scoring:{method:'weighted_stages',weights:{find_it:Number(wf.value),fix_it:Number(wx.value)}},passing_threshold:threshold.value===''?null:Number(threshold.value)}});d.close();await onSaved();}
+      catch(e){message.textContent=e.message;}finally{busy=false;save.disabled=!r.editable;}
+    };
+    update();form.append(el('p',t('defaults_help','Default difficulties apply to every selected challenge unless an override is entered.'),'panel-subtitle'),
+      label(t('default_find','Default Find It (/6)'),df),label(t('default_fix','Default Fix It (/6)'),dx),label('Find It (%)',wf),label('Fix It (%)',wx),
+      label(ghdeT("ui.passing_threshold_b44f8bda0e","Passing threshold: "),threshold),message,all,none,count,fields,save,close);
+    d=dialog(title,form);d.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
   }
   function configureRubric(r,url,title,onSaved){
     const form=el('form',undefined,'group-form'),cfg=r.configuration,fields=el('div',undefined,'rubric-list'),rows=[];
@@ -220,6 +268,7 @@
       card.append(el('strong',c.title),el('small',c.id,'panel-subtitle'));
       if(c.description)card.append(el('p',c.description,'panel-subtitle'));
       const points=c.availability==='disabled'?ghdeT("ui.excluded_catalogue_bb126d6546","Excluded (catalogue)"):c.max_points==null?ghdeT("ui.points_not_known_yet_e665105e2d","Points not known yet"):c.max_points+ghdeT("ui.points_maximum_1736b7a625"," points maximum");
+      if(c.find_it_difficulty!=null)card.append(el('p','Find It '+c.find_it_difficulty+'/6 · Fix It '+c.fix_it_difficulty+'/6','panel-subtitle'));
       card.append(el('p',points+(c.difficulty?ghdeT("ui.difficulty_f71ed492df"," · Difficulty ")+c.difficulty:''),'panel-subtitle'));list.append(card);
     }
     form.append(list);

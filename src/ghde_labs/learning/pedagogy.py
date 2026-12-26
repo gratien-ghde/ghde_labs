@@ -87,6 +87,8 @@ class PedagogyCatalog:
         for a in activities:
             if not set(a['applications']) <= services:
                 raise ValidationError('Unknown application reference')
+            if a.get('requires_assigned_evaluation') and not a['evaluations']:
+                raise ValidationError('Conditional activity requires an evaluation reference')
             if not set(a['evaluations']) <= eval_ids:
                 raise ValidationError('Unknown evaluation reference')
             deliverable_ids = [d['id'] for d in a['deliverables']]

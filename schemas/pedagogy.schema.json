@@ -160,6 +160,10 @@
               "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$"
             },
             "uniqueItems": true
+          },
+          "requires_assigned_evaluation": {
+            "type": "boolean",
+            "description": "When true, show this enabled activity to the participant only if a referenced evaluator is assigned and available in the current mode."
           }
         },
         "required": [

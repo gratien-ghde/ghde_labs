@@ -5382,5 +5382,133 @@
   "ui.review_not_available_054210": {
     "fr": "Les demandes ne sont pas disponibles pour cette évaluation.",
     "en": "Requests are not available for this evaluation."
+  },
+  "coding.catalogue_unavailable": {
+    "fr": "Catalogue indisponible ; les affectations existantes restent modifiables.",
+    "en": "Catalogue unavailable; existing assignments can still be edited."
+  },
+  "coding.selected": {
+    "fr": "sélectionnés",
+    "en": "selected"
+  },
+  "coding.select_all": {
+    "fr": "Sélectionner les challenges disponibles",
+    "en": "Select available challenges"
+  },
+  "coding.clear": {
+    "fr": "Vider la sélection",
+    "en": "Clear selection"
+  },
+  "coding.weights_total": {
+    "fr": "La somme des pondérations doit être de 100 %.",
+    "en": "Weights must total 100%."
+  },
+  "coding.defaults_help": {
+    "fr": "Les difficultés par défaut s’appliquent à tous les challenges sélectionnés, sauf exception renseignée.",
+    "en": "Default difficulties apply to every selected challenge unless an override is entered."
+  },
+  "coding.default_find": {
+    "fr": "Difficulté Find It par défaut (/6)",
+    "en": "Default Find It (/6)"
+  },
+  "coding.default_fix": {
+    "fr": "Difficulté Fix It par défaut (/6)",
+    "en": "Default Fix It (/6)"
+  },
+  "coding.challenge": {
+    "fr": "Challenge",
+    "en": "Challenge"
+  },
+  "coding.blocked": {
+    "fr": "Bloqué",
+    "en": "Blocked"
+  },
+  "coding.solved": {
+    "fr": "Réussi",
+    "en": "Solved"
+  },
+  "coding.unsolved": {
+    "fr": "Non réussi",
+    "en": "Unsolved"
+  },
+  "coding.disabled": {
+    "fr": "Désactivé",
+    "en": "Disabled"
+  },
+  "coding.missing": {
+    "fr": "Absent",
+    "en": "Missing"
+  },
+  "coding.unknown": {
+    "fr": "Inconnu",
+    "en": "Unknown"
+  },
+  "coding.stages": {
+    "fr": "étapes réussies",
+    "en": "completed stages"
+  },
+  "coding.independent": {
+    "fr": "Suivi indépendant",
+    "en": "Independent progress"
+  },
+  "coding.unreviewed": {
+    "fr": "Correspondance des états non encore validée",
+    "en": "Mapping not yet reviewed"
+  },
+  "error.Coding Challenge state mapping requires live Score Board validation before assessment.": {
+    "fr": "Validez la correspondance des états Coding Challenges sur le Score Board avant de calculer une note.",
+    "en": "Coding Challenge state mapping requires live Score Board validation before assessment."
+  },
+  "coding.assigned_challenges": {
+    "fr": "Challenges attribués",
+    "en": "Assigned challenges"
+  },
+  "coding.last_observed": {
+    "fr": "Dernière collecte : ",
+    "en": "Last collection: "
+  },
+  "coding.awaiting_collection": {
+    "fr": "En attente d’une collecte : liste attribuée, états inconnus.",
+    "en": "Awaiting collection: assigned list, unknown states."
+  },
+  "coding.no_assignment": {
+    "fr": "Aucun challenge attribué.",
+    "en": "No assigned challenges."
+  },
+  "coding.status.solved": {
+    "fr": "Réussi",
+    "en": "Solved"
+  },
+  "coding.status.unsolved": {
+    "fr": "Non réussi",
+    "en": "Unsolved"
+  },
+  "coding.status.blocked": {
+    "fr": "Bloqué",
+    "en": "Blocked"
+  },
+  "coding.status.disabled": {
+    "fr": "Désactivé",
+    "en": "Disabled"
+  },
+  "coding.status.missing": {
+    "fr": "Introuvable",
+    "en": "Missing"
+  },
+  "coding.status.unknown": {
+    "fr": "Non vérifié",
+    "en": "Unverified"
+  },
+  "grade.preserved_weights": {
+    "fr": "Les pondérations existantes sont conservées. Les évaluateurs nouvellement intégrés ont un poids de 0 jusqu’à leur configuration.",
+    "en": "Existing grade weights are preserved. Newly integrated evaluators have weight 0 until you configure them."
+  },
+  "progress.preserved_weights": {
+    "en": "Existing progress weights are preserved. Newly integrated evaluators have weight 0 until you configure them.",
+    "fr": "Les pondérations de progression existantes sont conservées. Les nouveaux évaluateurs ont un poids de 0 jusqu’à leur configuration."
+  },
+  "activity.requires_assigned_evaluation": {
+    "fr": "Afficher uniquement si un évaluateur associé est attribué",
+    "en": "Show only when a linked evaluator is assigned"
   }
 }

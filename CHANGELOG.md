@@ -1,3 +1,39 @@
+## Sprint 05.4.2.14.4 — Activité pédagogique Coding Challenges
+- Activité APPSEC-TP03 dans le catalogue pédagogique, conditionnée à l'affectation de l'évaluateur.
+- Visibilité conditionnelle générique dans le schéma et l'éditeur d'activités.
+- Extension additive des parcours personnalisés, sans réinitialisation ni écrasement des activités précédentes.
+- Aucun changement des notes ou images Docker.
+
+## Sprint 05.4.2.14.3 — Publication provisoire et progression pondérée Coding
+- Publication provisoire via le contrat commun pour un résultat Coding complet et vérifié, historique préservé.
+- Intégration dans le moteur de progression et son interface de pondération ; lecture des observations existantes avec contrôle du contexte.
+- Compatibilité des pondérations existantes mutualisée pour les deux composites ; mode autonome inchangé.
+- Rendu participant des étapes bloquées et des étapes réussies pour les notes provisoires.
+
+## Sprint 05.4.2.14.2 — Note composite Coding Challenges
+- Coding participe à la note globale et à la configuration commune des poids en mode formateur, dès affectation.
+- Poids égaux par défaut ; conservation des pondérations personnalisées existantes avec poids initial nul des nouveaux évaluateurs intégrés.
+- Projection commune des conditions de validation/publication, y compris pour Coding.
+- Aucun changement de progression composite, de mode autonome, de schéma ou d'image Docker.
+
+## Sprint 05.4.2.14.1 — Portail : consultation des Coding Challenges avant publication
+- Contenu attribué accessible au participant indépendamment des notes, états du relevé courant ou inconnus, difficultés effectives.
+- Aucun changement du verrou de validation de la notation ni des poids composites.
+- Tests de projection participant, isolation, interface et régression.
+
+## Sprint 05.4.2.14 — Intégration Coding Challenges (inclut 05.4.2.15)
+- Contrat commun Dashboard : consultation, collecte JSON, configuration par catalogue et exceptions, évaluation et publication manuelle après revue locale.
+- Réintégration de l'affectation automatique atomique des challenges disponibles à la première activation.
+- Portail : carte d'évaluation, export JSON de la dernière collecte individuelle, suivi Find It/Fix It ; suivi individuel et collectif séparé des pondérations composites existantes.
+- Revue locale de la correspondance états/UI par version et image Docker, fermée par défaut ; contrôle du snapshot de configuration et refus des états incohérents.
+- Aucun changement de schéma SQLite, d'image Docker ou de politique commerciale. La recette visuelle sur le runtime réel reste à effectuer par le formateur.
+
+## Sprint 05.4.2.13.2 — Affectation initiale automatique des Coding Challenges
+- Première activation sur règle YAML vierge : découverte en lecture seule du catalogue du participant ; affectation de tous les objectifs disponibles, exclusion des désactivés, refus des disponibilités inconnues.
+- Révision individuelle et activation enregistrées atomiquement, avec vérification des jetons après découverte. Aucun écrasement des personnalisations ni des listes explicitement vides.
+- Difficultés communes 3/6 et 4/6, pondération 40/60 inchangées ; exceptions possibles. Aucun changement des notes, du mode autonome, des images Docker ou du schéma SQLite.
+- Tests de découverte, isolation, concurrence, activation CLI et non-régression. La notation réelle reste verrouillée.
+
 ## Sprint 05.4.2.13 — Affectation et barème Coding Challenges (prévisualisation)
 - Évaluateur optionnel indépendant, configuration versionnée par participant (difficultés 1–6 distinctes et pondération d'étapes 40/60 modifiable).
 - Collecte des seuls objectifs affectés, séparée de la découverte et liée au snapshot de configuration.

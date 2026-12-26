@@ -3,7 +3,8 @@ import json
 
 from ..learning.pedagogy import PedagogyCatalog, bounded
 from ..learning.evaluation.models import digest, exact
-from ..learning.evaluation.engine import EvaluationEngine
+from ..learning.evaluation.engine import EvaluationEngine, preview_evaluator
+from ..learning.evaluation.registry import adapter
 from ..learning.repository import now
 from ..validation import ValidationError
 
@@ -51,10 +52,19 @@ class PedagogyService:
         status = 'catalogue_changed' if stale else 'ready'
         if stale:
             try:
+                # An additive catalogue revision may extend an existing custom
+                # programme without overwriting any saved activity or revision.
+                # Removed IDs and invalid references still require explicit reset.
+                existing={a['id'] for a in activities}
+                declared={a['id'] for a in default}
+                if existing<=declared:
+                    activities=activities+[a for a in default if a['id'] not in existing]
                 self.catalog.check_activities(activities, lab, definitions, [a['id'] for a in default])
             except ValidationError:
                 status = 'reset_required'
-        enabled = {x['id']:x for x in selection['evaluators'] if x['enabled']}
+        enabled = {x['id']:x for x in selection['evaluators'] if x['enabled'] and
+                   (not preview_evaluator(x['evaluator']) or
+                    (selection['mode']=='instructor_led' and getattr(adapter(x['evaluator']),'participant_visible',False)))}
         if participant:
             if status == 'reset_required':
                 return {**base,'status':'unavailable'}
@@ -63,7 +73,8 @@ class PedagogyService:
                     'revision':rev,'activities':[
                         {**a,'evaluations':[{'id':eid,'title':enabled[eid]['title'],'evaluator':enabled[eid]['evaluator']}
                          for eid in a['evaluations'] if eid in enabled]}
-                        for a in activities if a['enabled']]}
+                        for a in activities if a['enabled'] and
+                        (not a.get('requires_assigned_evaluation') or any(eid in enabled for eid in a['evaluations']))]}
         token = digest({'session_id':sid,'revision':rev,'manifest_sha256':doc['manifest_sha256'],
                         'selection_context':selection['token']})
         return {**base,'supported':True,'status':status,'lab_id':row['lab_id'],
