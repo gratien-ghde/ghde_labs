@@ -84,6 +84,16 @@ def main(argv=None):
     collect.add_argument('--collector', help='Only run the selected declared collector')
     coding = learning_sub.add_parser('coding-discover', help='Discover Coding Challenges metadata from one running APPSEC session (no grade)')
     coding.add_argument('session_id')
+    coding_collect = learning_sub.add_parser('coding-collect', help='Collect ungraded coding observations for explicitly selected sessions of one group')
+    coding_collect.add_argument('session_ids', nargs='+')
+    coding_collect.add_argument('--key', action='append', dest='keys', help='Optional coding key filter; repeat (not an assignment)')
+    for action in ('coding-history', 'coding-show', 'coding-export'):
+        command = learning_sub.add_parser(action, help='Read stored coding observations without contacting Docker')
+        command.add_argument('session_id')
+        if action != 'coding-history':
+            command.add_argument('--attempt', help='Historical observation attempt ID (default: latest)')
+        if action == 'coding-export':
+            command.add_argument('--output', type=Path, required=True)
     correction_list = learning_sub.add_parser('correction-list', help='List trainer-only reference corrections for a lab')
     correction_list.add_argument('lab_id')
     correction_release = learning_sub.add_parser('correction-release', help='Explicitly publish reference corrections to a participant or group')
@@ -184,6 +194,23 @@ def main(argv=None):
                 from .wiring import build_collection_engine
                 from .application.coding_discovery import CodingDiscovery
                 output = CodingDiscovery(engine.sessions, build_collection_engine(root, engine).runtime).discover(args.session_id)
+            elif args.action in ('coding-collect', 'coding-history', 'coding-show', 'coding-export'):
+                from .application.coding_observations import CodingObservations
+                if args.action == 'coding-collect':
+                    from .wiring import build_collection_engine
+                    service = CodingObservations(engine, build_collection_engine(root, engine))
+                    output = service.collect(args.session_ids, keys=args.keys)
+                    print(json.dumps(output, indent=2, ensure_ascii=True))
+                    return 0 if output['status'] == 'collected' else 1
+                service = CodingObservations(engine)
+                if args.action == 'coding-history':
+                    output = service.history(args.session_id)
+                elif args.action == 'coding-show':
+                    output = service.show(args.session_id, args.attempt)
+                    print(json.dumps(output, indent=2, ensure_ascii=True))
+                    return 0 if output['status'] == 'collected' else 1
+                else:
+                    output = service.export(args.session_id, args.output, args.attempt)
             elif args.action == 'definition':
                 output = engine.definition(args.lab_id)
             elif args.action == 'attempt-start':

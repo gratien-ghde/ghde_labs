@@ -43,6 +43,13 @@ class LearningEngine:
         manifest=definition(session,evaluation_id,plan)
         return self.repository.create_attempt(session_id,manifest,manifest['exercises'][0])
 
+    def start_coding_observation(self, session_id, keys=None):
+        from .coding_observation import definition, validate_session
+        session = self.sessions.get_session(session_id)
+        validate_session(session, self.sessions.withdrawn_ids())
+        manifest = definition(session, keys)
+        return self.repository.create_attempt(session_id, manifest, manifest['exercises'][0])
+
     def list_attempts(self, session_id):
         return self.repository.list_attempts(session_id)
 

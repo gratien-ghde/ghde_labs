@@ -13,7 +13,7 @@ from ..validation import ValidationError
 from ..models import SessionState
 from .manifest import retired_collector
 
-SUPPORTED = frozenset(('file', 'directory', 'command', 'test', 'api', 'progress', 'deliverables'))
+SUPPORTED = frozenset(('file', 'directory', 'command', 'test', 'api', 'progress', 'deliverables', 'coding-observation'))
 
 
 @dataclass
@@ -87,6 +87,12 @@ class CollectionEngine:
             from .deliverables import EXERCISE_ID, VERSION
             if (attempt['exercise_id'],attempt['learning_version'])!=(EXERCISE_ID,VERSION):
                 raise ValidationError('Deliverables collector requires a generated evaluation attempt')
+        if any(s['type'] == 'coding-observation' for s in specs):
+            from .coding_observation import validate_attempt, validate_session
+            validate_session(session, self.learning.sessions.withdrawn_ids())
+            validate_attempt(session, attempt)
+            if attempt['events'] or attempt['artifacts'] or attempt['assessments']:
+                raise ValidationError('Coding observations are immutable; start a new collection')
         batch = str(uuid4())
         results = []
         for spec in specs:
@@ -101,6 +107,9 @@ class CollectionEngine:
                         transport=transport_spec(spec)
                         captured=self.runtime.capture(session,transport,Path(temp))
                         captured = normalize_capture(captured, spec, temp)
+                    elif spec['type'] == 'coding-observation':
+                        from .coding_observation import capture
+                        captured = capture(self.runtime, session, spec, Path(temp))
                     else:
                         captured = self.runtime.capture(session, spec, Path(temp))
                     result['metadata'] = captured.metadata

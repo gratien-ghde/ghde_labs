@@ -1,3 +1,9 @@
+## Sprint 05.4.2.12 — Collecte et observations Coding Challenges
+- Collecte locale distincte, individuelle ou collective ; normalisation des deux étapes selon une correspondance de référence limitée à 20.2.0, validation visuelle encore requise.
+- Tentatives non notées séparées, historique et export JSON vérifié, isolation des sessions et erreurs explicites.
+- Pas de modification des évaluateurs actifs, du barème, des politiques, du Dashboard, du portail ou de Docker ; pas de migration.
+- Recette réelle avant toute activation de la notation.
+
 ## Sprint 05.4.2.11.1 — Correction de découverte Juice Shop 20.2.0
 - Remplacement de l'ancienne lecture qui renvoyait du HTML par la métadonnée explicite du catalogue JSON déjà collecté.
 - Deux lectures de métadonnées contrôlées, codes bruts isolés de la notation, contrat de diagnostic v2 et refus des schémas incompatibles.

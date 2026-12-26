@@ -65,6 +65,8 @@ class LearningCatalog:
         for exercise in data['exercises']:
             if exercise['id'] == 'GHDE-SYSTEM-WORKSPACE-SNAPSHOT':
                 raise ValidationError('Reserved system workspace snapshot ID')
+            if exercise['id'] == 'GHDE-SYSTEM-CODING-OBSERVATION':
+                raise ValidationError('Reserved system coding observation ID')
             if exercise['id'] in seen:
                 raise ValidationError(f'Duplicate exercise: {exercise["id"]}')
             seen.add(exercise['id'])
